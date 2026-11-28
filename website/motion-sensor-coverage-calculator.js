@@ -105,6 +105,7 @@
         line("Manufacturer-stated coverage per sensor: " + data.coverage.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + data.unit + ".");
         line("Calculation: " + data.area.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ÷ " + data.coverage.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " = " + data.ratio.toLocaleString("en-US", { maximumFractionDigits: 4 }) + "; rounded up = " + data.count + ".");
         line("This is not a placement plan, a security assessment or a safety assessment. Coverage depends on mounting height, field of view, obstacles and sensor type. Overlap is not included.", false);
+        if (result.scrollIntoView) result.scrollIntoView({ block: "nearest" });
       } catch (e) {
         error.textContent = e.message;
       }
