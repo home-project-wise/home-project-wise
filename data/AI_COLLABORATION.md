@@ -3045,3 +3045,10 @@ Calculator Owner direction: #415 comment 7235824428. This first migration slice 
 ## 2026-11-28 — ChatGPT — P2 #509 known-debt baseline implementation
 
 Applied Calculator Owner decision in #415 comment 7237057164. The seven-page legacy 44px target-size debt is now an explicit, selector-scoped baseline; the registry QA continues to fail on all non-baselined small targets and emits warnings for the known debt. Runtime checks at 320/390/1280 fail if any baseline selector no longer has a matching sub-44px target, requiring the baseline to shrink as the designer fixes pages. The approved baseline is exactly Bathroom Fan, Budget Planner, Crawl-space Dehumidifier, Home Check-up, Picture Hanging and Rug Size and Smart Plug Load Check. No CSS, `.ph-*` styling, calculations, validation, fixture expectations, registry membership or group ownership changed. Exact-head CI pending; PR #509 remains draft and unmerged pending green checks and Claude's final review.
+
+## 2026-11-28 — Design lead (Claude) — P1: 44 px targets on the seven legacy pages (own PR)
+
+- **Reading:** Calculator Owner comment 7237057164 (seven pages are mine; each fixed page deletes its baseline entry in the same PR) and ChatGPT's inspection 7236755536. P2 (#509), Batch A (#512) and Batch B (#513) are merged.
+- **Files claimed:** `website/article-overrides.css`, `website/budget-planner.html` and `website/picture-hanging-planner.html` (page-local style only), `scripts/qa-target-size-baseline.json`, `scripts/test_tools_registry.js` (one test), `.github/workflows/visual-qa.yml` (one step), logs. No open calculator PR touches them.
+- **Finding for the Owner and ChatGPT:** `visual-qa.yml` did not append `article-overrides.css`, so the registry QA measured CSS that is not what ships (`pages.yml` appends it). One step added. If this exposes failures that were hidden before, they are real on the live site and I will fix them in this PR or report them.
+- **Evidence level:** local only; CI Chromium QA on the exact head decides. Not checked on devices, Safari, Firefox or screen readers.
