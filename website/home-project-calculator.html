@@ -68,7 +68,16 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 /* Designer pass, issue #415 (2026-11-26): ninth action. Motion Sensor Coverage also opens a new tab, so it gets the arrow; when the phone row has an odd number of actions the last one spans both columns */
 #room-form>.wp-btn[data-target="motion-sensor-coverage"]::after{content:"\2197";content:"\2197" / "";flex:none;opacity:.75}
 @media(min-width:381px) and (max-width:600px){#room-form>.wp-btn:last-of-type:nth-of-type(odd){grid-column:1/-1}}
-</style><div id="region-root"></div>
+/* Designer pass, issue #415 P1 (2026-11-29): country chip. The real select stays in place, invisible and the size of the chip, so the native list, keyboard and screen-reader behaviour are unchanged; the visible chip shows the market and currency, for example "DE · EUR". 48 px high. */
+#region-root .region-chip{position:relative;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-width:48px;min-height:48px;max-width:100%;padding:0 18px;border:0;box-shadow:inset 0 0 0 1.5px var(--cp-fline);border-radius:999px;background:var(--cp-field);color:var(--cp-ink);font-size:16px;font-weight:600;line-height:1.2;cursor:pointer}
+#region-root .region-chip[data-set="true"]{box-shadow:inset 0 0 0 1.5px var(--cp-accent)}
+@media(forced-colors:active){#region-root .region-chip{border:1px solid ButtonText;box-shadow:none}}
+#region-root .region-chip-text{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#region-root .region-chip-caret{flex:none;font-size:13px;opacity:.75}
+#region-root .region-chip select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:transparent;opacity:0;cursor:pointer;font-size:16px}
+#region-root .region-chip:focus-within{outline:3px solid var(--cp-focus);outline-offset:2px}
+#region-root .region-chip select:focus-visible{outline:0}
+</style><div id="region-root" data-region-chip></div>
 
 <div id="room-root"></div>
 <div class="calc-tabs" role="tablist" aria-label="Calculator type">

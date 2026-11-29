@@ -1,6 +1,6 @@
 /* HomeProjectWise market-linked ISO currency contract.
  * Currency is derived only from the visitor's explicit shared market selection.
- * No locale inference, symbol parsing, FX or persistence.
+ * No locale inference, symbol parsing or FX. The market itself is remembered only by region.js, in this browser tab (sessionStorage), never sent.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
