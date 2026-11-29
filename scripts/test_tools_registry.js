@@ -106,12 +106,13 @@ test("hooks: any element marked class tool-link in an article names a registered
 });
 
 
-test("registry schema: mode flags are explicit and truthful for the current manual-only phase", () => {
+test("registry schema: manual entry remains available and only the approved P3 tool has Quick Estimate", () => {
   assert.equal(registry.schemaVersion, 2);
   registry.tools.forEach((tool) => {
     assert.deepEqual(Object.keys(tool.modeFlags || {}).sort(), ["manual", "quickEstimate"], tool.id + " modeFlags keys");
     assert.equal(tool.modeFlags.manual, true, tool.id + " must retain manual entry");
-    assert.equal(tool.modeFlags.quickEstimate, false, tool.id + " quickEstimate remains false until P3 is implemented");
+    assert.equal(tool.modeFlags.quickEstimate, tool.id === "drywall-plaster-quantity",
+      tool.id + " Quick Estimate flag must match the approved P3 scope");
   });
 });
 
