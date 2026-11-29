@@ -174,7 +174,7 @@
       "url": "drywall-plaster-calculator.html",
       "modeFlags": {
         "manual": true,
-        "quickEstimate": false
+        "quickEstimate": true
       },
       "topics": [
         "drywall",
