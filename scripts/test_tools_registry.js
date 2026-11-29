@@ -14,6 +14,12 @@ const text = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&rsquo;|&lsquo;|[\u2018\u2019]/g, "'")
   .replace(/&ldquo;|&rdquo;|[\u201c\u201d]/g, "\"").replace(/\s+/g, " ").trim();
 const tools = new Map(registry.tools.map((t) => [t.id, t]));
+test("mode flags: Drywall & Plaster is the only tool newly registered for Quick Estimate", () => {
+  const enabled = registry.tools.filter((t) => t.modeFlags && t.modeFlags.quickEstimate).map((t) => t.id);
+  assert.deepEqual(enabled, ["drywall-plaster-quantity"]);
+  assert.equal(tools.get("drywall-plaster-quantity").modeFlags.manual, true);
+});
+
 const articleFiles = fs.readdirSync(path.join(ROOT, "website", "articles")).filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5)).sort();
 const bySlug = new Map(map.articles.map((a) => [a.slug, a]));
 
