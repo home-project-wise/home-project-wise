@@ -175,7 +175,8 @@ def run_declared_home_project_cases(browser, tool_id):
             page.wait_for_timeout(80)
             rendered = page.locator("#" + result_id).inner_text()
             error_text = page.locator("#" + error_id).inner_text()
-            missing = [expected for expected in case.get("expect", []) if expected not in rendered]
+            flat = " ".join(rendered.split())  # block layout puts line breaks inside innerText; compare on flattened text
+            missing = [expected for expected in case.get("expect", []) if " ".join(expected.split()) not in flat]
             expected_error = case.get("expectError", "")
             error_ok = expected_error in error_text if expected_error else not error_text.strip()
             empty_ok = not rendered.strip() if case.get("resultEmpty") else True

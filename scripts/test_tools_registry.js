@@ -131,12 +131,12 @@ test("registry formatting: canonical two-space JSON prevents whole-file reformat
   assert.equal(read("website/tools-registry.json"), JSON.stringify(registry, null, 2) + "\n");
 });
 
-test("responsive QA baseline: exactly seven approved legacy pages use page-level known-debt ratcheting", () => {
+test("responsive QA baseline: only the seven approved legacy pages may remain, and each fixed page leaves the baseline", () => {
   const baseline = JSON.parse(read("scripts/qa-target-size-baseline.json"));
   assert.equal(baseline.version, 1);
   assert.equal(baseline.scope, "page", "known debt must be baselined at page scope, not by an incomplete selector allowlist");
   const expected = ["bathroom-fan-size", "budget-planner", "crawl-space-dehumidifier", "home-checkup", "picture-hanging-planner", "rug-size", "smart-plug-load-check"].sort();
-  assert.deepEqual(Object.keys(baseline.pages).sort(), expected, "baseline may only contain the seven pages approved in #415");
+  Object.keys(baseline.pages).forEach((id) => assert.ok(expected.includes(id), id + " is not one of the seven pages approved in #415; never add pages without Calculator Owner approval"));
   Object.entries(baseline.pages).forEach(([id, entry]) => {
     assert.equal(entry.reason, "legacy layout, owner: design lead", id + " owner reason");
     assert.ok(Array.isArray(entry.selectors) && entry.selectors.length > 0, id + " must retain selector details for designer warnings");
