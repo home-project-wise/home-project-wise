@@ -39,7 +39,7 @@ def check(name: str, ok: bool, detail: object = "") -> None:
 
 
 def text(page, selector: str) -> str:
-    return page.locator(selector).inner_text()
+    return " ".join(page.locator(selector).inner_text().split())
 
 
 try:
