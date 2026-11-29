@@ -109,3 +109,43 @@ test("added wall sections can be removed without affecting the remaining first s
   const r = DP.calculate({lengthUnit:"m",sections:[{length:5,height:2.4}],openingsArea:0});
   assert.equal(r.totalAreaM2,12);
 });
+
+test("Quick Estimate presets are market-specific, editable dimensions are returned in the selected unit", () => {
+  const usFt = DP.getBoardPreset("us", "ft");
+  assert.equal(usFt.width, 4); assert.equal(usFt.height, 8);
+  assert.match(usFt.source, /Gypsum Association/);
+  const usM = DP.getBoardPreset("us", "m");
+  close(usM.width, 1.2192); close(usM.height, 2.4384);
+  const uk = DP.getBoardPreset("uk", "m");
+  assert.equal(uk.width, 1.2); assert.equal(uk.height, 2.4);
+  assert.match(uk.source, /British Gypsum/);
+  const metric = DP.getBoardPreset("metric", "ft");
+  close(metric.width, 1200 / 304.8); close(metric.height, 2400 / 304.8);
+  assert.match(metric.source, /Knauf/);
+  assert.equal(DP.getBoardPreset("other", "m"), null);
+});
+
+test("Quick Estimate board allowance is blank-equivalent to zero unless the visitor chooses it", () => {
+  const base = {lengthUnit:"m",sections:[{length:5,height:2.4}],boardWidth:1.2,boardHeight:2.4};
+  const noAllowance = DP.calculate(base);
+  assert.equal(noAllowance.boardWastePercent, 0);
+  assert.equal(noAllowance.boardCount, 5);
+  const fivePercent = DP.calculate({...base,boardWastePercent:5});
+  close(fivePercent.boardAdjustedAreaM2, 12.6);
+  assert.equal(fivePercent.boardCount, 5);
+  const tenPercent = DP.calculate({...base,boardWastePercent:10});
+  close(tenPercent.boardAdjustedAreaM2, 13.2);
+  assert.equal(tenPercent.boardCount, 5);
+});
+
+test("US Quick Estimate imperial hand case uses 4 by 8 ft and rounds area-equivalent minimum", () => {
+  const r = DP.calculate({lengthUnit:"ft",sections:[{length:10,height:12}],boardWidth:4,boardHeight:8});
+  close(r.totalAreaFt2,120);
+  close(r.boardRatio,120/32);
+  assert.equal(r.boardCount,4);
+});
+
+test("Quick Estimate rejects an invalid waste allowance without changing the measured area", () => {
+  assert.throws(()=>DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],boardWastePercent:-1}),/zero or greater/);
+  assert.throws(()=>DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],boardWastePercent:101}),/100/);
+});
