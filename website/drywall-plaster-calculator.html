@@ -13,6 +13,11 @@
 <section class="dp-panel">
 <h2>Measure your surfaces</h2>
 <form id="dp-form" novalidate>
+<fieldset class="dp-mode">
+<legend>How would you like to start?</legend>
+<label><input type="radio" name="dp-mode" value="manual" checked> I know my numbers</label>
+<label><input type="radio" name="dp-mode" value="quick"> Quick estimate</label>
+</fieldset>
 <div class="dp-grid">
 <div class="dp-field"><label for="dp-unit">Length and area unit</label><select id="dp-unit"><option value="" selected>Choose a unit</option><option value="m">Metres / square metres</option><option value="ft">Feet / square feet</option></select></div>
 <div class="dp-field"><label for="dp-openings">Openings to subtract from the wall sections (optional)</label><input id="dp-openings" type="number" min="0" step="any" placeholder="Total door and window area"></div>
@@ -23,6 +28,23 @@
 <div class="dp-field"><label for="dp-ceiling">Optional ceiling area (same area unit)</label><input id="dp-ceiling" type="number" min="0" step="any" placeholder="Enter measured ceiling area"></div>
 <p id="dp-room-note" class="dp-note" role="status"></p>
 <h3>Optional drywall board estimate</h3>
+<div id="dp-quick-settings" hidden>
+<div class="dp-field"><label for="dp-board-market">Market for a typical board-size starting point</label>
+<select id="dp-board-market">
+<option value="" selected>Choose a market</option>
+<option value="us">United States — 4 × 8 ft typical size</option>
+<option value="uk">United Kingdom — 1200 × 2400 mm listed article</option>
+<option value="metric">Metric product example — 1200 × 2400 mm</option>
+<option value="other">Other market — enter your product dimensions</option>
+</select></div>
+<p id="dp-board-source" class="dp-help" role="status">Choose a market to see its cited, editable typical product size. Other markets have no preset.</p>
+<div class="dp-field"><label for="dp-board-waste">Optional extra area allowance (%, leave blank for none)</label>
+<input id="dp-board-waste" type="number" min="0" max="100" step="any" placeholder="Blank = 0%"></div>
+<p class="dp-help">Optional quick picks — select only if you choose to:</p>
+<p><button type="button" class="dp-button" data-board-waste-pick="5">Use 5%</button>
+<button type="button" class="dp-button" data-board-waste-pick="10">Use 10%</button></p>
+<p class="dp-help">Knauf UK reports site targets of 5–10%; actual waste can be more than double. This is an observation, not a recommendation. No allowance is selected by default.</p>
+</div>
 <p class="dp-help">Enter the actual face width and length printed for your selected board. This is an area estimate only, not a cut or sheet-layout plan.</p>
 <div class="dp-grid">
 <div class="dp-field"><label for="dp-board-width">Board face width (chosen length unit)</label><input id="dp-board-width" type="number" min="0" step="any" placeholder="From the board specification"></div>
@@ -41,6 +63,18 @@
 <p class="dp-help">A bag estimate appears only when all product and thickness details are entered. The entered product coverage is not independently verified.</p>
 <p id="dp-error" class="dp-error" role="alert"></p><p><button class="dp-button" type="submit">Calculate surface quantity</button></p>
 </form><div id="dp-result" class="dp-result" aria-live="polite"></div>
+</section>
+<section class="dp-panel">
+<h2>Typical board-size source notes</h2>
+<p>These are editable examples from named product or industry sources, not mandatory national standards or a guarantee of local stock. Other markets have no preset.</p>
+<table>
+<thead><tr><th>Market example</th><th>Figure used</th><th>Source and verification location</th></tr></thead>
+<tbody>
+<tr><td>United States</td><td>4 × 8 ft typical panel</td><td><a href="https://gypsum.org/wp-content/uploads/2026/09/5-8-Inch-Type-X-Conventional-Board-EPD.pdf">Gypsum Association, North American Industry Average EPD</a>, issued 23 June 2026, pp. 2–4.</td></tr>
+<tr><td>United Kingdom</td><td>1200 × 2400 mm listed 12.5 mm board article</td><td><a href="https://www.british-gypsum.com/products/board-products/gyproc-wallboard-12-5mm">British Gypsum, Gyproc WallBoard 12.5 mm</a>, page updated 24 September 2026; listed article dimensions.</td></tr>
+<tr><td>Metric product example</td><td>1200 × 2400 mm at 12.5 mm or 15 mm thickness</td><td><a href="https://knauf.com/api/download-center/v1/assets/342853ac-e96a-433a-a0f5-5124dfedbed7?download=true">Knauf PRO HD datasheet</a>, 2024, dimensions table.</td></tr>
+</tbody></table>
+<p>The Gypsum Association's 10% figure is an environmental life-cycle assessment installation scenario, not an installer recommendation or order allowance; it is not used as a default.</p>
 </section>
 <section class="dp-panel">
 <h2>Formula and limits</h2>
