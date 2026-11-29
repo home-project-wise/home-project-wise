@@ -303,3 +303,9 @@ footer nav a,footer .newsletter-cta{display:inline-block;padding:5px 0;min-heigh
 .bb-wrap #rl-source-detail{border-left-color:#6d8189;background:#182126}
 .dp-wrap .dp-section-controls .dp-button{border-color:#f0a07a;color:#f0a07a}
 }
+
+/* Accessible mode selector for the Drywall & Plaster calculator. */
+.dp-wrap .dp-mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 18px;padding:12px 14px;border:1px solid #d3dbd6;border-radius:12px}
+.dp-wrap .dp-mode legend{padding:0 6px;font-weight:700}
+.dp-wrap .dp-mode label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;margin:0;border-radius:8px;cursor:pointer}
+.dp-wrap .dp-mode input[type=radio]{width:20px;height:20px;min-height:20px;margin:0}
