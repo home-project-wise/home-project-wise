@@ -23,7 +23,7 @@
     var factor = lengthUnit === "ft" ? 1 / 0.3048 : 1;
     if (market === "us") {
       return { width:4 * (lengthUnit === "ft" ? 1 : 0.3048), height:8 * (lengthUnit === "ft" ? 1 : 0.3048),
-        label:"US typical 4 × 8 ft", source:"Gypsum Association, North American Industry Average EPD, issued 23 June 2026, pp. 2–4.",
+        label:"US typical 4 × 8 ft", source:"Gypsum Association, North American Industry Average EPD, issued 23 June 2026, product description p. 4.",
         url:"https://gypsum.org/wp-content/uploads/2026/09/5-8-Inch-Type-X-Conventional-Board-EPD.pdf" };
     }
     if (market === "uk") {
