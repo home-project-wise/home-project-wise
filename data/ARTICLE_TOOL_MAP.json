@@ -198,6 +198,16 @@
       "priority": "T2_first"
     },
     {
+      "slug": "how-to-install-a-floating-shelf-on-drywall",
+      "path": "website/articles/how-to-install-a-floating-shelf-on-drywall.html",
+      "class": "C",
+      "decisionSentence": "Screw the bracket into studs first, and use anchors only if your kit says they are allowed and what they can hold.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is an installation and fixing-choice procedure. Its figures are limits stated by individual kit makers for their own products and walls; they are not comparable, and no existing tool computes them. An estimator would invent a capacity that no source supports."
+    },
+    {
       "slug": "how-to-install-flooring-transition-strips",
       "path": "website/articles/how-to-install-flooring-transition-strips.html",
       "class": "C",
@@ -585,11 +595,11 @@
     }
   ],
   "summary": {
-    "articleCount": 55,
+    "articleCount": 56,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 42
+      "C": 43
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -608,7 +618,8 @@
       "Updated 2026-11-27: how-to-find-a-wall-stud-without-a-stud-finder added as class C (a physical search procedure; no calculation is justified).",
       "Updated 2026-11-27: smart-plug-vs-smart-power-strip added as class C (a buying comparison; no calculation is justified).",
       "Updated 2026-11-28: how-to-shut-off-water-to-a-toilet-sink-or-washing-machine added as class C (a valve-closing procedure; no calculation is justified).",
-      "Updated 2026-11-29: why-is-my-toilet-running-or-refilling added as class C (a diagnosis procedure; no calculation is justified)."
+      "Updated 2026-11-29: why-is-my-toilet-running-or-refilling added as class C (a diagnosis procedure; no calculation is justified).",
+      "Updated 2026-11-29: how-to-install-a-floating-shelf-on-drywall added as class C (an installation and fixing-choice procedure; kit load limits are maker-specific and no calculation is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
