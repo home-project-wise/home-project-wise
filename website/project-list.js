@@ -360,7 +360,7 @@
   }
   var SKELETON =
     "<h3>Project list</h3>" +
-    "<p class=\"wp-note\">Build one list from your results, or add your own items. Nothing is stored or sent.</p>" +
+    "<p class=\"wp-note\">Build one list from your results, or add your own items. Your list is not stored or sent.</p>" +
     "<p class=\"wp-note\" id=\"plist-room-plan-note\" role=\"status\">No Room-to-Ready plan added yet.</p>" +
     "<fieldset class=\"wp-room\" id=\"plist-presets\"><legend>Ready-made project lists</legend>" +
     "<p class=\"wp-note\">Adds item names only. Your existing entries and values stay in the list; repeated picks do not add duplicates.</p>" +

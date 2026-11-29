@@ -1,5 +1,5 @@
 /* HomeProjectWise shared room (Stage 1 of the beginner flow, Issue #362). The visitor enters the room once and sends it to the
- * Flooring, Paint, Wallpaper, bulb brightness, room lighting, motion sensor coverage, concrete slab, drywall/plaster and insulation tools. In memory only: nothing is stored or sent, and no value is assumed
+ * Flooring, Paint, Wallpaper, bulb brightness, room lighting, motion sensor coverage, concrete slab, drywall/plaster and insulation tools. Room values are in memory only (not stored or sent), and no value is assumed
  * (height, openings and slab thickness stay empty unless entered).
  */
 (function (root, factory) {
@@ -49,7 +49,7 @@
   }
   var MARKUP =
     '<details><summary>Enter your room once (optional)</summary>' +
-    '<p class="wp-note">Fill in the size once and send it to the Flooring or Paint calculator, see the wall area for Wallpaper, or send room measurements to the Bulb Brightness Check, Room Lighting Planner, Motion Sensor Coverage Calculator, Concrete Slab Volume Calculator, Drywall and Plaster Quantity Calculator or Insulation Quantity Calculator. Nothing is stored or sent.</p>' +
+    '<p class="wp-note">Fill in the size once and send it to the Flooring or Paint calculator, see the wall area for Wallpaper, or send room measurements to the Bulb Brightness Check, Room Lighting Planner, Motion Sensor Coverage Calculator, Concrete Slab Volume Calculator, Drywall and Plaster Quantity Calculator or Insulation Quantity Calculator. Your room measurements are not stored or sent.</p>' +
     '<form class="calc" id="room-form" novalidate><div class="calc-grid">' +
     '<div class="calc-field"><label for="room-unit">Measurements</label><select id="room-unit"><option value="m">Metres</option><option value="ft">Feet</option></select></div>' +
     '<div class="calc-field"><label for="room-length">Room length</label><input id="room-length" type="number" min="0" step="any"></div>' +

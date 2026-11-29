@@ -29,7 +29,46 @@ ok("choosing a country sets it for every calculator and announces it; clearing i
 ok("returns null without a host or a window; source has no storage, network or eval", () => {
   assert.equal(RG.init({ getElementById: () => null }, {}, { rp: RP }), null);
   const src = fs.readFileSync(path.join(__dirname, "..", "website", "region.js"), "utf8");
-  for (const bad of ["localStorage", "sessionStorage", "indexedDB", "fetch(", "XMLHttpRequest", "eval(", "document.cookie", "sendBeacon", "WebSocket"]) assert.ok(!src.includes(bad), bad);
+  for (const bad of ["localStorage", "indexedDB", "fetch(", "XMLHttpRequest", "eval(", "document.cookie", "sendBeacon", "WebSocket"]) assert.ok(!src.includes(bad), bad);
+  assert.ok(src.includes("sessionStorage"), "the tab-only choice uses sessionStorage, and nothing else");
+});
+const CUR = require("../website/currency.js");
+function setup2(opts, hostAttrs, winExtra) {
+  const d = makeDoc(), events = [], win = Object.assign({ dispatchEvent(ev) { events.push([ev.type, ev.detail.country]); }, CustomEvent: CE, HPWCurrency: CUR }, winExtra || {});
+  const host = d.getElementById("region-root"); host.hasAttribute = (a) => !!(hostAttrs && hostAttrs.includes(a));
+  const c = RG.init(d, win, Object.assign({ rp: RP }, opts || {})); return { d, win, events, c };
+}
+function memStore(initial) { const m = Object.assign({}, initial || {}); return { m, getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; }
+ok("the choice is kept for this tab only: written when chosen, removed when cleared, restored on load without announcing a change", () => {
+  const st = memStore(); let x = setup2({ storage: st }); const sel = x.d.els["region-country"];
+  sel.value = "Germany"; sel.handlers.change.forEach((f) => f()); assert.equal(st.m.hpw_market, "Germany");
+  sel.value = ""; sel.handlers.change.forEach((f) => f()); assert.ok(!("hpw_market" in st.m));
+  const st2 = memStore({ hpw_market: "Canada" }); x = setup2({ storage: st2 });
+  assert.equal(x.win.hpwRegion, "Canada"); assert.equal(x.d.els["region-country"].value, "Canada"); assert.deepEqual(x.events, [], "restoring must not fire the country-changed event, which clears typed prices");
+});
+ok("a stored value that is not a supported market is ignored", () => {
+  for (const bad of ["Atlantis", "", "germany", "<b>x</b>"]) assert.equal(setup2({ storage: memStore({ hpw_market: bad }) }).win.hpwRegion, "");
+});
+ok("blocked, throwing or full storage never breaks the chooser: no country is assumed and choosing still works", () => {
+  const throwing = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("full"); }, removeItem() { throw new Error("blocked"); } };
+  let x = setup2({ storage: throwing }); assert.equal(x.win.hpwRegion, "");
+  const sel = x.d.els["region-country"]; sel.value = "UK"; sel.handlers.change.forEach((f) => f()); assert.equal(x.win.hpwRegion, "UK"); assert.deepEqual(x.events.at(-1), ["hpw-region", "UK"]);
+  const win = { dispatchEvent() {}, CustomEvent: CE }; Object.defineProperty(win, "sessionStorage", { get() { throw new Error("SecurityError"); } });
+  const d = makeDoc(); d.getElementById("region-root"); assert.ok(RG.init(d, win, { rp: RP })); assert.equal(win.hpwRegion, "");
+});
+ok("the chip shows the market and the currency, only where the host asks for it; the real select stays in place", () => {
+  const plain = setup2({ storage: memStore() }, []), h0 = plain.d.els["region-root"].innerHTML; assert.ok(!h0.includes("region-chip"));
+  const x = setup2({ storage: memStore() }, ["data-region-chip"]), h = x.d.els["region-root"].innerHTML;
+  assert.ok(h.includes('id="region-chip"') && h.includes('id="region-country"') && h.includes('for="region-country"') && h.includes('aria-describedby="region-country-hint"'));
+  assert.equal(x.d.els["region-chip-text"].textContent, "Choose country");
+  const sel = x.d.els["region-country"];
+  const want = { US: "US \u00b7 USD", Canada: "CA \u00b7 CAD", UK: "UK \u00b7 GBP", Germany: "DE \u00b7 EUR", France: "FR \u00b7 EUR", Spain: "ES \u00b7 EUR", Italy: "IT \u00b7 EUR", Netherlands: "NL \u00b7 EUR" };
+  for (const c of RP.COUNTRY_ORDER) { sel.value = c; sel.handlers.change.forEach((f) => f()); assert.equal(x.d.els["region-chip-text"].textContent, want[c], c); }
+  sel.value = ""; sel.handlers.change.forEach((f) => f()); assert.equal(x.d.els["region-chip-text"].textContent, "Choose country");
+});
+ok("the hint is true: it says the choice stays in this tab and is not sent, and keeps the quantity guidance", () => {
+  const h = setup2({ storage: memStore() }, ["data-region-chip"]).d.els["region-root"].innerHTML;
+  assert.ok(h.includes("kept in this browser tab only") && h.includes("nothing is sent") && h.includes("Quantity calculations remain available") && !h.includes("Nothing is stored"));
 });
 ok("the page puts the country choice first and loads region.js before the calculators that read it", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "website", "home-project-calculator.html"), "utf8");
