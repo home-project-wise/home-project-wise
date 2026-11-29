@@ -63,7 +63,7 @@ with sync_playwright() as p:
               page.locator("#plist-currency").input_value() == "GBP")
         check("changing US to UK clears the prior price instead of converting it at %dpx" % width,
               row.locator("[data-field='mode']").input_value() == "unknown" and
-              page.locator("#pl-p-" + item_id).input_value() == "" and
+              page.locator("#pl-p-" + item_id).count() == 0 and
               "Manual prices and quote ranges were cleared" in page.locator("#plist-currency-note").inner_text(),
               page.locator("#plist-currency-note").inner_text())
 
