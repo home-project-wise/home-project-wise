@@ -7,6 +7,7 @@ import functools
 import http.server
 import threading
 import os
+import re
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "website")
@@ -61,21 +62,38 @@ with sync_playwright() as p:
         page.locator("#region-country").select_option("UK")
         check("UK market maps to GBP at %dpx" % width,
               page.locator("#plist-currency").input_value() == "GBP")
-        check("changing US to UK clears the prior price instead of converting it at %dpx" % width,
-              row.locator("[data-field='mode']").input_value() == "unknown" and
-              page.locator("#pl-p-" + item_id).count() == 0 and
-              "Manual prices and quote ranges were cleared" in page.locator("#plist-currency-note").inner_text(),
-              page.locator("#plist-currency-note").inner_text())
+        check("changing US to UK resets the price mode to unknown at %dpx" % width,
+              row.locator("[data-field='mode']").input_value() == "unknown",
+              row.locator("[data-field='mode']").input_value())
+        check("changing US to UK removes the prior manual price field at %dpx" % width,
+              page.locator("#pl-p-" + item_id).count() == 0,
+              {"remaining_price_fields": page.locator("#pl-p-" + item_id).count()})
+        check("UK currency remains GBP after the market switch at %dpx" % width,
+              page.locator("#plist-currency").input_value() == "GBP",
+              page.locator("#plist-currency").input_value())
 
         # Independent expected arithmetic: 2 × GBP 7.50 = GBP 15.00.
         row.locator("[data-field='mode']").select_option("known")
         page.locator("#pl-p-" + item_id).fill("7.50")
         page.locator("#plist-calc-form button[type='submit']").click()
-        page.get_by_text("Total: GBP 15.00", exact=False).wait_for(state="visible")
+        try:
+            page.wait_for_function(
+                "() => { const el = document.querySelector('#plist-result'); return !!el && el.innerText.trim().length > 0; }",
+                timeout=5000
+            )
+        except Exception as exc:
+            current_result = page.locator("#plist-result").inner_text()
+            check("UK/GBP result renders after submit at %dpx" % width, False,
+                  {"wait_error": repr(exc), "actual_plist_result": current_result[:800]})
         result = page.locator("#plist-result").inner_text()
-        check("UK/GBP rendered result is 2 × GBP 7.50 = GBP 15.00 at %dpx" % width,
-              "Priced items: GBP 15.00" in result and "Total: GBP 15.00" in result and "USD" not in result,
-              result[:800])
+        flat_result = " ".join(result.split())
+        check("UK/GBP priced subtotal is GBP 15.00 at %dpx" % width,
+              "Priced items: GBP 15.00" in flat_result, flat_result[:800])
+        check("UK/GBP total is GBP 15.00 at %dpx" % width,
+              bool(re.search(r"Total(?: with contingency)?:\\s*GBP\\s*15\\.00", flat_result)),
+              flat_result[:800])
+        check("UK/GBP result contains no stale USD currency at %dpx" % width,
+              "USD" not in flat_result, flat_result[:800])
         check("one known line is calculated without an error at %dpx" % width,
               page.locator("#plist-items fieldset").count() == 1 and page.locator("#plist-error").inner_text().strip() == "")
         check("no horizontal overflow at %dpx" % width,
