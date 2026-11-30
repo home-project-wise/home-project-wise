@@ -3059,3 +3059,17 @@ Applied Calculator Owner decision in #415 comment 7237057164. The seven-page leg
 - **Files claimed:** `website/region.js`, `website/currency.js` (comment), `website/project-list.js` and `website/shared-room.js` (one note each), `website/home-project-calculator.html` (chip host attribute and inline designer CSS), `scripts/test_region.js`, `scripts/qa_region_chip.py` (new), `.github/workflows/visual-qa.yml` (one step), logs. No open calculator PR touches them at claim time.
 - **Chip rule for later tools (your P4):** add `data-region-chip` to the page's `#region-root` and load `reference-prices.js`, `region.js`, `currency.js` in that order; read `window.hpwRegion` and listen for `hpw-region`; never write the market yourselves. Do not restyle the chip; CSS lives with design.
 - **Evidence level:** local unit tests; CI Chromium QA decides; not checked on devices, Safari, Firefox or screen readers.
+
+
+## Finish Protocol — exact-head calculator completion (2026-11-30)
+
+For every calculator PR, use this completion protocol:
+1. After every push, poll the exact head's `quality` and `chromium-visual-qa` checks every 20–30 seconds until both complete; continue for at least 10 minutes before declaring PENDING.
+2. On RED, read the failing job log, identify the failing check lines, fix and push, then poll the new exact head. Complete up to three fix cycles in the same work session. Stop on a fourth failure or when a fix belongs to another lane; name the required owner and continue independent work.
+3. On GREEN, mark the PR ready for review, then post one final comment in #415.
+4. The final #415 comment must start with exactly one of `RESULT: GREEN`, `RESULT: RED` or `RESULT: PENDING`, and include the PR number, exact head SHA, both job IDs, what changed, hand-computed numbers and what was not verified. PENDING is permitted only after the 10-minute poll and must name the single next action, its owner and the job ID to check.
+5. Never report a result that was not read from GitHub. In-progress is not a result.
+6. Before pushing, copy visible wording from the source/rendered page; grep QA scripts for old wording after copy changes; check 320 px overflow for wide content; hand-compute expected values before comparing; run `python -m py_compile` on QA scripts and the Node tests locally.
+7. Maintain one editable `STATE:` comment in #415 with current PR, exact head SHA, CI status, next action and owner.
+8. Continue independent work while another lane is pending.
+9. Add this protocol text to the first PR of the task; do not create a second operations-room document.
