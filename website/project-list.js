@@ -421,7 +421,7 @@
       var currencyField = doc.getElementById("plist-currency");
       if (currencyField) currencyField.value = state.currency;
       var currencyNote = doc.getElementById("plist-currency-note");
-      if (currencyNote) currencyNote.textContent = state.currency ? "Manual prices use " + state.currency + ". Changing country clears entered prices and quotes." : "Choose a supported country above before entering prices; quantities can still be listed.";
+      if (currencyNote) currencyNote.textContent = state.currency ? "Manual prices use " + state.currency + ". Changing country clears entered prices and quotes." : "Enter a three-letter ISO currency code or choose your country above; quantities can still be listed.";
       paintItems();
       clearResult();
     }
