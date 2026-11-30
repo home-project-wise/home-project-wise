@@ -79,8 +79,8 @@ with sync_playwright() as p:
         set_dim("gw", 8, 0); set_dim("gd", 10, 0)
         page.click("button[type=submit]")
         result = page.locator("#calc-out").inner_text()
-        check("Rug normal imperial living-room case: minimum 8×10 ft seating, 12 in border = 9×12 ft best fit at %dpx" % width,
-              "Best fit: 9 x 12 ft" in result and "Minimum rug size for this layout" in result, result)
+        check("Rug normal imperial living-room case: minimum 8×10 ft seating, 12 in border = 10×14 ft best fit at %dpx" % width,
+              "Best fit: 10 x 14 ft" in result and "Minimum rug size for this layout" in result, result)
         page.locator('input[name="unit"][value="m"]').check()
         set_dim("rw", cm=500); set_dim("rl", cm=600)
         set_dim("gw", cm=180); set_dim("gd", cm=240)
