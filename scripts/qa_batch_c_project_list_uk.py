@@ -90,7 +90,7 @@ with sync_playwright() as p:
         check("UK/GBP priced subtotal is GBP 15.00 at %dpx" % width,
               "Priced items: GBP 15.00" in flat_result, flat_result[:800])
         check("UK/GBP total is GBP 15.00 at %dpx" % width,
-              bool(re.search(r"Total(?: with contingency)?:\\s*GBP\\s*15\\.00", flat_result)),
+              bool(re.search(r"Total(?: with contingency)?:\s*GBP\s*15\.00", flat_result)),
               flat_result[:800])
         check("UK/GBP result contains no stale USD currency at %dpx" % width,
               "USD" not in flat_result, flat_result[:800])
