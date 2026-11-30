@@ -30,11 +30,11 @@
 <p class="cs-help">Example data — not an endorsement; check the bag you buy. Select the yield unit printed in the source. The yield field stays editable. No conversion, interpolation or yield-from-weight estimate is used.</p>
 <p id="slab-quick-source-note" class="cs-note" role="status">Choose a named product and package, then choose a yield unit that the manufacturer publishes for that package.</p>
 </div>
-<p class="cs-help">Only enter this if you have a named product and its published yield per bag. The tool does not look up or assume a bag yield.</p>
+<p class="cs-help">In manual mode, enter a named product and its published yield per bag. In Quick Estimate, select a listed package; a preset appears only for a yield unit shown in that product’s source.</p>
 <div class="cs-grid">
 <div class="cs-field"><label for="slab-product-name">Named product and package</label><input id="slab-product-name" type="text" placeholder="Product name from the label"></div>
-<div class="cs-field"><label for="slab-bag-yield">Published yield per bag</label><input id="slab-bag-yield" type="number" min="0" step="any" placeholder="Enter the stated yield"></div>
-<div class="cs-field"><label for="slab-bag-yield-unit">Yield unit</label><select id="slab-bag-yield-unit"><option value="" selected>Choose yield unit</option><option value="m3">Cubic metres (m³)</option><option value="ft3">Cubic feet (ft³)</option><option value="yd3">Cubic yards (yd³)</option><option value="L">Litres (L)</option></select></div>
+<div class="cs-field"><label for="slab-bag-yield">Yield per bag (editable)</label><input id="slab-bag-yield" type="number" min="0" step="any" placeholder="Enter the stated yield"></div>
+<div class="cs-field"><label for="slab-bag-yield-unit">Yield unit (must match the source)</label><select id="slab-bag-yield-unit"><option value="" selected>Choose yield unit</option><option value="m3">Cubic metres (m³)</option><option value="ft3">Cubic feet (ft³)</option><option value="yd3">Cubic yards (yd³)</option><option value="L">Litres (L)</option></select></div>
 </div>
 <p class="cs-help">Choose the exact yield unit printed for the selected package. If the source has no figure in that unit, enter the yield printed on the bag; the tool does not convert a published yield. A bag estimate is a volume-equivalent minimum, not an order quantity.</p>
 <p id="slab-room-note" class="cs-note" role="status"></p><p id="slab-scope-warning" class="cs-note" role="status"></p><p id="concrete-slab-error" class="cs-error" role="alert"></p>
