@@ -216,7 +216,7 @@
       var row = productSelect && getQuickProduct(productSelect.value);
       if (row) setSourceNote("You edited the yield; the calculation will use your entered value, not the preset. Source row:", row);
     });
-    productName.addEventListener("input", updateScopeWarning);
+    productName.addEventListener("input", function () { yieldSource = "visitor"; updateScopeWarning(); });
     doc.getElementById("slab-thickness").addEventListener("input", updateScopeWarning);
     doc.getElementById("slab-thickness-unit").addEventListener("change", updateScopeWarning);
     updateMode();
