@@ -20,8 +20,10 @@ with sync_playwright() as p:
         context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         page = context.new_page()
         errors = []
+        failed_requests = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and "gc.zgo.at/count.v5.js" not in msg.text else None)
+        page.on("requestfailed", lambda request: failed_requests.append(request.url))
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
 
         # Bathroom Exhaust Fan. Expected rules copied from this page's HVI / ASHRAE explanation:
         # Source: HVI Bathroom Ventilation, https://www.hvi.org/resources/publications/bathroom-ventilation/\n        # <=100 sq ft: 1 CFM/sq ft; >100 sq ft: 50 CFM per standard fixture and 100 per jetted tub.
@@ -111,7 +113,11 @@ with sync_playwright() as p:
         check("Home Check-up incomplete/invalid submission is rejected at %dpx" % width,
               "Please answer every question." in page.locator("#calc-err").inner_text()
               and page.locator("#calc-out").inner_text() == "")
-        check("no browser or console errors at %dpx" % width, not errors, errors)
+        expected_analytics_block = any("gc.zgo.at/count.v5.js" in url for url in failed_requests)
+        unexpected_errors = [e for e in errors if not (expected_analytics_block and "Failed to load resource: net::ERR_FAILED" in e) and "gc.zgo.at/count.v5.js" not in e]
+        unexpected_failed_requests = [url for url in failed_requests if "gc.zgo.at/count.v5.js" not in url]
+        check("no application browser or console errors at %dpx" % width, not unexpected_errors, unexpected_errors)
+        check("no unexpected failed resource requests at %dpx" % width, not unexpected_failed_requests, unexpected_failed_requests)
 
     browser.close()
 if failures:
