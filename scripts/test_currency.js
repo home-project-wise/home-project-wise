@@ -73,10 +73,12 @@ console.log("PASS changing market refreshes codes and clears old manual amounts 
 const html = fs.readFileSync(path.join(__dirname, "..", "website", "home-project-calculator.html"), "utf8");
 ["paint-currency", "material-currency", "energy-currency", "project-currency"].forEach((id) => {
   const field = html.match(new RegExp('<input id="' + id + '"[^>]*>'));
-  assert.ok(field && /readonly/.test(field[0]), id + " must be read-only and market-derived");
+  assert.ok(field && !/readonly/.test(field[0]), id + " must be editable and market-derived");
+  assert.ok(/maxlength="3"/.test(field[0]) && /placeholder="e.g. USD"/.test(field[0]), id + " must expose a short ISO-code placeholder");
 });
 assert.ok(html.includes('<script src="currency.js"></script>'));
 const projectListSource = fs.readFileSync(path.join(__dirname, "..", "website", "project-list.js"), "utf8");
-assert.ok(/id=\\\"plist-currency\\\"[^>]*readonly/.test(projectListSource), "Project List currency code must be read-only");
-console.log("PASS calculator currency fields are read-only and the shared contract loads before calculator modules");
+assert.ok(/id=\\\"plist-currency\\\"[^>]*placeholder=\\\"e.g. USD\\\"/.test(projectListSource), "Project List currency code must be editable with a short placeholder");
+assert.ok(!/id=\\\"plist-currency\\\"[^>]*readonly/.test(projectListSource), "Project List currency code must not be read-only");
+console.log("PASS calculator currency fields remain editable, market-derived and use a short ISO-code placeholder");
 console.log("\\nISO currency tests passed");
