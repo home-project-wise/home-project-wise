@@ -17,14 +17,14 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=["--no-sandbox"])
     for width in (320, 390, 1280):
         context = browser.new_context(viewport={"width": width, "height": 900})
-        context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.fulfill(status=204, body=""))
+        context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and "gc.zgo.at/count.v5.js" not in msg.text else None)
 
         # Bathroom Exhaust Fan. Expected rules copied from this page's HVI / ASHRAE explanation:
-        # <=100 sq ft: 1 CFM/sq ft; >100 sq ft: 50 CFM per standard fixture and 100 per jetted tub.
+        # Source: HVI Bathroom Ventilation, https://www.hvi.org/resources/publications/bathroom-ventilation/\n        # <=100 sq ft: 1 CFM/sq ft; >100 sq ft: 50 CFM per standard fixture and 100 per jetted tub.
         # Intermittent minimum is 50 CFM; continuous minimum is 20 CFM.
         page.goto(BASE + "bathroom-fan-size-calculator.html", wait_until="load")
         check("Bathroom Fan page loads at %dpx" % width, page.locator("h1").inner_text() == "Bathroom Exhaust Fan Size Calculator")
@@ -57,7 +57,7 @@ with sync_playwright() as p:
               "ordinary bathrooms of about 10 to 500 sq ft" in page.locator("#calc-err").inner_text())
 
         # Crawl Space Dehumidifier. Published benchmark stated on the page:
-        # 70 pints/day per 1,000 sq ft (2018 IRC option for sealed/unvented crawl spaces).
+        # Source: 2018 IRC R408.3, https://codes.iccsafe.org/content/IRC2018P7/chapter-4-foundations\n        # 70 pints/day per 1,000 sq ft (option for sealed/unvented crawl spaces).
         page.goto(BASE + "crawl-space-dehumidifier-calculator.html", wait_until="load")
         check("Crawl Dehumidifier page loads at %dpx" % width,
               page.locator("h1").inner_text() == "Crawl Space Dehumidifier Size Calculator")
@@ -82,7 +82,7 @@ with sync_playwright() as p:
               and page.locator("#calc-out").inner_text() == "")
         page.fill("#len", "40"); page.fill("#wid", "25"); page.fill("#rh", "9")
         page.click("button[type=submit]")
-        check("Crawl Dehumidifier invalid humidity below 10% is rejected at %dpx" % width,
+        check("Crawl Dehumidifier invalid humidity below 10%% is rejected at %dpx" % width,
               "Humidity should be a percentage between 10 and 100." in page.locator("#calc-err").inner_text())
 
         # Home Check-up. Public scoring rule: Often=2, Sometimes=1, Rarely=0.
