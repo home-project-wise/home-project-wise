@@ -10,10 +10,10 @@
 <div class="calc-field"><label for="energy-cost-hours">Hours used per day</label><input id="energy-cost-hours" type="number" min="0" max="24" step="any" required placeholder="e.g. 24"></div>
 <div class="calc-field"><label for="energy-cost-days">Days used per month</label><input id="energy-cost-days" type="number" min="1" max="31" step="any" value="30" required></div>
 <div class="calc-field"><label for="energy-rate">Your electricity rate per kWh</label><input id="energy-rate" type="number" min="0" step="any" required placeholder="Enter your tariff"></div>
-<div class="calc-field"><label for="energy-currency">Currency code</label><input id="energy-currency" class="currency-display" type="text" maxlength="3" value="" placeholder="Choose your country above" readonly></div>
+<div class="calc-field"><label for="energy-currency">Currency code</label><input id="energy-currency" class="currency-display" type="text" maxlength="3" value="" placeholder="e.g. USD"></div>
 </div>
 <p class="calc-error" id="energy-cost-error" role="alert"></p>
-<button class="calc-btn" type="submit">Calculate running and standby cost</button>
+<button class="calc-btn" type="submit">Calculate energy cost</button>
 </form>
 <div class="tool-result" id="energy-cost-result" aria-live="polite"></div>
 <h3>Worked examples</h3>

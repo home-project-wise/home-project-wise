@@ -22,7 +22,7 @@
 <section class="fq-panel">
 <h2>Your paver details</h2>
 <form id="pavers-form" novalidate>
-<div class="fq-field"><label for="pavers-unit">Unit for every measurement</label><select id="pavers-unit"><option value="" selected>Choose metres or feet</option><option value="m">Metres</option><option value="ft">Feet</option></select></div>
+<div class="fq-field"><label for="pavers-unit">Unit for every measurement</label><select id="pavers-unit" data-market-unit-default><option value="" selected>Choose metres or feet</option><option value="m">Metres</option><option value="ft">Feet</option></select></div>
 <div class="fq-grid">
 <div class="fq-field"><label for="pavers-length">Paver face length</label><input id="pavers-length" type="number" min="0" step="any" placeholder="Enter the actual length"></div>
 <div class="fq-field"><label for="pavers-paver-width">Paver face width</label><input id="pavers-paver-width" type="number" min="0" step="any" placeholder="Enter the actual width"></div>
@@ -66,6 +66,7 @@
 </main>
 <footer><nav><a href="./">Home</a><a href="guides.html">Guides</a><a href="tools.html">Tools</a><a href="about.html">About</a></nav><p>Better decisions. Better projects. A better home.</p></footer>
 <script src="calculator-utils.js"></script>
+<script src="market-unit-default.js"></script>
 <script src="pavers-quantity-calculator.js"></script>
 <script>if (window.PaversQuantity) window.PaversQuantity.init(document);</script>
 </body>

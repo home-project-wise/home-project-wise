@@ -53,11 +53,12 @@
       win.hpwRegion = RP.COUNTRY_ORDER.indexOf(value) === -1 ? "" : value;
       sel.value = win.hpwRegion;
       var currency = win.HPWCurrency && win.HPWCurrency.codeForMarket ? win.HPWCurrency.codeForMarket(win.hpwRegion) : "";
-      Array.prototype.forEach.call(doc.querySelectorAll("input[readonly]"), function (field) {
-        if (field.id && /currency/i.test(field.id)) {
+      ["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency"].forEach(function (id) {
+        var field = doc.getElementById(id);
+        if (field) {
           field.value = currency;
-          field.placeholder = currency ? "" : "Choose your country above";
-          field.title = currency ? "Currency from your selected country" : "Choose your country above to set the currency";
+          field.placeholder = currency ? "" : "e.g. USD";
+          field.title = currency ? "Currency from your selected country; editable" : "Enter a three-letter ISO currency code or choose your country above";
         }
       });
       refresh();

@@ -13,8 +13,8 @@
 <section class="fq-panel">
 <h2>Measure the area to be covered</h2>
 <form id="ins-form" novalidate>
-<div class="fq-field"><label for="ins-unit">Length and area unit for your measurements</label><select id="ins-unit"><option value="" selected>Choose metres or feet</option><option value="m">Metres / square metres</option><option value="ft">Feet / square feet</option></select></div>
-<p class="fq-help">Enter each measured rectangular section. If the insulation is fitted between studs or joists, measure the clear area between the framing that the insulation will cover; do not use the full framed wall or floor area as a substitute. You can enter separate clear rectangles for separate cavities.</p>
+<div class="fq-field"><label for="ins-unit">Length and area unit for your measurements</label><select id="ins-unit" data-market-unit-default><option value="" selected>Choose metres or feet</option><option value="m">Metres / square metres</option><option value="ft">Feet / square feet</option></select></div>
+
 <div id="ins-sections">
 <section class="fq-panel ins-section">
 <h3>Measured section 1</h3>
@@ -33,6 +33,9 @@
 <p id="ins-error" class="fq-help" role="alert"></p>
 <p><button class="fq-button" type="submit">Calculate insulation area and packs</button></p>
 </form>
+<details class="calc-help"><summary>What to measure before you start</summary>
+<p class="fq-help">Enter each measured rectangular section. If the insulation is fitted between studs or joists, measure the clear area between the framing that the insulation will cover; do not use the full framed wall or floor area as a substitute. You can enter separate clear rectangles for separate cavities.</p>
+</details>
 <div id="ins-result" aria-live="polite" aria-atomic="true"></div>
 </section>
 <section class="fq-panel">
@@ -44,6 +47,7 @@
 </section>
 </main>
 <footer><nav><a href="./">Home</a><a href="guides.html">Guides</a><a href="tools.html">Tools</a><a href="about.html">About</a></nav><p>Better decisions. Better projects. A better home.</p></footer>
+<script src="market-unit-default.js"></script>
 <script src="insulation-quantity-calculator.js"></script>
 <script>if (window.InsulationQuantity) window.InsulationQuantity.init(document, window);</script>
 </body></html>
