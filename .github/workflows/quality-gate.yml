@@ -42,7 +42,7 @@ jobs:
           node scripts/test_drywall_plaster.js
           node scripts/test_fence_quantity.js
           node scripts/test_decking_quantity.js
-          python -m py_compile scripts/qa_c1_decking_rug.py
+          python -m py_compile scripts/qa_c1_decking_rug.py scripts/qa_c2_fan_dehumidifier_checkup.py
           node scripts/test_insulation_quantity.js
           node scripts/test_calculator_utils.js
           node scripts/test_pavers_quantity.js
