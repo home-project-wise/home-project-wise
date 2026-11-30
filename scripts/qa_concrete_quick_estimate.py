@@ -40,9 +40,24 @@ with sync_playwright() as p:
         page.locator("#slab-source-details summary").click()
         table_rows = page.locator("#slab-source-table tbody tr").count()
         table_text = page.locator("#slab-source-table").inner_text()
-        check("source table contains all 11 named manufacturer package rows at %dpx" % width,
-              table_rows == 11 and "©2022" in table_text and "©2023" in table_text
-              and "regional availability" in table_text and "25 kg (Canada)" in table_text, table_rows)
+        expected_source_rows = (
+            ("QUIKRETE Concrete Mix 1101", "40 lb", "0.30 ft³", "8.5 L"),
+            ("QUIKRETE Concrete Mix 1101", "50 lb", "0.375 ft³", "10.6 L"),
+            ("QUIKRETE Concrete Mix 1101", "60 lb", "0.45 ft³", "12.7 L"),
+            ("QUIKRETE Concrete Mix 1101", "80 lb", "0.60 ft³", "17 L"),
+            ("QUIKRETE Concrete Mix 1101", "90 lb", "0.675 ft³", "19.1 L"),
+            ("SAKRETE High-Strength", "40 lb", "0.30 ft³", "0.008 m³"),
+            ("SAKRETE High-Strength", "60 lb", "0.45 ft³", "0.012 m³"),
+            ("SAKRETE High-Strength", "80 lb", "0.60 ft³", "0.016 m³"),
+            ("SAKRETE High-Strength", "90 lb", "0.66 ft³", "0.02 m³"),
+            ("SAKRETE High-Strength", "25 kg", "0.41 ft³", "0.012 m³"),
+            ("SAKRETE High-Strength", "30 kg", "0.50 ft³", "0.014 m³"),
+        )
+        source_rows = page.locator("#slab-source-table tbody tr").all_inner_texts()
+        exact_rows = all(any(all(part in row for part in expected) for row in source_rows) for expected in expected_source_rows)
+        check("source table contains all 11 exact manufacturer package/yield rows at %dpx" % width,
+              table_rows == 11 and exact_rows and "©2022" in table_text and "©2023" in table_text
+              and "regional availability" in table_text and "25 kg (Canada)" in table_text, source_rows)
         check("source table links both manufacturer data sheets at %dpx" % width,
               page.locator('#slab-source-table a[href*="quikrete.com"]').count() == 5
               and page.locator('#slab-source-table a[href*="sakrete.com"]').count() == 6)
