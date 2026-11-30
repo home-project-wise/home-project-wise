@@ -38,6 +38,7 @@ with sync_playwright() as p:
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("requestfailed", lambda request: failed_requests.append(request.url))
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.goto(BASE + "home-checkup.html", wait_until="load")
         copy = page.locator("main").inner_text()
@@ -68,7 +69,11 @@ with sync_playwright() as p:
                 check("%s: score %d/%d => %s (%s) at %dpx" %
                       (label, score, maximum, expected, boundary, width),
                       actual == expected, "actual=" + actual + "; answers=" + encoded)
-        check("no browser or console errors at %dpx" % width, not errors, errors)
+        expected_analytics_block = any("gc.zgo.at/count.v5.js" in url for url in failed_requests)
+        unexpected_errors = [e for e in errors if not (expected_analytics_block and "Failed to load resource: net::ERR_FAILED" in e) and "gc.zgo.at/count.v5.js" not in e]
+        unexpected_failed_requests = [url for url in failed_requests if "gc.zgo.at/count.v5.js" not in url]
+        check("no application browser or console errors at %dpx" % width, not unexpected_errors, unexpected_errors)
+        check("no unexpected failed resource requests at %dpx" % width, not unexpected_failed_requests, unexpected_failed_requests)
     browser.close()
 if failures:
     raise SystemExit("Home Check-up threshold QA failed: " + ", ".join(failures))
