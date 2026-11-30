@@ -430,6 +430,26 @@
     doc.getElementById("plist-preset-hang-mount").addEventListener("click", function () { applyPreset("hang-and-mount"); });
     if (win && win.addEventListener) win.addEventListener("hpw-room-plan", syncRoomPlan);
     syncRoomPlan();
+    var currencyField = doc.getElementById("plist-currency");
+    var currencyNoteField = doc.getElementById("plist-currency-note");
+    if (currencyField) currencyField.addEventListener("change", function () {
+      var nextCurrency = String(currencyField.value || "").trim().toUpperCase();
+      if (!Currency.validCode(nextCurrency)) {
+        if (currencyNoteField) currencyNoteField.textContent = "Enter a three-letter ISO currency code.";
+        return;
+      }
+      if (nextCurrency !== state.currency) {
+        state.items.forEach(function (it) {
+          if (it.mode === "known" || it.mode === "range") {
+            it.mode = "unknown"; it.price = ""; it.low = ""; it.high = ""; it.currency = "";
+          }
+        });
+        state.currency = nextCurrency;
+        currencyField.value = nextCurrency;
+        if (currencyNoteField) currencyNoteField.textContent = "Manual prices use " + nextCurrency + ". Changing this code clears existing price quotes; no conversion is performed.";
+        clearResult(); paintItems();
+      }
+    });
     itemsEl.addEventListener("input", function (e) {
       var t = e.target; if (!t || !t.getAttribute) return;
       var id = t.getAttribute("data-id"), f = t.getAttribute("data-field");
@@ -457,7 +477,7 @@
     });
     doc.getElementById("plist-calc-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      state.currency = Currency.codeForMarket(win && win.hpwRegion) || (state.roomPlan && state.roomPlan.currency) || "";
+      state.currency = String(doc.getElementById("plist-currency").value || "").trim().toUpperCase();
       state.contingency = doc.getElementById("plist-contingency").value;
       state.budget = doc.getElementById("plist-budget").value;
       var s = summarize(state, estimator);
