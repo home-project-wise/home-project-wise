@@ -292,7 +292,7 @@ ok("area items need a matching reference, honour the user's own price, and never
   const x = newList(REG), it = addArea(x); pickRef(x, it, "Netherlands", "lvp-spc"); fire(x.e["plist-calc-form"], "submit");
   assert.ok(x.e["plist-result"].innerHTML.includes("price not known yet") && !x.e["plist-result"].innerHTML.includes("[reference:"));
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "mode" }, "unknown") });
-  x.w.hpwRegion = "US"; L.setMarket(x.c.state, "US");
+  x.w.hpwRegion = "US"; L.setMarket(x.c.state, "US"); x.e["plist-currency"].value = "USD";
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "mode" }, "known") });
   fire(x.e["plist-items"], "input", { target: target({ "data-id": it.id, "data-field": "price" }, "3") }); fire(x.e["plist-calc-form"], "submit");
   assert.ok(x.e["plist-result"].innerHTML.includes("USD 360.00") && !x.e["plist-result"].innerHTML.includes("Reference for"));
