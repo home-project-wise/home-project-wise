@@ -3083,3 +3083,9 @@ For every calculator PR, use this completion protocol:
 - **Open for the editorial lane:** (1) links from the wall-art, stud, anchor, mirror and shelf guides to the TV guide, in a separate PR; (2) owner to send the Queries tab for smart-devices-keep-going-offline, how-to-hang-large-wall-art-without-damage and how-to-patch-a-large-hole-in-drywall so the next article follows real search wording; (3) the TV guide's three SVGs have not been viewed by Claude.
 - **Not touched:** open PRs #518, #519 (calculator), #449, #302, #299 (research).
 - **Evidence level:** repository state read on 30 Nov; CI as listed in the work log; no real-device checks.
+
+## 2026-11-30 — Claude (editorial lane) — wet crawl space dry-out article
+
+- **Why this topic:** the owner's Search Console query export (3 months, whole site) shows about 200 impressions across roughly 35 wordings of a wet crawl space, at average position about 65, while the damp crawl space guide is about humidity. Different intent, so no overlap: the new guide covers liquid water, electrical safety, drying and wood moisture; the damp guide stays the prevention and humidity page. Two-way links added.
+- **Sources:** CDC, NC State Extension and Texas A&M AgriLife opened in full. All three are flood-recovery documents; the article applies them to a wet crawl space and says so. US homes only.
+- **Open:** hero image `wet-crawl-space-dry-out-hero.jpg` to be uploaded to the branch `claude/art-wet-crawl-space-dry-out`; CI; live check; owner to request indexing after the merge. Next candidates from the same export: improve the bathroom condensation and musty towels guides (wording gaps), then the smart plug appliance verdict table.
