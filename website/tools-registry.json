@@ -92,7 +92,7 @@
       "url": "concrete-slab-calculator.html",
       "modeFlags": {
         "manual": true,
-        "quickEstimate": false
+        "quickEstimate": true
       },
       "topics": [
         "concrete",
