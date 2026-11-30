@@ -5,6 +5,19 @@
   "use strict";
   var M_PER_FT = 0.3048, M_PER_IN = 0.0254, M_PER_CM = 0.01;
   var M3_PER_FT3 = 0.028316846592, M3_PER_YD3 = 0.764554857984;
+  var QUICK_PRODUCTS = [
+    {id:"quikrete-1101-40",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"40 lb",label:"QUIKRETE Concrete Mix 1101 — 40 lb",yields:{ft3:0.30,L:8.5},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf"},
+    {id:"quikrete-1101-50",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"50 lb",label:"QUIKRETE Concrete Mix 1101 — 50 lb",yields:{ft3:0.375,L:10.6},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf"},
+    {id:"quikrete-1101-60",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"60 lb",label:"QUIKRETE Concrete Mix 1101 — 60 lb",yields:{ft3:0.45,L:12.7},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf"},
+    {id:"quikrete-1101-80",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"80 lb",label:"QUIKRETE Concrete Mix 1101 — 80 lb",yields:{ft3:0.60,L:17},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf"},
+    {id:"quikrete-1101-90",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"90 lb (regional availability)",label:"QUIKRETE Concrete Mix 1101 — 90 lb (regional availability)",yields:{ft3:0.675,L:19.1},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",quikreteScope:true},
+    {id:"sakrete-high-strength-40",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"40 lb",label:"SAKRETE High-Strength Concrete Mix — 40 lb",yields:{ft3:0.30,m3:0.008},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-60",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"60 lb",label:"SAKRETE High-Strength Concrete Mix — 60 lb",yields:{ft3:0.45,m3:0.012},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-80",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"80 lb",label:"SAKRETE High-Strength Concrete Mix — 80 lb",yields:{ft3:0.60,m3:0.016},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-90",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"90 lb",label:"SAKRETE High-Strength Concrete Mix — 90 lb",yields:{ft3:0.66,m3:0.02},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-25kg",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"25 kg (Canada)",label:"SAKRETE High-Strength Concrete Mix — 25 kg (Canada)",yields:{ft3:0.41,m3:0.012},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-30kg",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"30 kg (Canada)",label:"SAKRETE High-Strength Concrete Mix — 30 kg (Canada)",yields:{ft3:0.50,m3:0.014},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"}
+  ];
   function positive(value, label) {
     if (value === "" || value === null || value === undefined) throw new Error(label + " is required.");
     var n = Number(value);
@@ -14,6 +27,24 @@
   function fmtNumber(n, digits) {
     var value = Number(n), rendered = value.toLocaleString("en-US", { maximumFractionDigits:digits });
     return value > 0 && Number(rendered.replace(/,/g, "")) === 0 ? value.toExponential(3) : rendered;
+  }
+  function getQuickProducts() {
+    return QUICK_PRODUCTS.map(function (row) {
+      return Object.assign({}, row, { yields:Object.assign({}, row.yields) });
+    });
+  }
+  function getQuickProduct(id) {
+    var row = QUICK_PRODUCTS.find(function (item) { return item.id === id; });
+    return row ? Object.assign({}, row, { yields:Object.assign({}, row.yields) }) : null;
+  }
+  function unitLabel(unit) {
+    return unit === "m3" ? "m³" : unit === "ft3" ? "ft³" : unit === "yd3" ? "yd³" : unit === "L" ? "L" : "";
+  }
+  function volumeInUnit(volumeM3, unit) {
+    var factor = unit === "m3" ? 1 : unit === "ft3" ? M3_PER_FT3 :
+      unit === "yd3" ? M3_PER_YD3 : unit === "L" ? 0.001 : NaN;
+    if (!Number.isFinite(factor) || factor <= 0) throw new Error("Choose a valid bag-yield unit.");
+    return volumeM3 / factor;
   }
   function calculate(input) {
     if (!input || typeof input !== "object") throw new Error("Enter the slab measurements.");
@@ -33,7 +64,9 @@
       lengthM:lengthM, widthM:widthM, thicknessM:thicknessM, volumeM3:volumeM3,
       volumeFt3:volumeM3 / M3_PER_FT3, volumeYd3:volumeM3 / M3_PER_YD3,
       allowancePercent:null, adjustedVolumeM3:volumeM3,
-      bagCount:null, bagRatio:null, productName:null, bagYield:null, bagYieldUnit:null, bagDetailsIncomplete:false
+      bagCount:null, bagRatio:null, bagVolumeInUnit:null, bagYieldUnit:null,
+      productName:null, bagYield:null, bagDetailsIncomplete:false,
+      bagYieldSource:"visitor", bagPublisher:"", bagSourceDate:"", bagSourcePage:"", bagSourceUrl:"", bagPackageLabel:""
     };
     var allowanceBlank = input.allowancePercent === "" || input.allowancePercent === null || input.allowancePercent === undefined;
     if (!allowanceBlank) {
@@ -51,12 +84,18 @@
       if (bagUnit === "" || bagUnit === null || bagUnit === undefined) {
         result.bagDetailsIncomplete = true;
       } else {
-        var yieldM3 = bagUnit === "m3" ? bagYield : bagUnit === "ft3" ? bagYield * M3_PER_FT3 : bagUnit === "yd3" ? bagYield * M3_PER_YD3 : NaN;
-        if (!Number.isFinite(yieldM3) || yieldM3 <= 0) throw new Error("Choose a valid bag-yield unit.");
-        var ratio = result.adjustedVolumeM3 / yieldM3;
+        var bagVolumeInUnit = volumeInUnit(result.adjustedVolumeM3, bagUnit);
+        var ratio = bagVolumeInUnit / bagYield;
         if (!Number.isFinite(ratio) || ratio <= 0) throw new Error("The bag estimate is outside the supported range.");
         result.bagCount = Math.ceil(ratio - Number.EPSILON * Math.max(1, Math.abs(ratio)) * 4);
-        result.bagRatio = ratio; result.productName = name; result.bagYield = bagYield; result.bagYieldUnit = bagUnit;
+        result.bagRatio = ratio; result.bagVolumeInUnit = bagVolumeInUnit;
+        result.productName = name; result.bagYield = bagYield; result.bagYieldUnit = bagUnit;
+        result.bagYieldSource = input.bagYieldSource === "manufacturer" ? "manufacturer" : "visitor";
+        result.bagPublisher = String(input.bagPublisher || "");
+        result.bagSourceDate = String(input.bagSourceDate || "");
+        result.bagSourcePage = String(input.bagSourcePage || "");
+        result.bagSourceUrl = String(input.bagSourceUrl || "");
+        result.bagPackageLabel = String(input.bagPackageLabel || "");
       }
     } else if (name || !yieldBlank) {
       result.bagDetailsIncomplete = true;
@@ -69,7 +108,8 @@
       metric:fmtNumber(result.volumeM3,4) + " m³", feet:fmtNumber(result.volumeFt3,3) + " ft³", yards:fmtNumber(result.volumeYd3,3) + " yd³",
       adjustedMetric:fmtNumber(result.adjustedVolumeM3,4) + " m³",
       adjustedFeet:fmtNumber(result.adjustedVolumeM3 / M3_PER_FT3,3) + " ft³",
-      adjustedYards:fmtNumber(result.adjustedVolumeM3 / M3_PER_YD3,3) + " yd³"
+      adjustedYards:fmtNumber(result.adjustedVolumeM3 / M3_PER_YD3,3) + " yd³",
+      adjustedLitres:fmtNumber(result.adjustedVolumeM3 * 1000,3) + " L"
     };
   }
   function init(doc, win) {
@@ -77,6 +117,110 @@
     if (!form) return null;
     var length = doc.getElementById("slab-length"), width = doc.getElementById("slab-width");
     var lengthUnit = doc.getElementById("slab-length-unit"), roomNote = doc.getElementById("slab-room-note");
+    var modeInputs = Array.from(doc.querySelectorAll('input[name="slab-mode"]'));
+    var quickSettings = doc.getElementById("slab-quick-settings");
+    var productSelect = doc.getElementById("slab-quick-product");
+    var productName = doc.getElementById("slab-product-name");
+    var bagYieldInput = doc.getElementById("slab-bag-yield");
+    var bagYieldUnit = doc.getElementById("slab-bag-yield-unit");
+    var sourceNote = doc.getElementById("slab-quick-source-note");
+    var scopeWarning = doc.getElementById("slab-scope-warning");
+    var yieldSource = "visitor";
+    function isQuickMode() { return modeInputs.some(function (el) { return el.checked && el.value === "quick"; }); }
+    function appendSourceLink(row) {
+      if (!sourceNote || !row) return;
+      var a = doc.createElement("a");
+      a.href = row.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = row.publisher + " data sheet";
+      sourceNote.appendChild(a);
+    }
+    function setSourceNote(text, row) {
+      if (!sourceNote) return;
+      sourceNote.textContent = text + (row ? " " + row.date + "; " + row.page + ". Source: " : "");
+      if (row) appendSourceLink(row);
+    }
+    function updateScopeWarning() {
+      if (!scopeWarning) return;
+      scopeWarning.textContent = "";
+      var selected = productSelect && getQuickProduct(productSelect.value);
+      var isQuikrete1101 = !!(selected && selected.quikreteScope) || /quikrete[\s\S]*1101/i.test(String(productName.value || ""));
+      var thicknessField = doc.getElementById("slab-thickness");
+      var thicknessUnitField = doc.getElementById("slab-thickness-unit");
+      var raw = thicknessField.value;
+      if (!isQuikrete1101 || raw === "") return;
+      var value = Number(raw);
+      if (!Number.isFinite(value) || value <= 0) return;
+      var mm = thicknessUnitField.value === "in" ? value * 25.4 : thicknessUnitField.value === "cm" ? value * 10 : NaN;
+      if (!Number.isFinite(mm) || mm >= 50) return;
+      scopeWarning.textContent = "QUIKRETE Concrete Mix 1101 source scope: the data sheet says it is designed for placements 2 in (50 mm) or thicker. Your entered thickness is below 50 mm. Source: ";
+      var a = doc.createElement("a");
+      a.href = "https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf";
+      a.target = "_blank"; a.rel = "noopener"; a.textContent = "QUIKRETE data sheet (PDF page 1)";
+      scopeWarning.appendChild(a);
+    }
+    function applyPublishedYield() {
+      var row = productSelect && getQuickProduct(productSelect.value);
+      if (!row) return;
+      var unit = bagYieldUnit.value;
+      var published = unit && Object.prototype.hasOwnProperty.call(row.yields, unit) ? row.yields[unit] : null;
+      if (published === null || published === undefined) {
+        bagYieldInput.value = "";
+        yieldSource = "visitor";
+        setSourceNote(unit ? "No published " + unitLabel(unit) + " yield is listed for this exact package. Enter the yield printed on the bag; no conversion or interpolation is used." : "Choose the yield unit shown by the source for this package. The yield remains editable.", row);
+        return;
+      }
+      bagYieldInput.value = String(published);
+      yieldSource = "manufacturer";
+      setSourceNote("Published yield: " + published + " " + unitLabel(unit) + " per " + row.package + ", as printed. The field remains editable; any edit uses your entered value.", row);
+    }
+    function updateQuickProduct() {
+      var id = productSelect && productSelect.value;
+      var row = id ? getQuickProduct(id) : null;
+      if (id === "other") {
+        productName.value = ""; productName.readOnly = false;
+        bagYieldInput.value = ""; yieldSource = "visitor";
+        setSourceNote("Other product: no preset. Enter the exact product name and the yield printed on its bag. No yield is inferred from package weight.", null);
+      } else if (row) {
+        productName.value = row.label; productName.readOnly = true;
+        applyPublishedYield();
+      } else {
+        productName.value = ""; productName.readOnly = false;
+        bagYieldInput.value = ""; yieldSource = "visitor";
+        setSourceNote("Choose a named product and package. For another product, choose Other — no preset and enter the yield printed on the bag.", null);
+      }
+      updateScopeWarning();
+    }
+    function populateProducts() {
+      if (!productSelect) return;
+      var other = productSelect.querySelector('option[value="other"]');
+      QUICK_PRODUCTS.forEach(function (row) {
+        var option = doc.createElement("option");
+        option.value = row.id; option.textContent = row.label;
+        productSelect.insertBefore(option, other || null);
+      });
+    }
+    function updateMode() {
+      var quick = isQuickMode();
+      if (quickSettings) quickSettings.hidden = !quick;
+      if (!quick) productName.readOnly = false;
+      else if (productSelect && productSelect.value && productSelect.value !== "other") productName.readOnly = true;
+    }
+    populateProducts();
+    modeInputs.forEach(function (el) { el.addEventListener("change", updateMode); });
+    if (productSelect) productSelect.addEventListener("change", updateQuickProduct);
+    if (bagYieldUnit) bagYieldUnit.addEventListener("change", function () {
+      if (productSelect && productSelect.value && productSelect.value !== "other") applyPublishedYield();
+    });
+    if (bagYieldInput) bagYieldInput.addEventListener("input", function () {
+      yieldSource = "visitor";
+      var row = productSelect && getQuickProduct(productSelect.value);
+      if (row) setSourceNote("You edited the yield; the calculation will use your entered value, not the preset. Source row:", row);
+    });
+    productName.addEventListener("input", updateScopeWarning);
+    doc.getElementById("slab-thickness").addEventListener("input", updateScopeWarning);
+    doc.getElementById("slab-thickness-unit").addEventListener("change", updateScopeWarning);
+    updateMode();
+    updateScopeWarning();
     try {
       if (win.opener && !win.opener.closed && win.opener.location.origin === win.location.origin && win.opener.hpwRoom) {
         var room = win.opener.hpwRoom;
@@ -91,14 +235,22 @@
       var error = doc.getElementById("concrete-slab-error"), output = doc.getElementById("concrete-slab-result");
       error.textContent = ""; output.textContent = "";
       try {
+        var selectedRow = productSelect && getQuickProduct(productSelect.value);
+        if (selectedRow && selectedRow.label !== productName.value) selectedRow = null;
         var data = calculate({
           length:length.value, width:width.value, lengthUnit:lengthUnit.value,
           thickness:doc.getElementById("slab-thickness").value,
           thicknessUnit:doc.getElementById("slab-thickness-unit").value,
-          productName:doc.getElementById("slab-product-name").value,
-          bagYield:doc.getElementById("slab-bag-yield").value,
+          productName:productName.value,
+          bagYield:bagYieldInput.value,
           allowancePercent:doc.getElementById("slab-allowance").value,
-          bagYieldUnit:doc.getElementById("slab-bag-yield-unit").value
+          bagYieldUnit:bagYieldUnit.value,
+          bagYieldSource:yieldSource,
+          bagPublisher:selectedRow ? selectedRow.publisher : "",
+          bagSourceDate:selectedRow ? selectedRow.date : "",
+          bagSourcePage:selectedRow ? selectedRow.page : "",
+          bagSourceUrl:selectedRow ? selectedRow.url : "",
+          bagPackageLabel:selectedRow ? selectedRow.package : ""
         });
         var volume = format(data);
         function line(value, strong) {
@@ -120,14 +272,16 @@
         line("Conversions: 1 ft = 0.3048 m; 1 in = 0.0254 m; 1 cm = 0.01 m. 1 ft³ = 0.028316846592 m³; 1 yd³ = 0.764554857984 m³.");
         if (data.bagCount === null) line(data.bagDetailsIncomplete ? "Bag count not calculated: enter the named product, its published yield per bag, and the yield unit. Your volume result is still shown; no yield is assumed." : "Bag count not calculated. Add a named product and its published yield per bag if you want this optional estimate.");
         else {
-          var selectedVolume=data.bagYieldUnit==="m3"?volume.adjustedMetric:data.bagYieldUnit==="ft3"?volume.adjustedFeet:volume.adjustedYards;
-          line("Optional bag estimate for "+data.productName+": "+selectedVolume+" ÷ "+data.bagYield+" "+data.bagYieldUnit+" per bag = "+data.bagRatio.toLocaleString("en-US",{maximumFractionDigits:4})+" bags; rounded up to "+data.bagCount+" whole bags. Only the yield you entered was used.");
+          var unit = data.bagYieldUnit, unitText = unitLabel(unit);
+          line("Optional volume-equivalent minimum for "+data.productName+": "+fmtNumber(data.bagVolumeInUnit,3)+" "+unitText+" ÷ "+data.bagYield+" "+unitText+" per bag = "+data.bagRatio.toLocaleString("en-US",{maximumFractionDigits:4})+" bags; rounded up to "+data.bagCount+" whole bags (volume-equivalent minimum).");
+          if (data.bagYieldSource === "manufacturer") line("Published manufacturer yield used as printed without converting the yield: "+data.bagPublisher+"; "+data.bagSourceDate+"; "+data.bagSourcePage+". Check the bag you buy.");
+          else line("Yield entered or edited by you; no manufacturer preset was assumed for this value.");
         }
-        line("This is a volume calculation from the measurements entered, not a slab design or engineering assessment.");
+        line("This is a volume calculation only, not a slab design.");
       } catch (e) { error.textContent=e&&e.message?e.message:"Check the measurements and try again."; }
     });
-    return {calculate:calculate};
+    return {calculate:calculate,getQuickProducts:getQuickProducts,getQuickProduct:getQuickProduct};
   }
   if (typeof document !== "undefined" && typeof window !== "undefined" && document.getElementById) init(document,window);
-  return {calculate:calculate,format:format,init:init};
+  return {calculate:calculate,format:format,init:init,getQuickProducts:getQuickProducts,getQuickProduct:getQuickProduct,volumeInUnit:volumeInUnit};
 }));
