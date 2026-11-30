@@ -67,6 +67,7 @@ with sync_playwright() as p:
                 check("Home Project Calculator %s prefills %s and is editable at %dpx" % (cid, code, width),
                       target.count() == 1 and target.input_value() == code and target.is_editable(),
                       {"count":target.count(),"value":target.input_value() if target.count() else None})
+            page.click("#tab-project")
             plist_currency = page.locator("#plist-currency")
             plist_currency.fill("CAD")
             plist_currency.press("Tab")
