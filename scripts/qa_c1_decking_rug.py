@@ -17,11 +17,11 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=["--no-sandbox"])
     for width in (320, 390, 1280):
         context = browser.new_context(viewport={"width": width, "height": 900})
-        context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.fulfill(status=204, body=""))
+        context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and "gc.zgo.at/count.v5.js" not in msg.text else None)
 
         # Decking Quantity — normal, boundary, invalid, and imperial.
         page.goto(BASE + "decking-quantity-calculator.html", wait_until="load")
