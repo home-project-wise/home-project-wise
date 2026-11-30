@@ -69,7 +69,7 @@ test("a visitor-entered yield remains visitor data and a blank allowance adds no
 test("litre volume conversion is applied to the slab volume, not to the published bag yield", () => {
   const result = Slab.calculate({ ...metric, productName:"QUIKRETE example", bagYield:8.5,
     bagYieldUnit:"L", bagYieldSource:"manufacturer" });
-  assert.equal(result.bagVolumeInUnit, 600);
+  assert.ok(Math.abs(result.bagVolumeInUnit - 600) < 1e-9, result.bagVolumeInUnit + " should be 600 L");
   assert.equal(result.bagCount, 71);
 });
 
