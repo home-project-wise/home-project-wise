@@ -306,7 +306,7 @@ try:
                     page.locator("#paint-advanced summary").click()
                     currency_codes = {field: page.input_value("#" + field) for field in ("paint-currency", "material-currency", "energy-currency", "project-currency")}
                     check(f"{label}: Canada market supplies CAD ISO codes to manual-price paths", all(code == "CAD" for code in currency_codes.values()), currency_codes)
-                    check(f"{label}: manual currency code is read-only", page.locator("#paint-currency").get_attribute("readonly") is not None)
+                    check(f"{label}: manual currency code is editable", page.locator("#paint-currency").get_attribute("readonly") is None)
                     for field, value in (("paint-length", "4"), ("paint-width", "3"), ("paint-height", "2.5"), ("paint-openings", "0"), ("paint-coats", "2"), ("paint-waste", "0"), ("paint-coverage", "10"), ("paint-price", "40")):
                         page.fill("#" + field, value)
                     page.click("#paint-form button[type=submit]")
@@ -439,7 +439,7 @@ try:
                 quick = page.locator("details.quick-estimate")
                 check(f"{label}: single-item estimate is collapsed by default", quick.count() == 1 and not quick.evaluate("(el) => el.open"))
                 currency = page.locator("#project-currency")
-                check(f"{label}: empty currency field explains how to set it", currency.get_attribute("readonly") is not None and currency.get_attribute("placeholder") == "Choose your country above" and "currency-display" in (currency.get_attribute("class") or ""))
+                check(f"{label}: empty currency field is editable with a short ISO placeholder", currency.get_attribute("readonly") is None and currency.get_attribute("placeholder") == "e.g. USD" and "currency-display" in (currency.get_attribute("class") or ""))
                 prompt = page.locator("#room-plan-room-prompt")
                 check(f"{label}: missing room is explained inline", prompt.is_visible() and "Enter your room once" in prompt.inner_text())
                 page.click("#room-plan-open-room")
@@ -449,7 +449,7 @@ try:
                 page.click("#tab-project")
                 check(f"{label}: room prompt hides after room is entered", page.locator("#room-plan-room-prompt").is_hidden())
                 page.select_option("#region-country", "Canada")
-                check(f"{label}: selected country populates read-only currency", page.input_value("#project-currency") == "CAD" and page.input_value("#energy-currency") == "CAD" and page.input_value("#plist-currency") == "CAD")
+                check(f"{label}: selected country prefills editable currency", page.input_value("#project-currency") == "CAD" and page.input_value("#energy-currency") == "CAD" and page.input_value("#plist-currency") == "CAD" and page.locator("#project-currency").get_attribute("readonly") is None)
                 check(f"{label}: currency hint updates after country selection", "CAD" in page.inner_text("#plist-currency-note"))
                 check(f"{label}: no horizontal overflow", page.evaluate("document.documentElement.scrollWidth") <= width + 1)
                 check(f"{label}: no browser errors", not page_errors and not app_console, (page_errors + app_console)[:5])
