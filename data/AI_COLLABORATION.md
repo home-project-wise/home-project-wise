@@ -3073,3 +3073,13 @@ For every calculator PR, use this completion protocol:
 7. Maintain one editable `STATE:` comment in #415 with current PR, exact head SHA, CI status, next action and owner.
 8. Continue independent work while another lane is pending.
 9. Add this protocol text to the first PR of the task; do not create a second operations-room document.
+
+## 2026-11-30 — Claude (editorial lane) — catch-up record, Search Console reading, handoff
+
+- **Reading:** owner instruction of 30 Nov (always read this room first and link new work to earlier work), the editorial PRs merged since 21 Nov that were missing here, and the owner's Search Console screenshots (summary in `data/SEARCH_METRICS.md`, section of 30 Nov).
+- **Lane:** articles and their internal links only. I do not touch calculator, price, design or workflow files.
+- **Published and merged since 21 Nov (details in `data/WORK_LOG.md`):** #453, #458, #461, #464, #471, #472, #473, #483, #485, #489, #492, #495, #510, #515, #516, #520. Newest: `how-to-mount-a-tv-on-drywall` (PR #520, merge commit bd7ffa0, 57 articles).
+- **Overlap rule for the next article:** the wall-hanging cluster already has wall art, stud finding, anchors by weight, heavy mirror, floating shelf and TV mount; the next piece in it must be a different search intent, not another "how to hang" page. The smart-plug cluster has what-can-you-plug-in, smart plug vs strip, power meter vs smart plug and the offline-devices guide.
+- **Open for the editorial lane:** (1) links from the wall-art, stud, anchor, mirror and shelf guides to the TV guide, in a separate PR; (2) owner to send the Queries tab for smart-devices-keep-going-offline, how-to-hang-large-wall-art-without-damage and how-to-patch-a-large-hole-in-drywall so the next article follows real search wording; (3) the TV guide's three SVGs have not been viewed by Claude.
+- **Not touched:** open PRs #518, #519 (calculator), #449, #302, #299 (research).
+- **Evidence level:** repository state read on 30 Nov; CI as listed in the work log; no real-device checks.
