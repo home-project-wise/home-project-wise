@@ -39,7 +39,7 @@ with sync_playwright() as p:
         page.click("#ins-form button[type=submit]")
         check("imperial area is shown as 120 ft² and converted to m² at %dpx"%width,"120 ft²" in page.locator("#ins-result").inner_text() and "11.148 m²" in page.locator("#ins-result").inner_text())
         guidance = page.locator("main").inner_text().lower()
-        check("clear cavity-area instruction is visible in calculator guidance at %dpx"%width, "measure and enter the clear cavity area" in guidance and "not a measurement of the clear cavity area between framing" in guidance and page.locator("#ins-length-1").is_visible())
+        check("clear cavity-area instruction is visible in calculator guidance at %dpx"%width, "measure the clear area between framing" in guidance and "not a measurement of the clear cavity area between framing" in guidance and page.locator("#ins-length-1").is_visible())
         check("no horizontal overflow at %dpx"%width,page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         page.locator("#ins-unit").focus(); page.keyboard.press("Tab")
         check("keyboard order reaches first section length at %dpx"%width,page.evaluate("document.activeElement.id === 'ins-length-1'"))
