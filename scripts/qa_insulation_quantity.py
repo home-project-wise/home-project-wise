@@ -38,7 +38,9 @@ with sync_playwright() as p:
         page.select_option("#ins-unit","ft"); page.fill("#ins-length-1","10"); page.fill("#ins-width-1","12"); page.fill("#ins-openings","")
         page.click("#ins-form button[type=submit]")
         check("imperial area is shown as 120 ft² and converted to m² at %dpx"%width,"120 ft²" in page.locator("#ins-result").inner_text() and "11.148 m²" in page.locator("#ins-result").inner_text())
-        check("clear framing-area instruction is visible at %dpx"%width,"measure the clear area between the framing" in page.locator("main").inner_text().lower())
+        help = page.locator("details.calc-help")
+        help_text = help.evaluate("(el) => el.textContent.toLowerCase()") if help.count() == 1 else ""
+        check("clear framing-area instruction is available in collapsed guidance after the form at %dpx"%width, help.count() == 1 and not help.evaluate("(el) => el.open") and "measure the clear area between the framing" in help_text and page.locator("#ins-length-1").is_visible())
         check("no horizontal overflow at %dpx"%width,page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         page.locator("#ins-unit").focus(); page.keyboard.press("Tab")
         check("keyboard order reaches first section length at %dpx"%width,page.evaluate("document.activeElement.id === 'ins-length-1'"))
