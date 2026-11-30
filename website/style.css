@@ -309,3 +309,8 @@ footer nav a,footer .newsletter-cta{display:inline-block;padding:5px 0;min-heigh
 .dp-wrap .dp-mode legend{padding:0 6px;font-weight:700}
 .dp-wrap .dp-mode label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;margin:0;border-radius:8px;cursor:pointer}
 .dp-wrap .dp-mode input[type=radio]{width:20px;height:20px;min-height:20px;margin:0}
+
+
+/* Keep the long, source-linked board-size table scrollable inside its own region on narrow screens. */
+.dp-wrap .dp-source-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.dp-wrap .dp-source-table-scroll table{min-width:640px}
