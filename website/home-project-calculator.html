@@ -155,7 +155,7 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 <div class="calc-field"><label for="energy-hours">Hours used per day</label><input id="energy-hours" type="number" min="0" max="24" step="any" required placeholder="e.g. 3"></div>
 <div class="calc-field"><label for="energy-days">Days used per month</label><input id="energy-days" type="number" min="0" max="31" step="any" value="30"></div>
 <div class="calc-field"><label for="energy-rate">Your electricity price per kWh</label><input id="energy-rate" type="number" min="0" step="any" required placeholder="Enter your tariff"></div>
-<div class="calc-field"><label for="energy-currency">Currency code (from selected country)</label><input id="energy-currency" class="currency-display" type="text" maxlength="3" value="" placeholder="Choose your country above" placeholder="e.g. USD" aria-describedby="region-country-hint"></div>
+<div class="calc-field"><label for="energy-currency">Currency code (from selected country)</label><input id="energy-currency" class="currency-display" type="text" maxlength="3" value="" placeholder="e.g. USD" aria-describedby="region-country-hint"></div>
 </div><p class="calc-error" id="energy-error" role="alert"></p><button class="calc-btn" type="submit">Calculate running cost</button>
 </form><div class="tool-result" id="energy-result" aria-live="polite"></div>
 <p class="formula">Formula: energy (kWh) = watts ÷ 1,000 × hours per day × days. Cost = kWh × your entered price per kWh. Actual use varies with cycling, settings, standby draw and your tariff structure; this is not an electrical safety check.</p>
@@ -173,7 +173,7 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 <div class="calc-field"><label for="project-extra">Labour / delivery / other costs</label><input id="project-extra" type="number" min="0" step="any" value="0"></div>
 <div class="calc-field"><label for="project-contingency">Contingency allowance (%)</label><input id="project-contingency" type="number" min="0" max="100" step="any" value="10"></div>
 <div class="calc-field"><label for="project-tax">Tax (%) (optional)</label><input id="project-tax" type="number" min="0" max="100" step="any" value="0"></div>
-<div class="calc-field"><label for="project-currency">Currency code (from selected country)</label><input id="project-currency" class="currency-display" type="text" maxlength="3" value="" placeholder="Choose your country above" placeholder="e.g. USD" aria-describedby="region-country-hint"></div>
+<div class="calc-field"><label for="project-currency">Currency code (from selected country)</label><input id="project-currency" class="currency-display" type="text" maxlength="3" value="" placeholder="e.g. USD" aria-describedby="region-country-hint"></div>
 </div><p class="calc-error" id="project-error" role="alert"></p><button class="calc-btn" type="submit">Estimate project total</button>
 </form><div class="tool-result" id="project-result" aria-live="polite"></div>
 <p class="formula">Formula: materials subtotal = quantity × unit price; contingency = (materials + extras) × allowance; tax is applied to the subtotal plus contingency. Edit the inputs to match the way tax and fees are charged in your location.</p>
