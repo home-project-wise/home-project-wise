@@ -33,6 +33,58 @@ with sync_playwright() as p:
               page.input_value("#dp-unit") == "" and page.input_value("#dp-plaster-coverage-unit") == "" and
               page.input_value("#dp-plaster-thickness-unit") == "" and page.input_value("#dp-length-1") == "" and
               page.input_value("#dp-board-width") == "" and page.input_value("#dp-plaster-coverage") == "")
+        check("manual mode remains the default at %dpx" % width,
+              page.locator('input[name="dp-mode"][value="manual"]').is_checked())
+        page.locator('input[name="dp-mode"][value="quick"]').check()
+        check("Quick Estimate allowance starts blank and no preset is silently selected at %dpx" % width,
+              page.input_value("#dp-board-market") == "" and page.input_value("#dp-board-waste") == "")
+        quick_cases = [
+            ("us","m","10","12",1.2192,2.4384,41),
+            ("us","ft","10","12",4,8,4),
+            ("uk","m","10","12",1.2,2.4,42),
+            ("uk","ft","10","12",3.937008,7.874016,4),
+            ("metric","m","10","12",1.2,2.4,42),
+            ("metric","ft","10","12",3.937008,7.874016,4),
+        ]
+        for market, unit, length, height, expected_w, expected_h, count in quick_cases:
+            page.select_option("#dp-unit", unit)
+            page.select_option("#dp-board-market", market)
+            actual_w = float(page.input_value("#dp-board-width"))
+            actual_h = float(page.input_value("#dp-board-height"))
+            check("%s preset dimensions are populated and editable in %s at %dpx" % (market, unit, width),
+                  abs(actual_w-expected_w)<0.00001 and abs(actual_h-expected_h)<0.00001 and
+                  page.locator("#dp-board-width").is_enabled() and page.locator("#dp-board-height").is_enabled(),
+                  {"width":actual_w,"height":actual_h})
+            check("%s source and date are shown at %dpx" % (market, width),
+                  "Typical product size" in page.locator("#dp-board-source").inner_text() and
+                  any(publisher in page.locator("#dp-board-source").inner_text() for publisher in
+                      (["Gypsum Association"] if market=="us" else ["British Gypsum"] if market=="uk" else ["Knauf"])),
+                  page.locator("#dp-board-source").inner_text())
+            page.fill("#dp-length-1", length); page.fill("#dp-height-1", height)
+            page.fill("#dp-openings", "0"); page.fill("#dp-board-waste", "")
+            page.click("button[type=submit]")
+            result = page.locator("#dp-result").inner_text()
+            check("%s %s hand-computed area-equivalent board count at %dpx" % (market, unit, width),
+                  "rounded up to %d whole boards" % count in result and "area-equivalent minimum" in result, result)
+            page.fill("#dp-length-1", "")
+            page.fill("#dp-height-1", "")
+        page.select_option("#dp-unit", "ft"); page.select_option("#dp-board-market", "us")
+        page.fill("#dp-length-1", "10"); page.fill("#dp-height-1", "12.5")
+        page.fill("#dp-openings", "0"); page.fill("#dp-board-waste", "")
+        page.click("button[type=submit]")
+        no_allowance = page.locator("#dp-result").inner_text()
+        check("blank allowance behaves as zero and gives 4 boards for 125 ft² at %dpx" % width,
+              "rounded up to 4 whole boards" in no_allowance and "allowance" not in no_allowance, no_allowance)
+        page.fill("#dp-board-waste", "10"); page.click("button[type=submit]")
+        with_allowance = page.locator("#dp-result").inner_text()
+        check("visitor-selected 10%% changes 125 ft² to 5 boards at %dpx" % width,
+              "10% visitor-selected allowance" in with_allowance and "rounded up to 5 whole boards" in with_allowance,
+              with_allowance)
+        page.select_option("#dp-board-market", "other")
+        check("other markets do not receive an invented preset at %dpx" % width,
+              page.input_value("#dp-board-width") == "" and page.input_value("#dp-board-height") == "" and
+              "No preset is available" in page.locator("#dp-board-source").inner_text())
+        page.locator('input[name="dp-mode"][value="manual"]').check()
         page.select_option("#dp-unit","m")
         page.fill("#dp-length-1","5"); page.fill("#dp-height-1","2.4")
         page.fill("#dp-openings","3.6"); page.fill("#dp-ceiling","20")
@@ -44,7 +96,7 @@ with sync_playwright() as p:
         page.click("button[type=submit]")
         result = page.locator("#dp-result").inner_text()
         check("hand-computed metric surface area and board count at %dpx" % width,
-              "28.4 m²" in result and "9.861 boards" in result and "rounded up to 10 whole boards" in result, result)
+              "28.4 m²" in result and "9.861 board equivalents" in result and "rounded up to 10 whole boards" in result, result)
         check("named plaster coverage and matching thickness calculate rounded bags at %dpx" % width,
               "2.84 bags" in result and "rounded up to 3 whole bags" in result, result)
         page.fill("#dp-plaster-application","15"); page.click("button[type=submit]")

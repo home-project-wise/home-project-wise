@@ -219,6 +219,74 @@ def metrics(page):
       return {pageWidth:document.documentElement.scrollWidth,clipped,small};
     }""")
 
+
+def run_drywall_quick_estimate_cases(browser):
+    """Independent hand cases for each sourced preset in metric and imperial units."""
+    cases = [
+        ("us", "m", "10", "12", 41, "Gypsum Association"),
+        ("us", "ft", "10", "12", 4, "Gypsum Association"),
+        ("uk", "m", "10", "12", 42, "British Gypsum"),
+        ("uk", "ft", "10", "12", 4, "British Gypsum"),
+        ("metric", "m", "10", "12", 42, "Knauf"),
+        ("metric", "ft", "10", "12", 4, "Knauf"),
+    ]
+    for market, unit, length, height, expected_count, publisher in cases:
+        context = browser.new_context(viewport={"width":1280,"height":900}, reduced_motion="reduce")
+        page = context.new_page()
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
+        label = "drywall Quick Estimate %s/%s" % (market, unit)
+        try:
+            response = page.goto(BASE + "drywall-plaster-calculator.html", wait_until="load", timeout=20000)
+            if not response or response.status != 200:
+                check(label + ": page loads", False, "no HTTP 200")
+                continue
+            page.locator('input[name="dp-mode"][value="quick"]').check()
+            check(label + ": allowance starts blank", page.input_value("#dp-board-waste") == "")
+            page.select_option("#dp-unit", unit)
+            page.select_option("#dp-board-market", market)
+            source = page.locator("#dp-board-source").inner_text()
+            check(label + ": cited preset and editable dimensions", publisher in source and
+                  page.locator("#dp-board-width").is_enabled() and page.locator("#dp-board-height").is_enabled(), source)
+            page.fill("#dp-length-1", length)
+            page.fill("#dp-height-1", height)
+            page.fill("#dp-openings", "0")
+            page.locator("#dp-form button[type=submit]").click()
+            page.locator("#dp-result p").last.wait_for(state="visible")
+            rendered = page.locator("#dp-result").inner_text()
+            check(label + ": independently hand-computed rendered board count",
+                  "rounded up to %d whole boards" % expected_count in rendered and
+                  "area-equivalent minimum" in rendered, rendered)
+        except Exception as exc:
+            check(label + ": QA completed", False, repr(exc))
+        finally:
+            context.close()
+    context = browser.new_context(viewport={"width":1280,"height":900}, reduced_motion="reduce")
+    page = context.new_page()
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
+    try:
+        page.goto(BASE + "drywall-plaster-calculator.html", wait_until="load", timeout=20000)
+        page.locator('input[name="dp-mode"][value="quick"]').check()
+        page.select_option("#dp-unit", "ft")
+        page.select_option("#dp-board-market", "us")
+        page.fill("#dp-length-1", "10"); page.fill("#dp-height-1", "12.5")
+        page.fill("#dp-openings", "0")
+        page.locator("#dp-form button[type=submit]").click()
+        page.locator("#dp-result p").last.wait_for(state="visible")
+        check("drywall Quick Estimate: blank allowance equals zero",
+              page.input_value("#dp-board-waste") == "" and
+              "rounded up to 4 whole boards" in page.locator("#dp-result").inner_text())
+        page.fill("#dp-board-waste", "10")
+        page.locator("#dp-form button[type=submit]").click()
+        page.locator("#dp-result p").last.wait_for(state="visible")
+        rendered = page.locator("#dp-result").inner_text()
+        check("drywall Quick Estimate: visitor-selected allowance is applied",
+              "10% visitor-selected allowance" in rendered and "rounded up to 5 whole boards" in rendered, rendered)
+    except Exception as exc:
+        check("drywall Quick Estimate allowance QA completed", False, repr(exc))
+    finally:
+        context.close()
+
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--no-sandbox"])
@@ -289,6 +357,8 @@ try:
                 finally:
                     context.close()
             run_declared_home_project_cases(browser, tool["id"])
+            if tool["id"] == "drywall-plaster-quantity":
+                run_drywall_quick_estimate_cases(browser)
             if baseline_entry:
                 check(tool["id"] + ": page-level baseline still reproduces known debt across all tested viewports",
                       sum(baseline_debt_counts) > 0,

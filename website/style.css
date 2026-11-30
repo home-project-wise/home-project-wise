@@ -303,3 +303,28 @@ footer nav a,footer .newsletter-cta{display:inline-block;padding:5px 0;min-heigh
 .bb-wrap #rl-source-detail{border-left-color:#6d8189;background:#182126}
 .dp-wrap .dp-section-controls .dp-button{border-color:#f0a07a;color:#f0a07a}
 }
+
+/* Designer pass, issue #415 (2026-11-30): Drywall & Plaster Quick Estimate. Confirms the provisional .dp-source-table-scroll rules from #518 and replaces the .dp-mode rules: the question is a heading inside the box (a legend wider than the box would sit on the border), the two choices are bordered 48 px options (side by side from 601 px, stacked below), the chosen one is filled, and the scrolling source table gets a visible keyboard focus ring and a dark-mode mirror. Markup, IDs and behaviour unchanged. */
+.dp-wrap .dp-mode{display:block;min-width:0;margin:0 0 18px;padding:14px 16px 6px;border:1px solid #d3dbd6;border-radius:14px}
+.dp-wrap .dp-mode legend{float:left;width:100%;box-sizing:border-box;margin:0 0 12px;padding:0;font-size:16px;font-weight:700;line-height:1.4}
+.dp-wrap .dp-mode legend+label{clear:both}
+.dp-wrap .dp-mode label{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:0 0 8px;padding:10px 14px;border:1.5px solid #74857f;border-radius:12px;background:#fff;color:#243238;line-height:1.3;cursor:pointer}
+.dp-wrap .dp-mode input[type=radio]{flex:none;width:22px;height:22px;min-height:22px;margin:0;accent-color:#2f6f58}
+.dp-wrap .dp-mode label:has(input:checked){border-color:#2f7d5b;background:#e9f3ee;font-weight:600}
+.dp-wrap .dp-mode label:has(input:focus-visible){outline:3px solid #a8481d;outline-offset:2px}
+@media(min-width:601px){.dp-wrap .dp-mode label{float:left;width:calc(50% - 6px)}.dp-wrap .dp-mode label+label{margin-left:12px}}
+
+/* Keep the long, source-linked board-size table scrollable inside its own region on narrow screens. */
+.dp-wrap .dp-source-table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.dp-wrap .dp-source-table-scroll table{min-width:640px}
+.dp-wrap .dp-source-table-scroll:focus-visible{outline:3px solid #a8481d;outline-offset:3px}
+@media(prefers-color-scheme:dark){
+.dp-wrap .dp-mode{border-color:#34444b}
+.dp-wrap .dp-mode label{border-color:#6d8189;background:#182126;color:#eef1ee}
+.dp-wrap .dp-mode input[type=radio]{accent-color:#8db8a6}
+.dp-wrap .dp-mode label:has(input:checked){border-color:#8db8a6;background:#1f3329}
+.dp-wrap .dp-mode label:has(input:focus-visible){outline-color:#f0a07a}
+.dp-wrap .dp-source-table-scroll:focus-visible{outline-color:#f0a07a}
+.dp-wrap .dp-source-table-scroll th{background:#2a373d;color:#eef1ee}
+.dp-wrap .dp-source-table-scroll th,.dp-wrap .dp-source-table-scroll td{border-color:#34444b}
+}
