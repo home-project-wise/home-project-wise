@@ -96,7 +96,7 @@ with sync_playwright() as p:
         page.click("button[type=submit]")
         result = page.locator("#dp-result").inner_text()
         check("hand-computed metric surface area and board count at %dpx" % width,
-              "28.4 m²" in result and "9.861 boards" in result and "rounded up to 10 whole boards" in result, result)
+              "28.4 m²" in result and "9.861 board equivalents" in result and "rounded up to 10 whole boards" in result, result)
         check("named plaster coverage and matching thickness calculate rounded bags at %dpx" % width,
               "2.84 bags" in result and "rounded up to 3 whole bags" in result, result)
         page.fill("#dp-plaster-application","15"); page.click("button[type=submit]")
