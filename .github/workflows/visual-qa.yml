@@ -32,6 +32,8 @@ jobs:
         run: python scripts/visual_qa.py
       - name: Run C1 Decking Quantity and Rug Size rendered QA at 320/390/1280 px
         run: python scripts/qa_c1_decking_rug.py
+      - name: Run mobile text-first input QA at 320/390/1280 px
+        run: python scripts/qa_mobile_text_first_input.py
       - name: Run registry-driven tool QA at 320/390/1280 px
         run: python scripts/qa_registry_tools.py
       - name: Run country chip QA (tab-only market choice, blocked storage, 44 px target)
