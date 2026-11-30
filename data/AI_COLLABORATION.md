@@ -3089,3 +3089,10 @@ For every calculator PR, use this completion protocol:
 - **Why this topic:** the owner's Search Console query export (3 months, whole site) shows about 200 impressions across roughly 35 wordings of a wet crawl space, at average position about 65, while the damp crawl space guide is about humidity. Different intent, so no overlap: the new guide covers liquid water, electrical safety, drying and wood moisture; the damp guide stays the prevention and humidity page. Two-way links added.
 - **Sources:** CDC, NC State Extension and Texas A&M AgriLife opened in full. All three are flood-recovery documents; the article applies them to a wet crawl space and says so. US homes only.
 - **Open:** hero image `wet-crawl-space-dry-out-hero.jpg` to be uploaded to the branch `claude/art-wet-crawl-space-dry-out`; CI; live check; owner to request indexing after the merge. Next candidates from the same export: improve the bathroom condensation and musty towels guides (wording gaps), then the smart plug appliance verdict table.
+
+## 2026-11-30 — Design lead (Claude) — Owner item 3: All-tools hub in five groups with one-line descriptions (own PR)
+
+- **Reading:** Calculator Owner comment 7271034796, item 3 (hub grouped by job, filter box, one-line descriptions, 44 px targets, shipped-CSS QA green; then name the tools that should get the country chip next). The filter box and a first grouping shipped earlier in #503; this PR regroups into the Owner's five categories and makes the descriptions one line.
+- **Files claimed:** `scripts/rebuild_site_indexes.py` (`TOOL_GROUPS`, new `TOOL_SHORT`, one hub line), `scripts/tool_page.py` (header link), `scripts/test_tools_registry.js` (one new test), `website/article-overrides.css` (one rule), eight legacy tool pages (header link text and target only), logs. No open calculator PR touches them at claim time.
+- **Rule for new tools:** add the slug to `TOOL_GROUPS` and a line of at most 40 characters to `TOOL_SHORT` in the PR that adds the tool; both are tested. New tool pages use the header link "All tools" to `tools.html`.
+- **Evidence level:** local plus CI; not checked on devices, Safari, Firefox or screen readers.
