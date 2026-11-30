@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -226,6 +226,16 @@
       "prefill": {},
       "noToolReason": "The task is reading or measuring three physical dimensions and matching a manufacturer filter; no calculation improves on the existing guide.",
       "toolUrl": null
+    },
+    {
+      "slug": "how-to-mount-a-tv-on-drywall",
+      "path": "website/articles/how-to-mount-a-tv-on-drywall.html",
+      "class": "C",
+      "decisionSentence": "Fix the mount into studs, with the screws your mount’s maker specifies, and centre every hole on a stud.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is an installation and fixing-choice procedure. Its figures are limits stated by individual mount makers for their own products and walls; they are not comparable, and no existing tool computes them. A calculator would invent a wall capacity that no source supports."
     },
     {
       "slug": "how-to-patch-a-large-hole-in-drywall",
@@ -595,11 +605,11 @@
     }
   ],
   "summary": {
-    "articleCount": 56,
+    "articleCount": 57,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 43
+      "C": 44
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -619,7 +629,8 @@
       "Updated 2026-11-27: smart-plug-vs-smart-power-strip added as class C (a buying comparison; no calculation is justified).",
       "Updated 2026-11-28: how-to-shut-off-water-to-a-toilet-sink-or-washing-machine added as class C (a valve-closing procedure; no calculation is justified).",
       "Updated 2026-11-29: why-is-my-toilet-running-or-refilling added as class C (a diagnosis procedure; no calculation is justified).",
-      "Updated 2026-11-29: how-to-install-a-floating-shelf-on-drywall added as class C (an installation and fixing-choice procedure; kit load limits are maker-specific and no calculation is justified)."
+      "Updated 2026-11-29: how-to-install-a-floating-shelf-on-drywall added as class C (an installation and fixing-choice procedure; kit load limits are maker-specific and no calculation is justified).",
+      "Updated 2026-11-30: how-to-mount-a-tv-on-drywall added as class C (an installation and fixing-choice procedure; mount load limits are maker-specific and no calculation is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
