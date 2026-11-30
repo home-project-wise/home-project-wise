@@ -104,7 +104,7 @@ function fire(el, type, extra) { (el.handlers[type] || []).forEach(f => f(Object
 function target(attrs, value) { return { attrs, value, getAttribute(k) { return this.attrs[k] === undefined ? null : this.attrs[k]; } }; }
 const doc = makeDoc(); const win = { navigator: {}, hpwLast: {}, hpwRegion: "US" };
 doc.getElementById("plist-root"); const ctl = L.init(doc, E, win); const els = new Proxy(doc.els, { get: (t, k) => doc.getElementById(k) });
-els["plist-currency"].value = ""; els["plist-contingency"].value = "10"; els["plist-budget"].value = "";
+els["plist-currency"].value = "USD"; els["plist-contingency"].value = "10"; els["plist-budget"].value = "";
 ok("init renders the empty list and the price guide", () => {
   assert.ok(els["plist-root"].innerHTML.includes("Don’t know the prices yet?"));
   assert.ok(els["plist-items"].innerHTML.includes("Your list is empty"));
@@ -172,6 +172,16 @@ function newList(records) {
   e["plist-currency"].value = ""; e["plist-contingency"].value = "10"; e["plist-budget"].value = "";
   return { c, e, w };
 }
+ok("a visitor-edited ISO code updates Project List currency without FX", () => {
+  const x = newList(null);
+  x.e["plist-currency"].value = "CAD";
+  fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "CAD");
+  assert.match(x.e["plist-currency-note"].textContent, /Manual prices use CAD/);
+  const added = L.addItem(x.c.state, { name: "Visitor-priced item", unit: "pack", quantity: 1, price: 12, currency: "CAD" });
+  assert.equal(added.ok, true);
+  assert.equal(added.item.currency, "CAD");
+});
 const FLOOR = { name: "Flooring / material packs", unit: "pack", quantity: 11, price: null, category: "flooring", coverage: 20, coverageUnit: "sq ft" };
 function addFloor(x, over) { x.w.hpwLast.material = Object.assign({}, FLOOR, over); fire(x.e["material-add"], "click"); return x.c.state.items[x.c.state.items.length - 1]; }
 function pickRef(x, it, country, subtype) {
