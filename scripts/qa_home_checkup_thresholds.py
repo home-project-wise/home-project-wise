@@ -34,9 +34,10 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=["--no-sandbox"])
     for width in (320, 390, 1280):
         context = browser.new_context(viewport={"width": width, "height": 900})
-        context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.fulfill(status=204, body=""))
+        context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         page = context.new_page()
         errors = []
+        failed_requests = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("requestfailed", lambda request: failed_requests.append(request.url))
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
