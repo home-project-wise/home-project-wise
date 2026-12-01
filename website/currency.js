@@ -65,7 +65,7 @@
       var note = doc.getElementById("currency-market-note");
       if (note) note.textContent = clearPrices
         ? "Country changed. Re-enter manual prices in " + (code || "the selected market's currency") + ". Old amounts were cleared so they cannot be mistaken for another currency."
-        : (code ? "Currency is prefilled from the selected market (" + code + "); you can edit it. No conversion is performed." : "Enter a three-letter ISO currency code or choose your country above before entering prices. No conversion is performed.");
+        : (code ? "Currency is prefilled from the selected market (" + code + "); you can edit it. No conversion is performed." : "Enter a valid ISO 4217 currency code or choose your country above before entering prices. No conversion is performed.");
     }
     sync(false);
     win.addEventListener("hpw-region", function () { sync(true); });
