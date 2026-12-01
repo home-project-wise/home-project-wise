@@ -342,7 +342,7 @@ function wpRenderCompare(c){var out=byId('wp-result'),box=wpEl('div','wp-compare
 byId('wp-compare').addEventListener('change',function(){byId('wp-compare-fields').hidden=!byId('wp-compare').checked;});
 byId('wp2-match').addEventListener('change',function(){byId('wp2-repeat-field').hidden=byId('wp2-match').value!=='straight';});
 byId('wp-form').addEventListener('submit',function(e){e.preventDefault();wpClear();
- var badPrice=['wp','wp2'].some(function(id){return byId(id+'-price').value.trim()!==''&&!window.HPWCurrency.validCode(byId(id+'-currency').value.trim()||wpRegionCurrency());});if(badPrice){error('wp-error','Enter a valid ISO 4217 currency code for each price.');return;}
+ var badPrice=['wp','wp2'].some(function(id){var code=window.HPWCurrency.normalizeCode(byId(id+'-currency').value);return (code!==''&&!window.HPWCurrency.validCode(code))||(byId(id+'-price').value.trim()!==''&&!window.HPWCurrency.validCode(code));});if(badPrice){error('wp-error','Enter a valid ISO 4217 currency code for each entered currency or price.');return;}
  if(!['wp-saleunit','wp-rollwidth','wp-length'].some(function(id){return byId(id).value.trim()!=='';})&&!byId('wp-compare').checked){wpBeginner();return;}
  var input=Object.assign({unit:wpUnit(),rooms:wpRooms()},wpProduct('wp')),cmp=null;
  if(byId('wp-compare').checked){var n1=byId('wp-name1').value.trim()||'Product 1',n2=byId('wp-name2').value.trim()||'Product 2';
