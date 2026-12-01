@@ -149,6 +149,19 @@ with sync_playwright() as p:
             check("Changing Project currency clears entered amounts at %dpx" % width,
                   page.locator("#project-unit-price").input_value() == "")
 
+            page.click("#tab-wallpaper")
+            page.locator("#wp-price").fill("15")
+            wallpaper_currency = page.locator("#wp-currency")
+            wallpaper_currency.fill("GBP"); wallpaper_currency.press("Tab")
+            check("Changing Wallpaper product currency clears its entered price at %dpx" % width,
+                  page.locator("#wp-price").input_value() == "")
+            page.locator("#wp-budget").evaluate("(el) => { el.hidden = false; }")
+            page.locator("#wp-budget-amount").fill("100")
+            page.locator("#wp-budget-currency").fill("TND")
+            page.locator("#wp-budget-currency").press("Tab")
+            check("Changing Wallpaper budget currency clears its old amount at %dpx" % width,
+                  page.locator("#wp-budget-amount").input_value() == "")
+
             page.click("#tab-project")
             plist_currency = page.locator("#plist-currency")
             plist_currency.fill("CAD")
