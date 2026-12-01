@@ -14,10 +14,10 @@ function makeDoc() {
   return { els, getElementById: mk };
 }
 function setup(records) {
-  const d = makeDoc(), win = {}; d.getElementById("material-country"); d.getElementById("material-subtype"); d.getElementById("material-country-field"); d.getElementById("material-subtype-field");
+  const d = makeDoc(), win = {}; d.getElementById("material-country"); d.getElementById("material-subtype"); d.getElementById("material-country-field"); d.getElementById("material-subtype-field"); d.getElementById("material-currency");
   const c = FR.init(d, win, { records, rp: RP, now: NOW }); return { d, win, c, e: d.els };
 }
-function pick(x, country, subtype) { x.e["material-country"].value = country; (x.e["material-country"].handlers.change || []).forEach((f) => f()); x.e["material-subtype"].value = subtype; }
+function pick(x, country, subtype) { x.e["material-currency"].value = Currency.codeForMarket(country); x.e["material-country"].value = country; (x.e["material-country"].handlers.change || []).forEach((f) => f()); x.e["material-subtype"].value = subtype; }
 ok("choices appear only when the registry has eligible flooring ranges, and only for countries that have one", () => {
   const x = setup(REG);
   assert.equal(x.e["material-country-field"].hidden, false); assert.equal(x.e["material-subtype-field"].hidden, false);
@@ -57,6 +57,15 @@ ok("nothing chosen shows nothing; no range for a mismatch is said plainly, with 
   x.e["material-country"].value = "Netherlands"; x.e["material-subtype"].value = "lvp-spc";
   const h = x.win.hpwFlooring({ needed: 120, areaUnit: "sq ft" }); assert.ok(h.includes("No reference range yet; enter your own price or two quotes.") && !h.includes("Typical material cost"));
 });
+ok("a flooring reference is hidden rather than relabelled when the entered currency differs", () => {
+  const x = setupG(REG, "US"); x.e["material-subtype"].value = "laminate";
+  x.e["material-currency"].value = "GBP";
+  const hidden = x.win.hpwFlooring({ needed: 120, areaUnit: "sq ft" });
+  assert.ok(hidden.includes("Sourced rates are in USD; enter your own rate for GBP."));
+  assert.ok(!hidden.includes("Observed sample material cost"));
+  x.e["material-currency"].value = "USD";
+  assert.ok(x.win.hpwFlooring({ needed: 120, areaUnit: "sq ft" }).includes("Observed sample material cost"));
+});
 ok("older data is labelled and text from the registry is escaped", () => {
   const rec = RP.select(REG, { country: "US", category: "flooring", subtype: "laminate" }).record;
   const old = REG.map((r) => r.id === rec.id ? Object.assign({}, r, { caveats: "<b>x</b>", source: Object.assign({}, r.source, { observedAt: "2025-01-15" }) }) : r);
@@ -79,9 +88,10 @@ ok("the page: area-first, allowance not pre-filled, pack size under Advanced set
 });
 function setupG(records, country) {
   const d = makeDoc(), handlers = [], win = { hpwRegion: country, addEventListener(t, f) { if (t === "hpw-region") handlers.push(f); } };
-  ["material-country", "material-subtype", "material-country-field", "material-subtype-field", "material-region-note"].forEach((id) => d.getElementById(id));
+  ["material-country", "material-subtype", "material-country-field", "material-subtype-field", "material-region-note", "material-currency"].forEach((id) => d.getElementById(id));
   d.els["material-region-note"].hidden = true; d.els["material-region-note"].textContent = "";
-  const c = FR.init(d, win, { records, rp: RP, now: NOW }); return { d, win, c, e: d.els, set(cn) { win.hpwRegion = cn; handlers.forEach((f) => f()); } };
+  d.els["material-currency"].value = Currency.codeForMarket(country);
+  const c = FR.init(d, win, { records, rp: RP, now: NOW }); return { d, win, c, e: d.els, set(cn) { win.hpwRegion = cn; d.els["material-currency"].value = Currency.codeForMarket(cn); handlers.forEach((f) => f()); } };
 }
 ok("a page-wide country hides the local country choice and drives the floor types and the cost range", () => {
   const x = setupG(REG, "US");
