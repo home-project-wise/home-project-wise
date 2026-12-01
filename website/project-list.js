@@ -65,7 +65,7 @@
     return next;
   }
   function setRoomPlan(state, plan) {
-    if (plan !== null && (!plan || !Array.isArray(plan.engineLineItems) || !/^[A-Z]{3}$/.test(String(plan.currency || "")))) return false;
+    if (plan !== null && (!plan || !Array.isArray(plan.engineLineItems) || !Currency.validCode(plan.currency))) return false;
     state.roomPlan = plan; return true;
   }
   function toNumber(v) { return (v === "" || v === null || v === undefined) ? NaN : Number(v); }
