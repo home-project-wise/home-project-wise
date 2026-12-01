@@ -53,7 +53,7 @@
       win.hpwRegion = RP.COUNTRY_ORDER.indexOf(value) === -1 ? "" : value;
       sel.value = win.hpwRegion;
       var currency = win.HPWCurrency && win.HPWCurrency.codeForMarket ? win.HPWCurrency.codeForMarket(win.hpwRegion) : "";
-      ["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency"].forEach(function (id) {
+      ["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency", "wp-currency", "wp2-currency", "wp-budget-currency"].forEach(function (id) {
         var field = doc.getElementById(id);
         if (field) {
           field.value = currency;
