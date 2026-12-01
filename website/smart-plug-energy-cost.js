@@ -1,8 +1,8 @@
 (function(root,factory){
-  var api=factory();
+  var api=factory(root);
   if(typeof module==="object"&&module.exports)module.exports=api;
   if(root&&root.document){root.HPWSmartPlugEnergyCost=api;api.init(root.document,root);}
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(root){
 "use strict";
 var Currency = typeof module === "object" && module.exports && typeof require === "function" ? require("./currency.js") : root.HPWCurrency;
 function number(v){return String(v===undefined||v===null?"":v).trim()===""?NaN:Number(v);}
