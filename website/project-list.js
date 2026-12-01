@@ -319,7 +319,7 @@
       h += '<div class="calc-field"><small>Typical range: ' + esc(d.range) + (pk ? ', about ' + pk.low.toFixed(2) + '–' + pk.high.toFixed(2) + ' ' + esc(pk.currency) + ' per pack of ' + esc(it.coverage) + ' ' + esc(it.coverageUnit) : '') + (ac ? ', about ' + ac.low.toFixed(2) + '–' + ac.high.toFixed(2) + ' ' + esc(ac.currency) + ' for ' + esc(it.quantity) + ' ' + esc(it.unit) : '') +
         '. Approximate, from ' + link(d.url, d.sourceName) + ', observed ' + esc(d.observedAt) + (d.older ? ' (older data)' : '') + '. ' + esc(d.caveats) + ' Replace it with your own price or two quotes for a better estimate.</small></div>';
     } else if (country && it.subtype) {
-      h += '<div class="calc-field"><small>' + esc(state.rp.NO_REFERENCE) + '</small></div>';
+      h += '<div class="calc-field"><small>' + esc(state.currencyNotice || state.rp.NO_REFERENCE) + '</small></div>';
     }
     return h;
   }
