@@ -67,6 +67,84 @@ with sync_playwright() as p:
                 check("Home Project Calculator %s prefills %s and is editable at %dpx" % (cid, code, width),
                       target.count() == 1 and target.input_value() == code and target.is_editable(),
                       {"count":target.count(),"value":target.input_value() if target.count() else None})
+            # Every money-entry calculator must reject invalid ISO codes, accept lowercase valid codes,
+            # and clear the old amount when the visitor changes currency.
+            page.click("#tab-paint")
+            page.locator("#paint-advanced").evaluate("(el) => { el.open = true; }")
+            for selector, value in (("#paint-length","4"),("#paint-width","3"),("#paint-height","2.5"),
+                                    ("#paint-coverage","10"),("#paint-price","25")):
+                page.locator(selector).fill(value)
+            paint_currency = page.locator("#paint-currency")
+            paint_currency.fill("ABC"); paint_currency.press("Tab")
+            page.locator("#paint-form button[type=submit]").click()
+            check("Paint rejects invalid currency code at %dpx" % width,
+                  "valid ISO 4217" in page.locator("#paint-error").inner_text())
+            paint_currency.fill("tnd"); paint_currency.press("Tab")
+            page.locator("#paint-price").fill("25")
+            page.locator("#paint-form button[type=submit]").click()
+            check("Paint accepts lowercase TND and labels the price correctly at %dpx" % width,
+                  "TND " in page.locator("#paint-result").inner_text())
+            paint_currency.fill("GBP"); paint_currency.press("Tab")
+            check("Changing Paint currency clears the entered price at %dpx" % width,
+                  page.locator("#paint-price").input_value() == "")
+
+            page.click("#tab-material")
+            page.locator("#material-advanced").evaluate("(el) => { el.open = true; }")
+            for selector, value in (("#material-length","4"),("#material-width","3"),("#material-coverage","10")):
+                page.locator(selector).fill(value)
+            material_currency = page.locator("#material-currency")
+            material_currency.fill("USS"); material_currency.press("Tab")
+            page.locator("#material-price").fill("18")
+            page.locator("#material-form button[type=submit]").click()
+            check("Material rejects invalid currency code at %dpx" % width,
+                  "valid ISO 4217" in page.locator("#material-error").inner_text())
+            material_currency.fill("tnd"); material_currency.press("Tab")
+            page.locator("#material-price").fill("18")
+            page.locator("#material-form button[type=submit]").click()
+            check("Material accepts lowercase TND and labels the price correctly at %dpx" % width,
+                  "TND " in page.locator("#material-result").inner_text())
+            material_currency.fill("GBP"); material_currency.press("Tab")
+            check("Changing Material currency clears the entered price at %dpx" % width,
+                  page.locator("#material-price").input_value() == "")
+
+            page.click("#tab-energy")
+            for selector, value in (("#energy-watts","100"),("#energy-hours","2"),("#energy-days","30"),("#energy-rate","0.2")):
+                page.locator(selector).fill(value)
+            energy_currency = page.locator("#energy-currency")
+            energy_currency.fill("12A"); energy_currency.press("Tab")
+            page.locator("#energy-form button[type=submit]").click()
+            check("Electricity calculator rejects invalid currency code at %dpx" % width,
+                  "valid ISO 4217" in page.locator("#energy-error").inner_text())
+            energy_currency.fill("tnd"); energy_currency.press("Tab")
+            page.locator("#energy-rate").fill("0.2")
+            page.locator("#energy-form button[type=submit]").click()
+            check("Electricity calculator accepts lowercase TND at %dpx" % width,
+                  "TND " in page.locator("#energy-result").inner_text())
+            energy_currency.fill("GBP"); energy_currency.press("Tab")
+            check("Changing Electricity currency clears the entered rate at %dpx" % width,
+                  page.locator("#energy-rate").input_value() == "")
+
+            page.click("#tab-project")
+            page.locator(".quick-estimate").evaluate("(el) => { el.open = true; }")
+            page.locator("#project-quantity").fill("2")
+            page.locator("#project-unit-price").fill("3")
+            page.locator("#project-extra").fill("0")
+            page.locator("#project-contingency").fill("10")
+            project_currency = page.locator("#project-currency")
+            project_currency.fill("ABC"); project_currency.press("Tab")
+            page.locator("#project-form button[type=submit]").click()
+            check("Project estimate rejects invalid currency code at %dpx" % width,
+                  "valid ISO 4217" in page.locator("#project-error").inner_text())
+            project_currency.fill("tnd"); project_currency.press("Tab")
+            page.locator("#project-unit-price").fill("3")
+            page.locator("#project-extra").fill("0")
+            page.locator("#project-form button[type=submit]").click()
+            check("Project estimate accepts lowercase TND at %dpx" % width,
+                  "TND " in page.locator("#project-result").inner_text())
+            project_currency.fill("GBP"); project_currency.press("Tab")
+            check("Changing Project currency clears entered amounts at %dpx" % width,
+                  page.locator("#project-unit-price").input_value() == "")
+
             page.click("#tab-project")
             plist_currency = page.locator("#plist-currency")
             plist_currency.fill("CAD")
