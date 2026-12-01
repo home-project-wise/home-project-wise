@@ -67,7 +67,7 @@ const handlers = {};
 const win = { hpwRegion: "", hpwLast: { paint: {}, material: {} }, addEventListener(type, fn) { (handlers[type] = handlers[type] || []).push(fn); } };
 Currency.init(doc, win);
 assert.equal(elements["paint-currency"].value, "");
-assert.match(elements["currency-market-note"].textContent, /Enter a three-letter ISO currency code/);
+assert.match(elements["currency-market-note"].textContent, /Enter a valid ISO 4217 currency code/);
 win.hpwRegion = "Germany";
 (handlers["hpw-region"] || []).forEach((fn) => fn({ detail: { country: "Germany" } }));
 ["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency", "wp-currency", "wp2-currency", "wp-budget-currency"].forEach((id) => assert.equal(elements[id].value, "EUR"));
