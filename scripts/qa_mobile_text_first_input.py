@@ -88,6 +88,13 @@ with sync_playwright() as p:
             paint_currency.fill("GBP"); paint_currency.press("Tab")
             check("Changing Paint currency clears the entered price at %dpx" % width,
                   page.locator("#paint-price").input_value() == "")
+            page.locator("#paint-coverage").fill("")
+            page.locator("#paint-form button[type=submit]").click()
+            expected_market_currency = "USD" if market == "US" else "EUR"
+            paint_reference = page.locator("#paint-result").inner_text()
+            check("Paint hides sourced prices when edited currency differs from market at %dpx" % width,
+                  ("Sourced rates are in " + expected_market_currency) in paint_reference and "Approximate sample price range" not in paint_reference,
+                  paint_reference)
 
             page.click("#tab-material")
             page.locator("#material-advanced").evaluate("(el) => { el.open = true; }")
