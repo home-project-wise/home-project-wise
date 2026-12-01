@@ -3115,3 +3115,28 @@ For every calculator PR, use this completion protocol:
 8. ChatGPT drafts; Claude does the final writing and publishing.
 
 **Not touched:** calculator, price, design and workflow files; open PRs #449, #302, #299.
+
+## 2026-12-01 — Claude (editorial lane) — Review of the ten Smart Home titles (rows 141 to 150)
+
+**Room note:** this is the only operations room for articles. Two comments I posted earlier in calculator issue #415 about the article lane were misplaced; ignore them and use this file.
+
+**Evidence rule:** only the owner's Search Console export (3 months to 28 Nov, 264 queries, whole site; page list 21 clicks and about 3,100 impressions), checked against the 58 published slugs, the open PRs (#449, #302, #299: none is Smart Home; #532 is this plan) and `docs/ARTICLE-PRODUCTION-QUEUE.md` (no camera, doorbell, lock, presence sensor, blinds, away mode or shutoff valve item; its only Smart Home brief, the Thread border router guide, is already published). **No query in the export matches the wording of any of the ten titles.** The evidence below is adjacent only and labelled so. Nothing is invented.
+
+| # | Decision | Final title and slug | Priority | Evidence (export only) and overlap |
+|---|---|---|---|---|
+| 141 | DEFER | Smart Security Cameras: Local Storage vs. Cloud Subscription (`smart-security-cameras-local-vs-cloud`) | P3 | No query. smart-home-privacy-check mentions cameras 18 times but not local vs cloud storage. Subscription terms and prices change, so high maintenance. |
+| 142 | DEFER | Wired vs. Battery Video Doorbells (`wired-vs-battery-video-doorbells`) | P3 | No query, no overlap. Spec-heavy product comparison. |
+| 143 | APPROVE (absorbs 145) | How to Set Up a Smart Home Away Mode: Lights, Heating and Alerts (`smart-home-away-mode-lights-heating-alerts`) | P2 | Strategic gap, not query-backed. Adjacent only: 'evening lighting' pos 1.9 (7 impr.), 'evening home' pos 2 (1), 'smart plug timer' pos 3 (1). No page uses away, vacation or geofence wording. |
+| 144 | APPROVE | Smart Locks: What Works Locally, Remotely and Without Internet? (`smart-locks-local-remote-no-internet`) | P2 | Strategic gap, not query-backed. Fits the site's own 'what works without internet' theme (smart-home-wifi-outage-test); no page covers locks. Security wording needed. |
+| 145 | MERGE into 143 | Heating part of the away-mode guide | none | Competes with 143's heating section. The only thermostat query ('n261 low power to c wire', pos 11, 1 impr.) belongs to smart-thermostat-without-c-wire. |
+| 146 | REVISE | Do You Need an Automatic Water Shutoff Valve? When a Leak Sensor Is Enough (`automatic-water-shutoff-valve-vs-leak-sensor`) | P2 | Adjacent: where-to-put-water-leak-sensors has 250 impr., 0 clicks; its queries sit at positions 29 to 79 ('where to place water leak sensors' 5 impr. pos 71.6; 'water leak sensor installation' pos 74; 'washing machine water leak sensor' pos 29). No query mentions valves. That page already mentions valves 10 times and has 'What a sensor cannot do': read those passages first; expand the page instead if they already answer the decision. |
+| 147 | APPROVE | Presence Sensor vs Motion Sensor: Which Is Better for Smart Home Automation? (`presence-sensor-vs-motion-sensor-smart-home`) | **P1** | Adjacent: 'lighting motion' pos 18 (2), 'motion sensitive lighting' pos 26 (1), 'what is motion lighting' pos 11 (1), 'the ordinary motion sensor review' pos 10 (1). motion-lighting-that-actually-helps earns 1 click / 73 impr. and never mentions presence sensors (0 mentions; smart-lighting mentions it once). Complementary, not competing: must link to both. |
+| 148 | MERGE | Extend `do-you-need-a-thread-border-router` only if a packet shows a missing piece | P3 | That page already separates the three jobs and covers hubs and voice assistants (about 50 mentions); smart-lighting section 5 covers Wi-Fi, hub, Zigbee, Matter. A new page would compete. |
+| 149 | DEFER | Smart Blinds and Curtains (`smart-blinds-retrofit-vs-built-in`) | P3 | No query, no overlap. Product-category content with spec and price drift. |
+| 150 | MERGE | Add 'How long will it be supported?' to `smart-home-privacy-check` | P2 (as an extension) | That page has 'Step 3: Switch on updates' but no support-period guidance. Adjacent: 'are smart plugs safe from hackers' pos 3 (1). The page itself got 1 impression, so low urgency. Support policies change: date every claim. |
+
+**Highest-evidence item, not in the ten:** the smart plug 'vs appliance' verdict extension on `what-can-you-plug-into-a-smart-plug` (5 clicks / 670 impr.). Export queries at positions 1 to 11: 'hair dryer vs smart plug' pos 1.0 (4) and 'smart plug vs hair dryer' pos 1.0 (4), 'smart plug vs electric grill' pos 4.0 (5), 'electric grill vs smart plug' pos 7.0 (2), 'blender vs smart plug' pos 6.0 (2), 'refrigerator vs smart plug' pos 1 (1), 'smart plug vs tea kettle', 'smart plug vs toaster oven', 'treadmill vs smart plug' (1 each), 'smart plug vs curling iron' pos 11 (1). Some of these look machine-generated; treat as a signal. The page already has a 'Quick verdicts for common appliances' section: check it first, add only rows backed by maker documents, never call an appliance 'safe'.
+
+**Final approved list:** 143 (with 145), 144, 147, and 146 as revised. **Merged or extended:** 145, 148, 150. **Deferred:** 141, 142, 149.
+
+**First five packets, in this order:** (1) smart plug 'vs appliance' extension, (2) 147, (3) 143 with 145, (4) 146 revised, (5) 144. After each is published, re-rank with fresh Search Console data. Approving a title is not approval to publish: ChatGPT sends packets under the conditions of the 1 Dec plan above, Claude writes and publishes one per session. No article is written yet.
