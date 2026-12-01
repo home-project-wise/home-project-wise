@@ -318,14 +318,14 @@ function wpRender(res){var out=byId('wp-result');out.textContent='';var p=wpEl('
  var ul=wpEl('ul');res.assumptions.forEach(function(a){ul.appendChild(wpEl('li','',a));});out.appendChild(ul);}
 function wpProduct(p){var match=byId(p+'-match').value,priceRaw=byId(p+'-price').value.trim(),o={saleUnitLabel:byId(p+'-saleunit').value,rollWidth:wpNum(byId(p+'-rollwidth').value),usableLengthPerSaleUnit:wpNum(byId(p+'-length').value),matchType:match};
  if(match==='straight')o.patternRepeat=wpNum(byId(p+'-repeat').value);
- if(priceRaw!==''){var rawCur=byId(p+'-currency').value.trim(),cur=window.HPWCurrency.normalizeCode(rawCur||wpRegionCurrency());if(!window.HPWCurrency.validCode(cur))throw new Error('Enter a valid ISO 4217 currency code for the price.');byId(p+'-currency').value=cur;o.pricePerSaleUnit=wpNum(priceRaw);o.currency=cur;}
+ if(priceRaw!==''){var rawCur=byId(p+'-currency').value.trim(),cur=window.HPWCurrency.normalizeCode(rawCur);if(!window.HPWCurrency.validCode(cur))throw new Error('Enter a valid ISO 4217 currency code for the price.');byId(p+'-currency').value=cur;o.pricePerSaleUnit=wpNum(priceRaw);o.currency=cur;}
  return o;}
 function wpRooms(){return Array.prototype.map.call(byId('wp-rooms').children,function(r){return {label:r.querySelector('.wp-room-label').value,wallHeight:wpNum(r.querySelector('.wp-height').value),trimAllowance:wpNum(r.querySelector('.wp-trim').value),
    walls:Array.prototype.map.call(r.querySelectorAll('.wp-wallw'),function(w,j){return {label:'Wall '+(j+1),width:wpNum(w.value)};})};});}
 function wpRegionCurrency(){return {US:'USD',Canada:'CAD',UK:'GBP',Germany:'EUR',France:'EUR',Spain:'EUR',Italy:'EUR',Netherlands:'EUR'}[window.hpwRegion||'']||'';}
 function wpBeginner(){var B=window.HPWWallpaperBeginner;if(!B){error('wp-error','The wall-area helper did not load. Reload the page.');return;}
  var res=B.area(wpRooms(),wpUnit(),window.hpwRoom);if(!res.ok){error('wp-error',res.error);return;}
- var sourceCur=window.HPWCurrency.normalizeCode(byId('wp-currency').value||wpRegionCurrency()),marketCur=wpRegionCurrency();var cost=window.hpwWallpaperCost?window.hpwWallpaperCost({netM2:res.m2}):null;if(cost&&cost.ok&&!window.HPWCurrency.matchesMarket(sourceCur,window.hpwRegion||'')){cost={ok:false,message:'Sourced rates are in '+marketCur+'; enter your own rate for '+(window.HPWCurrency.validCode(sourceCur)?sourceCur:'a valid ISO 4217 currency code')+'.'};}var L=B.lines(res,!!cost),out=byId('wp-result'),p=wpEl('p');out.textContent='';p.appendChild(wpEl('strong','',L.headline));out.appendChild(p);
+ var sourceCur=window.HPWCurrency.normalizeCode(byId('wp-currency').value),marketCur=wpRegionCurrency();var cost=window.hpwWallpaperCost?window.hpwWallpaperCost({netM2:res.m2}):null;if(cost&&cost.ok&&!window.HPWCurrency.matchesMarket(sourceCur,window.hpwRegion||'')){cost={ok:false,message:'Sourced rates are in '+marketCur+'; enter your own rate for '+(window.HPWCurrency.validCode(sourceCur)?sourceCur:'a valid ISO 4217 currency code')+'.'};}var L=B.lines(res,!!cost),out=byId('wp-result'),p=wpEl('p');out.textContent='';p.appendChild(wpEl('strong','',L.headline));out.appendChild(p);
  L.notes.forEach(function(t){out.appendChild(wpEl('p','wp-note',t));});
  if(cost)wpRenderCost(out,cost);}
 function wpRenderCost(out,c){if(!c.ok){out.appendChild(wpEl('p','wp-note',c.message));return;}
@@ -351,6 +351,7 @@ byId('wp-form').addEventListener('submit',function(e){e.preventDefault();wpClear
   for(var i=0;i<2;i++){if(!cmp.products[i].estimate.ok){error('wp-error','Product '+(i+1)+': '+cmp.products[i].estimate.error.message);return;}}}
  var res=WP.estimateWallpaperProject(input);if(!res.ok){error('wp-error',res.error.message);return;}
  wpLast=res;wpRender(res);if(cmp)wpRenderCompare(cmp);byId('wp-budget').hidden=false;if(res.currency)byId('wp-budget-currency').value=res.currency;});
+window.addEventListener('hpw-region',function(){wpClear();byId('wp-price').value='';byId('wp2-price').value='';byId('wp-budget-amount').value='';});
 byId('wp-budget-btn').addEventListener('click',function(){var out=byId('wp-budget-out');out.textContent='';
  function say(m){out.textContent=m;}
  if(!wpLast||!EST){say('Calculate the wallpaper first.');return;}
@@ -399,7 +400,7 @@ clearCurrencyPrices('material-currency',['material-price'],['material-result'],'
 clearCurrencyPrices('energy-currency',['energy-rate'],['energy-result'],'',[]);
 clearCurrencyPrices('project-currency',['project-unit-price','project-extra'],['project-result'],'',[]);
 ['wp-currency','wp2-currency'].forEach(function(id){clearCurrencyPrices(id,[id.replace('-currency','-price')],['wp-result'],'',[]);});
-byId('wp-budget-currency').addEventListener('change',function(){byId('wp-budget-out').textContent='';});
+byId('wp-budget-currency').addEventListener('change',function(){byId('wp-budget-amount').value='';byId('wp-budget-out').textContent='';});
 if(requestedPanel){var deepLinkTab=tabs.find(function(btn){return btn.getAttribute('aria-controls')===requestedPanel;});if(deepLinkTab)selectTab(deepLinkTab,false);}
 byId('measure-form').addEventListener('submit',function(e){e.preventDefault();error('measure-error','');show('measure-result','');
  if(!validPositive(['measure-length','measure-width'])){error('measure-error','Enter a length and width greater than zero.');return;}
