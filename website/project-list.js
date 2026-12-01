@@ -156,10 +156,18 @@
   function refLookup(state, it) {
     var country = (state.getRegion && state.getRegion()) || it.country;
     if (!state.rp || !state.records || !country || !it.subtype) return null;
+    var expected = Currency.codeForMarket(country);
+    if (!expected || !Currency.matchesMarket(state.currency, country)) {
+      state.currencyNotice = expected
+        ? "Sourced rates are in " + expected + "; enter your own rate for " + (Currency.validCode(state.currency) ? Currency.normalizeCode(state.currency) : "a valid currency") + "."
+        : "A sourced rate is unavailable until its market and currency match.";
+      return null;
+    }
     return state.rp.select(state.records, { country: country, category: "flooring", subtype: it.subtype });
   }
   function buildEstimateInput(state) {
-    var currency = String(state.currency || "").trim().toUpperCase();
+    var currency = Currency.normalizeCode(state.currency);
+    state.currencyNotice = "";
     var hasManualPrices = state.items.some(function (it) { return it.mode === "known" || it.mode === "range"; });
     if (hasManualPrices && !Currency.validCode(currency)) throw new Error("Choose your country before entering or calculating manual prices.");
     state.items.forEach(function (it) {
@@ -290,7 +298,8 @@
     var text = ["HomeProjectWise project list (planning estimate, not a quote)"].concat(lines, [""], totals, budgetLine ? [budgetLine] : [], notes.length ? [""].concat(notes) : []).join("\n");
     var disclaimer = refsInfo.length && state.rp ? state.rp.DISCLAIMER : (state.roomPlan ? state.roomPlan.disclaimer : "");
     if (state.roomPlan && state.roomPlan.wallFinishNote) disclaimer = (disclaimer ? disclaimer + " " : "") + state.roomPlan.wallFinishNote;
-    return { ok: true, estimate: est, lines: lines, totals: totals, budgetLine: budgetLine, refsInfo: refsInfo, roomPlanSources: roomPlanSources, currencyChanged: (refsInfo.length > 0 || !!state.roomPlan) && previousCurrency !== cur, disclaimer: disclaimer, text: text };
+    if (state.currencyNotice) { notes.push(state.currencyNotice); text = [text, "", state.currencyNotice].join("\n"); }
+    return { ok: true, estimate: est, lines: lines, totals: totals, budgetLine: budgetLine, refsInfo: refsInfo, roomPlanSources: roomPlanSources, currencyChanged: (refsInfo.length > 0 || !!state.roomPlan) && previousCurrency !== cur, currencyNotice: state.currencyNotice, disclaimer: disclaimer, text: text };
   }
   function link(url, label) { return /^https:\/\//.test(String(url || "")) ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : esc(label); }
   function selectHtml(id, prefix, field, label, placeholder, options, current) {
@@ -347,6 +356,7 @@
     var h = "<ul>" + s.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
     h += s.totals.map(function (t) { return /^Total/.test(t) ? "<p><strong>" + esc(t) + "</strong></p>" : "<p>" + esc(t) + "</p>"; }).join("");
     if (s.budgetLine) h += "<p>" + esc(s.budgetLine) + "</p>";
+    if (s.currencyNotice) h += '<p class="wp-note" role="status">' + esc(s.currencyNotice) + '</p>';
     s.refsInfo.forEach(function (x) {
       h += '<p class="wp-note">Reference for ' + esc(x.name) + ': ' + link(x.d.url, x.d.sourceName) + ' (' + esc(x.d.publisher) + '), ' + esc(x.d.geography) + ', observed ' + esc(x.d.observedAt) + ', retrieved ' + esc(x.d.retrievedAt) + (x.d.older ? ' (older data)' : '') + '. Caveat: ' + esc(x.d.caveats) + '</p>';
     });
@@ -433,11 +443,7 @@
     var currencyField = doc.getElementById("plist-currency");
     var currencyNoteField = doc.getElementById("plist-currency-note");
     if (currencyField) currencyField.addEventListener("change", function () {
-      var nextCurrency = String(currencyField.value || "").trim().toUpperCase();
-      if (!Currency.validCode(nextCurrency)) {
-        if (currencyNoteField) currencyNoteField.textContent = "Enter a three-letter ISO currency code.";
-        return;
-      }
+      var nextCurrency = Currency.normalizeCode(currencyField.value);
       if (nextCurrency !== state.currency) {
         state.items.forEach(function (it) {
           if (it.mode === "known" || it.mode === "range") {
@@ -446,8 +452,15 @@
         });
         state.currency = nextCurrency;
         currencyField.value = nextCurrency;
-        if (currencyNoteField) currencyNoteField.textContent = "Manual prices use " + nextCurrency + ". Changing this code clears existing price quotes; no conversion is performed.";
+        if (Currency.validCode(nextCurrency)) {
+          var market = state.getRegion && state.getRegion(), expected = Currency.codeForMarket(market);
+          if (currencyNoteField) currencyNoteField.textContent = expected && expected !== nextCurrency
+            ? "Sourced rates are in " + expected + "; enter your own rate for " + nextCurrency + ". Manual prices were cleared; no conversion is performed."
+            : "Manual prices use " + nextCurrency + ". Changing this code clears existing price quotes; no conversion is performed.";
+        } else if (currencyNoteField) currencyNoteField.textContent = "Enter a valid ISO 4217 currency code (for example TND or GBP). Quantities can still be listed.";
         clearResult(); paintItems();
+      } else if (!Currency.validCode(nextCurrency) && currencyNoteField) {
+        currencyNoteField.textContent = "Enter a valid ISO 4217 currency code (for example TND or GBP). Quantities can still be listed.";
       }
     });
     itemsEl.addEventListener("input", function (e) {
@@ -477,7 +490,8 @@
     });
     doc.getElementById("plist-calc-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      state.currency = String(doc.getElementById("plist-currency").value || "").trim().toUpperCase();
+      state.currency = Currency.normalizeCode(doc.getElementById("plist-currency").value);
+      doc.getElementById("plist-currency").value = state.currency;
       state.contingency = doc.getElementById("plist-contingency").value;
       state.budget = doc.getElementById("plist-budget").value;
       var s = summarize(state, estimator);
