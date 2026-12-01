@@ -18,7 +18,10 @@ function setup(records) {
   const d = makeDoc(); d.getElementById("energy-ref-root"); const ctl = ER.init(d, { navigator: {} }, { records, rp: RP, now: NOW });
   const e = new Proxy(d.els, { get: (t, k) => d.getElementById(k) }); return { d, ctl, e };
 }
-const choose = (x, id) => fire(x.e["energy-ref-root"], "change", { target: { id: "energy-ref-choice", value: id } });
+const choose = (x, id, code) => {
+  x.e["energy-currency"].value = code || REG.find((r) => r.id === id).currency;
+  fire(x.e["energy-ref-root"], "change", { target: { id: "energy-ref-choice", value: id } });
+};
 const idFor = (j, plan) => RP.electricityChoices(REG).find((c) => c.jurisdiction === j && (!plan || c.tariffPlan === plan)).id;
 ok("the places list is built only from eligible electricity records, no invented names", () => {
   const x = setup(REG), ch = RP.electricityChoices(REG);
@@ -36,6 +39,15 @@ ok("a single published rate is shown with source, date and caveat, and fills the
   fire(x.e["energy-ref-root"], "click", { target: { getAttribute: (k) => (k === "data-action" ? "use" : null) } });
   assert.equal(x.e["energy-rate"].value, String(rec.low)); assert.equal(x.e["energy-currency"].value, "USD");
   assert.ok(x.e["energy-ref-note"].textContent.includes("Change it"));
+});
+ok("a sourced electricity tariff is hidden when the editable currency differs from the market", () => {
+  const x = setup(REG), id = idFor("US-CT");
+  choose(x, id, "GBP");
+  const h = x.e["energy-ref-root"].innerHTML;
+  assert.ok(h.includes("Sourced rates are in USD; enter your own rate for GBP."));
+  assert.ok(!h.includes("Reference rate:") && !h.includes('data-action="use"'));
+  choose(x, id, "USD");
+  assert.ok(x.e["energy-ref-root"].innerHTML.includes("Reference rate:"));
 });
 ok("a time-of-use range is shown but never averaged or filled in", () => {
   const x = setup(REG), id = idFor("CA-ON", "OEB-ONTARIO-TOU"), rec = REG.find((r) => r.id === id);
