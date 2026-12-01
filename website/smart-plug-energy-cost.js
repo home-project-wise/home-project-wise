@@ -23,8 +23,17 @@ function init(doc,win){
   var form=doc.getElementById("energy-cost-form"),out=doc.getElementById("energy-cost-result"),err=doc.getElementById("energy-cost-error");
   if(!form||!out||!err)return null;
   function value(id){var el=doc.getElementById(id);return el?el.value:"";}
-  var rates=doc.getElementById("energy-ref-root");
-  if(win&&win.addEventListener)win.addEventListener("hpw-region",function(){out.innerHTML="";err.textContent="";});
+  var rates=doc.getElementById("energy-ref-root"),currencyField=doc.getElementById("energy-currency");
+  var lastCurrency=Currency.normalizeCode(currencyField&&currencyField.value);
+  if(currencyField)currencyField.addEventListener("change",function(){
+    var next=Currency.normalizeCode(currencyField.value);
+    currencyField.value=next;
+    if(next!==lastCurrency){var rate=doc.getElementById("energy-rate");if(rate)rate.value="";out.innerHTML="";err.textContent="";lastCurrency=next;}
+  });
+  if(win&&win.addEventListener)win.addEventListener("hpw-region",function(){
+    out.innerHTML="";err.textContent="";
+    lastCurrency=Currency.normalizeCode(currencyField&&currencyField.value);
+  });
   if(rates)rates.addEventListener("change",function(e){
     if(e.target&&e.target.id==="energy-ref-choice"){
       var rate=doc.getElementById("energy-rate");if(rate)rate.value="";
