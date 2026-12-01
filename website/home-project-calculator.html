@@ -311,6 +311,7 @@ byId('wp-rooms').addEventListener('click',function(e){var t=e.target.closest('bu
 byId('wp-unit').addEventListener('change',function(){wpClear();wpRenumber();});
 byId('wp-match').addEventListener('change',function(){byId('wp-repeat-field').hidden=byId('wp-match').value!=='straight';});
 byId('wp-form').addEventListener('input',wpClear);
+['wp-currency','wp2-currency'].forEach(function(id){byId(id).addEventListener('change',wpClear);});
 function wpRender(res){var out=byId('wp-result');out.textContent='';var p=wpEl('p');p.appendChild(wpEl('strong','','Total to buy: '+fmt(res.totalSaleUnits,0)+' × '+res.saleUnitLabel));out.appendChild(p);
  res.rooms.forEach(function(r){var e=r.estimate,q=wpEl('p');q.appendChild(wpEl('strong','',r.label+': '+fmt(e.saleUnits,0)+' × '+res.saleUnitLabel));q.appendChild(document.createElement('br'));
   q.appendChild(document.createTextNode(e.totalDrops+' strip(s) ('+e.walls.map(function(w){return w.label+': '+w.dropsRequired;}).join(', ')+'); each strip '+fmt(e.dropLength,2)+' '+res.unit+'; '+e.dropsPerSaleUnit+' strip(s) per '+res.saleUnitLabel+'.'));out.appendChild(q);});
