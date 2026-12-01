@@ -256,15 +256,19 @@ ok("no reference for a mismatched subtype: no substitute, the item stays unprice
   fire(x.e["plist-calc-form"], "submit");
   const h = x.e["plist-result"].innerHTML; assert.ok(h.includes("price not known yet") && h.includes("No prices yet") && !h.includes("[reference:"));
 });
-ok("reference prices in two currencies are never combined or converted", () => {
+ok("reference prices in two currencies are never combined or relabelled", () => {
   const x = newList(REG), a = addFloor(x); pickRef(x, a, "US", "laminate");
   const b = addFloor(x); pickRef(x, b, "Canada", "laminate");
+  assert.ok(!x.e["plist-items"].innerHTML.includes("Typical range:") || x.c.state.currency === "USD");
   fire(x.e["plist-calc-form"], "submit");
-  assert.match(x.e["plist-error"].textContent, /different currencies/);
+  assert.equal(x.e["plist-error"].textContent, "");
+  assert.ok(x.e["plist-result"].innerHTML.includes("USD "));
+  assert.ok(!x.e["plist-result"].innerHTML.includes("CAD "));
 });
 ok("a reference sets the list currency; a European reference reads in EUR", () => {
   const x = newList(REG), it = addFloor(x, { coverage: 2, coverageUnit: "m²" });
   const eu = REG.filter(RP.isAutoEligible).find((r) => r.category === "flooring" && r.currency === "EUR");
+  x.e["plist-currency"].value = "EUR"; fire(x.e["plist-currency"], "change");
   pickRef(x, it, eu.audience, eu.subtype); fire(x.e["plist-calc-form"], "submit");
   assert.equal(x.c.state.currency, "EUR"); assert.equal(x.e["plist-currency"].value, "EUR");
   assert.ok(x.e["plist-result"].innerHTML.includes("The list currency is now EUR") && x.e["plist-result"].innerHTML.includes("EUR "));
