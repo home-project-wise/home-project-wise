@@ -452,6 +452,7 @@
         });
         state.currency = nextCurrency;
         currencyField.value = nextCurrency;
+        var budgetField = doc.getElementById("plist-budget"); if (budgetField) budgetField.value = "";
         if (Currency.validCode(nextCurrency)) {
           var market = state.getRegion && state.getRegion(), expected = Currency.codeForMarket(market);
           if (currencyNoteField) currencyNoteField.textContent = expected && expected !== nextCurrency
@@ -522,6 +523,7 @@
     });
     if (win && win.addEventListener) win.addEventListener("hpw-region", function () {
       setMarket(state, win.hpwRegion);
+      var budgetField = doc.getElementById("plist-budget"); if (budgetField) budgetField.value = "";
       var currencyField = doc.getElementById("plist-currency"); if (currencyField) currencyField.value = state.currency;
       var currencyNote = doc.getElementById("plist-currency-note");
       if (currencyNote) currencyNote.textContent = "Country changed. Manual prices and quote ranges were cleared; re-enter them in " + (state.currency || "the selected market currency") + ". Quantities were kept.";
