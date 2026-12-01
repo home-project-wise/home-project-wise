@@ -89,4 +89,11 @@ const projectListSource = fs.readFileSync(path.join(__dirname, "..", "website", 
 assert.ok(/id=\\\"plist-currency\\\"[^>]*placeholder=\\\"e.g. USD\\\"/.test(projectListSource), "Project List currency code must be editable with a short placeholder");
 assert.ok(!/id=\\\"plist-currency\\\"[^>]*readonly/.test(projectListSource), "Project List currency code must not be read-only");
 console.log("PASS calculator currency fields remain editable, market-derived and use a short ISO-code placeholder");
+const smartPlugHtml = fs.readFileSync(path.join(__dirname, "..", "website", "smart-plug-load-check.html"), "utf8");
+assert.ok(smartPlugHtml.indexOf('src="currency.js"') < smartPlugHtml.indexOf('src="smart-plug-energy-cost.js"'));
+const smartCurrency = smartPlugHtml.match(/<input id="energy-currency"[^>]*>/);
+assert.ok(smartCurrency && !/readonly/.test(smartCurrency[0]) && /maxlength="3"/.test(smartCurrency[0]));
+const regionSource = fs.readFileSync(path.join(__dirname, "..", "website", "region.js"), "utf8");
+["wp-currency", "wp2-currency", "wp-budget-currency"].forEach((id) => assert.ok(regionSource.includes(id), id + " must prefill from the market"));
+console.log("PASS Smart Plug and Wallpaper currency fields use the shared market currency contract");
 console.log("\\nISO currency tests passed");
