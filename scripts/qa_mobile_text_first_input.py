@@ -76,6 +76,7 @@ with sync_playwright() as p:
                 page.locator(selector).fill(value)
             paint_currency = page.locator("#paint-currency")
             paint_currency.fill("ABC"); paint_currency.press("Tab")
+            page.locator("#paint-price").fill("25")
             page.locator("#paint-form button[type=submit]").click()
             check("Paint rejects invalid currency code at %dpx" % width,
                   "valid ISO 4217" in page.locator("#paint-error").inner_text())
@@ -112,6 +113,7 @@ with sync_playwright() as p:
                 page.locator(selector).fill(value)
             energy_currency = page.locator("#energy-currency")
             energy_currency.fill("12A"); energy_currency.press("Tab")
+            page.locator("#energy-rate").fill("0.2")
             page.locator("#energy-form button[type=submit]").click()
             check("Electricity calculator rejects invalid currency code at %dpx" % width,
                   "valid ISO 4217" in page.locator("#energy-error").inner_text())
@@ -132,6 +134,8 @@ with sync_playwright() as p:
             page.locator("#project-contingency").fill("10")
             project_currency = page.locator("#project-currency")
             project_currency.fill("ABC"); project_currency.press("Tab")
+            page.locator("#project-unit-price").fill("3")
+            page.locator("#project-extra").fill("0")
             page.locator("#project-form button[type=submit]").click()
             check("Project estimate rejects invalid currency code at %dpx" % width,
                   "valid ISO 4217" in page.locator("#project-error").inner_text())
