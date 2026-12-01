@@ -262,6 +262,20 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 function byId(id){return document.getElementById(id);}
 function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
 function error(id,msg){byId(id).textContent=msg;}
+function normalizeCurrencyField(id){var el=byId(id);if(!el)return '';var code=window.HPWCurrency.normalizeCode(el.value);if(window.HPWCurrency.validCode(code))el.value=code;return code;}
+function clearCurrencyPrices(currencyId,priceIds,resultIds,lastKey,buttonIds){
+ var field=byId(currencyId);if(!field)return;field.dataset.lastCurrency=normalizeCurrencyField(currencyId);
+ field.addEventListener('change',function(){
+  var next=normalizeCurrencyField(currencyId),previous=field.dataset.lastCurrency||'';
+  if(next===previous)return;
+  field.dataset.lastCurrency=next;
+  priceIds.forEach(function(id){var x=byId(id);if(x)x.value=(id==='project-extra'?'0':'');});
+  resultIds.forEach(function(id){var x=byId(id);if(x)x.innerHTML='';});
+  if(lastKey&&window.hpwLast)delete window.hpwLast[lastKey];
+  buttonIds.forEach(function(id){var x=byId(id);if(x)x.hidden=true;});
+  var errorId=currencyId.replace('-currency','-error');if(byId(errorId))byId(errorId).textContent='';
+ });
+}
 
 /* Wallpaper tab: DOM adapter only. All arithmetic lives in wallpaper-calculator-engine.js and project-estimator-engine.js. Nothing is stored, logged or sent. */
 var WP=window.HomeProjectWiseWallpaper,EST=window.HPWProjectEstimator,wpRoomN=0,wpWallN=0,wpLast=null;
@@ -304,14 +318,14 @@ function wpRender(res){var out=byId('wp-result');out.textContent='';var p=wpEl('
  var ul=wpEl('ul');res.assumptions.forEach(function(a){ul.appendChild(wpEl('li','',a));});out.appendChild(ul);}
 function wpProduct(p){var match=byId(p+'-match').value,priceRaw=byId(p+'-price').value.trim(),o={saleUnitLabel:byId(p+'-saleunit').value,rollWidth:wpNum(byId(p+'-rollwidth').value),usableLengthPerSaleUnit:wpNum(byId(p+'-length').value),matchType:match};
  if(match==='straight')o.patternRepeat=wpNum(byId(p+'-repeat').value);
- if(priceRaw!==''){o.pricePerSaleUnit=wpNum(priceRaw);o.currency=(byId(p+'-currency').value.trim()||wpRegionCurrency()).toUpperCase();}
+ if(priceRaw!==''){var rawCur=byId(p+'-currency').value.trim(),cur=window.HPWCurrency.normalizeCode(rawCur||wpRegionCurrency());if(!window.HPWCurrency.validCode(cur))throw new Error('Enter a valid ISO 4217 currency code for the price.');byId(p+'-currency').value=cur;o.pricePerSaleUnit=wpNum(priceRaw);o.currency=cur;}
  return o;}
 function wpRooms(){return Array.prototype.map.call(byId('wp-rooms').children,function(r){return {label:r.querySelector('.wp-room-label').value,wallHeight:wpNum(r.querySelector('.wp-height').value),trimAllowance:wpNum(r.querySelector('.wp-trim').value),
    walls:Array.prototype.map.call(r.querySelectorAll('.wp-wallw'),function(w,j){return {label:'Wall '+(j+1),width:wpNum(w.value)};})};});}
 function wpRegionCurrency(){return {US:'USD',Canada:'CAD',UK:'GBP',Germany:'EUR',France:'EUR',Spain:'EUR',Italy:'EUR',Netherlands:'EUR'}[window.hpwRegion||'']||'';}
 function wpBeginner(){var B=window.HPWWallpaperBeginner;if(!B){error('wp-error','The wall-area helper did not load. Reload the page.');return;}
  var res=B.area(wpRooms(),wpUnit(),window.hpwRoom);if(!res.ok){error('wp-error',res.error);return;}
- var cost=window.hpwWallpaperCost?window.hpwWallpaperCost({netM2:res.m2}):null,L=B.lines(res,!!cost),out=byId('wp-result'),p=wpEl('p');out.textContent='';p.appendChild(wpEl('strong','',L.headline));out.appendChild(p);
+ var sourceCur=window.HPWCurrency.normalizeCode(byId('wp-currency').value||wpRegionCurrency()),marketCur=wpRegionCurrency();var cost=window.hpwWallpaperCost?window.hpwWallpaperCost({netM2:res.m2}):null;if(cost&&cost.ok&&!window.HPWCurrency.matchesMarket(sourceCur,window.hpwRegion||'')){cost={ok:false,message:'Sourced rates are in '+marketCur+'; enter your own rate for '+(window.HPWCurrency.validCode(sourceCur)?sourceCur:'a valid ISO 4217 currency code')+'.'};}var L=B.lines(res,!!cost),out=byId('wp-result'),p=wpEl('p');out.textContent='';p.appendChild(wpEl('strong','',L.headline));out.appendChild(p);
  L.notes.forEach(function(t){out.appendChild(wpEl('p','wp-note',t));});
  if(cost)wpRenderCost(out,cost);}
 function wpRenderCost(out,c){if(!c.ok){out.appendChild(wpEl('p','wp-note',c.message));return;}
@@ -328,6 +342,7 @@ function wpRenderCompare(c){var out=byId('wp-result'),box=wpEl('div','wp-compare
 byId('wp-compare').addEventListener('change',function(){byId('wp-compare-fields').hidden=!byId('wp-compare').checked;});
 byId('wp2-match').addEventListener('change',function(){byId('wp2-repeat-field').hidden=byId('wp2-match').value!=='straight';});
 byId('wp-form').addEventListener('submit',function(e){e.preventDefault();wpClear();
+ var badPrice=['wp','wp2'].some(function(id){return byId(id+'-price').value.trim()!==''&&!window.HPWCurrency.validCode(byId(id+'-currency').value.trim()||wpRegionCurrency());});if(badPrice){error('wp-error','Enter a valid ISO 4217 currency code for each price.');return;}
  if(!['wp-saleunit','wp-rollwidth','wp-length'].some(function(id){return byId(id).value.trim()!=='';})&&!byId('wp-compare').checked){wpBeginner();return;}
  var input=Object.assign({unit:wpUnit(),rooms:wpRooms()},wpProduct('wp')),cmp=null;
  if(byId('wp-compare').checked){var n1=byId('wp-name1').value.trim()||'Product 1',n2=byId('wp-name2').value.trim()||'Product 2';
@@ -340,7 +355,7 @@ byId('wp-budget-btn').addEventListener('click',function(){var out=byId('wp-budge
  function say(m){out.textContent=m;}
  if(!wpLast||!EST){say('Calculate the wallpaper first.');return;}
  var cur=byId('wp-budget-currency').value.trim().toUpperCase();
- if(!/^[A-Z]{3}$/.test(cur)){say('Enter a three-letter currency code for the budget, for example USD.');return;}
+ cur=window.HPWCurrency.normalizeCode(cur);if(!window.HPWCurrency.validCode(cur)){say('Enter a valid ISO 4217 currency code for the budget, for example USD or TND.');return;}byId('wp-budget-currency').value=cur;
  if(wpLast.currency&&wpLast.currency!==cur){say('The budget currency ('+cur+') differs from the price currency ('+wpLast.currency+'). Amounts are never converted: use '+wpLast.currency+' for both.');return;}
  var item=WP.toProjectBudgetLineItem(wpLast,{id:'wallpaper',name:'Wallpaper'});if(!item.ok){say(item.error.message);return;}
  try{var est=EST.calculateEstimate({currency:cur,contingencyPct:wpNum(byId('wp-contingency').value),lineItems:[item.lineItem]}),
@@ -379,6 +394,12 @@ tabs.forEach(function(btn,i){btn.setAttribute('tabindex',i===0?'0':'-1');
   if(k==='ArrowRight')n=(i+1)%tabs.length;else if(k==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;else if(k==='Home')n=0;else if(k==='End')n=tabs.length-1;
   if(n<0)return;e.preventDefault();selectTab(tabs[n],true);syncHash(tabs[n]);});});
 var requestedPanel=window.location.hash.slice(1);
+clearCurrencyPrices('paint-currency',['paint-price'],['paint-result'],'paint',['paint-add']);
+clearCurrencyPrices('material-currency',['material-price'],['material-result'],'material',['material-add']);
+clearCurrencyPrices('energy-currency',['energy-rate'],['energy-result'],'',[]);
+clearCurrencyPrices('project-currency',['project-unit-price','project-extra'],['project-result'],'',[]);
+['wp-currency','wp2-currency'].forEach(function(id){clearCurrencyPrices(id,[id.replace('-currency','-price')],['wp-result'],'',[]);});
+byId('wp-budget-currency').addEventListener('change',function(){byId('wp-budget-out').textContent='';});
 if(requestedPanel){var deepLinkTab=tabs.find(function(btn){return btn.getAttribute('aria-controls')===requestedPanel;});if(deepLinkTab)selectTab(deepLinkTab,false);}
 byId('measure-form').addEventListener('submit',function(e){e.preventDefault();error('measure-error','');show('measure-result','');
  if(!validPositive(['measure-length','measure-width'])){error('measure-error','Enter a length and width greater than zero.');return;}
@@ -399,11 +420,11 @@ byId('paint-form').addEventListener('submit',function(e){e.preventDefault();erro
  var f=byId('paint-unit').value==='ft'?0.3048:1,L=value('paint-length')*f,W=value('paint-width')*f,H=value('paint-height')*f,open=value('paint-openings')*f*f;
  var gross=2*(L+W)*H,net=gross-open;
  if(net<=0){error('paint-error','The openings area must be smaller than the total wall area.');return;}
- if(!hasCov){var h0='Paintable wall area: <strong>'+fmt(net)+' m²</strong> ('+fmt(net/0.09290304)+' ft²)';if(window.hpwPaint)h0+=window.hpwPaint({netM2:net,coats:value('paint-coats'),allowPct:value('paint-waste')});if(byId('paint-waste').value==='')h0+='<br><span class="wp-note">No extra allowance added.</span>';show('paint-result',h0);if(window.hpwLast)delete window.hpwLast.paint;byId('paint-add').hidden=true;return;}
+ if(!hasCov){var h0='Paintable wall area: <strong>'+fmt(net)+' m²</strong> ('+fmt(net/0.09290304)+' ft²)';if(window.hpwPaint){var pc=normalizeCurrencyField('paint-currency');if(window.HPWCurrency.matchesMarket(pc,window.hpwRegion||''))h0+=window.hpwPaint({netM2:net,coats:value('paint-coats'),allowPct:value('paint-waste')});else if(window.hpwRegion)h0+='<br><span class="wp-note">Sourced rates are in '+window.HPWCurrency.codeForMarket(window.hpwRegion)+'; enter your own rate for '+(window.HPWCurrency.validCode(pc)?pc:'a valid ISO 4217 currency code')+'.</span>';}if(byId('paint-waste').value==='')h0+='<br><span class="wp-note">No extra allowance added.</span>';show('paint-result',h0);if(window.hpwLast)delete window.hpwLast.paint;byId('paint-add').hidden=true;return;}
  var coats=value('paint-coats'),allow=value('paint-waste')/100,coverage=value('paint-coverage')*f*f,litres=net*coats*(1+allow)/coverage,tins=Math.ceil(litres-1e-10),price=byId('paint-price').value===''?null:value('paint-price');
  var html='Paintable wall area: <strong>'+fmt(net)+' m²</strong> ('+fmt(net/0.09290304)+' ft²)<br>Including '+coats+' coat(s) and '+fmt(allow*100,1)+'% allowance: <strong>'+fmt(litres)+' tin-equivalents</strong><br>Buy at least <strong>'+tins+' tin(s)</strong> of the entered coverage.';
- var cur=byId('paint-currency').value.trim();
- if(price!==null){if(!Number.isFinite(price)||price<0){error('paint-error','Price must be zero or greater.');return;}if(!cur){html+='<br><span class="wp-note">Choose your country above to show a price in its currency. The quantity estimate is still available.</span>';}else{html+='<br>Estimated paint cost: <strong>'+money(tins*price,cur)+'</strong>';}}
+ var cur=normalizeCurrencyField('paint-currency');
+ if(price!==null){if(!Number.isFinite(price)||price<0){error('paint-error','Price must be zero or greater.');return;}if(!window.HPWCurrency.validCode(cur)){error('paint-error','Enter a valid ISO 4217 currency code for the price (for example TND or GBP).');return;}html+='<br>Estimated paint cost: <strong>'+money(tins*price,cur)+'</strong>';}
  if(byId('paint-waste').value==='')html+='<br><span class="wp-note">No extra allowance added.</span>';
  show('paint-result',html);
  window.hpwLast=window.hpwLast||{};window.hpwLast.paint={name:'Paint',unit:'tin',quantity:tins,category:'paint',price:(price!==null&&cur)?price:null,currency:cur};byId('paint-add').hidden=false;
@@ -420,7 +441,7 @@ byId('material-form').addEventListener('submit',function(e){e.preventDefault();e
  var html='Surface area: <strong>'+fmt(area)+' '+au+'</strong> ('+fmt(other)+' '+ou+')<br>With '+fmt(allow*100,1)+'% allowance: '+fmt(needed)+' '+au;
  if(byId('material-waste').value==='')html+='<br><span class="wp-note">No extra allowance added; add one if your layout needs cuts.</span>';
  if(hasCov){html+='<br>Required: <strong>'+packs+' pack(s)</strong>';
-  if(price!==null){var cur=byId('material-currency').value.trim();if(!cur){html+='<br><span class="wp-note">Choose your country above to show a price in its currency. The quantity estimate is still available.</span>';}else{html+='<br>Estimated material cost: <strong>'+money(packs*price,cur)+'</strong>';}}}
+  if(price!==null){var cur=normalizeCurrencyField('material-currency');if(!window.HPWCurrency.validCode(cur)){error('material-error','Enter a valid ISO 4217 currency code for the price (for example TND or GBP).');return;}html+='<br>Estimated material cost: <strong>'+money(packs*price,cur)+'</strong>';}}
  else if(price!==null){html+='<br><span class="wp-note">Enter the pack coverage under Advanced settings to use a price per pack.</span>';}
  if(window.hpwFlooring)html+=window.hpwFlooring({needed:needed,areaUnit:ft?'sq ft':'m²'});
  show('material-result',html);
@@ -432,7 +453,7 @@ byId('energy-form').addEventListener('submit',function(e){e.preventDefault();err
  if(!validPositive(['energy-watts'])){error('energy-error','Enter a wattage greater than zero.');return;}
  if(['energy-hours','energy-days','energy-rate'].some(function(id){return byId(id).value==='';})){error('energy-error','Fill in hours per day, days per month and your electricity price per kWh (0 is allowed).');return;}
  if(!validNonNegative(['energy-hours','energy-days','energy-rate'])||value('energy-hours')>24||value('energy-days')>31){error('energy-error','Hours must be 0–24, days 0–31, and the electricity price cannot be negative.');return;}
- var c=byId('energy-currency').value.trim();if(!c){error('energy-error','Choose your country at the top so the electricity price is labelled with the correct currency.');return;}
+ var c=normalizeCurrencyField('energy-currency');if(!window.HPWCurrency.validCode(c)){error('energy-error','Enter a valid ISO 4217 currency code for the electricity price (for example TND or GBP).');return;}
  var kwh=value('energy-watts')/1000*value('energy-hours')*value('energy-days'),daily=value('energy-watts')/1000*value('energy-hours'),rate=value('energy-rate');
  show('energy-result','Estimated energy: <strong>'+fmt(kwh)+' kWh per month</strong><br>Daily use: '+fmt(daily)+' kWh<br>Estimated monthly cost: <strong>'+money(kwh*rate,c)+'</strong><br>Estimated 30-day cost at the same use: '+money(value('energy-watts')/1000*value('energy-hours')*30*rate,c));
  var energyWarnings=[];
@@ -443,7 +464,7 @@ byId('energy-form').addEventListener('submit',function(e){e.preventDefault();err
 byId('project-form').addEventListener('submit',function(e){e.preventDefault();error('project-error','');show('project-result','');
  if(['project-quantity','project-unit-price','project-extra','project-contingency'].some(function(id){return byId(id).value==='';})){error('project-error','Fill in quantity, price per unit, other costs and contingency (0 is allowed for the last three). Tax may stay empty.');return;}
  if(!validNonNegative(['project-quantity','project-unit-price','project-extra','project-contingency','project-tax'])||value('project-quantity')<=0||value('project-contingency')>100||value('project-tax')>100){error('project-error','Enter a positive quantity. Prices and extras must be non-negative; percentages must be 0–100.');return;}
- var c=byId('project-currency').value.trim();if(!c){error('project-error','Choose your country at the top so the project prices use the correct currency.');return;}
+ var c=normalizeCurrencyField('project-currency');if(!window.HPWCurrency.validCode(c)){error('project-error','Enter a valid ISO 4217 currency code for the project prices (for example TND or GBP).');return;}
  var base=value('project-quantity')*value('project-unit-price')+value('project-extra'),reserve=base*value('project-contingency')/100,tax=(base+reserve)*value('project-tax')/100,total=base+reserve+tax;
  show('project-result','Materials and extras: <strong>'+money(base,c)+'</strong><br>Contingency: '+money(reserve,c)+'<br>Estimated tax: '+money(tax,c)+'<br>Estimated project total: <strong>'+money(total,c)+'</strong>');
  if(value('project-unit-price')===0)appendSanityWarning('project-result','Price per unit is 0, so this item contributes no material cost. Check whether you meant to enter a price.');
