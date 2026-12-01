@@ -36,7 +36,7 @@
   }
   function init(doc, win) {
     if (!doc || !win || !win.addEventListener) return null;
-    var codeIds = ["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency"];
+    var codeIds = ["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency", "wp-currency", "wp2-currency", "wp-budget-currency"];
     function sync(clearPrices) {
       var code = codeForMarket(win.hpwRegion);
       codeIds.forEach(function (id) {
@@ -44,11 +44,11 @@
         if (field) field.value = code;
       });
       if (clearPrices) {
-        ["paint-price", "material-price", "energy-rate", "project-unit-price", "project-extra"].forEach(function (id) {
+        ["paint-price", "material-price", "energy-rate", "project-unit-price", "project-extra", "wp-price", "wp2-price", "wp-budget-amount"].forEach(function (id) {
           var field = doc.getElementById(id);
           if (field) field.value = id === "project-extra" && field.value === "0" ? "0" : "";
         });
-        ["paint-result", "material-result", "energy-result", "project-result"].forEach(function (id) {
+        ["paint-result", "material-result", "energy-result", "project-result", "wp-result", "wp-budget-out"].forEach(function (id) {
           var result = doc.getElementById(id);
           if (result) result.innerHTML = "";
         });
