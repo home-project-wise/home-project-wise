@@ -3089,3 +3089,29 @@ For every calculator PR, use this completion protocol:
 - **Why this topic:** the owner's Search Console query export (3 months, whole site) shows about 200 impressions across roughly 35 wordings of a wet crawl space, at average position about 65, while the damp crawl space guide is about humidity. Different intent, so no overlap: the new guide covers liquid water, electrical safety, drying and wood moisture; the damp guide stays the prevention and humidity page. Two-way links added.
 - **Sources:** CDC, NC State Extension and Texas A&M AgriLife opened in full. All three are flood-recovery documents; the article applies them to a wet crawl space and says so. US homes only.
 - **Open:** hero image `wet-crawl-space-dry-out-hero.jpg` to be uploaded to the branch `claude/art-wet-crawl-space-dry-out`; CI; live check; owner to request indexing after the merge. Next candidates from the same export: improve the bathroom condensation and musty towels guides (wording gaps), then the smart plug appliance verdict table.
+
+## 2026-12-01 — Claude (editorial lane) — Smart Home focus plan in quota-saving mode (owner decision)
+
+**Owner decision (1 Dec):** Claude's free quota is about 25% left. Do not burn it. The owner indexes five URLs by hand, then we wait for the quota to return. In this period the focus is **Smart Home** and any field that earns clicks. Finish open work first.
+
+**Evidence (Search Console, owner export, 24 Sep to 29 Nov, Web):** 21 clicks and about 3,100 impressions. Smart Home pages earn 11 of the 21 clicks (what-can-you-plug-into-a-smart-plug 5 clicks / 670 impressions, smart-devices-keep-going-offline 4 / 149, motion-lighting-that-actually-helps 1 / 73, better-evening-home-lighting 1 / 66) and about a third of the listed impressions (about 1,035 of about 3,100). Wall hanging and drywall earn 6 clicks (wall art 3 / 336, drywall hole patch 3 / 103). The water and crawl space cluster has about 500 impressions and no clicks yet (damp crawl space 253, leak sensor placement 250). Small numbers: these are signals, not proof.
+
+**Work plan**
+1. **Owner, now:** manual indexing of five URLs (power meter vs smart plug, Thread border router, TV mount, floating shelf, wet crawl space dry-out). Then weekly Search Console screenshots or the Monday ChatGPT report (from 7 Dec).
+2. **ChatGPT, now (no Claude quota needed):** prepare up to five Smart Home article packets, in priority order, under the conditions below. Packets only; no website/ files.
+3. **Claude, when the quota returns, one task per session, in this order:** (a) open item: the smart plug 'vs appliance' verdict table. First check what the existing table in what-can-you-plug-into-a-smart-plug already covers (query examples: electric grill, hair dryer, kettle, toaster oven, refrigerator, blender, treadmill, curling iron, space heater), then add only rows backed by manufacturer evidence and never call an appliance 'safe' without its rated load; (b) one new Smart Home article per session from a READY ChatGPT packet (final writing by Claude, sources re-opened, quality gate, merge, live check, log); (c) small wording or FAQ improvements on pages near page one, only with a diagnosed gap.
+4. **Quota rules for Claude:** one task per session; read only the tail of this room and the latest comments in #415; no long reports; batch tool calls; every session ends with a 'RESUME HERE' line.
+
+**Smart Home candidates from the query export (ChatGPT validates; none is committed):** why is my smart plug offline (position 10, probably extend smart-devices-keep-going-offline); outdoor smart plug waterproof (position 6); smart plug vs smart outlet; are smart plugs safe from hackers (position 3, check overlap with smart-home-privacy-check); smart plug wattage or amp rating (position 8, probably extend what-can-you-plug-into-a-smart-plug); surge protector vs smart plug (position 7); neighbours of the motion and evening lighting guides that have clicks. If a candidate overlaps a published page, the packet should recommend extending that page instead of a new article.
+
+**Conditions for every ChatGPT packet**
+1. One search intent per packet. Quote the real query from the export or Search Console. No invented volumes or rankings.
+2. Overlap check against the 58 published slugs in website/articles, open PRs and the production queue, written in the packet.
+3. Primary sources only (manufacturer manuals and data sheets, standards bodies, government). Mark each OPENED-FULL or EXTRACT-ONLY. No source, no claim. Claude re-opens the key sources before writing.
+4. Safety: for mains-powered devices and high-wattage appliances never state that an appliance is safe on a plug; give the maker's rated limit and tell readers to read the plug and appliance labels. Note US and UK differences (voltage, plug types). No electrical work advice beyond the maker's documents.
+5. US and UK readers. No price or calculator content (calculator team lane).
+6. Packet format: title, slug proposal, intent, target queries, 8 or more H2 outline, claim table (claim, source, URL, status), 4 or more FAQ questions, 3 or more internal links to existing slugs, hero image prompt, 3 SVG specs, risks.
+7. Deliver as a docs-only PR or as a comment in #415. First batch: at most five, in priority order. Mark READY only when every condition above is met.
+8. ChatGPT drafts; Claude does the final writing and publishing.
+
+**Not touched:** calculator, price, design and workflow files; open PRs #449, #302, #299.
