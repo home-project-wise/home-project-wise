@@ -80,6 +80,17 @@ with sync_playwright() as p:
             used_choice=choice
             break
     check("eligible single sourced rate can be explicitly used",used and page.locator("#energy-rate").input_value()!="" and page.locator("#energy-currency").input_value()=="USD")
+    if used_choice:
+        page.locator("#energy-ref-choice").select_option(used_choice)
+        page.locator("#energy-currency").fill("GBP")
+        page.locator("#energy-currency").press("Tab")
+        mismatch=page.locator("#energy-ref-root").inner_text()
+        check("sourced USD tariff is hidden when the editable code changes to GBP",
+              "Sourced rates are in USD" in mismatch and page.locator('#energy-ref-root [data-action="use"]').count()==0 and page.locator("#energy-rate").input_value()=="",mismatch)
+        page.locator("#energy-currency").fill("USD")
+        page.locator("#energy-currency").press("Tab")
+        check("matching USD code restores the sourced tariff display",
+              "Reference rate:" in page.locator("#energy-ref-root").inner_text())
     other_choice=next((x for x in choices if x!=used_choice),None)
     if other_choice:
         page.locator("#energy-ref-choice").select_option(other_choice)
