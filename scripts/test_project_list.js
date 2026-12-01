@@ -194,7 +194,7 @@ ok("Project List never labels a US reference price as GBP and restores it when t
   assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
 });
 ok("invalid Project List currency blocks entered prices but quantities-only still work", () => {
-  const x = newList(null);
+  const x = newListG(REG, "US");
   const added = L.addItem(x.c.state, { name: "Paint", unit: "tin", quantity: 2, price: 7, currency: "USD" });
   assert.equal(added.ok, true);
   x.e["plist-currency"].value = "USS"; fire(x.e["plist-calc-form"], "submit");
@@ -220,6 +220,10 @@ ok("a visitor-edited ISO code updates Project List currency without FX", () => {
 const FLOOR = { name: "Flooring / material packs", unit: "pack", quantity: 11, price: null, category: "flooring", coverage: 20, coverageUnit: "sq ft" };
 function addFloor(x, over) { x.w.hpwLast.material = Object.assign({}, FLOOR, over); fire(x.e["material-add"], "click"); return x.c.state.items[x.c.state.items.length - 1]; }
 function pickRef(x, it, country, subtype) {
+  if (!(x.w && x.w.hpwRegion)) {
+    x.e["plist-currency"].value = Currency.codeForMarket(country);
+    fire(x.e["plist-currency"], "change");
+  }
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "mode" }, "reference") });
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "country" }, country) });
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "subtype" }, subtype) });
@@ -258,12 +262,13 @@ ok("no reference for a mismatched subtype: no substitute, the item stays unprice
 });
 ok("reference prices in two currencies are never combined or relabelled", () => {
   const x = newList(REG), a = addFloor(x); pickRef(x, a, "US", "laminate");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
   const b = addFloor(x); pickRef(x, b, "Canada", "laminate");
-  assert.ok(!x.e["plist-items"].innerHTML.includes("Typical range:") || x.c.state.currency === "USD");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
   fire(x.e["plist-calc-form"], "submit");
   assert.equal(x.e["plist-error"].textContent, "");
-  assert.ok(x.e["plist-result"].innerHTML.includes("USD "));
-  assert.ok(!x.e["plist-result"].innerHTML.includes("CAD "));
+  assert.ok(x.e["plist-result"].innerHTML.includes("CAD "));
+  assert.ok(!x.e["plist-result"].innerHTML.includes("USD "));
 });
 ok("a reference sets the list currency; a European reference reads in EUR", () => {
   const x = newList(REG), it = addFloor(x, { coverage: 2, coverageUnit: "m²" });
