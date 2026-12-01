@@ -12,6 +12,11 @@ let passed = 0;
 function newState() { const s = L.createState(); s.contingency = "10"; return s; }
 function ok(name, fn) { fn(); passed++; console.log("PASS " + name); }
 
+ok("ISO 4217 currency validation accepts lowercase valid codes and rejects typos", () => {
+  assert.equal(Currency.normalizeCode(" gbp "), "GBP");
+  for (const code of ["TND", "GBP", "tnd", "gbp"]) assert.equal(Currency.validCode(code), true, code);
+  for (const code of ["", "USS", "ABC", "12A"]) assert.equal(Currency.validCode(code), false, code);
+});
 ok("addItem validates name, unit and quantity", () => {
   const s = newState();
   assert.equal(L.addItem(s, { name: "", unit: "tin", quantity: 1 }).ok, false);
@@ -172,6 +177,36 @@ function newList(records) {
   e["plist-currency"].value = ""; e["plist-contingency"].value = "10"; e["plist-budget"].value = "";
   return { c, e, w };
 }
+ok("Project List never labels a US reference price as GBP and restores it when the code returns to USD", () => {
+  const x = newListG(REG, "US"), it = addFloor(x);
+  pickRef(x, it, "US", "laminate");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
+  x.e["plist-currency"].value = "GBP"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "GBP");
+  assert.ok(!x.e["plist-items"].innerHTML.includes("Typical range:"));
+  assert.match(x.e["plist-currency-note"].textContent, /Sourced rates are in USD/);
+  fire(x.e["plist-calc-form"], "submit");
+  assert.equal(x.e["plist-error"].textContent, "");
+  assert.ok(!/USD \d/.test(x.e["plist-result"].innerHTML));
+  assert.match(x.e["plist-result"].innerHTML, /Sourced rates are in USD/);
+  x.e["plist-currency"].value = "usd"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "USD");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
+});
+ok("invalid Project List currency blocks entered prices but quantities-only still work", () => {
+  const x = newList(null);
+  const added = L.addItem(x.c.state, { name: "Paint", unit: "tin", quantity: 2, price: 7, currency: "USD" });
+  assert.equal(added.ok, true);
+  x.e["plist-currency"].value = "USS"; fire(x.e["plist-calc-form"], "submit");
+  assert.match(x.e["plist-error"].textContent, /Choose your country before entering or calculating manual prices/);
+  assert.equal(x.e["plist-result"].innerHTML, "");
+  x.e["plist-currency"].value = ""; fire(x.e["plist-calc-form"], "submit");
+  assert.match(x.e["plist-error"].textContent, /Choose your country before entering or calculating manual prices/);
+  const q = newList(null); L.addItem(q.c.state, { name: "Tiles", unit: "box", quantity: 3 });
+  q.e["plist-currency"].value = ""; fire(q.e["plist-calc-form"], "submit");
+  assert.equal(q.e["plist-error"].textContent, "");
+  assert.match(q.e["plist-result"].innerHTML, /quantities only/);
+});
 ok("a visitor-edited ISO code updates Project List currency without FX", () => {
   const x = newList(null);
   x.e["plist-currency"].value = "CAD";
