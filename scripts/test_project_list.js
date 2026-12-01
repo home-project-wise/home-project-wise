@@ -181,8 +181,10 @@ ok("Project List never labels a US reference price as GBP and restores it when t
   const x = newListG(REG, "US"), it = addFloor(x);
   pickRef(x, it, "US", "laminate");
   assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
+  x.e["plist-budget"].value = "500";
   x.e["plist-currency"].value = "GBP"; fire(x.e["plist-currency"], "change");
   assert.equal(x.c.state.currency, "GBP");
+  assert.equal(x.e["plist-budget"].value, "");
   assert.ok(!x.e["plist-items"].innerHTML.includes("Typical range:"));
   assert.match(x.e["plist-currency-note"].textContent, /Sourced rates are in USD/);
   fire(x.e["plist-calc-form"], "submit");
