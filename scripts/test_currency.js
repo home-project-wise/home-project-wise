@@ -15,7 +15,13 @@ assert.equal(Currency.codeForMarket("Tunisia"), "");
 assert.equal(Currency.codeForMarket(""), "");
 assert.equal(Currency.format(7, "EUR"), "EUR 7.00");
 assert.equal(Currency.format(0, "GBP"), "GBP 0.00");
-assert.throws(() => Currency.format(7, ""), /supported country/);
+assert.throws(() => Currency.format(7, ""), /valid ISO 4217/);
+["TND", "GBP", "USD", "EUR"].forEach((code) => assert.equal(Currency.validCode(code), true, code));
+["USS", "ABC", "12A", ""].forEach((code) => assert.equal(Currency.validCode(code), false, code));
+assert.equal(Currency.normalizeCode(" tnd "), "TND");
+assert.equal(Currency.validCode("tnd"), true);
+assert.equal(Currency.matchesMarket("USD", "US"), true);
+assert.equal(Currency.matchesMarket("GBP", "US"), false);
 console.log("PASS eight supported markets map to ISO currency codes");
 console.log("PASS unsupported markets stay unmapped and formatting uses ISO codes");
 
@@ -48,8 +54,10 @@ console.log("PASS changing between EUR markets also clears market-specific manua
 console.log("PASS Project List carries ISO identity, clears old prices on market change and rejects mismatches");
 
 const ids = ["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency",
+  "wp-currency", "wp2-currency", "wp-budget-currency",
   "paint-price", "material-price", "energy-rate", "project-unit-price", "project-extra",
-  "paint-result", "material-result", "energy-result", "project-result",
+  "wp-price", "wp2-price", "wp-budget-amount",
+  "paint-result", "material-result", "energy-result", "project-result", "wp-result", "wp-budget-out",
   "paint-error", "material-error", "energy-error", "project-error",
   "paint-add", "material-add", "currency-market-note"];
 const elements = {};
@@ -62,9 +70,9 @@ assert.equal(elements["paint-currency"].value, "");
 assert.match(elements["currency-market-note"].textContent, /Enter a three-letter ISO currency code/);
 win.hpwRegion = "Germany";
 (handlers["hpw-region"] || []).forEach((fn) => fn({ detail: { country: "Germany" } }));
-["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency"].forEach((id) => assert.equal(elements[id].value, "EUR"));
-["paint-price", "material-price", "energy-rate", "project-unit-price", "project-extra"].forEach((id) => assert.equal(elements[id].value, ""));
-["paint-result", "material-result", "energy-result", "project-result"].forEach((id) => assert.equal(elements[id].innerHTML, ""));
+["paint-currency", "material-currency", "energy-currency", "project-currency", "plist-currency", "wp-currency", "wp2-currency", "wp-budget-currency"].forEach((id) => assert.equal(elements[id].value, "EUR"));
+["paint-price", "material-price", "energy-rate", "project-unit-price", "project-extra", "wp-price", "wp2-price", "wp-budget-amount"].forEach((id) => assert.equal(elements[id].value, ""));
+["paint-result", "material-result", "energy-result", "project-result", "wp-result", "wp-budget-out"].forEach((id) => assert.equal(elements[id].innerHTML, ""));
 assert.equal(elements["paint-add"].hidden, true);
 assert.equal(win.hpwLast.paint, undefined);
 assert.match(elements["currency-market-note"].textContent, /Re-enter manual prices in EUR/);
