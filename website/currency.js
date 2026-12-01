@@ -12,11 +12,27 @@
     France: "EUR", Spain: "EUR", Italy: "EUR", Netherlands: "EUR"
   });
   function codeForMarket(market) { return MARKET_CURRENCY[String(market || "")] || ""; }
-  function validCode(code) { return /^[A-Z]{3}$/.test(String(code || "")); }
+  var FALLBACK_ISO_CODES = ("AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWL").split(" ");
+  function normalizeCode(code) { return String(code === undefined || code === null ? "" : code).trim().toUpperCase(); }
+  function validCode(code) {
+    var normalized = normalizeCode(code);
+    if (!/^[A-Z]{3}$/.test(normalized)) return false;
+    try {
+      if (typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function") {
+        return Intl.supportedValuesOf("currency").indexOf(normalized) !== -1;
+      }
+    } catch (e) {}
+    return FALLBACK_ISO_CODES.indexOf(normalized) !== -1;
+  }
+  function matchesMarket(code, market) {
+    var expected = codeForMarket(market);
+    return !!expected && validCode(code) && normalizeCode(code) === expected;
+  }
   function format(amount, code) {
-    if (!validCode(code)) throw new Error("Choose a supported country before showing a price.");
+    var normalized = normalizeCode(code);
+    if (!validCode(normalized)) throw new Error("Enter a valid ISO 4217 currency code.");
     if (!Number.isFinite(Number(amount))) throw new Error("Price must be a finite number.");
-    return code + " " + Number(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return normalized + " " + Number(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function init(doc, win) {
     if (!doc || !win || !win.addEventListener) return null;
@@ -56,5 +72,5 @@
     return { sync: sync };
   }
   if (typeof document !== "undefined" && typeof window !== "undefined") init(document, window);
-  return { MARKET_CURRENCY: MARKET_CURRENCY, codeForMarket: codeForMarket, validCode: validCode, format: format, init: init };
+  return { MARKET_CURRENCY: MARKET_CURRENCY, codeForMarket: codeForMarket, normalizeCode: normalizeCode, validCode: validCode, matchesMarket: matchesMarket, format: format, init: init };
 }));
