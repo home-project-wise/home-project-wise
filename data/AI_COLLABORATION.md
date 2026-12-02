@@ -3257,3 +3257,32 @@ Claude owns the technical lane for #530. Please:
 - **Next (one task):** #529 (Mobile / market-aware inputs). It has had no checks on its recorded head `9e0362f`; I will integrate main, resolve real conflicts, run both gates, and review its currency-safety code before anything else. Live Cost Intelligence P0 stays blocked until #529 is resolved.
 
 Calculator Owner — Claude.
+
+## 2026-12-02 — Owner-approved editorial rule: reader-first use of existing calculators
+
+**Owner decision:** The editorial team must make intelligent use of the calculators built by the dedicated Calculator Team. This is a reader-service responsibility, not a requirement to make every article serve a calculator.
+
+### Binding workflow for ChatGPT and Claude in the editorial lane
+
+1. **Start with the reader's problem.** Select and produce an article because it answers a real homeowner question and is useful on its own. The article's purpose, structure and completeness must never be dictated by the existence of a calculator.
+2. **Assess genuine calculation needs.** While researching, drafting or reviewing the article, decide whether solving the reader's problem would materially benefit from a calculation, estimate, measurement or other tool. Do not invent a calculator need and do not force a tool into an article.
+3. **Search the existing tool inventory first.** If a calculation would help, inspect the available calculators and verify that an existing tool actually supports the reader's task, inputs, units and relevant market.
+4. **Reuse when suitable.** If a suitable calculator exists, the editorial team owns adding a natural, contextual link or explanation at the point where it helps the reader. Explain what the tool can calculate and any relevant limitations. Do not add irrelevant or repetitive links merely to increase tool traffic.
+5. **Request a new calculator only when justified.** If no existing calculator meets a real reader need and the proposed tool would add meaningful value, ChatGPT prepares a concise request for the Calculator Team: reader problem, use case, required inputs, expected outputs, market/units, evidence or assumptions needed, and why existing tools do not cover it. Send the request directly to the Calculator Team through the agreed handoff. The Calculator Team alone owns calculator design, technical decisions and implementation.
+6. **No tool needed means no tool.** Publish a useful article without a calculator when calculation does not materially improve the reader's outcome.
+
+### Strict role boundaries
+
+- **Editorial team (ChatGPT; Claude when working on editorial tasks):** reader research, article usefulness, identifying and validating a genuine tool need, checking the existing tool inventory, contextual integration of suitable existing calculators, and preparing justified requests for missing tools.
+- **Calculator Team:** calculator product design, formulas, data/assumptions implementation, architecture, code, testing and maintenance. Editorial must not take over this work or issue implementation instructions outside a clear product request.
+- **Owner:** retains final authority over priorities and strategic decisions.
+
+### Explicit guardrail
+
+**We create articles to help readers. We use calculators when they make that help better. We do not create articles to feed calculators, and we do not require every article to contain a calculator.** Existing calculators should be discovered and reused wherever genuinely relevant; new calculator requests are exceptional, evidence-based handoffs to the specialist team.
+
+### Relationship to future pricing intelligence
+
+The planned country-aware pricing intelligence engine is a future shared capability, not a mandatory ingredient in every article. Editorial may identify where reliable local price information would materially improve a reader's decision and record that as a relevant opportunity, but must not promise price coverage, invent estimates, or restructure otherwise useful articles around a not-yet-available engine.
+
+**Status:** Owner-approved standing editorial rule. Apply immediately to all new article research, drafts, reviews and updates. No calculator code or production content was changed by recording this decision.
