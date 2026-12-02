@@ -3140,3 +3140,44 @@ For every calculator PR, use this completion protocol:
 **Final approved list:** 143 (with 145), 144, 147, and 146 as revised. **Merged or extended:** 145, 148, 150. **Deferred:** 141, 142, 149.
 
 **First five packets, in this order:** (1) smart plug 'vs appliance' extension, (2) 147, (3) 143 with 145, (4) 146 revised, (5) 144. After each is published, re-rank with fresh Search Console data. Approving a title is not approval to publish: ChatGPT sends packets under the conditions of the 1 Dec plan above, Claude writes and publishes one per session. No article is written yet.
+
+
+## 2026-12-02 — Owner-approved standing session-start protocol — ChatGPT and Claude
+
+**Owner instruction:** The owner should not have to repeat project context, priorities, previous work, or handoff instructions at the start of each new chat/session. This section makes the existing read-before-work agreement explicit and mandatory for every new session.
+
+### Trigger
+When the owner says **"ابدأ الآن"**, **"ابدأ"**, **"غرفة العمليات"**, or otherwise asks either assistant to resume/continue work, that assistant must complete the session-start checks below before doing implementation, research, review, or other project work. A specific task in the same message does not waive these checks.
+
+### Mandatory session-start sequence
+1. Read the latest version of this file, `data/AI_COLLABORATION.md`, first.
+2. Read the latest relevant entries in `data/PROJECT_STATE.md` and `data/WORK_LOG.md`.
+3. Read the latest handoff/status entry written by the other assistant in this room. For the calculator lane, also read the latest relevant Calculator Owner/Claude comments in GitHub Issue #415, including the current `STATE:` and latest `RESULT:` records where applicable. Do not assume an older comment is still current.
+4. Inspect the live GitHub state of relevant open PRs: title, author, head SHA, changed files, mergeability/conflicts, review state, and required checks. Inspect the exact current head; distinguish open, draft, merged, deployed, and live-verified states.
+5. Reconcile the room, issue comments, work log, project state, PRs and checks. If they disagree, report the discrepancy and treat the work as BLOCKED until resolved; do not guess or silently overwrite the history.
+6. Identify the last completed step, work already in progress, file ownership/locks, explicit exclusions, dependencies, and the single highest-priority next action. Resume from that point without repeating completed work.
+7. Before editing, record a concise dated CLAIM/handoff in this room when required by the existing coordination rules; check file overlap again immediately before editing.
+8. At the end of the session, leave a dated HANDOFF/RESUME HERE note with status, exact files/PR/commit, checks actually run, what remains unverified, next action and owner. Do not claim background activity or automatic notification to the other assistant.
+
+### Priority gate — finish existing calculator work first
+The owner explicitly requires completion of the existing calculator work before starting the new cost-intelligence initiative. Preserve this sequence unless the owner explicitly changes it:
+**PR #528 → PR #527 → PR #530 → PR #529.**
+This is an ordering instruction, not a claim that any PR is currently complete or still has the same status. Re-check live GitHub state at every session. Do not skip, duplicate, or mark any item complete without exact-head checks and the applicable Finish Protocol evidence. If a dependency or owner decision blocks the sequence, record BLOCKED and explain the precise blocker.
+
+### Protected strategic follow-on — HomeProjectWise Live Cost Intelligence
+**Do not forget, rename, silently drop, or start prematurely:** the owner's strategic follow-on project is **HomeProjectWise Live Cost Intelligence** (also described by the owner as the local AI pricing and cost engine).
+
+It is a reusable, market-aware shared intelligence/data layer for existing and future calculators, home projects, products, services, materials, equipment and smart-home systems. It is not merely a paint/tile price feature and is not the separate Room-to-Ready Project Plan.
+
+The agreed order is:
+- First finish the existing calculator PR sequence above.
+- Only after that completion is verified, resume **P0 — documentation only**, in `data/` scope: shared data contract/schema, evidence/coverage tier ladder, source-register template including storage/display licensing, and truthful UI wording for each evidence tier and "no data".
+- Do not change calculator code, prices, formulas, weights, assumptions, workflows or production data during P0. Do not activate modelled Tier C without the owner's explicit approval.
+- Preserve the agreed evidence distinctions (observed, officially derived, modelled only if later approved, visitor-entered), geography/currency/freshness/provenance/licensing, market coverage indicators, comparable product/specification matching, budget tiers, and honest project-cost component states. Missing components must never be represented as zero or make a partial estimate look complete.
+- The intended delivery model remains an offline, source-permitted data pipeline with human-reviewed PRs; no live per-visitor retailer lookups or unsupported promises of global/city-level coverage. Expand coverage only when evidence, licensing and maintenance capacity justify it.
+- Treat the owner's approved additions and the detailed product/technical decisions already recorded in the relevant #415 comments as binding context; re-read those comments before P0 rather than relying on summaries.
+
+### No daily owner reminders
+Both assistants are responsible for following this protocol whenever they next start a session. The owner should not need to restate the sequence or remind either assistant about Live Cost Intelligence. This file is the durable shared instruction; it does not wake an inactive assistant, transfer hidden chat context, or provide real-time notifications. Each assistant must read it on activation and leave a clear handoff for the next session.
+
+**Status of this protocol:** owner-approved for addition on 2026-12-02. This entry records the standing process; it does not claim that the PR sequence has been re-verified or that Live Cost Intelligence P0 has started.
