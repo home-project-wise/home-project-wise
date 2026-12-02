@@ -32,6 +32,8 @@ jobs:
         run: python scripts/visual_qa.py
       - name: Run C1 Decking Quantity and Rug Size rendered QA at 320/390/1280 px
         run: python scripts/qa_c1_decking_rug.py
+      - name: Run Home Check-up area threshold boundary QA at 320/390/1280 px
+        run: python scripts/qa_home_checkup_thresholds.py
       - name: Run C2 Bathroom Fan, Crawl Dehumidifier and Home Check-up rendered QA at 320/390/1280 px
         run: python scripts/qa_c2_fan_dehumidifier_checkup.py
       - name: Run registry-driven tool QA at 320/390/1280 px
