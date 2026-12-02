@@ -134,6 +134,19 @@ test("project groups: every public tool page belongs to exactly one designer-own
   assert.deepEqual(grouped.sort(), listed, "every public tool must have exactly one project group; add new tools to TOOL_GROUPS");
 });
 
+test("hub one-liners: every public tool has a designer-owned line of at most 40 characters that fits one line on a phone", () => {
+  const source = read("scripts/rebuild_site_indexes.py");
+  const block = source.match(/TOOL_SHORT\s*=\s*\{([\s\S]*?)\n\}/);
+  assert.ok(block, "TOOL_SHORT must hold the one-line hub descriptions");
+  const rows = [...block[1].matchAll(/"([a-z0-9-]+)":\s*"([^"]+)"/g)];
+  const listed = [...source.matchAll(/\{"slug": "([a-z0-9-]+)", "hub":/g)].map((m) => m[1]).sort();
+  assert.deepEqual(rows.map((r) => r[1]).sort(), listed, "every public tool needs exactly one hub line; add it to TOOL_SHORT");
+  rows.forEach((r) => {
+    assert.ok(r[2].length <= 40, r[1] + " hub line is " + r[2].length + " characters; keep it to 40 so it stays on one line on a phone");
+    assert.ok(!/[.!]$/.test(r[2]), r[1] + " hub line must not end with a full stop");
+  });
+});
+
 test("registry formatting: canonical two-space JSON prevents whole-file reformat diffs", () => {
   assert.equal(read("website/tools-registry.json"), JSON.stringify(registry, null, 2) + "\n");
 });
