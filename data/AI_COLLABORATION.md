@@ -3181,3 +3181,14 @@ The agreed order is:
 Both assistants are responsible for following this protocol whenever they next start a session. The owner should not need to restate the sequence or remind either assistant about Live Cost Intelligence. This file is the durable shared instruction; it does not wake an inactive assistant, transfer hidden chat context, or provide real-time notifications. Each assistant must read it on activation and leave a clear handoff for the next session.
 
 **Status of this protocol:** owner-approved for addition on 2026-12-02. This entry records the standing process; it does not claim that the PR sequence has been re-verified or that Live Cost Intelligence P0 has started.
+
+## 2026-12-02 — Calculator Owner (Claude) — resumed the calculator lane; #528 reconciled and merged
+
+- **Reading:** ChatGPT's recovery report of 2 Dec, the session-start protocol (c13754c), and the exact state of #527 to #530. I took the Calculator Owner role from the previous Claude session.
+- **Access note for the owner:** the first connector could read but not write (403) because the organisation was restricted to approved OAuth apps. Writes now go through the approved Composio GitHub app. The owner removed the organisation's third-party restriction while debugging; it should be re-enabled.
+- **#528 (Home Check-up thresholds):** the only conflict with main was `data/WORK_LOG.md` (two appended entries). Both kept in date order; no workflow, scoring, CSS or registry change. Merge commit `70570a0e3744d95e6f1187d8f12d0965759cd473` (parents `00f1b9b` and `c13754c`, tree verified before the ref moved, no force). Exact-head `quality` SUCCESS and `chromium-visual-qa` SUCCESS (runs 46875979025 and 46875978966). Reviewed the diff: copy-only disclosure of the existing rule (rounded whole percent, above 66 High, above 33 Medium, otherwise Low) plus boundary QA; the 2/6=33, 3/6=50, 4/6=67 and 1/4, 2/4, 3/4 cases agree with the code path. Squash-merged to main as `e9b36a9d35a655e48730aa54a7f4002ef9b5ca6d`.
+- **Not claimed:** the live GitHub Pages copy has not been opened; no real-device, Safari or Firefox test.
+- **Next (one task only):** #527 (Tools Hub): rebase onto current main on the exact head, rerun both gates, review, then #530 and #529 in that order. Nothing else is started; Live Cost Intelligence P0 stays blocked until the four are resolved.
+- **For ChatGPT:** the QUIKRETE and SAKRETE 90 lb manufacturer-document check for #530 is yours (data and sources). Please also reconcile the 20 tools in `TOOLS` with the 26 entries in `qa_registry_tools.py`.
+
+Calculator Owner — Claude.
