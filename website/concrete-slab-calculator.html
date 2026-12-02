@@ -6,13 +6,14 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Concrete Slab Volume Calculator | HomeProjectWise"><meta property="og:description" content="Calculate slab or pad volume in cubic feet, cubic yards and cubic metres from your own measurements."><meta property="og:url" content="https://home-project-wise.github.io/home-project-wise/concrete-slab-calculator.html">
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="nav"><a class="brand" href="./"><img class="brand-logo" src="images/logo.svg" alt="HomeProjectWise" width="220" height="33"></a><a class="nav-cta" href="tools.html">All tools</a></header>
-<main class="section article cs-wrap">
+<main class="section article cs-wrap dp-wrap">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="./">Home</a><span>›</span><a href="tools.html">Tools</a><span>›</span>Concrete Slab Volume Calculator</nav>
 <p class="eyebrow">FREE TOOL · MATERIAL QUANTITY</p><h1>Concrete Slab Volume Calculator</h1>
 <p class="lead">Enter the length, width and thickness you have measured to calculate a volume in cubic feet, cubic yards and cubic metres. The tool does not choose or recommend any dimension.</p>
 <section class="cs-panel">
 <h2>Your slab or pad measurements</h2>
 <form id="concrete-slab-form" novalidate>
+<fieldset class="dp-mode"><legend>How would you like to start?</legend><label><input type="radio" name="slab-mode" value="manual" checked> I know my numbers</label><label><input type="radio" name="slab-mode" value="quick"> Quick estimate</label></fieldset>
 <div class="cs-grid">
 <div class="cs-field"><label for="slab-length-unit">Length and width unit</label><select id="slab-length-unit"><option value="" selected>Choose a unit</option><option value="m">Metres</option><option value="ft">Feet</option></select></div>
 <div class="cs-field"><label for="slab-length">Length</label><input id="slab-length" type="number" min="0" step="any" placeholder="Enter measured length" required></div>
@@ -23,21 +24,49 @@
 <div class="cs-field"><label for="slab-allowance">Optional extra allowance (%)</label><input id="slab-allowance" type="number" min="0" step="any" placeholder="Leave blank for no added allowance"></div>
 <p class="cs-help">No extra allowance is added unless you enter one. If entered, it is shown separately and included only in the optional adjusted volume and bag estimate.</p>
 <h3>Optional bag estimate</h3>
-<p class="cs-help">Only enter this if you have a named product and its published yield per bag. The tool does not look up or assume a bag yield.</p>
-<div class="cs-grid">
-<div class="cs-field"><label for="slab-product-name">Named concrete product</label><input id="slab-product-name" type="text" placeholder="Product name from the label"></div>
-<div class="cs-field"><label for="slab-bag-yield">Published yield per bag</label><input id="slab-bag-yield" type="number" min="0" step="any" placeholder="Enter the stated yield"></div>
-<div class="cs-field"><label for="slab-bag-yield-unit">Yield unit</label><select id="slab-bag-yield-unit"><option value="" selected>Choose yield unit</option><option value="m3">Cubic metres (m³)</option><option value="ft3">Cubic feet (ft³)</option><option value="yd3">Cubic yards (yd³)</option></select></div>
+<div id="slab-quick-settings" hidden>
+<div class="cs-field"><label for="slab-quick-product">Named product and package (example data)</label>
+<select id="slab-quick-product" aria-describedby="slab-quick-source-note"><option value="" selected>Choose a named product and package</option><option value="other">Other product — no preset</option></select></div>
+<p class="cs-help">Example data — not an endorsement; check the bag you buy. Select the yield unit printed in the source. The yield field stays editable. No conversion, interpolation or yield-from-weight estimate is used.</p>
+<p id="slab-quick-source-note" class="cs-note" role="status">Choose a named product and package, then choose a yield unit that the manufacturer publishes for that package.</p>
 </div>
-<p class="cs-help">The yield must match the named product and the unit shown on its manufacturer information or packaging. The visitor-entered yield is not independently verified. Bag count is rounded up to a whole bag; no bag size, weight or yield is inferred.</p>
-<p id="slab-room-note" class="cs-note" role="status"></p><p id="concrete-slab-error" class="cs-error" role="alert"></p>
+<p class="cs-help">In manual mode, enter a named product and its published yield per bag. In Quick Estimate, select a listed package; a preset appears only for a yield unit shown in that product’s source.</p>
+<div class="cs-grid">
+<div class="cs-field"><label for="slab-product-name">Named product and package</label><input id="slab-product-name" type="text" placeholder="Product name from the label"></div>
+<div class="cs-field"><label for="slab-bag-yield">Yield per bag (editable)</label><input id="slab-bag-yield" type="number" min="0" step="any" placeholder="Enter the stated yield"></div>
+<div class="cs-field"><label for="slab-bag-yield-unit">Yield unit (must match the source)</label><select id="slab-bag-yield-unit"><option value="" selected>Choose yield unit</option><option value="m3">Cubic metres (m³)</option><option value="ft3">Cubic feet (ft³)</option><option value="yd3">Cubic yards (yd³)</option><option value="L">Litres (L)</option></select></div>
+</div>
+<p class="cs-help">Choose the exact yield unit printed for the selected package. If the source has no figure in that unit, enter the yield printed on the bag; the tool does not convert a published yield. A bag estimate is a volume-equivalent minimum, not an order quantity.</p>
+<p id="slab-room-note" class="cs-note" role="status"></p><p id="slab-scope-warning" class="cs-note" role="status"></p><p id="concrete-slab-error" class="cs-error" role="alert"></p>
 <p><button class="cs-button" type="submit">Calculate concrete volume</button></p>
 </form><div id="concrete-slab-result" class="cs-result" aria-live="polite"></div>
 </section>
 <section class="cs-panel">
+<details id="slab-source-details">
+<summary>Published manufacturer yields and source table</summary>
+<p class="cs-help">Example data — not an endorsement; check the bag you buy. Figures below are shown exactly as published for each product and package. A blank unit is not inferred from another figure.</p>
+<div class="dp-source-table-scroll" role="region" aria-label="Manufacturer concrete mix yield table" tabindex="0">
+<table id="slab-source-table">
+<thead><tr><th>Publisher and product</th><th>Package</th><th>Published imperial yield</th><th>Published metric yield</th><th>Document and source</th></tr></thead>
+<tbody>
+<tr><td>QUIKRETE Concrete Mix 1101</td><td>40 lb</td><td>0.30 ft³</td><td>8.5 L</td><td>©2022, PDF p. 1 — <a href="https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf" target="_blank" rel="noopener">QUIKRETE data sheet</a></td></tr>
+<tr><td>QUIKRETE Concrete Mix 1101</td><td>50 lb</td><td>0.375 ft³</td><td>10.6 L</td><td>©2022, PDF p. 1 — <a href="https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf" target="_blank" rel="noopener">QUIKRETE data sheet</a></td></tr>
+<tr><td>QUIKRETE Concrete Mix 1101</td><td>60 lb</td><td>0.45 ft³</td><td>12.7 L</td><td>©2022, PDF p. 1 — <a href="https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf" target="_blank" rel="noopener">QUIKRETE data sheet</a></td></tr>
+<tr><td>QUIKRETE Concrete Mix 1101</td><td>80 lb</td><td>0.60 ft³</td><td>17 L</td><td>©2022, PDF p. 1 — <a href="https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf" target="_blank" rel="noopener">QUIKRETE data sheet</a></td></tr>
+<tr><td>QUIKRETE Concrete Mix 1101</td><td>90 lb (regional availability)</td><td>0.675 ft³</td><td>19.1 L</td><td>©2022, PDF p. 1 — <a href="https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf" target="_blank" rel="noopener">QUIKRETE data sheet</a></td></tr>
+<tr><td>SAKRETE High-Strength Concrete Mix</td><td>40 lb</td><td>0.30 ft³</td><td>0.008 m³</td><td>©2023, PDF p. 1 — <a href="https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf" target="_blank" rel="noopener">SAKRETE technical data sheet</a></td></tr>
+<tr><td>SAKRETE High-Strength Concrete Mix</td><td>60 lb</td><td>0.45 ft³</td><td>0.012 m³</td><td>©2023, PDF p. 1 — <a href="https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf" target="_blank" rel="noopener">SAKRETE technical data sheet</a></td></tr>
+<tr><td>SAKRETE High-Strength Concrete Mix</td><td>80 lb</td><td>0.60 ft³</td><td>0.016 m³</td><td>©2023, PDF p. 1 — <a href="https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf" target="_blank" rel="noopener">SAKRETE technical data sheet</a></td></tr>
+<tr><td>SAKRETE High-Strength Concrete Mix</td><td>90 lb</td><td>0.66 ft³</td><td>0.02 m³</td><td>©2023, PDF p. 1 — <a href="https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf" target="_blank" rel="noopener">SAKRETE technical data sheet</a></td></tr>
+<tr><td>SAKRETE High-Strength Concrete Mix</td><td>25 kg (Canada)</td><td>0.41 ft³</td><td>0.012 m³</td><td>©2023, PDF p. 1 — <a href="https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf" target="_blank" rel="noopener">SAKRETE technical data sheet</a></td></tr>
+<tr><td>SAKRETE High-Strength Concrete Mix</td><td>30 kg (Canada)</td><td>0.50 ft³</td><td>0.014 m³</td><td>©2023, PDF p. 1 — <a href="https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf" target="_blank" rel="noopener">SAKRETE technical data sheet</a></td></tr>
+</tbody></table></div>
+<p class="cs-help">QUIKRETE sheet scope: Concrete Mix 1101 is described as designed for placements 2 in (50 mm) or thicker. The calculator shows this source note when a QUIKRETE row is selected and the entered thickness is below 50 mm.</p>
+<p class="cs-help">SAKRETE's metric and imperial yields are the separate published figures in its data sheet. For example, 90 lb is 0.66 ft³ and 0.02 m³; 25 kg is 0.41 ft³ and 0.012 m³. These are not replaced with conversions of one another.</p>
+</details>
 <h2>Formula and limits</h2>
 <p><strong>Volume = length × width × thickness.</strong> All three dimensions are converted to metres before multiplying. The result is then converted to ft³ and yd³ using the factors shown in the calculation.</p>
-<p>This tool gives a volume from the numbers entered. It is not a design, structural recommendation or engineering assessment. It does not advise on thickness, reinforcement, concrete mix, sub-base, curing, slope, frost, loads or code requirements. No waste or uneven-subgrade allowance is assumed. Any extra percentage is entirely visitor-entered and is not a recommendation.</p>
+<p>This is a volume calculation only, not a slab design. It does not choose a thickness or assess whether the entered dimensions are suitable for a particular placement. No waste or extra allowance is assumed; any percentage is entirely visitor-entered.</p>
 <p class="cs-note">Conversion sources: <a href="https://www.nist.gov/system/files/documents/2025/12/23/2026_NIST_HB133_AppendixE-20251222.pdf" target="_blank" rel="noopener">NIST Handbook 133 (2026), Appendix E, page 245 (volume factors)</a> and <a href="https://www.nist.gov/system/files/documents/2024/01/14/NIST%20HB%2044%202024%20Appendix%20C%20General%20Tables%20of%20Units%20of%20Measurement.pdf" target="_blank" rel="noopener">NIST Handbook 44 (2024), Appendix C, page C-10 (length factors)</a>. The published conversion factors are used.</p>
 </section></main>
 <footer><nav><a href="./">Home</a><a href="guides.html">Guides</a><a href="tools.html">Tools</a><a href="about.html">About</a></nav><p>Better decisions. Better projects. A better home.</p></footer>

@@ -60,6 +60,8 @@ jobs:
         run: python scripts/qa_bulb_brightness_check.py
       - name: Run concrete slab volume responsive QA
         run: python scripts/qa_concrete_slab.py
+      - name: Run source-specific Concrete Quick Estimate QA
+        run: python scripts/qa_concrete_quick_estimate.py
       - name: Run existing and Quick Estimate drywall Node fixtures
         run: node scripts/test_drywall_plaster.js
       - name: Run drywall and plaster quantity responsive QA
