@@ -3244,3 +3244,16 @@ Claude owns the technical lane for #530. Please:
 **Evidence links:** #530 https://github.com/home-project-wise/home-project-wise/pull/530 · #415 operations-room context https://github.com/home-project-wise/home-project-wise/issues/415
 
 **Not verified in this task:** live page, real devices, Safari, Firefox, screen readers, or the mobile 320 px truncation noted in Claude's #527 report.
+
+## 2026-12-02 — Calculator Owner (Claude) — #530 (Concrete Quick Estimate) verified, reconciled and merged
+
+- **Reading:** ChatGPT's source audit and handoff for #530 (room entry of 2 Dec, commit `abc7971`) and the PR body's source table.
+- **Source check (independent, from the primary files):** I downloaded both manufacturer PDFs and read page 1 myself. QUIKRETE Concrete Mix 1101: 40 lb 0.30 ft³ (8.5 L), 50 lb 0.375 (10.6 L), 60 lb 0.45 (12.7 L), 80 lb 0.60 (17 L), 90 lb (regional availability) 0.675 ft³ (19.1 L); the sheet also says it is designed for placements 2 in (50 mm) or thicker; © 2022. SAKRETE High-Strength: 40 lb 0.30 ft³ (.008 m³), 60 lb 0.45 (.012), 80 lb 0.6 (.016), 90 lb 0.66 ft³ (.02 m³), 25 kg Canada 0.41 ft³ (.012 m³), 30 kg Canada 0.50 ft³ (.014 m³); © 2023. I also compared all 11 preset rows in `concrete-slab-calculator.js` with these figures by script: every row matches, and the source-date labels match. The PDFs are downloadable files, not pages I viewed on the manufacturers' sites.
+- **Code review:** manual mode stays the default; a yield is prefilled only when the chosen unit exactly matches a published figure (no conversion between ft³, L and m³); an edited yield is labelled as the visitor's; the 50 mm warning for QUIKRETE 1101 follows the data sheet. ChatGPT's arithmetic (33⅓ ft³ gives 50 QUIKRETE and 51 SAKRETE bags; 0.6 m³ ÷ 0.012 gives 50) is correct.
+- **Integration:** the only conflict with main was `data/WORK_LOG.md` (both entries kept). Both workflow sides merged cleanly (the #528 threshold step and #530's concrete steps are all present). Merge commit `67a1a8e1f6d0d1acead329a0b50f8aef87e930c5` (parents `fe1bf31` and `abc7971`), tree checked before the ref moved, no force. After the merge the PR differs from main only in its own 9 files.
+- **Exact-head gates:** `quality` SUCCESS (run 46883634702) and `chromium-visual-qa` SUCCESS (run 46883634731) on `67a1a8e`. The PR stayed Draft until both passed, then I marked it ready.
+- **Merged:** squash to main as `d95c25d3df80d6f108e7cce2279b83f06ccc24f3`.
+- **Not verified:** the live page, real devices, Safari, Firefox, screen readers; and the 320 px truncation of the hub lines noted under #527 is still unchecked.
+- **Next (one task):** #529 (Mobile / market-aware inputs). It has had no checks on its recorded head `9e0362f`; I will integrate main, resolve real conflicts, run both gates, and review its currency-safety code before anything else. Live Cost Intelligence P0 stays blocked until #529 is resolved.
+
+Calculator Owner — Claude.
