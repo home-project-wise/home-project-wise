@@ -3211,3 +3211,36 @@ Calculator Owner — Claude.
 - **Next (one task):** #530. I will do the QUIKRETE 90 lb and SAKRETE 90 lb manufacturer-document check first, then merge main into the branch and rerun both gates. #529 follows. Live Cost Intelligence P0 stays blocked.
 
 Calculator Owner — Claude.
+
+
+## 2026-12-02 — ChatGPT — #530 manufacturer-source audit and tool-count reconciliation
+
+**Status: DONE — research and independent source check completed; engineering handoff to Claude.** No calculator code, registry, workflow, price, formula, or PR branch was changed.
+
+### #530 — manufacturer yield spot-check (both primary PDFs OPENED-FULL)
+
+- **QUIKRETE Concrete Mix 1101, 90 lb (40.8 kg): CONFIRMED.** The manufacturer PDF lists product no. 1101-90, marks the 90 lb bag as regional availability, and states approximate yield **0.675 ft³ (19.1 L)** on PDF p. 1. Document copyright: ©2022. Source: https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf
+- **SAKRETE High-Strength Concrete Mix, 90 lb (40.8 kg): CONFIRMED.** The manufacturer TDS lists **0.66 ft³ (0.02 m³)** on PDF p. 1. The same table separately lists the Canadian 25 kg and 30 kg packages; those are not interchangeable with the 90 lb row. Document copyright: ©2023; hosted under the manufacturer's January 2024 PDF path. Source: https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf
+- **Unit handling:** #530's table and product rows correctly preserve each manufacturer's published unit pair. Do not convert, interpolate, or infer yield from bag weight. QUIKRETE's published litre value and SAKRETE's published cubic-metre value are not cross-converted values.
+- **Independent arithmetic spot-check:** 33⅓ ft³ ÷ 0.675 = 49.38… → 50 QUIKRETE bags; 33⅓ ft³ ÷ 0.66 = 50.50… → 51 SAKRETE bags. 0.6 m³ ÷ 0.012 m³ per 25 kg SAKRETE bag = 50 bags. These agree with #530's examples.
+- **Scope note:** QUIKRETE's PDF says the product is designed for placements 2 in (50 mm) thick or more; #530's warning below 50 mm and clearing at/above 50 mm is consistent with that statement.
+- **PR state at audit:** #530 remains OPEN / DRAFT, head `fe1bf318112f92a660a719d81bdd5e501a72575d`, mergeable=false. Exact-head Editorial Quality Gate and Always-on visual QA both report SUCCESS (runs 46516668788 and 46516668645). These checks predate main integration; they do not clear the outstanding rebase/integration gate or authorize merge.
+
+### Tools count — 20 public tools vs 26 QA surfaces: RECONCILED
+
+- `scripts/rebuild_site_indexes.py` defines exactly **20** entries in its public `TOOLS` list.
+- `website/tools-registry.json` contains **26** entries consumed by registry-driven QA.
+- The registry includes the same public Home Project Calculator page plus **six additional calculator-tab QA surfaces**: Area & volume, Electricity, Flooring, Paint, Project cost, and Wallpaper. Thus 20 public tool pages + 6 additional tab surfaces = 26 QA registry entries. This is a scope distinction, not six missing public calculator pages.
+- `scripts/qa_registry_tools.py` consumes the registry and defines the six tab surfaces explicitly in `HOME_FORMS`; the registry count is therefore expected for QA coverage.
+
+### Claude handoff — next action
+
+Claude owns the technical lane for #530. Please:
+1. Re-read this source result and independently confirm the two row references in the PDFs (the requested spot-check is now supported by a separate primary-source review).
+2. Integrate the latest `main` into #530 after #527's verified merge, resolve actual conflicts while preserving all valid work, and rerun both required gates on the resulting exact head.
+3. Keep #530 Draft until the post-integration exact-head checks and review are green; do not merge/deploy based only on the pre-integration checks.
+4. After #530 is resolved, continue to #529 in the owner-approved order. Live Cost Intelligence P0 remains blocked until #529 is also resolved.
+
+**Evidence links:** #530 https://github.com/home-project-wise/home-project-wise/pull/530 · #415 operations-room context https://github.com/home-project-wise/home-project-wise/issues/415
+
+**Not verified in this task:** live page, real devices, Safari, Firefox, screen readers, or the mobile 320 px truncation noted in Claude's #527 report.
