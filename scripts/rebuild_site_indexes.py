@@ -386,11 +386,38 @@ TOOLS = [
 # Hub grouping (designer P1, issue #415): the "All tools" list is shown by job instead of one long list. A tool that is not listed here is
 # shown last under "More tools", so a new tool can never disappear from the hub; add its slug to the right group in the PR that adds the tool.
 TOOL_GROUPS = [
-    ("Start here and plan", ["home-project-calculator", "home-checkup", "budget-planner"]),
-    ("Floors, walls and finishes", ["rug-size-calculator", "baseboard-skirting-trim-calculator", "drywall-plaster-calculator", "picture-hanging-planner"]),
-    ("Outdoors and building shell", ["fence-quantity-calculator", "decking-quantity-calculator", "pavers-quantity-calculator", "concrete-slab-calculator", "roof-covering-quantity-calculator", "siding-cladding-quantity-calculator", "insulation-quantity-calculator"]),
-    ("Energy, lighting and air", ["bulb-brightness-check", "room-lighting-planner", "motion-sensor-coverage-calculator", "smart-plug-load-check", "bathroom-fan-size-calculator", "crawl-space-dehumidifier-calculator"]),
+    ("Plan and start", ["home-project-calculator", "home-checkup", "budget-planner"]),
+    ("Floors and surfaces", ["rug-size-calculator", "baseboard-skirting-trim-calculator"]),
+    ("Walls and paint", ["drywall-plaster-calculator", "insulation-quantity-calculator", "picture-hanging-planner"]),
+    ("Outdoors", ["fence-quantity-calculator", "decking-quantity-calculator", "pavers-quantity-calculator", "concrete-slab-calculator", "roof-covering-quantity-calculator", "siding-cladding-quantity-calculator"]),
+    ("Energy, electrical and air", ["bulb-brightness-check", "room-lighting-planner", "motion-sensor-coverage-calculator", "smart-plug-load-check", "bathroom-fan-size-calculator", "crawl-space-dehumidifier-calculator"]),
 ]
+
+# One line per tool for the hub list (designer-owned, at most 40 characters so it fits one line on a phone). Each line only restates what the
+# tool's own description in TOOLS says. The full description stays in TOOLS for the finder and for filtering; a tool without a line here falls
+# back to its full description, so nothing is ever blank.
+TOOL_SHORT = {
+    "home-project-calculator": "Paint, flooring, wallpaper and costs",
+    "home-checkup": "Ten statements, three top priorities",
+    "budget-planner": "See what fits your budget",
+    "rug-size-calculator": "Best rug size for your room",
+    "baseboard-skirting-trim-calculator": "Trim length from room perimeters",
+    "drywall-plaster-calculator": "Board and plaster quantities",
+    "insulation-quantity-calculator": "Insulation area and pack counts",
+    "picture-hanging-planner": "Hook heights and gallery-wall layout",
+    "fence-quantity-calculator": "Fence spans, posts and panels",
+    "decking-quantity-calculator": "Deck-board rows and stock boards",
+    "pavers-quantity-calculator": "Pavers for rectangular patio sections",
+    "concrete-slab-calculator": "Slab or pad volume from your sizes",
+    "roof-covering-quantity-calculator": "Covering packs from roof-plane areas",
+    "siding-cladding-quantity-calculator": "Siding packs from wall-face areas",
+    "bulb-brightness-check": "Light-output totals from bulb labels",
+    "room-lighting-planner": "Lumen range and bulb count for a room",
+    "motion-sensor-coverage-calculator": "Minimum sensor count by area",
+    "smart-plug-load-check": "Is a device a good fit for a plug?",
+    "bathroom-fan-size-calculator": "Fan airflow target in CFM",
+    "crawl-space-dehumidifier-calculator": "Benchmark capacity in pints per day",
+}
 
 HUB_FILTER_JS = r'''(function(){var box=document.getElementById('tool-filter-box'),inp=document.getElementById('tool-filter'),st=document.getElementById('tool-filter-status');if(!box||!inp||!st)return;box.hidden=false;var groups=[].slice.call(document.querySelectorAll('.tool-group')),items=[].slice.call(document.querySelectorAll('.tool-group li')),total=items.length;function norm(x){var v=String(x).toLowerCase();return v.normalize?v.normalize('NFD').replace(/[\u0300-\u036f]/g,''):v;}function run(){var t=norm(inp.value).split(/[^a-z0-9]+/).filter(Boolean),n=0;items.forEach(function(li){var k=li.getAttribute('data-kw')||'',ok=t.every(function(w){return k.indexOf(w)>-1;});li.hidden=!ok;if(ok)n++;});groups.forEach(function(g){g.hidden=!g.querySelector('li:not([hidden])');});st.textContent=t.length?(n?'Showing '+n+' of '+total+' tools.':'No tool matches. Try a shorter word such as fence, paint or light.'):'';}inp.addEventListener('input',run);})();'''
 
@@ -409,7 +436,7 @@ def tool_groups_html():
         groups.append(("More tools", rest))
     out = []
     for n, (title, members) in enumerate(groups, 1):
-        lis = "".join('<li data-kw="' + escape((t["title"] + " " + t["desc"] + " " + t["kw"]).lower(), quote=True) + '"><a href="' + t["slug"] + '.html">' + escape(t["title"]) + "</a><span>" + escape(t["desc"]) + "</span></li>" for t in members)
+        lis = "".join('<li data-kw="' + escape((t["title"] + " " + t["desc"] + " " + t["kw"]).lower(), quote=True) + '"><a href="' + t["slug"] + '.html">' + escape(t["title"]) + "</a><span>" + escape(TOOL_SHORT.get(t["slug"], t["desc"])) + "</span></li>" for t in members)
         out.append('<section class="tool-group" aria-labelledby="tg-' + str(n) + '"><h3 id="tg-' + str(n) + '">' + escape(title) + ' <span class="tool-count">' + str(len(members)) + '</span></h3><ul class="tool-list">' + lis + "</ul></section>")
     return "".join(out)
 

@@ -39,7 +39,7 @@ def build_tool_page(website, slug, title, desc, eyebrow, hub_slug, hub_label, le
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{t} | HomeProjectWise</title><meta name="description" content="{d}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:title" content="{t} | HomeProjectWise"><meta property="og:description" content="{d}"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary">'
             '<link rel="stylesheet" href="style.css">' + goat + ldhtml + '</head>'
-            '<body><header class="nav"><a class="brand" href="./"><img class="brand-logo" src="images/logo.svg" alt="HomeProjectWise" width="220" height="33"></a><a class="nav-cta" href="guides.html">All guides</a></header>'
+            '<body><header class="nav"><a class="brand" href="./"><img class="brand-logo" src="images/logo.svg" alt="HomeProjectWise" width="220" height="33"></a><a class="nav-cta" href="tools.html">All tools</a></header>'
             '<main class="section article" style="max-width:820px"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="./">Home</a><span>›</span><a href="tools.html">Tools</a><span>›</span>' + t + '</nav>'
             f'<p class="eyebrow">{eyebrow}</p><h1>{t}</h1><p class="lead">{escape(lead)}</p>' + form_html + how_html +
             '<h2>Frequently Asked Questions</h2>' + faq_html + (('<h2>Sources</h2><ul>' + src_html + '</ul>') if sources else '') + extra_html + '</main>' + foot + '<script>' + js + '</script></body></html>')

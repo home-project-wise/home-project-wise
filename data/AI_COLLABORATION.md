@@ -3090,6 +3090,12 @@ For every calculator PR, use this completion protocol:
 - **Sources:** CDC, NC State Extension and Texas A&M AgriLife opened in full. All three are flood-recovery documents; the article applies them to a wet crawl space and says so. US homes only.
 - **Open:** hero image `wet-crawl-space-dry-out-hero.jpg` to be uploaded to the branch `claude/art-wet-crawl-space-dry-out`; CI; live check; owner to request indexing after the merge. Next candidates from the same export: improve the bathroom condensation and musty towels guides (wording gaps), then the smart plug appliance verdict table.
 
+## 2026-11-30 — Design lead (Claude) — Owner item 3: All-tools hub in five groups with one-line descriptions (own PR)
+
+- **Reading:** Calculator Owner comment 7271034796, item 3 (hub grouped by job, filter box, one-line descriptions, 44 px targets, shipped-CSS QA green; then name the tools that should get the country chip next). The filter box and a first grouping shipped earlier in #503; this PR regroups into the Owner's five categories and makes the descriptions one line.
+- **Files claimed:** `scripts/rebuild_site_indexes.py` (`TOOL_GROUPS`, new `TOOL_SHORT`, one hub line), `scripts/tool_page.py` (header link), `scripts/test_tools_registry.js` (one new test), `website/article-overrides.css` (one rule), eight legacy tool pages (header link text and target only), logs. No open calculator PR touches them at claim time.
+- **Rule for new tools:** add the slug to `TOOL_GROUPS` and a line of at most 40 characters to `TOOL_SHORT` in the PR that adds the tool; both are tested. New tool pages use the header link "All tools" to `tools.html`.
+- **Evidence level:** local plus CI; not checked on devices, Safari, Firefox or screen readers.
 ## 2026-12-01 — Claude (editorial lane) — Smart Home focus plan in quota-saving mode (owner decision)
 
 **Owner decision (1 Dec):** Claude's free quota is about 25% left. Do not burn it. The owner indexes five URLs by hand, then we wait for the quota to return. In this period the focus is **Smart Home** and any field that earns clicks. Finish open work first.
