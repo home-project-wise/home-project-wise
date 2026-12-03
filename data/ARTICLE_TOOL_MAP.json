@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -477,6 +477,16 @@
       "toolUrl": null
     },
     {
+      "slug": "smart-home-away-mode-lights-heating-alerts",
+      "path": "website/articles/smart-home-away-mode-lights-heating-alerts.html",
+      "class": "C",
+      "decisionSentence": "Decide what stays on, what changes and who gets the alerts before you build the routine.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a planning and testing checklist for a routine that depends on the reader's devices, climate and home. The sources give no universal temperature or schedule, so no calculation can be justified."
+    },
+    {
       "slug": "smart-home-privacy-check",
       "path": "website/articles/smart-home-privacy-check.html",
       "class": "C",
@@ -625,11 +635,11 @@
     }
   ],
   "summary": {
-    "articleCount": 59,
+    "articleCount": 60,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 46
+      "C": 47
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -652,7 +662,8 @@
       "Updated 2026-11-29: how-to-install-a-floating-shelf-on-drywall added as class C (an installation and fixing-choice procedure; kit load limits are maker-specific and no calculation is justified).",
       "Updated 2026-11-30: how-to-mount-a-tv-on-drywall added as class C (an installation and fixing-choice procedure; mount load limits are maker-specific and no calculation is justified).",
       "Updated 2026-11-30: how-to-dry-out-a-wet-crawl-space added as class C (a safety-ordered drying procedure; sources give no universal time or moisture target).",
-      "Updated 2026-12-02: presence-sensor-vs-motion-sensor-smart-home added as class C (a technology comparison from makers descriptions; no universal range or accuracy figure)."
+      "Updated 2026-12-02: presence-sensor-vs-motion-sensor-smart-home added as class C (a technology comparison from makers descriptions; no universal range or accuracy figure).",
+      "Updated 2026-12-03: smart-home-away-mode-lights-heating-alerts added as class C (a planning checklist; the sources give no universal temperature or schedule)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
