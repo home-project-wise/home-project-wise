@@ -3451,3 +3451,11 @@ Calculator Owner — Claude.
 - Preserve all existing links. Do not add, remove, or alter affiliate placements without the owner's explicit approval. Keep disclosures contextual and avoid intrusive sitewide affiliate messaging.
 - The existing weekly Gmail review task “مراجعة عروض الأفلييت الأسبوعية” remains enabled for Mondays at approximately 08:00 Africa/Tunis. It now checks new offers against the register, reads relevant terms, and reports only material opportunities or important changes. It must not accept programmes, create links, publish promotions, or spend money.
 - Review principle: first consider whether a suitable existing article can be improved; a new affiliate opportunity is not by itself a reason to create an article. Distinguish programme invitations from accepted/active partnerships.
+
+## Article 144 published: smart locks (2026-12-03)
+
+- **Done:** PR #548 merged (merge commit `8f1b230`); quality, guard and chromium-visual-qa green on the PR head; Pages deployment success; live page and the hero plus three SVG files return HTTP 200. Slug `smart-locks-local-remote-no-internet`, class C in `data/ARTICLE_TOOL_MAP.json` (61 articles), about 2,200 words, no affiliate link, no security-rating claims.
+- **Sources:** only the Schlage "Do Encode Series Locks Require Wi-Fi?" page was opened in full; the other Schlage, Aqara U200 and Tedee GO sources were read as search excerpts and the article says so. From the ChatGPT 144 packet, not reused: BE489 backset quote, Aqara power table, 10-15 daily cycles claim. Yale, Level and BHMA claims not used.
+- **Finding for later packets:** two Schlage help pages contradict each other on whether a lock never paired to Wi-Fi drains batteries; the article states the disagreement and does not pick a side.
+- **Open after merge:** incoming links to this article from `smart-home-wifi-outage-test` and `smart-home-away-mode-lights-heating-alerts`; owner requests Google indexing. Packet 144 in PR #534 is now superseded for the article itself; 146 and 147 remain.
+
