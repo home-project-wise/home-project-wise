@@ -14,9 +14,9 @@ const text = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&rsquo;|&lsquo;|[\u2018\u2019]/g, "'")
   .replace(/&ldquo;|&rdquo;|[\u201c\u201d]/g, "\"").replace(/\s+/g, " ").trim();
 const tools = new Map(registry.tools.map((t) => [t.id, t]));
-test("mode flags: Drywall & Plaster is the only tool newly registered for Quick Estimate", () => {
+test("mode flags: Drywall & Plaster and Concrete Slab are the only tools registered for Quick Estimate", () => {
   const enabled = registry.tools.filter((t) => t.modeFlags && t.modeFlags.quickEstimate).map((t) => t.id);
-  assert.deepEqual(enabled, ["drywall-plaster-quantity"]);
+  assert.deepEqual(enabled, ["concrete-slab-volume", "drywall-plaster-quantity"]);
   assert.equal(tools.get("drywall-plaster-quantity").modeFlags.manual, true);
 });
 
@@ -106,12 +106,12 @@ test("hooks: any element marked class tool-link in an article names a registered
 });
 
 
-test("registry schema: manual entry remains available and only the approved P3 tool has Quick Estimate", () => {
+test("registry schema: manual entry remains available and only the approved P3 tools have Quick Estimate", () => {
   assert.equal(registry.schemaVersion, 2);
   registry.tools.forEach((tool) => {
     assert.deepEqual(Object.keys(tool.modeFlags || {}).sort(), ["manual", "quickEstimate"], tool.id + " modeFlags keys");
     assert.equal(tool.modeFlags.manual, true, tool.id + " must retain manual entry");
-    assert.equal(tool.modeFlags.quickEstimate, tool.id === "drywall-plaster-quantity",
+    assert.equal(tool.modeFlags.quickEstimate, (tool.id === "drywall-plaster-quantity" || tool.id === "concrete-slab-volume"),
       tool.id + " Quick Estimate flag must match the approved P3 scope");
   });
 });
@@ -132,6 +132,19 @@ test("project groups: every public tool page belongs to exactly one designer-own
   assert.equal(new Set(grouped).size, grouped.length, "a tool may belong to only one project group");
   const listed = [...source.matchAll(/\{"slug": "([a-z0-9-]+)", "hub":/g)].map((m) => m[1]).sort();
   assert.deepEqual(grouped.sort(), listed, "every public tool must have exactly one project group; add new tools to TOOL_GROUPS");
+});
+
+test("hub one-liners: every public tool has a designer-owned line of at most 40 characters that fits one line on a phone", () => {
+  const source = read("scripts/rebuild_site_indexes.py");
+  const block = source.match(/TOOL_SHORT\s*=\s*\{([\s\S]*?)\n\}/);
+  assert.ok(block, "TOOL_SHORT must hold the one-line hub descriptions");
+  const rows = [...block[1].matchAll(/"([a-z0-9-]+)":\s*"([^"]+)"/g)];
+  const listed = [...source.matchAll(/\{"slug": "([a-z0-9-]+)", "hub":/g)].map((m) => m[1]).sort();
+  assert.deepEqual(rows.map((r) => r[1]).sort(), listed, "every public tool needs exactly one hub line; add it to TOOL_SHORT");
+  rows.forEach((r) => {
+    assert.ok(r[2].length <= 40, r[1] + " hub line is " + r[2].length + " characters; keep it to 40 so it stays on one line on a phone");
+    assert.ok(!/[.!]$/.test(r[2]), r[1] + " hub line must not end with a full stop");
+  });
 });
 
 test("registry formatting: canonical two-space JSON prevents whole-file reformat diffs", () => {

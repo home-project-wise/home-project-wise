@@ -382,7 +382,7 @@ fieldset.quiz-q.calc-checks{display:block;min-width:0;margin:14px 0 0;padding:16
 .tool-group .tool-count{display:inline-block;min-width:1.6em;padding:1px 8px;border-radius:999px;background:#e9f3ee;color:#243238;font-size:13px;font-weight:600;text-align:center}
 .tool-group .tool-list li{position:relative;padding:14px 0}
 .tool-group .tool-list a::after{content:"";position:absolute;inset:0}
-.tool-group .tool-list span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.tool-group .tool-list span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tool-group[hidden],.tool-group .tool-list li[hidden]{display:none}
 @media(prefers-color-scheme:dark){
 .tool-filter input{border-color:#6d8189;background:#182126;color:#eef1ee}

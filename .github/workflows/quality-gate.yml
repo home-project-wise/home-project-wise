@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate site structure and quality-gate script
         run: |
-          python -m py_compile scripts/quality_gate.py scripts/queue_audit.py scripts/content_similarity.py
+          python -m py_compile scripts/quality_gate.py scripts/queue_audit.py scripts/content_similarity.py scripts/qa_concrete_quick_estimate.py
           python scripts/quality_gate.py
           python scripts/content_similarity.py
           node scripts/test_room_to_ready.js
@@ -39,10 +39,11 @@ jobs:
           node scripts/test_picture_hanging_planner.js
           node scripts/test_bulb_brightness_check.js
           node scripts/test_concrete_slab.js
+          node --test scripts/test_concrete_quick_estimate.js
           node scripts/test_drywall_plaster.js
           node scripts/test_fence_quantity.js
           node scripts/test_decking_quantity.js
-          python -m py_compile scripts/qa_c1_decking_rug.py scripts/qa_mobile_text_first_input.py
+          python -m py_compile scripts/qa_c1_decking_rug.py scripts/qa_c2_fan_dehumidifier_checkup.py scripts/qa_home_checkup_thresholds.py scripts/qa_mobile_text_first_input.py
           node scripts/test_insulation_quantity.js
           node scripts/test_calculator_utils.js
           node scripts/test_pavers_quantity.js

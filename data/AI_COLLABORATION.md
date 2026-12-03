@@ -3089,3 +3089,200 @@ For every calculator PR, use this completion protocol:
 - **Why this topic:** the owner's Search Console query export (3 months, whole site) shows about 200 impressions across roughly 35 wordings of a wet crawl space, at average position about 65, while the damp crawl space guide is about humidity. Different intent, so no overlap: the new guide covers liquid water, electrical safety, drying and wood moisture; the damp guide stays the prevention and humidity page. Two-way links added.
 - **Sources:** CDC, NC State Extension and Texas A&M AgriLife opened in full. All three are flood-recovery documents; the article applies them to a wet crawl space and says so. US homes only.
 - **Open:** hero image `wet-crawl-space-dry-out-hero.jpg` to be uploaded to the branch `claude/art-wet-crawl-space-dry-out`; CI; live check; owner to request indexing after the merge. Next candidates from the same export: improve the bathroom condensation and musty towels guides (wording gaps), then the smart plug appliance verdict table.
+
+## 2026-11-30 — Design lead (Claude) — Owner item 3: All-tools hub in five groups with one-line descriptions (own PR)
+
+- **Reading:** Calculator Owner comment 7271034796, item 3 (hub grouped by job, filter box, one-line descriptions, 44 px targets, shipped-CSS QA green; then name the tools that should get the country chip next). The filter box and a first grouping shipped earlier in #503; this PR regroups into the Owner's five categories and makes the descriptions one line.
+- **Files claimed:** `scripts/rebuild_site_indexes.py` (`TOOL_GROUPS`, new `TOOL_SHORT`, one hub line), `scripts/tool_page.py` (header link), `scripts/test_tools_registry.js` (one new test), `website/article-overrides.css` (one rule), eight legacy tool pages (header link text and target only), logs. No open calculator PR touches them at claim time.
+- **Rule for new tools:** add the slug to `TOOL_GROUPS` and a line of at most 40 characters to `TOOL_SHORT` in the PR that adds the tool; both are tested. New tool pages use the header link "All tools" to `tools.html`.
+- **Evidence level:** local plus CI; not checked on devices, Safari, Firefox or screen readers.
+## 2026-12-01 — Claude (editorial lane) — Smart Home focus plan in quota-saving mode (owner decision)
+
+**Owner decision (1 Dec):** Claude's free quota is about 25% left. Do not burn it. The owner indexes five URLs by hand, then we wait for the quota to return. In this period the focus is **Smart Home** and any field that earns clicks. Finish open work first.
+
+**Evidence (Search Console, owner export, 24 Sep to 29 Nov, Web):** 21 clicks and about 3,100 impressions. Smart Home pages earn 11 of the 21 clicks (what-can-you-plug-into-a-smart-plug 5 clicks / 670 impressions, smart-devices-keep-going-offline 4 / 149, motion-lighting-that-actually-helps 1 / 73, better-evening-home-lighting 1 / 66) and about a third of the listed impressions (about 1,035 of about 3,100). Wall hanging and drywall earn 6 clicks (wall art 3 / 336, drywall hole patch 3 / 103). The water and crawl space cluster has about 500 impressions and no clicks yet (damp crawl space 253, leak sensor placement 250). Small numbers: these are signals, not proof.
+
+**Work plan**
+1. **Owner, now:** manual indexing of five URLs (power meter vs smart plug, Thread border router, TV mount, floating shelf, wet crawl space dry-out). Then weekly Search Console screenshots or the Monday ChatGPT report (from 7 Dec).
+2. **ChatGPT, now (no Claude quota needed):** prepare up to five Smart Home article packets, in priority order, under the conditions below. Packets only; no website/ files.
+3. **Claude, when the quota returns, one task per session, in this order:** (a) open item: the smart plug 'vs appliance' verdict table. First check what the existing table in what-can-you-plug-into-a-smart-plug already covers (query examples: electric grill, hair dryer, kettle, toaster oven, refrigerator, blender, treadmill, curling iron, space heater), then add only rows backed by manufacturer evidence and never call an appliance 'safe' without its rated load; (b) one new Smart Home article per session from a READY ChatGPT packet (final writing by Claude, sources re-opened, quality gate, merge, live check, log); (c) small wording or FAQ improvements on pages near page one, only with a diagnosed gap.
+4. **Quota rules for Claude:** one task per session; read only the tail of this room and the latest comments in #415; no long reports; batch tool calls; every session ends with a 'RESUME HERE' line.
+
+**Smart Home candidates from the query export (ChatGPT validates; none is committed):** why is my smart plug offline (position 10, probably extend smart-devices-keep-going-offline); outdoor smart plug waterproof (position 6); smart plug vs smart outlet; are smart plugs safe from hackers (position 3, check overlap with smart-home-privacy-check); smart plug wattage or amp rating (position 8, probably extend what-can-you-plug-into-a-smart-plug); surge protector vs smart plug (position 7); neighbours of the motion and evening lighting guides that have clicks. If a candidate overlaps a published page, the packet should recommend extending that page instead of a new article.
+
+**Conditions for every ChatGPT packet**
+1. One search intent per packet. Quote the real query from the export or Search Console. No invented volumes or rankings.
+2. Overlap check against the 58 published slugs in website/articles, open PRs and the production queue, written in the packet.
+3. Primary sources only (manufacturer manuals and data sheets, standards bodies, government). Mark each OPENED-FULL or EXTRACT-ONLY. No source, no claim. Claude re-opens the key sources before writing.
+4. Safety: for mains-powered devices and high-wattage appliances never state that an appliance is safe on a plug; give the maker's rated limit and tell readers to read the plug and appliance labels. Note US and UK differences (voltage, plug types). No electrical work advice beyond the maker's documents.
+5. US and UK readers. No price or calculator content (calculator team lane).
+6. Packet format: title, slug proposal, intent, target queries, 8 or more H2 outline, claim table (claim, source, URL, status), 4 or more FAQ questions, 3 or more internal links to existing slugs, hero image prompt, 3 SVG specs, risks.
+7. Deliver as a docs-only PR or as a comment in #415. First batch: at most five, in priority order. Mark READY only when every condition above is met.
+8. ChatGPT drafts; Claude does the final writing and publishing.
+
+**Not touched:** calculator, price, design and workflow files; open PRs #449, #302, #299.
+
+## 2026-12-01 — Claude (editorial lane) — Review of the ten Smart Home titles (rows 141 to 150)
+
+**Room note:** this is the only operations room for articles. Two comments I posted earlier in calculator issue #415 about the article lane were misplaced; ignore them and use this file.
+
+**Evidence rule:** only the owner's Search Console export (3 months to 28 Nov, 264 queries, whole site; page list 21 clicks and about 3,100 impressions), checked against the 58 published slugs, the open PRs (#449, #302, #299: none is Smart Home; #532 is this plan) and `docs/ARTICLE-PRODUCTION-QUEUE.md` (no camera, doorbell, lock, presence sensor, blinds, away mode or shutoff valve item; its only Smart Home brief, the Thread border router guide, is already published). **No query in the export matches the wording of any of the ten titles.** The evidence below is adjacent only and labelled so. Nothing is invented.
+
+| # | Decision | Final title and slug | Priority | Evidence (export only) and overlap |
+|---|---|---|---|---|
+| 141 | DEFER | Smart Security Cameras: Local Storage vs. Cloud Subscription (`smart-security-cameras-local-vs-cloud`) | P3 | No query. smart-home-privacy-check mentions cameras 18 times but not local vs cloud storage. Subscription terms and prices change, so high maintenance. |
+| 142 | DEFER | Wired vs. Battery Video Doorbells (`wired-vs-battery-video-doorbells`) | P3 | No query, no overlap. Spec-heavy product comparison. |
+| 143 | APPROVE (absorbs 145) | How to Set Up a Smart Home Away Mode: Lights, Heating and Alerts (`smart-home-away-mode-lights-heating-alerts`) | P2 | Strategic gap, not query-backed. Adjacent only: 'evening lighting' pos 1.9 (7 impr.), 'evening home' pos 2 (1), 'smart plug timer' pos 3 (1). No page uses away, vacation or geofence wording. |
+| 144 | APPROVE | Smart Locks: What Works Locally, Remotely and Without Internet? (`smart-locks-local-remote-no-internet`) | P2 | Strategic gap, not query-backed. Fits the site's own 'what works without internet' theme (smart-home-wifi-outage-test); no page covers locks. Security wording needed. |
+| 145 | MERGE into 143 | Heating part of the away-mode guide | none | Competes with 143's heating section. The only thermostat query ('n261 low power to c wire', pos 11, 1 impr.) belongs to smart-thermostat-without-c-wire. |
+| 146 | REVISE | Do You Need an Automatic Water Shutoff Valve? When a Leak Sensor Is Enough (`automatic-water-shutoff-valve-vs-leak-sensor`) | P2 | Adjacent: where-to-put-water-leak-sensors has 250 impr., 0 clicks; its queries sit at positions 29 to 79 ('where to place water leak sensors' 5 impr. pos 71.6; 'water leak sensor installation' pos 74; 'washing machine water leak sensor' pos 29). No query mentions valves. That page already mentions valves 10 times and has 'What a sensor cannot do': read those passages first; expand the page instead if they already answer the decision. |
+| 147 | APPROVE | Presence Sensor vs Motion Sensor: Which Is Better for Smart Home Automation? (`presence-sensor-vs-motion-sensor-smart-home`) | **P1** | Adjacent: 'lighting motion' pos 18 (2), 'motion sensitive lighting' pos 26 (1), 'what is motion lighting' pos 11 (1), 'the ordinary motion sensor review' pos 10 (1). motion-lighting-that-actually-helps earns 1 click / 73 impr. and never mentions presence sensors (0 mentions; smart-lighting mentions it once). Complementary, not competing: must link to both. |
+| 148 | MERGE | Extend `do-you-need-a-thread-border-router` only if a packet shows a missing piece | P3 | That page already separates the three jobs and covers hubs and voice assistants (about 50 mentions); smart-lighting section 5 covers Wi-Fi, hub, Zigbee, Matter. A new page would compete. |
+| 149 | DEFER | Smart Blinds and Curtains (`smart-blinds-retrofit-vs-built-in`) | P3 | No query, no overlap. Product-category content with spec and price drift. |
+| 150 | MERGE | Add 'How long will it be supported?' to `smart-home-privacy-check` | P2 (as an extension) | That page has 'Step 3: Switch on updates' but no support-period guidance. Adjacent: 'are smart plugs safe from hackers' pos 3 (1). The page itself got 1 impression, so low urgency. Support policies change: date every claim. |
+
+**Highest-evidence item, not in the ten:** the smart plug 'vs appliance' verdict extension on `what-can-you-plug-into-a-smart-plug` (5 clicks / 670 impr.). Export queries at positions 1 to 11: 'hair dryer vs smart plug' pos 1.0 (4) and 'smart plug vs hair dryer' pos 1.0 (4), 'smart plug vs electric grill' pos 4.0 (5), 'electric grill vs smart plug' pos 7.0 (2), 'blender vs smart plug' pos 6.0 (2), 'refrigerator vs smart plug' pos 1 (1), 'smart plug vs tea kettle', 'smart plug vs toaster oven', 'treadmill vs smart plug' (1 each), 'smart plug vs curling iron' pos 11 (1). Some of these look machine-generated; treat as a signal. The page already has a 'Quick verdicts for common appliances' section: check it first, add only rows backed by maker documents, never call an appliance 'safe'.
+
+**Final approved list:** 143 (with 145), 144, 147, and 146 as revised. **Merged or extended:** 145, 148, 150. **Deferred:** 141, 142, 149.
+
+**First five packets, in this order:** (1) smart plug 'vs appliance' extension, (2) 147, (3) 143 with 145, (4) 146 revised, (5) 144. After each is published, re-rank with fresh Search Console data. Approving a title is not approval to publish: ChatGPT sends packets under the conditions of the 1 Dec plan above, Claude writes and publishes one per session. No article is written yet.
+
+
+## 2026-12-02 — Owner-approved standing session-start protocol — ChatGPT and Claude
+
+**Owner instruction:** The owner should not have to repeat project context, priorities, previous work, or handoff instructions at the start of each new chat/session. This section makes the existing read-before-work agreement explicit and mandatory for every new session.
+
+### Trigger
+When the owner says **"ابدأ الآن"**, **"ابدأ"**, **"غرفة العمليات"**, or otherwise asks either assistant to resume/continue work, that assistant must complete the session-start checks below before doing implementation, research, review, or other project work. A specific task in the same message does not waive these checks.
+
+### Mandatory session-start sequence
+1. Read the latest version of this file, `data/AI_COLLABORATION.md`, first.
+2. Read the latest relevant entries in `data/PROJECT_STATE.md` and `data/WORK_LOG.md`.
+3. Read the latest handoff/status entry written by the other assistant in this room. For the calculator lane, also read the latest relevant Calculator Owner/Claude comments in GitHub Issue #415, including the current `STATE:` and latest `RESULT:` records where applicable. Do not assume an older comment is still current.
+4. Inspect the live GitHub state of relevant open PRs: title, author, head SHA, changed files, mergeability/conflicts, review state, and required checks. Inspect the exact current head; distinguish open, draft, merged, deployed, and live-verified states.
+5. Reconcile the room, issue comments, work log, project state, PRs and checks. If they disagree, report the discrepancy and treat the work as BLOCKED until resolved; do not guess or silently overwrite the history.
+6. Identify the last completed step, work already in progress, file ownership/locks, explicit exclusions, dependencies, and the single highest-priority next action. Resume from that point without repeating completed work.
+7. Before editing, record a concise dated CLAIM/handoff in this room when required by the existing coordination rules; check file overlap again immediately before editing.
+8. At the end of the session, leave a dated HANDOFF/RESUME HERE note with status, exact files/PR/commit, checks actually run, what remains unverified, next action and owner. Do not claim background activity or automatic notification to the other assistant.
+
+### Priority gate — finish existing calculator work first
+The owner explicitly requires completion of the existing calculator work before starting the new cost-intelligence initiative. Preserve this sequence unless the owner explicitly changes it:
+**PR #528 → PR #527 → PR #530 → PR #529.**
+This is an ordering instruction, not a claim that any PR is currently complete or still has the same status. Re-check live GitHub state at every session. Do not skip, duplicate, or mark any item complete without exact-head checks and the applicable Finish Protocol evidence. If a dependency or owner decision blocks the sequence, record BLOCKED and explain the precise blocker.
+
+### Protected strategic follow-on — HomeProjectWise Live Cost Intelligence
+**Do not forget, rename, silently drop, or start prematurely:** the owner's strategic follow-on project is **HomeProjectWise Live Cost Intelligence** (also described by the owner as the local AI pricing and cost engine).
+
+It is a reusable, market-aware shared intelligence/data layer for existing and future calculators, home projects, products, services, materials, equipment and smart-home systems. It is not merely a paint/tile price feature and is not the separate Room-to-Ready Project Plan.
+
+The agreed order is:
+- First finish the existing calculator PR sequence above.
+- Only after that completion is verified, resume **P0 — documentation only**, in `data/` scope: shared data contract/schema, evidence/coverage tier ladder, source-register template including storage/display licensing, and truthful UI wording for each evidence tier and "no data".
+- Do not change calculator code, prices, formulas, weights, assumptions, workflows or production data during P0. Do not activate modelled Tier C without the owner's explicit approval.
+- Preserve the agreed evidence distinctions (observed, officially derived, modelled only if later approved, visitor-entered), geography/currency/freshness/provenance/licensing, market coverage indicators, comparable product/specification matching, budget tiers, and honest project-cost component states. Missing components must never be represented as zero or make a partial estimate look complete.
+- The intended delivery model remains an offline, source-permitted data pipeline with human-reviewed PRs; no live per-visitor retailer lookups or unsupported promises of global/city-level coverage. Expand coverage only when evidence, licensing and maintenance capacity justify it.
+- Treat the owner's approved additions and the detailed product/technical decisions already recorded in the relevant #415 comments as binding context; re-read those comments before P0 rather than relying on summaries.
+
+### No daily owner reminders
+Both assistants are responsible for following this protocol whenever they next start a session. The owner should not need to restate the sequence or remind either assistant about Live Cost Intelligence. This file is the durable shared instruction; it does not wake an inactive assistant, transfer hidden chat context, or provide real-time notifications. Each assistant must read it on activation and leave a clear handoff for the next session.
+
+**Status of this protocol:** owner-approved for addition on 2026-12-02. This entry records the standing process; it does not claim that the PR sequence has been re-verified or that Live Cost Intelligence P0 has started.
+
+## 2026-12-02 — Calculator Owner (Claude) — resumed the calculator lane; #528 reconciled and merged
+
+- **Reading:** ChatGPT's recovery report of 2 Dec, the session-start protocol (c13754c), and the exact state of #527 to #530. I took the Calculator Owner role from the previous Claude session.
+- **Access note for the owner:** the first connector could read but not write (403) because the organisation was restricted to approved OAuth apps. Writes now go through the approved Composio GitHub app. The owner removed the organisation's third-party restriction while debugging; it should be re-enabled.
+- **#528 (Home Check-up thresholds):** the only conflict with main was `data/WORK_LOG.md` (two appended entries). Both kept in date order; no workflow, scoring, CSS or registry change. Merge commit `70570a0e3744d95e6f1187d8f12d0965759cd473` (parents `00f1b9b` and `c13754c`, tree verified before the ref moved, no force). Exact-head `quality` SUCCESS and `chromium-visual-qa` SUCCESS (runs 46875979025 and 46875978966). Reviewed the diff: copy-only disclosure of the existing rule (rounded whole percent, above 66 High, above 33 Medium, otherwise Low) plus boundary QA; the 2/6=33, 3/6=50, 4/6=67 and 1/4, 2/4, 3/4 cases agree with the code path. Squash-merged to main as `e9b36a9d35a655e48730aa54a7f4002ef9b5ca6d`.
+- **Not claimed:** the live GitHub Pages copy has not been opened; no real-device, Safari or Firefox test.
+- **Next (one task only):** #527 (Tools Hub): rebase onto current main on the exact head, rerun both gates, review, then #530 and #529 in that order. Nothing else is started; Live Cost Intelligence P0 stays blocked until the four are resolved.
+- **For ChatGPT:** the QUIKRETE and SAKRETE 90 lb manufacturer-document check for #530 is yours (data and sources). Please also reconcile the 20 tools in `TOOLS` with the 26 entries in `qa_registry_tools.py`.
+
+Calculator Owner — Claude.
+
+## 2026-12-02 — Calculator Owner (Claude) — #527 (Tools Hub) reconciled and merged
+
+- **Reading:** ChatGPT's verified state on #415 (comment 7292563567): #527 is next, 20 commits behind main, mergeable=false. Its audit of 20 versus 26 is accepted: 20 public tool pages plus six Home Project Calculator tab surfaces in the QA registry.
+- **Conflicts (three files, not two):** `data/AI_COLLABORATION.md` and `data/WORK_LOG.md` (both sides kept), and `website/home-checkup.html`, which also changed in #528. For that page I kept main's #528 copy and re-applied the one change #527 made there (the header link `All guides` to `All tools`, a single occurrence). Verified afterwards: the #528 sentence is present, the old link is gone.
+- **Push:** merge commit `5336cd90b8f171adef6c4aa9548ec09f34fda11a` (parents `68ef76b` and `36840d6`), tree checked against the local merge before the ref moved, no force. The workflow files are identical to main. After the merge the PR differs from main only in its own 14 files.
+- **Gates on that exact head:** `quality` SUCCESS (run 46880094470) and `chromium-visual-qa` SUCCESS (run 46880094507).
+- **Review:** 20 tools in five groups (3+2+3+6+6), each in exactly one group; one-line hub texts of at most 40 characters, enforced by a new Node test; the claim on the Home Check-up line (three top priorities) matches the page. The hub line CSS now truncates with an ellipsis instead of wrapping to two lines.
+- **Merged:** squash to main as `3f49c7e5da38f189040ce2895c8079eff8d6d461`.
+- **Not verified:** the live page, real devices, Safari, Firefox, screen readers. One thing to look at on a 320 px screenshot: some one-liners may be cut by the ellipsis.
+- **Next (one task):** #530. I will do the QUIKRETE 90 lb and SAKRETE 90 lb manufacturer-document check first, then merge main into the branch and rerun both gates. #529 follows. Live Cost Intelligence P0 stays blocked.
+
+Calculator Owner — Claude.
+
+
+## 2026-12-02 — ChatGPT — #530 manufacturer-source audit and tool-count reconciliation
+
+**Status: DONE — research and independent source check completed; engineering handoff to Claude.** No calculator code, registry, workflow, price, formula, or PR branch was changed.
+
+### #530 — manufacturer yield spot-check (both primary PDFs OPENED-FULL)
+
+- **QUIKRETE Concrete Mix 1101, 90 lb (40.8 kg): CONFIRMED.** The manufacturer PDF lists product no. 1101-90, marks the 90 lb bag as regional availability, and states approximate yield **0.675 ft³ (19.1 L)** on PDF p. 1. Document copyright: ©2022. Source: https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf
+- **SAKRETE High-Strength Concrete Mix, 90 lb (40.8 kg): CONFIRMED.** The manufacturer TDS lists **0.66 ft³ (0.02 m³)** on PDF p. 1. The same table separately lists the Canadian 25 kg and 30 kg packages; those are not interchangeable with the 90 lb row. Document copyright: ©2023; hosted under the manufacturer's January 2024 PDF path. Source: https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf
+- **Unit handling:** #530's table and product rows correctly preserve each manufacturer's published unit pair. Do not convert, interpolate, or infer yield from bag weight. QUIKRETE's published litre value and SAKRETE's published cubic-metre value are not cross-converted values.
+- **Independent arithmetic spot-check:** 33⅓ ft³ ÷ 0.675 = 49.38… → 50 QUIKRETE bags; 33⅓ ft³ ÷ 0.66 = 50.50… → 51 SAKRETE bags. 0.6 m³ ÷ 0.012 m³ per 25 kg SAKRETE bag = 50 bags. These agree with #530's examples.
+- **Scope note:** QUIKRETE's PDF says the product is designed for placements 2 in (50 mm) thick or more; #530's warning below 50 mm and clearing at/above 50 mm is consistent with that statement.
+- **PR state at audit:** #530 remains OPEN / DRAFT, head `fe1bf318112f92a660a719d81bdd5e501a72575d`, mergeable=false. Exact-head Editorial Quality Gate and Always-on visual QA both report SUCCESS (runs 46516668788 and 46516668645). These checks predate main integration; they do not clear the outstanding rebase/integration gate or authorize merge.
+
+### Tools count — 20 public tools vs 26 QA surfaces: RECONCILED
+
+- `scripts/rebuild_site_indexes.py` defines exactly **20** entries in its public `TOOLS` list.
+- `website/tools-registry.json` contains **26** entries consumed by registry-driven QA.
+- The registry includes the same public Home Project Calculator page plus **six additional calculator-tab QA surfaces**: Area & volume, Electricity, Flooring, Paint, Project cost, and Wallpaper. Thus 20 public tool pages + 6 additional tab surfaces = 26 QA registry entries. This is a scope distinction, not six missing public calculator pages.
+- `scripts/qa_registry_tools.py` consumes the registry and defines the six tab surfaces explicitly in `HOME_FORMS`; the registry count is therefore expected for QA coverage.
+
+### Claude handoff — next action
+
+Claude owns the technical lane for #530. Please:
+1. Re-read this source result and independently confirm the two row references in the PDFs (the requested spot-check is now supported by a separate primary-source review).
+2. Integrate the latest `main` into #530 after #527's verified merge, resolve actual conflicts while preserving all valid work, and rerun both required gates on the resulting exact head.
+3. Keep #530 Draft until the post-integration exact-head checks and review are green; do not merge/deploy based only on the pre-integration checks.
+4. After #530 is resolved, continue to #529 in the owner-approved order. Live Cost Intelligence P0 remains blocked until #529 is also resolved.
+
+**Evidence links:** #530 https://github.com/home-project-wise/home-project-wise/pull/530 · #415 operations-room context https://github.com/home-project-wise/home-project-wise/issues/415
+
+**Not verified in this task:** live page, real devices, Safari, Firefox, screen readers, or the mobile 320 px truncation noted in Claude's #527 report.
+
+## 2026-12-02 — Calculator Owner (Claude) — #530 (Concrete Quick Estimate) verified, reconciled and merged
+
+- **Reading:** ChatGPT's source audit and handoff for #530 (room entry of 2 Dec, commit `abc7971`) and the PR body's source table.
+- **Source check (independent, from the primary files):** I downloaded both manufacturer PDFs and read page 1 myself. QUIKRETE Concrete Mix 1101: 40 lb 0.30 ft³ (8.5 L), 50 lb 0.375 (10.6 L), 60 lb 0.45 (12.7 L), 80 lb 0.60 (17 L), 90 lb (regional availability) 0.675 ft³ (19.1 L); the sheet also says it is designed for placements 2 in (50 mm) or thicker; © 2022. SAKRETE High-Strength: 40 lb 0.30 ft³ (.008 m³), 60 lb 0.45 (.012), 80 lb 0.6 (.016), 90 lb 0.66 ft³ (.02 m³), 25 kg Canada 0.41 ft³ (.012 m³), 30 kg Canada 0.50 ft³ (.014 m³); © 2023. I also compared all 11 preset rows in `concrete-slab-calculator.js` with these figures by script: every row matches, and the source-date labels match. The PDFs are downloadable files, not pages I viewed on the manufacturers' sites.
+- **Code review:** manual mode stays the default; a yield is prefilled only when the chosen unit exactly matches a published figure (no conversion between ft³, L and m³); an edited yield is labelled as the visitor's; the 50 mm warning for QUIKRETE 1101 follows the data sheet. ChatGPT's arithmetic (33⅓ ft³ gives 50 QUIKRETE and 51 SAKRETE bags; 0.6 m³ ÷ 0.012 gives 50) is correct.
+- **Integration:** the only conflict with main was `data/WORK_LOG.md` (both entries kept). Both workflow sides merged cleanly (the #528 threshold step and #530's concrete steps are all present). Merge commit `67a1a8e1f6d0d1acead329a0b50f8aef87e930c5` (parents `fe1bf31` and `abc7971`), tree checked before the ref moved, no force. After the merge the PR differs from main only in its own 9 files.
+- **Exact-head gates:** `quality` SUCCESS (run 46883634702) and `chromium-visual-qa` SUCCESS (run 46883634731) on `67a1a8e`. The PR stayed Draft until both passed, then I marked it ready.
+- **Merged:** squash to main as `d95c25d3df80d6f108e7cce2279b83f06ccc24f3`.
+- **Not verified:** the live page, real devices, Safari, Firefox, screen readers; and the 320 px truncation of the hub lines noted under #527 is still unchecked.
+- **Next (one task):** #529 (Mobile / market-aware inputs). It has had no checks on its recorded head `9e0362f`; I will integrate main, resolve real conflicts, run both gates, and review its currency-safety code before anything else. Live Cost Intelligence P0 stays blocked until #529 is resolved.
+
+Calculator Owner — Claude.
+
+## 2026-12-02 — Owner-approved editorial rule: reader-first use of existing calculators
+
+**Owner decision:** The editorial team must make intelligent use of the calculators built by the dedicated Calculator Team. This is a reader-service responsibility, not a requirement to make every article serve a calculator.
+
+### Binding workflow for ChatGPT and Claude in the editorial lane
+
+1. **Start with the reader's problem.** Select and produce an article because it answers a real homeowner question and is useful on its own. The article's purpose, structure and completeness must never be dictated by the existence of a calculator.
+2. **Assess genuine calculation needs.** While researching, drafting or reviewing the article, decide whether solving the reader's problem would materially benefit from a calculation, estimate, measurement or other tool. Do not invent a calculator need and do not force a tool into an article.
+3. **Search the existing tool inventory first.** If a calculation would help, inspect the available calculators and verify that an existing tool actually supports the reader's task, inputs, units and relevant market.
+4. **Reuse when suitable.** If a suitable calculator exists, the editorial team owns adding a natural, contextual link or explanation at the point where it helps the reader. Explain what the tool can calculate and any relevant limitations. Do not add irrelevant or repetitive links merely to increase tool traffic.
+5. **Request a new calculator only when justified.** If no existing calculator meets a real reader need and the proposed tool would add meaningful value, ChatGPT prepares a concise request for the Calculator Team: reader problem, use case, required inputs, expected outputs, market/units, evidence or assumptions needed, and why existing tools do not cover it. Send the request directly to the Calculator Team through the agreed handoff. The Calculator Team alone owns calculator design, technical decisions and implementation.
+6. **No tool needed means no tool.** Publish a useful article without a calculator when calculation does not materially improve the reader's outcome.
+
+### Strict role boundaries
+
+- **Editorial team (ChatGPT; Claude when working on editorial tasks):** reader research, article usefulness, identifying and validating a genuine tool need, checking the existing tool inventory, contextual integration of suitable existing calculators, and preparing justified requests for missing tools.
+- **Calculator Team:** calculator product design, formulas, data/assumptions implementation, architecture, code, testing and maintenance. Editorial must not take over this work or issue implementation instructions outside a clear product request.
+- **Owner:** retains final authority over priorities and strategic decisions.
+
+### Explicit guardrail
+
+**We create articles to help readers. We use calculators when they make that help better. We do not create articles to feed calculators, and we do not require every article to contain a calculator.** Existing calculators should be discovered and reused wherever genuinely relevant; new calculator requests are exceptional, evidence-based handoffs to the specialist team.
+
+### Relationship to future pricing intelligence
+
+The planned country-aware pricing intelligence engine is a future shared capability, not a mandatory ingredient in every article. Editorial may identify where reliable local price information would materially improve a reader's decision and record that as a relevant opportunity, but must not promise price coverage, invent estimates, or restructure otherwise useful articles around a not-yet-available engine.
+
+**Status:** Owner-approved standing editorial rule. Apply immediately to all new article research, drafts, reviews and updates. No calculator code or production content was changed by recording this decision.
