@@ -407,3 +407,5 @@ Format: date | what was done | what is next.
 - 2026-12-03 | P1-A first CI attempt found a validator result-shape mismatch in the new test harness; corrected it and added JSON Schema/ref smoke checks plus malformed-register guards. First run was FAIL; corrected head is pending re-run. | signed: Calculator Team — ChatGPT.
 - 2026-12-03 | P1-A second CI attempt fixed the populated-register/template-placeholder contract mismatch and expanded coverage, supersession and legacy-shape guards. Both earlier exact-head Quality attempts failed before completion; new head pending full rerun. | signed: Calculator Team — ChatGPT.
 - 2026-12-03 | Refined legacy sample compatibility assertion after inspecting all 22 actual objects: representative is boolean (not string); all observed nested types are now reflected accurately. | signed: Calculator Team — ChatGPT.
+
+- 2026-12-03 | P1-A corrected validation head `fe9330a` is staged for a fresh exact-head CI pass; previous failures were isolated to the new validator/test contract and have been corrected. No merge or production data change. | signed: Calculator Team — ChatGPT.
