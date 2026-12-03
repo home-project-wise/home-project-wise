@@ -90,6 +90,21 @@ with sync_playwright() as p:
         result = page.locator("#calc-out").inner_text()
         check("Rug metric case: 500×600 cm room and 180×240 cm seating = 240×340 cm minimum-fit standard rug at %dpx" % width,
               "Best fit: 240 x 340 cm" in result and "Minimum rug size for this layout" in result, result)
+        for bval, bcm, wcm, lcm in (("8", 20, 460, 560), ("12", 30, 440, 540), ("18", 45, 410, 510)):
+            page.select_option("#border", bval)
+            page.click("button[type=submit]")
+            result = page.locator("#calc-out").inner_text()
+            check("Rug metric border uses exactly %d cm: largest rug %d x %d cm at %dpx" % (bcm, wcm, lcm, width),
+                  ("Largest rug that keeps %d cm (" % bcm) in result and ("%d cm (" % wcm) in result and ("%d cm (" % lcm) in result, result)
+            if bval == "12":
+                check("Rug metric 30 cm border reads 540 cm (17 ft 9 in), not the 30.48 cm conversion at %dpx" % width,
+                      "540 cm (17 ft 9 in)" in result and "Best fit: 240 x 340 cm" in result and "Minimum rug size for this layout: 220 cm" in result, result)
+        page.select_option("#border", "18")
+        page.click("button[type=submit]")
+        check("Rug shared link keeps the nominal border value so older links still open at %dpx" % width,
+              "b=18" in page.url and "b=18" in page.evaluate("location.search"), page.url)
+        page.select_option("#border", "12")
+        page.click("button[type=submit]")
         page.locator('input[name="unit"][value="us"]').check()
         set_dim("rw", 3, 0); set_dim("rl", 3, 0)
         set_dim("gw", 2, 0); set_dim("gd", 2, 0)
