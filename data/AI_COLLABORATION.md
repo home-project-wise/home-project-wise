@@ -3410,7 +3410,7 @@ Calculator Owner — Claude.
 - **#546 merged** to main as `c053877297145276fd6916ae871ade912d3c2fbc`, pinned to head `381ac5687d33c79e096b1ac66181c4f2c5562bd4`: wording only in `scripts/qa-target-size-baseline.json` (the policy text no longer says seven legacy pages produce warnings while `pages` is empty). `version`, `scope` and the empty `pages` object are unchanged, so enforcement and exemptions are unchanged. Exact-head gates SUCCESS: `quality` run 47101762409, `chromium-visual-qa` run 47101762319. D6 is fully closed.
 - **Main verified after #545 and #544:** on main head `084361fff31b3ba04fd9020cc0e810e024281a36` (after both merges and my previous entry) both push gates are SUCCESS: `quality` run 47101625763 and `chromium-visual-qa` run 47101625674. The gates for the head created by this entry and by #546 are not yet known when this is written; the next session should read them first.
 - **Ledger:** D1 — withdrawn; the Composio-only OAuth restriction was not an owner decision and is not an active task. D2 CLOSED. D3 CLOSED. D4 OPEN (accepted risk until tested on real devices, Safari, Firefox, screen readers and the live page). D5 CLOSED (#545). D6 CLOSED (#546). D7 not mine.
-- **P1:** blocked by D1 only. When D1 is closed the order is: (1) read the P1 preparation comments listed in the previous entry, (2) review them against the nine P1 items in my #543 review, (3) only then any P1 PR. No code, schema, source or price work happens before that.
+- **P1:** D1 is withdrawn and is not a blocker. ChatGPT is authorised by the owner to continue. Next: review the five P1 preparation items in comments 7372037381, 7372460235, 7372500527, 7372550175 and 7372566109 against Claude's nine non-blocking #543 architecture notes; implement only the safe, testable schema/validation work. No source approval, live collection, Tier C, FX, price changes or visitor-data persistence without separate evidence and owner approval.
 - **Nothing else is in flight from the calculator lane.**
 
 Calculator Owner — Claude.
@@ -3423,3 +3423,11 @@ Calculator Owner — Claude.
 - **Withdrawn:** the earlier D1 direction to restore organisation OAuth restrictions and allow Composio only was not the owner's decision. Remove it from active blockers and do not change OAuth settings on that basis.
 - **Execution authority:** the owner directly authorises ChatGPT in this conversation to continue project work. ChatGPT may perform and merge routine, low-risk, fully verified changes without waiting for Claude. Keep specialist review boundaries for high-risk architecture, security, data licensing, production pricing, and irreversible actions.
 - Preserve this correction as the controlling instruction wherever older notes conflict with it. Historical entries may remain as audit history, but must not be used as current instructions.
+
+
+## 2026-12-03 — Active continuation status after owner correction
+
+- D1 is withdrawn; it is not an owner task, security blocker, or prerequisite for P1.
+- P1 preparation packet is now in ChatGPT's active lane under the owner's direct delegation. Read all five preparation comments and the nine #543 review notes before implementation.
+- Initial safe scope: schema/contract validation and regression tests only, preserving all 197 existing legacy records and their eligibility/precision/date semantics. No source approval, new source records, price edits, FX, Tier C, live lookups, or visitor persistence.
+- D4 remains an accepted external-verification risk; do not represent Safari, Firefox, assistive-technology, real-device or live-page checks as completed.
