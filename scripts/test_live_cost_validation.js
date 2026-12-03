@@ -72,4 +72,16 @@ x=clone(snapshot);x.records[0].fact_type='other';bad(validateSnapshot(x,register
 x=clone(snapshot);x.records[0].supersedes_record_id='missing-prior-record';bad(validateSnapshot(x,register,{now}),'unresolved supersession reference');
 x=clone(snapshot);x.coverage_assessments[0].geography.geographic_resolution='invented';bad(validateSnapshot(x,register,{now}),'invalid coverage geography resolution');
 x=clone(snapshot);x.coverage_assessments[0].record_ids=['unknown-record'];bad(validateSnapshot(x,register,{now}),'coverage references unknown record');
+x=clone(snapshot);x.coverage_assessments[0].record_ids=[];bad(validateSnapshot(x,register,{now}),'strong coverage cannot claim no cited records');
+x=clone(snapshot);x.coverage_assessments[0].as_of='2019-01-01';bad(validateSnapshot(x,register,{now}),'coverage as_of cannot predate cited evidence');
+x=clone(snapshot);x.coverage_assessments[0].as_of='2027-01-01';bad(validateSnapshot(x,register,{now}),'coverage as_of cannot be future-dated');
+x=clone(snapshot);x.coverage_assessments[0].freshness_result='fail';bad(validateSnapshot(x,register,{now}),'coverage freshness claim must match computed record freshness');
+x=clone(snapshot);x.coverage_assessments[0].comparability_result='fail';bad(validateSnapshot(x,register,{now}),'coverage comparability claim must match cited record comparability');
+x=clone(snapshot);x.coverage_assessments[0].licence_result='fail';bad(validateSnapshot(x,register,{now}),'coverage licence claim must match source permission gates');
+x=clone(snapshot);x.records[0].evidence.observed_at='2026-12-03';bad(validateSnapshot(x,register,{now}),'Tier A observation cannot postdate retrieval');
+x=clone(snapshot);x.records[0].evidence.retrieved_at='2020-01-01T00:00:00Z';bad(validateSnapshot(x,register,{now}),'retrieval cannot predate Tier A observation');
+x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-03'};x.records[0].evidence.method={description:'Official calculation',transformation:'sum inputs / population',input_dataset:'Synthetic dataset',input_version:'v1',method_version:'m1'};bad(validateSnapshot(x,register,{now}),'Tier B effective period cannot postdate retrieval');
+x=clone(snapshot);x.records[0].evidence.retrieved_at='2026-12-03T11:00:00Z';bad(validateSnapshot(x,register,{now}),'retrieval cannot postdate snapshot generation');
+x=clone(snapshot);x.generated_at='2026-12-04T00:00:00Z';bad(validateSnapshot(x,register,{now}),'snapshot generation cannot postdate validator now');
+x=clone(snapshot);x.records[0].created_at='2026-12-03T11:00:00Z';bad(validateSnapshot(x,register,{now}),'record creation cannot postdate snapshot generation');
 console.log('Live Cost P1-A validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');
