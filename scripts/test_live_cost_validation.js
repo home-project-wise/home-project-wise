@@ -25,6 +25,10 @@ function ok(result,label){assert.equal(result.valid,true,label+': '+(result.erro
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
 ok(validateSourceRegister(template,{requireEmptyTemplate:true}),'real empty source-register template');
 ok(validateSourceEntry(source),'synthetic concrete source entry');
+const malformedSourceResult=validateSourceEntry({});
+assert.equal(malformedSourceResult.valid,false,'malformed top-level source must return valid=false');
+assert.ok(Array.isArray(malformedSourceResult.errors),'malformed top-level source must return structured errors');
+bad(validateSnapshot(snapshot,register,{now:'not-a-date'}),'invalid injected validator clock fails closed');
 ok(validateSnapshot(snapshot,register,{now}),'valid Tier A snapshot');
 assert.equal(validateSnapshot(snapshot,register,{now}).freshnessByRecord[snapshot.records[0].record_id].reason,'fresh');
 const legacy=validateLegacyReferencePrices(path.join(root,'data/reference_prices.json'));
@@ -56,6 +60,8 @@ r=clone(register);r.sources[0].review.status='pending';bad(validateSnapshot(snap
 r=clone(register);r.sources[0].update_policy.stale_after_days=1;bad(validateSnapshot(snapshot,r,{now}),'stale source blocks current eligibility');
 r=clone(register);r.sources[0].intended_use.redistribute='no';bad(validateSnapshot(snapshot,r,{now}),'missing intended-use action blocks eligibility');
 r=clone(register);r.sources[0].review.approval_scope='generic approval';bad(validateSnapshot(snapshot,r,{now}),'approval scope cannot be generic');
+r=clone(register);r.sources[0].review.approval_scope='not_store_derived_facts; display_values; redistribute; commercial_use; fact_type=material_price; country_code=US';bad(validateSnapshot(snapshot,r,{now}),'negated permission substring cannot satisfy approval scope');
+r=clone(register);r.sources[0].review.approval_scope='store_derived_facts; display_values; redistribute; commercial_use; fact_type=material_price_extra; country_code=US';bad(validateSnapshot(snapshot,r,{now}),'embedded fact-type substring cannot satisfy approval scope');
 r=clone(register);r.sources.push(clone(r.sources[0]));bad(validateSourceRegister(r),'duplicate source identity');
 r=clone(register);r.sources[0].permissions.attribution_required='yes';r.sources[0].permissions.attribution_text=null;bad(validateSourceEntry(r.sources[0]),'missing required attribution');
 r=clone(register);r.sources[0].intended_use.display_values='yes';r.sources[0].permissions.display_values='denied';bad(validateSourceEntry(r.sources[0]),'requested use denied');
