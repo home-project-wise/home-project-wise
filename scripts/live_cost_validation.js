@@ -53,7 +53,7 @@ function dateTimeField(value, at, errors) { if (!utcDateTime(value)) errors.push
 
 function validateSourceEntry(source, at='source', errors=[]) {
   const top=['source_id','publisher','title_or_dataset','source_type','source_url','terms_url','geography','content_review','update_policy','permissions','intended_use','review','maintenance'];
-  if (!keysOnly(source,top,[],at,errors)) return errors;
+  if (!keysOnly(source,top,[],at,errors)) return {valid:false,errors};
   for (const k of ['source_id','publisher','title_or_dataset']) stringField(source,k,at,errors);
   if (!['official_statistics','retailer_listing','manufacturer_specification','labour_or_service_dataset','other'].includes(source.source_type)) errors.push(at+'.source_type is invalid');
   for (const k of ['source_url','terms_url']) if (!httpsUrl(source[k])) errors.push(at+'.'+k+' must be an absolute HTTPS URL');
@@ -251,9 +251,10 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
     if(!TIERS.has(e?.tier)) errors.push(at+'.auto_eligible=true requires Tier A or B evidence');
     if(!amountOk) errors.push(at+'.auto_eligible=true requires a valid numeric fact value');
     const scope=source?.review?.approval_scope||'';
-    const requiredScopeTokens=['store_derived_facts','display_values','redistribute','commercial_use',record.fact_type,record.geography?.country_code];
-    if(record.geography?.jurisdiction) requiredScopeTokens.push(record.geography.jurisdiction);
-    for(const token of requiredScopeTokens) if(!scope.includes(token)) errors.push(at+'.auto_eligible=true is outside explicit approval_scope (missing '+token+')');
+    const scopeTokens=new Set(scope.split(';').map(token=>token.trim()).filter(Boolean));
+    const requiredScopeTokens=['store_derived_facts','display_values','redistribute','commercial_use','fact_type='+record.fact_type,'country_code='+record.geography?.country_code];
+    if(record.geography?.jurisdiction) requiredScopeTokens.push('jurisdiction='+record.geography.jurisdiction);
+    for(const token of requiredScopeTokens) if(!scopeTokens.has(token)) errors.push(at+'.auto_eligible=true is outside explicit approval_scope (missing exact token '+token+')');
   }
   return {fresh,freshnessReason,sourceId:e?.source_id};
 }
@@ -261,7 +262,7 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
 function validateSnapshot(snapshot, sourceRegister, options={}) {
   const errors=[];
   const now=options.now || new Date().toISOString();
-  if(!utcDateTime(now)) errors.push('validator now must be a UTC ISO date-time');
+  if(!utcDateTime(now)) return {valid:false,errors:['validator now must be a UTC ISO date-time'],freshnessByRecord:{}};
   const sourceResult=validateSourceRegister(sourceRegister);
   errors.push(...sourceResult.errors);
   if(!sourceResult.valid) return {valid:false,errors,freshnessByRecord:{}};
