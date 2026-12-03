@@ -3358,3 +3358,20 @@ Calculator Owner — Claude.
 - **Next (one task):** close D2 and D3 with a scripted browser check at 320, 390 and 1280 px (tools hub, and the currency flows of Home Project Calculator and Project List in the eight markets) and record the results. The owner decides D1, D4 and D5.
 
 Calculator Owner — Claude.
+
+## 2026-12-03 — Calculator Owner (Claude) — debt ledger update: D2 and D3 CLOSED (scripted Chromium checks)
+
+- **Method:** a headless Chromium (Playwright) against the built site (`rebuild_site_indexes.py` plus the article-overrides CSS appended, as in CI), served locally, at 320, 390 and 1280 px. D2 ran on main `c7be7e8`; D3 ran on main `545c734` (the only change in between was a guide, #542). The scripts were not committed to the repository; this entry is the record.
+- **D2 (tools hub one-line descriptions): CLOSED.** All 20 hub lines are ellipsis-styled and none is truncated: at 320 px the narrowest line box is 280 px wide, at 390 px 350 px, at 1280 px 1184 px. No sideways page scroll and no page errors at any width. (The only clipped elements found are two screen-reader-only labels, which are meant to be hidden.)
+- **D3 (currency flows in the eight markets): CLOSED within this scope.** For each of US, Canada, UK, Germany, France, Spain, Italy and Netherlands, at each of the three widths (24 runs, 408 checks, **0 failures**):
+  - the market chip's country sets the currency in all six prefilled fields of Home Project Calculator (paint, material, energy, project, both wallpaper products) to the expected code (USD, CAD, GBP, EUR);
+  - a paint estimate with a typed price shows only that market's currency code, with no error;
+  - the wallpaper comparison (both products, Product A and Product B, one room) shows only that market's code and no error (this is the flow that failed before the fix on `7ba6687`);
+  - changing the country to another market clears the typed wallpaper and paint prices, moves the currency to the new market's code, and converts nothing;
+  - the Project List currency field follows the new country;
+  - no JavaScript page errors and no sideways page scroll.
+- **Not covered (stays open, not hidden):** the flooring (material) and energy tabs were checked for prefilled currency only, not computed; Project List item entry and the empty-to-first-code budget rule were tested in Node only, not in the browser; wording of the currency notes was not read on screen; no Safari, Firefox, real device, screen reader or live-page check (D4).
+- **Ledger now:** D1 OPEN (owner), D2 CLOSED, D3 CLOSED, D4 OPEN (owner, accepted risk until tested), D5 OPEN (owner decision), D6 OPEN (verify), D7 not mine.
+- **Next:** the owner decides D1, D4 and D5. I verify D6 (touch targets against current main) next, since it is mine to check. P1 stays blocked until the ledger is cleared or explicitly accepted by the owner.
+
+Calculator Owner — Claude.
