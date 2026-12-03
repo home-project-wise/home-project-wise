@@ -28,7 +28,7 @@ The pinned Git blob is `fc0bcf0d5f4fb5309a23b371c06ba19ed5547fcb`. A legitimate 
 
 ## Eligibility and freshness
 
-A snapshot may contain only approved, auto-eligible Tier A/B records. Tier C and visitor/session Tier D are rejected. A record is eligible only when its source is approved for the exact scope, has no unresolved questions, declares each intended action, and separately permits derived-fact storage, value display, redistribution and commercial use. Attribution requirements must be resolved.
+A snapshot may contain only approved, auto-eligible Tier A/B records. Tier C and visitor/session Tier D are rejected. A record is eligible only when its source is approved for the exact scope, has no unresolved questions, declares each intended action, and separately permits derived-fact storage, value display, redistribution and commercial use. The semicolon-delimited approval scope is parsed as exact tokens (for example, `store_derived_facts`, `fact_type=material_price`, `country_code=US`); substring matches and negated/embedded tokens do not qualify. Attribution requirements must be resolved.
 
 Freshness is computed at validation time from the Tier A observation date or Tier B effective-period end date plus the source-specific `stale_after_days`, using an injected UTC `now`. No persisted freshness boolean is trusted. Unknown policy, unknown date or stale evidence blocks current-use eligibility.
 
