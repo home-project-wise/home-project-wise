@@ -21,7 +21,7 @@
   function okRange(r) { return !!r && Number.isFinite(r.low) && Number.isFinite(r.high) && r.low >= 0 && r.low <= r.high; }
   function eligible(r, file) {
     return !!r && r.category === "paint" && r.subtype === "interior-wall-matt" && r.status === "approved-initial" && r.autoEligible === true &&
-      r.eligibilityScope === "beginner-area-estimate-only" && r.packagePricingEligible === false && r.nationalAverage === false && Currency.validCode(r.currency) && okRange(r) &&
+      r.eligibilityScope === "beginner-area-estimate-only" && r.packagePricingEligible === false && r.nationalAverage === false && (r.kind !== "material-cost-range" || Currency.validCode(r.currency)) && okRange(r) &&
       Array.isArray(r.sources) && r.sources.length > 0 && !!file.approval && Array.isArray(file.approval.eligibleMarkets) && file.approval.eligibleMarkets.indexOf(r.market) !== -1;
   }
   // Exactly one eligible coverage record and one eligible cost record for the market; otherwise nothing (never a guess, never another market).

@@ -262,20 +262,6 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 function byId(id){return document.getElementById(id);}
 function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
 function error(id,msg){byId(id).textContent=msg;}
-function normalizeCurrencyField(id){var el=byId(id);if(!el)return '';var code=window.HPWCurrency.normalizeCode(el.value);if(window.HPWCurrency.validCode(code))el.value=code;return code;}
-function clearCurrencyPrices(currencyId,priceIds,resultIds,lastKey,buttonIds){
- var field=byId(currencyId);if(!field)return;field.dataset.lastCurrency=normalizeCurrencyField(currencyId);
- field.addEventListener('change',function(){
-  var next=normalizeCurrencyField(currencyId),previous=field.dataset.lastCurrency||'';
-  if(next===previous)return;
-  field.dataset.lastCurrency=next;
-  priceIds.forEach(function(id){var x=byId(id);if(x)x.value=(id==='project-extra'?'0':'');});
-  resultIds.forEach(function(id){var x=byId(id);if(x)x.innerHTML='';});
-  if(lastKey&&window.hpwLast)delete window.hpwLast[lastKey];
-  buttonIds.forEach(function(id){var x=byId(id);if(x)x.hidden=true;});
-  var errorId=currencyId.replace('-currency','-error');if(byId(errorId))byId(errorId).textContent='';
- });
-}
 
 /* Wallpaper tab: DOM adapter only. All arithmetic lives in wallpaper-calculator-engine.js and project-estimator-engine.js. Nothing is stored, logged or sent. */
 var WP=window.HomeProjectWiseWallpaper,EST=window.HPWProjectEstimator,wpRoomN=0,wpWallN=0,wpLast=null;
@@ -372,6 +358,20 @@ wpAddRoom(false);
 (function(){
 'use strict';
 function byId(id){return document.getElementById(id);}
+function normalizeCurrencyField(id){var el=byId(id);if(!el)return '';var code=window.HPWCurrency.normalizeCode(el.value);if(window.HPWCurrency.validCode(code))el.value=code;return code;}
+function clearCurrencyPrices(currencyId,priceIds,resultIds,lastKey,buttonIds){
+ var field=byId(currencyId);if(!field)return;field.dataset.lastCurrency=normalizeCurrencyField(currencyId);
+ field.addEventListener('change',function(){
+  var next=normalizeCurrencyField(currencyId),previous=field.dataset.lastCurrency||'';
+  if(next===previous)return;
+  field.dataset.lastCurrency=next;
+  priceIds.forEach(function(id){var x=byId(id);if(x)x.value=(id==='project-extra'?'0':'');});
+  resultIds.forEach(function(id){var x=byId(id);if(x)x.innerHTML='';});
+  if(lastKey&&window.hpwLast)delete window.hpwLast[lastKey];
+  buttonIds.forEach(function(id){var x=byId(id);if(x)x.hidden=true;});
+  var errorId=currencyId.replace('-currency','-error');if(byId(errorId))byId(errorId).textContent='';
+ });
+}
 function value(id){return Number(byId(id).value);}
 function validPositive(ids){return ids.every(function(id){return Number.isFinite(value(id))&&value(id)>0;});}
 function validNonNegative(ids){return ids.every(function(id){return Number.isFinite(value(id))&&value(id)>=0;});}

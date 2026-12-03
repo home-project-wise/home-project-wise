@@ -170,6 +170,7 @@ ok("the page loads the scripts in order and exposes the hooks", () => {
 const RP = require("../website/reference-prices.js");
 const REG = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "reference_prices.json"), "utf8"));
 const NOWD = new Date(Date.UTC(2026, 10, 14));
+const FLOOR = { name: "Flooring / material packs", unit: "pack", quantity: 11, price: null, category: "flooring", coverage: 20, coverageUnit: "sq ft" };
 function newList(records) {
   const d = makeDoc(), w = { navigator: {}, hpwLast: {}, hpwRegion: "" }; d.getElementById("plist-root");
   const c = L.init(d, E, w, records ? { records, rp: RP } : undefined); if (c && records) c.state.now = NOWD;
@@ -219,7 +220,6 @@ ok("a visitor-edited ISO code updates Project List currency without FX", () => {
   assert.equal(added.ok, true);
   assert.equal(added.item.currency, "CAD");
 });
-const FLOOR = { name: "Flooring / material packs", unit: "pack", quantity: 11, price: null, category: "flooring", coverage: 20, coverageUnit: "sq ft" };
 function addFloor(x, over) { x.w.hpwLast.material = Object.assign({}, FLOOR, over); fire(x.e["material-add"], "click"); return x.c.state.items[x.c.state.items.length - 1]; }
 function pickRef(x, it, country, subtype) {
   if (!(x.w && x.w.hpwRegion)) {
@@ -272,13 +272,13 @@ ok("reference prices in two currencies are never combined or relabelled", () => 
   assert.ok(x.e["plist-result"].innerHTML.includes("CAD "));
   assert.ok(!x.e["plist-result"].innerHTML.includes("USD "));
 });
-ok("a reference sets the list currency; a European reference reads in EUR", () => {
+ok("a European reference reads in EUR when the visitor-chosen list currency is EUR, with no silent currency change", () => {
   const x = newList(REG), it = addFloor(x, { coverage: 2, coverageUnit: "m²" });
   const eu = REG.filter(RP.isAutoEligible).find((r) => r.category === "flooring" && r.currency === "EUR");
   x.e["plist-currency"].value = "EUR"; fire(x.e["plist-currency"], "change");
   pickRef(x, it, eu.audience, eu.subtype); fire(x.e["plist-calc-form"], "submit");
   assert.equal(x.c.state.currency, "EUR"); assert.equal(x.e["plist-currency"].value, "EUR");
-  assert.ok(x.e["plist-result"].innerHTML.includes("The list currency is now EUR") && x.e["plist-result"].innerHTML.includes("EUR "));
+  assert.ok(x.e["plist-result"].innerHTML.includes("EUR ") && !x.e["plist-result"].innerHTML.includes("The list currency is now"));
 });
 ok("the user's own price or two quotes override a reference and are never blended with it", () => {
   const x = newListG(REG, "US"), it = addFloor(x); pickRef(x, it, "US", "laminate");

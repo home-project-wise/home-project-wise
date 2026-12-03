@@ -54,7 +54,7 @@ ok("metric area on a per-sq-ft record is converted by area only", () => {
 ok("nothing chosen shows nothing; no range for a mismatch is said plainly, with no substitute", () => {
   const x = setup(REG); assert.equal(x.win.hpwFlooring({ needed: 120, areaUnit: "sq ft" }), "");
   pick(x, "US", ""); assert.equal(x.win.hpwFlooring({ needed: 120, areaUnit: "sq ft" }), "");
-  x.e["material-country"].value = "Netherlands"; x.e["material-subtype"].value = "lvp-spc";
+  x.e["material-currency"].value = Currency.codeForMarket("Netherlands"); x.e["material-country"].value = "Netherlands"; x.e["material-subtype"].value = "lvp-spc";
   const h = x.win.hpwFlooring({ needed: 120, areaUnit: "sq ft" }); assert.ok(h.includes("No reference range yet; enter your own price or two quotes.") && !h.includes("Typical material cost"));
 });
 ok("a flooring reference is hidden rather than relabelled when the entered currency differs", () => {

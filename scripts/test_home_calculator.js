@@ -11,7 +11,7 @@ const script = html.split('<script>').pop().split('</script>')[0];
 const els = {};
 function mk(id) {
   return els[id] || (els[id] = {
-    id, value: '', innerHTML: '', textContent: '', handlers: {}, attrs: {}, focused: false,
+    id, value: '', innerHTML: '', textContent: '', handlers: {}, attrs: {}, dataset: {}, focused: false,
     classList: { toggle() {}, add() {}, remove() {} },
     addEventListener(t, f) { this.handlers[t] = f; },
     setAttribute(k, v) { this.attrs[k] = String(v); },

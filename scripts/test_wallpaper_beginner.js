@@ -47,7 +47,7 @@ ok("the Wallpaper tab: unit and rooms first, the product label, pattern and pric
 });
 ok("no USD default: the currency fields start empty and come from the chosen country", () => {
   assert.ok(!/id="wp-currency"[^>]*value=/.test(panel) && !/id="wp2-currency"[^>]*value=/.test(panel));
-  assert.ok(html.includes("wpRegionCurrency()") && html.includes("(byId(p+'-currency').value.trim()||wpRegionCurrency()).toUpperCase()"));
+  assert.ok(html.includes("wpRegionCurrency()") && html.includes("var rawCur=byId(p+'-currency').value.trim(),cur=window.HPWCurrency.normalizeCode(rawCur)"));
   assert.ok(/US:'USD',Canada:'CAD',UK:'GBP',Germany:'EUR',France:'EUR',Spain:'EUR',Italy:'EUR',Netherlands:'EUR'/.test(html));
 });
 ok("the beginner path runs only when the label, pattern and price fields are not used, before the exact calculation", () => {
