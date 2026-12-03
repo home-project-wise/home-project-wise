@@ -61,6 +61,8 @@ The following logical model is normative. Implementations may use JSON field nam
 
 ### 4.1 Snapshot envelope
 
+Each published snapshot should contain approved Tier A and Tier B facts only. Tier D visitor-entered values are transient estimate inputs: they are not shared snapshot records and are not added to the central source register. Tier C is disabled and absent.
+
 Each published snapshot should contain:
 
 - schema_version: contract version.
@@ -91,7 +93,7 @@ Snapshots are immutable after release. Corrections create a new version with a c
 | created_at, updated_at | yes | UTC audit timestamps |
 | supersedes_record_id | no | Prior record replaced by this correction/version |
 
-Do not use prose fields as hidden machine-readable data. Values, units, currencies, tax basis, dates, geography and selection keys must be structured. Store source-reported values and derived values separately; a Tier B record must include the reproducible transformation and input dataset/version.
+Canonical published fact records are Tier A or Tier B only. Tier D belongs to the visitor's estimate/session and is not written into a shared snapshot or source register. Do not use prose fields as hidden machine-readable data. Values, units, currencies, tax basis, dates, geography and selection keys must be structured. Store source-reported values and derived values separately; a Tier B record must include the reproducible transformation and input dataset/version.
 
 ### 4.3 Subject and product comparability
 
