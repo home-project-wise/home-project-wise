@@ -71,7 +71,7 @@ x=clone(snapshot);x.records[0].value=null;bad(validateSnapshot(x,register,{now})
 x=clone(snapshot);x.records[0].fact_type='other';bad(validateSnapshot(x,register,{now}),'unclassified fact type cannot be auto-eligible');
 x=clone(snapshot);x.records[0].supersedes_record_id='missing-prior-record';bad(validateSnapshot(x,register,{now}),'unresolved supersession reference');
 x=clone(snapshot);x.coverage_assessments[0].geography.geographic_resolution='invented';bad(validateSnapshot(x,register,{now}),'invalid coverage geography resolution');
-x=clone(snapshot);x.coverage_assessments[0].geography.jurisdiction='US-CA';x.coverage_assessments[0].geography.geographic_resolution='state_province';bad(validateSnapshot(x,register,{now}),'country-level record cannot support a state jurisdiction coverage claim');
+x=clone(snapshot);x.coverage_assessments[0].geography.jurisdiction='US-CA';bad(validateSnapshot(x,register,{now}),'country-level record cannot support a narrower jurisdiction claim');
 x=clone(snapshot);x.coverage_assessments[0].geography.geographic_resolution='state_province';bad(validateSnapshot(x,register,{now}),'country-level record cannot support a more specific geographic resolution claim');
 x=clone(snapshot);x.coverage_assessments.push({...clone(x.coverage_assessments[0]),coverage_id:'fixture-coverage-002',state:'limited'});bad(validateSnapshot(x,register,{now}),'duplicate geography/fact type/evidence tier assessment is rejected even with a different state');
 x=clone(snapshot);x.coverage_assessments[0].record_ids=['unknown-record'];bad(validateSnapshot(x,register,{now}),'coverage references unknown record');
