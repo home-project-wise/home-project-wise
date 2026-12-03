@@ -1,6 +1,6 @@
 {
   "version": 1,
   "scope": "page",
-  "policy": "Known-debt baseline at page scope; on these seven approved legacy pages, sub-44px targets are warnings. Every other page remains blocking. Delete a page entry once it has no sub-44px targets; never add pages without Calculator Owner approval in #415.",
+  "policy": "Known-debt baseline at page scope. It is currently empty, so no page is exempt and every page is blocking for sub-44px targets. A page may be added back only from the seven legacy pages approved in #415 and only with Calculator Owner approval there; delete an entry as soon as its page has no sub-44px targets.",
   "pages": {}
 }
