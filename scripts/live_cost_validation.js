@@ -279,6 +279,17 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
   for(let i=0;i<(Array.isArray(snapshot.records)?snapshot.records.length:0);i++){
     const record=snapshot.records[i];
     const result=checkFactRecord(record,'snapshot.records['+i+']',sourceMap,now,errors,allRecordIds);
+    const at='snapshot.records['+i+']';
+    if(utcDateTime(snapshot.generated_at) && utcDateTime(now)){
+      if(utcDateTime(record?.created_at) && Date.parse(record.created_at)>Date.parse(snapshot.generated_at)) errors.push(at+'.created_at cannot be after snapshot.generated_at');
+      if(utcDateTime(record?.evidence?.retrieved_at)){
+        if(Date.parse(record.evidence.retrieved_at)>Date.parse(snapshot.generated_at)) errors.push(at+'.evidence.retrieved_at cannot be after snapshot.generated_at');
+        if(Date.parse(snapshot.generated_at)>Date.parse(now)) errors.push('snapshot.generated_at cannot be after validator now');
+        const retrievedDate=record.evidence.retrieved_at.slice(0,10);
+        if(record.evidence.tier==='A' && dateOnly(record.evidence.observed_at) && record.evidence.observed_at>retrievedDate) errors.push(at+'.evidence.observed_at cannot be after the retrieval date');
+        if(record.evidence.tier==='B' && dateOnly(record.evidence.effective_period?.to) && record.evidence.effective_period.to>retrievedDate) errors.push(at+'.evidence.effective_period.to cannot be after the retrieval date');
+      }
+    }
     if(record?.record_id){if(seenRecordIds.has(record.record_id)) errors.push('duplicate record_id: '+record.record_id);seenRecordIds.add(record.record_id);}
     if(result){freshnessByRecord[record.record_id]={fresh:result.fresh,reason:result.freshnessReason};}
     if(record?.auto_eligible!==true || record?.lifecycle!=='approved') errors.push('snapshot.records['+i+'] must be an approved auto_eligible shared fact; visitor Tier D values do not belong in snapshots');
@@ -309,6 +320,29 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
         const matching=(snapshot.records||[]).find(r=>r?.record_id===id);
         if(matching && (matching.fact_type!==c.fact_type || matching.evidence?.tier!==c.evidence_tier || matching.geography?.country_code!==cg?.country_code)) errors.push(at+'.record_ids must match the assessment fact type, evidence tier and geography');
       }
+    }
+    const cited=(Array.isArray(c.record_ids)?c.record_ids:[]).map(id=>(snapshot.records||[]).find(r=>r?.record_id===id)).filter(Boolean);
+    if(['strong','limited'].includes(c.state) && cited.length===0) errors.push(at+'.state='+c.state+' requires at least one cited record');
+    if(dateOnly(c.as_of)){
+      const nowDate=now.slice(0,10);
+      if(c.as_of>nowDate) errors.push(at+'.as_of cannot be in the future');
+      const evidenceDates=cited.map(r=>r.evidence?.tier==='A'?r.evidence?.observed_at:r.evidence?.effective_period?.to).filter(dateOnly);
+      if(evidenceDates.length && c.as_of<evidenceDates.sort().at(-1)) errors.push(at+'.as_of cannot predate the newest cited evidence');
+    }
+    if(cited.length){
+      const allFresh=c.record_ids.every(id=>freshnessByRecord[id]?.fresh===true);
+      const expectedFreshness=allFresh?'pass':'fail';
+      if(c.freshness_result!==expectedFreshness) errors.push(at+'.freshness_result must be derived from cited-record freshness ('+expectedFreshness+')');
+      const first=cited[0]?.comparability;
+      const comparable=cited.every(r=>r?.comparability?.comparable_group_key===first?.comparable_group_key && r?.comparability?.sale_basis===first?.sale_basis && JSON.stringify(r?.comparability?.dimensions)===JSON.stringify(first?.dimensions));
+      const expectedComparability=comparable?'pass':'fail';
+      if(c.comparability_result!==expectedComparability) errors.push(at+'.comparability_result must be derived from cited-record comparability ('+expectedComparability+')');
+      const licensed=cited.every(r=>{
+        const s=sourceMap.get(r?.evidence?.source_id);
+        return !!s && s.review?.status==='approved' && dateOnly(s.review?.reviewed_at) && Array.isArray(s.review?.unresolved_questions) && s.review.unresolved_questions.length===0 && s.permissions?.store_derived_facts==='allowed' && s.permissions?.display_values==='allowed' && s.permissions?.redistribution==='allowed' && s.permissions?.commercial_use==='allowed' && s.intended_use?.store_derived_facts==='yes' && s.intended_use?.display_values==='yes' && s.intended_use?.redistribute==='yes' && s.permissions?.attribution_required!=='unknown' && (s.permissions?.attribution_required!=='yes' || nonEmpty(s.permissions?.attribution_text));
+      });
+      const expectedLicence=licensed?'pass':'fail';
+      if(c.licence_result!==expectedLicence) errors.push(at+'.licence_result must agree with cited-record source permission/review gates ('+expectedLicence+')');
     }
     if(!Array.isArray(c.missing_dimensions_or_components)||c.missing_dimensions_or_components.some(x=>!nonEmpty(x))) errors.push(at+'.missing_dimensions_or_components must be an array of non-empty strings');
     if(c.state==='none' && c.record_ids?.length) errors.push(at+'.state=none cannot cite eligible records');
