@@ -54,6 +54,12 @@
     // Returns an HTML fragment for the Flooring result, or "" when the visitor did not ask for a reference.
     function fragment(info) {
       if (!state.records || !countryEl.value || !typeEl.value || !info) return "";
+      var market = (win && win.hpwRegion) || countryEl.value;
+      var currencyField = doc.getElementById("material-currency");
+      if (!Currency.matchesMarket(currencyField && currencyField.value, market)) {
+        var expected = Currency.codeForMarket(market);
+        return '<br><span class="wp-note" role="status">Sourced rates are in ' + esc(expected || "the selected market currency") + '; enter your own rate for ' + esc(Currency.validCode(currencyField && currencyField.value) ? Currency.normalizeCode(currencyField.value) : "a valid ISO 4217 currency code") + '.</span>';
+      }
       var query = { country: countryEl.value, category: "flooring", subtype: typeEl.value };
       var sel = RP.select(state.records, query), displayOnly = false;
       if (!sel.ok && typeof RP.selectDisplayOnly === "function") { sel = RP.selectDisplayOnly(state.records, query); displayOnly = !!sel.ok; }

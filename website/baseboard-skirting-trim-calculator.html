@@ -27,9 +27,9 @@
 <div class="fq-field"><label for="trim-stock">Length of each stock piece</label><input id="trim-stock" type="number" min="0" step="any" placeholder="Enter the actual stock length"></div>
 <div class="fq-field"><label for="trim-allowance">Extra cutting allowance (total length)</label><input id="trim-allowance" type="number" min="0" step="any" placeholder="Enter 0 if you do not want an allowance"></div>
 </div>
-<p class="fq-help">Use the sellable length stated by your supplier. The cutting allowance is one total extra length for the whole project, not a percentage. Enter 0 explicitly if you do not want to add any.</p>
+
 <h2>Measure each room</h2>
-<p class="fq-help">For L-shaped rooms, enter the rectangular sections separately. For each shared internal edge, subtract its length from the no-trim total in both adjoining sections.</p>
+
 <div id="trim-rooms">
 <section class="fq-panel tr-room" data-room="1">
 <h3>Room 1</h3>
@@ -38,13 +38,18 @@
 <div class="fq-field"><label for="trim-width-1">Room width</label><input id="trim-width-1" class="tr-width" type="number" min="0" step="any" placeholder="Enter room width"></div>
 <div class="fq-field"><label for="trim-openings-1">Total width with no trim</label><input id="trim-openings-1" class="tr-openings" type="number" min="0" step="any" placeholder="Enter 0 if none"></div>
 </div>
-<p class="fq-help">Enter the combined width of doorways or other gaps along the perimeter where this trim will not be fitted. Do not subtract openings where trim will continue.</p>
+
 </section>
 </div>
 <p><button type="button" class="fq-small-button" id="trim-add-room">Add another room</button></p>
 <p id="trim-error" class="fq-help" role="alert"></p>
 <p><button class="fq-button" type="submit">Calculate trim quantity</button></p>
 </form>
+<details class="calc-help"><summary>What to measure before you start</summary>
+<p class="fq-help">Use the sellable length stated by your supplier. The cutting allowance is one total extra length for the whole project, not a percentage. Enter 0 explicitly if you do not want to add any.</p>
+<p class="fq-help">For L-shaped rooms, enter the rectangular sections separately. For each shared internal edge, subtract its length from the no-trim total in both adjoining sections.</p>
+<p class="fq-help">Enter the combined width of doorways or other gaps along the perimeter where this trim will not be fitted. Do not subtract openings where trim will continue.</p>
+</details>
 <div id="trim-result" class="fq-result" aria-live="polite" aria-atomic="true"></div>
 </section>
 <section class="fq-panel">

@@ -22,12 +22,12 @@
 <section class="fq-panel">
 <h2>Your roof covering details</h2>
 <form id="roof-form" novalidate>
-<div class="fq-field"><label for="roof-unit">Area unit for all roof planes and covering coverage</label><select id="roof-unit"><option value="" selected>Choose square metres or square feet</option><option value="m²">Square metres (m²)</option><option value="ft²">Square feet (ft²)</option></select></div>
+<div class="fq-field"><label for="roof-unit">Area unit for all roof planes and covering coverage</label><select id="roof-unit" data-market-unit-default><option value="" selected>Choose square metres or square feet</option><option value="m²">Square metres (m²)</option><option value="ft²">Square feet (ft²)</option></select></div>
 <div class="fq-field"><label for="roof-coverage">Product coverage per pack (<span data-area-unit>area unit</span>)</label><input id="roof-coverage" type="number" min="0" step="any" placeholder="Enter the coverage stated by the supplier"></div>
 <p class="fq-help">Use the product's stated coverage for the exact roof-covering product you plan to buy. Convert units first if the label uses a different area unit.</p>
 <h2>Measured roof planes</h2>
-<p class="fq-help">Enter the actual surface area of each sloping roof plane, not the horizontal footprint. Add separate planes where the roof has different sections. Do not estimate slope or pitch here.</p>
-<p class="fq-help">Enter roof surface area, not footprint; this calculator does not convert roof pitch.</p>
+
+
 <div id="roof-planes">
 <section class="fq-panel rc-plane" data-plane="1">
 <h3>Roof plane 1</h3>
@@ -36,12 +36,17 @@
 </div>
 <p><button type="button" class="fq-small-button" id="roof-add-plane">Add another roof plane</button></p>
 <h2>Optional accessories</h2>
-<p class="fq-help">Add only accessories you need to estimate. For each one, enter its total required quantity and how many units are in one pack. Put the unit in the item name (for example, “ridge caps — pieces” or “underlay — rolls”). These quantities are not calculated from roof area.</p>
+
 <div id="roof-accessories"></div>
 <p><button type="button" class="fq-small-button" id="roof-add-accessory">Add an accessory</button></p>
 <p id="roof-error" class="fq-help" role="alert"></p>
 <p><button class="fq-button" type="submit">Calculate roof quantities</button></p>
 </form>
+<details class="calc-help"><summary>What to measure before you start</summary>
+<p class="fq-help">Enter the actual surface area of each sloping roof plane, not the horizontal footprint. Add separate planes where the roof has different sections. Do not estimate slope or pitch here.</p>
+<p class="fq-help">Enter roof surface area, not footprint; this calculator does not convert roof pitch.</p>
+<p class="fq-help">Add only accessories you need to estimate. For each one, enter its total required quantity and how many units are in one pack. Put the unit in the item name (for example, “ridge caps — pieces” or “underlay — rolls”). These quantities are not calculated from roof area.</p>
+</details>
 <div id="roof-result" class="fq-result" aria-live="polite" aria-atomic="true"></div>
 </section>
 <section class="fq-panel">
@@ -63,6 +68,7 @@
 </main>
 <footer><nav><a href="./">Home</a><a href="guides.html">Guides</a><a href="tools.html">Tools</a><a href="about.html">About</a></nav><p>Better decisions. Better projects. A better home.</p></footer>
 <script src="calculator-utils.js"></script>
+<script src="market-unit-default.js"></script>
 <script src="roof-covering-quantity-calculator.js"></script>
 <script>if (window.RoofCoveringQuantity) window.RoofCoveringQuantity.init(document);</script>
 </body>

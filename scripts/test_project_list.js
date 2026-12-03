@@ -12,6 +12,11 @@ let passed = 0;
 function newState() { const s = L.createState(); s.contingency = "10"; return s; }
 function ok(name, fn) { fn(); passed++; console.log("PASS " + name); }
 
+ok("ISO 4217 currency validation accepts lowercase valid codes and rejects typos", () => {
+  assert.equal(Currency.normalizeCode(" gbp "), "GBP");
+  for (const code of ["TND", "GBP", "tnd", "gbp"]) assert.equal(Currency.validCode(code), true, code);
+  for (const code of ["", "USS", "ABC", "12A"]) assert.equal(Currency.validCode(code), false, code);
+});
 ok("addItem validates name, unit and quantity", () => {
   const s = newState();
   assert.equal(L.addItem(s, { name: "", unit: "tin", quantity: 1 }).ok, false);
@@ -104,7 +109,7 @@ function fire(el, type, extra) { (el.handlers[type] || []).forEach(f => f(Object
 function target(attrs, value) { return { attrs, value, getAttribute(k) { return this.attrs[k] === undefined ? null : this.attrs[k]; } }; }
 const doc = makeDoc(); const win = { navigator: {}, hpwLast: {}, hpwRegion: "US" };
 doc.getElementById("plist-root"); const ctl = L.init(doc, E, win); const els = new Proxy(doc.els, { get: (t, k) => doc.getElementById(k) });
-els["plist-currency"].value = ""; els["plist-contingency"].value = "10"; els["plist-budget"].value = "";
+els["plist-currency"].value = "USD"; els["plist-contingency"].value = "10"; els["plist-budget"].value = "";
 ok("init renders the empty list and the price guide", () => {
   assert.ok(els["plist-root"].innerHTML.includes("Don’t know the prices yet?"));
   assert.ok(els["plist-items"].innerHTML.includes("Your list is empty"));
@@ -165,6 +170,7 @@ ok("the page loads the scripts in order and exposes the hooks", () => {
 const RP = require("../website/reference-prices.js");
 const REG = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "reference_prices.json"), "utf8"));
 const NOWD = new Date(Date.UTC(2026, 10, 14));
+const FLOOR = { name: "Flooring / material packs", unit: "pack", quantity: 11, price: null, category: "flooring", coverage: 20, coverageUnit: "sq ft" };
 function newList(records) {
   const d = makeDoc(), w = { navigator: {}, hpwLast: {}, hpwRegion: "" }; d.getElementById("plist-root");
   const c = L.init(d, E, w, records ? { records, rp: RP } : undefined); if (c && records) c.state.now = NOWD;
@@ -172,9 +178,78 @@ function newList(records) {
   e["plist-currency"].value = ""; e["plist-contingency"].value = "10"; e["plist-budget"].value = "";
   return { c, e, w };
 }
-const FLOOR = { name: "Flooring / material packs", unit: "pack", quantity: 11, price: null, category: "flooring", coverage: 20, coverageUnit: "sq ft" };
+ok("Project List never labels a US reference price as GBP and restores it when the code returns to USD", () => {
+  const x = newListG(REG, "US"), it = addFloor(x);
+  pickRef(x, it, "US", "laminate");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
+  x.e["plist-budget"].value = "500";
+  x.e["plist-currency"].value = "GBP"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "GBP");
+  assert.equal(x.e["plist-budget"].value, "");
+  assert.ok(!x.e["plist-items"].innerHTML.includes("Typical range:"));
+  assert.match(x.e["plist-currency-note"].textContent, /Sourced rates are in USD/);
+  fire(x.e["plist-calc-form"], "submit");
+  assert.equal(x.e["plist-error"].textContent, "");
+  assert.ok(!/USD \d/.test(x.e["plist-result"].innerHTML));
+  assert.match(x.e["plist-result"].innerHTML, /Sourced rates are in USD/);
+  x.e["plist-currency"].value = "usd"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "USD");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
+});
+ok("invalid Project List currency blocks entered prices but quantities-only still work", () => {
+  const x = newListG(REG, "US");
+  const added = L.addItem(x.c.state, { name: "Paint", unit: "tin", quantity: 2, price: 7, currency: "USD" });
+  assert.equal(added.ok, true);
+  x.e["plist-currency"].value = "USS"; fire(x.e["plist-calc-form"], "submit");
+  assert.match(x.e["plist-error"].textContent, /Choose your country before entering or calculating manual prices/);
+  assert.equal(x.e["plist-result"].innerHTML, "");
+  x.e["plist-currency"].value = ""; fire(x.e["plist-calc-form"], "submit");
+  assert.match(x.e["plist-error"].textContent, /Choose your country before entering or calculating manual prices/);
+  const q = newList(null); L.addItem(q.c.state, { name: "Tiles", unit: "box", quantity: 3 });
+  q.e["plist-currency"].value = ""; fire(q.e["plist-calc-form"], "submit");
+  assert.equal(q.e["plist-error"].textContent, "");
+  assert.match(q.e["plist-result"].innerHTML, /quantities only/);
+});
+ok("Project List keeps a budget typed before any currency exists when the first valid code is chosen", () => {
+  const x = newList(null);
+  assert.equal(x.c.state.currency, "");
+  const added = L.addItem(x.c.state, { name: "Quantity only", unit: "pack", quantity: 2 });
+  assert.equal(added.ok, true);
+  assert.equal(L.setField(x.c.state, added.item.id, "mode", "known"), false);
+  x.e["plist-budget"].value = "500";
+  x.e["plist-currency"].value = "GBP"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "GBP");
+  assert.equal(x.e["plist-budget"].value, "500");
+  assert.match(x.e["plist-currency-note"].textContent, /Manual prices use GBP/);
+});
+ok("Project List clears prices and the budget when one valid code changes to another, with no conversion", () => {
+  const x = newList(null);
+  x.e["plist-currency"].value = "GBP"; fire(x.e["plist-currency"], "change");
+  const added = L.addItem(x.c.state, { name: "Visitor-priced item", unit: "pack", quantity: 1, price: 12, currency: "GBP" });
+  assert.equal(added.ok, true);
+  x.e["plist-budget"].value = "500";
+  x.e["plist-currency"].value = "EUR"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "EUR");
+  assert.equal(x.e["plist-budget"].value, "");
+  const it = x.c.state.items[0];
+  assert.equal(it.mode, "unknown"); assert.equal(it.price, ""); assert.equal(it.currency, "");
+});
+ok("a visitor-edited ISO code updates Project List currency without FX", () => {
+  const x = newList(null);
+  x.e["plist-currency"].value = "CAD";
+  fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "CAD");
+  assert.match(x.e["plist-currency-note"].textContent, /Manual prices use CAD/);
+  const added = L.addItem(x.c.state, { name: "Visitor-priced item", unit: "pack", quantity: 1, price: 12, currency: "CAD" });
+  assert.equal(added.ok, true);
+  assert.equal(added.item.currency, "CAD");
+});
 function addFloor(x, over) { x.w.hpwLast.material = Object.assign({}, FLOOR, over); fire(x.e["material-add"], "click"); return x.c.state.items[x.c.state.items.length - 1]; }
 function pickRef(x, it, country, subtype) {
+  if (!(x.w && x.w.hpwRegion)) {
+    x.e["plist-currency"].value = Currency.codeForMarket(country);
+    fire(x.e["plist-currency"], "change");
+  }
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "mode" }, "reference") });
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "country" }, country) });
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "subtype" }, subtype) });
@@ -211,18 +286,23 @@ ok("no reference for a mismatched subtype: no substitute, the item stays unprice
   fire(x.e["plist-calc-form"], "submit");
   const h = x.e["plist-result"].innerHTML; assert.ok(h.includes("price not known yet") && h.includes("No prices yet") && !h.includes("[reference:"));
 });
-ok("reference prices in two currencies are never combined or converted", () => {
+ok("reference prices in two currencies are never combined or relabelled", () => {
   const x = newList(REG), a = addFloor(x); pickRef(x, a, "US", "laminate");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
   const b = addFloor(x); pickRef(x, b, "Canada", "laminate");
+  assert.ok(x.e["plist-items"].innerHTML.includes("Typical range:"));
   fire(x.e["plist-calc-form"], "submit");
-  assert.match(x.e["plist-error"].textContent, /different currencies/);
+  assert.equal(x.e["plist-error"].textContent, "");
+  assert.ok(x.e["plist-result"].innerHTML.includes("CAD "));
+  assert.ok(!x.e["plist-result"].innerHTML.includes("USD "));
 });
-ok("a reference sets the list currency; a European reference reads in EUR", () => {
+ok("a European reference reads in EUR when the visitor-chosen list currency is EUR, with no silent currency change", () => {
   const x = newList(REG), it = addFloor(x, { coverage: 2, coverageUnit: "m²" });
   const eu = REG.filter(RP.isAutoEligible).find((r) => r.category === "flooring" && r.currency === "EUR");
+  x.e["plist-currency"].value = "EUR"; fire(x.e["plist-currency"], "change");
   pickRef(x, it, eu.audience, eu.subtype); fire(x.e["plist-calc-form"], "submit");
   assert.equal(x.c.state.currency, "EUR"); assert.equal(x.e["plist-currency"].value, "EUR");
-  assert.ok(x.e["plist-result"].innerHTML.includes("The list currency is now EUR") && x.e["plist-result"].innerHTML.includes("EUR "));
+  assert.ok(x.e["plist-result"].innerHTML.includes("EUR ") && !x.e["plist-result"].innerHTML.includes("The list currency is now"));
 });
 ok("the user's own price or two quotes override a reference and are never blended with it", () => {
   const x = newListG(REG, "US"), it = addFloor(x); pickRef(x, it, "US", "laminate");
@@ -282,7 +362,7 @@ ok("area items need a matching reference, honour the user's own price, and never
   const x = newList(REG), it = addArea(x); pickRef(x, it, "Netherlands", "lvp-spc"); fire(x.e["plist-calc-form"], "submit");
   assert.ok(x.e["plist-result"].innerHTML.includes("price not known yet") && !x.e["plist-result"].innerHTML.includes("[reference:"));
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "mode" }, "unknown") });
-  x.w.hpwRegion = "US"; L.setMarket(x.c.state, "US");
+  x.w.hpwRegion = "US"; L.setMarket(x.c.state, "US"); x.e["plist-currency"].value = "USD";
   fire(x.e["plist-items"], "change", { target: target({ "data-id": it.id, "data-field": "mode" }, "known") });
   fire(x.e["plist-items"], "input", { target: target({ "data-id": it.id, "data-field": "price" }, "3") }); fire(x.e["plist-calc-form"], "submit");
   assert.ok(x.e["plist-result"].innerHTML.includes("USD 360.00") && !x.e["plist-result"].innerHTML.includes("Reference for"));

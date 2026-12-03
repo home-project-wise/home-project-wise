@@ -38,7 +38,13 @@ with sync_playwright() as p:
         page.select_option("#ins-unit","ft"); page.fill("#ins-length-1","10"); page.fill("#ins-width-1","12"); page.fill("#ins-openings","")
         page.click("#ins-form button[type=submit]")
         check("imperial area is shown as 120 ft² and converted to m² at %dpx"%width,"120 ft²" in page.locator("#ins-result").inner_text() and "11.148 m²" in page.locator("#ins-result").inner_text())
-        check("clear framing-area instruction is visible at %dpx"%width,"measure the clear area between the framing" in page.locator("main").inner_text().lower())
+        guidance = page.locator("details.calc-help")
+        guidance_text = (guidance.text_content() or "").lower()
+        guidance_after_form = page.locator("#ins-form").evaluate("(form, details) => !!(form.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING)", guidance.element_handle())
+        check("clear cavity-area instruction is in collapsed guidance after the form at %dpx"%width,
+              guidance.count() == 1 and guidance.get_attribute("open") is None and
+              "measure the clear area between the framing" in guidance_text and
+              guidance_after_form and page.locator("#ins-length-1").is_visible())
         check("no horizontal overflow at %dpx"%width,page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         page.locator("#ins-unit").focus(); page.keyboard.press("Tab")
         check("keyboard order reaches first section length at %dpx"%width,page.evaluate("document.activeElement.id === 'ins-length-1'"))

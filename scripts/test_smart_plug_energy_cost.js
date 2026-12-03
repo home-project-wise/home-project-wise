@@ -37,9 +37,12 @@ t("physical hour/day and calendar-day bounds are enforced",()=>{
  }
 });
 t("overflowing derived energy or cost is rejected",()=>{assert.equal(api.calculate({watts:1e308,hoursPerDay:24,daysPerMonth:31,ratePerKwh:100,currency:"USD"}).ok,false);});
-t("currency must be an explicit ISO three-letter code",()=>{
- assert.equal(api.calculate({watts:1,hoursPerDay:1,daysPerMonth:30,ratePerKwh:0.2,currency:""}).ok,false);
- assert.equal(api.calculate({watts:1,hoursPerDay:1,daysPerMonth:30,ratePerKwh:0.2,currency:"$"}).ok,false);
+t("currency accepts ISO 4217 codes, normalizes lowercase and rejects three-letter typos",()=>{
+ const base={watts:1,hoursPerDay:1,daysPerMonth:30,ratePerKwh:0.2};
+ assert.equal(api.calculate({...base,currency:"GBP"}).ok,true);
+ const lower=api.calculate({...base,currency:"tnd"});
+ assert.equal(lower.ok,true);assert.equal(lower.currency,"TND");
+ for(const currency of ["","$","USS","ABC","12A"]) assert.equal(api.calculate({...base,currency}).ok,false,currency);
 });
 t("money output retains the ISO currency code",()=>assert.equal(api.money(1.2,"EUR"),"EUR 1.20"));
 console.log(n+" Smart Plug energy-cost fixtures passed");

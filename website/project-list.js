@@ -65,7 +65,7 @@
     return next;
   }
   function setRoomPlan(state, plan) {
-    if (plan !== null && (!plan || !Array.isArray(plan.engineLineItems) || !/^[A-Z]{3}$/.test(String(plan.currency || "")))) return false;
+    if (plan !== null && (!plan || !Array.isArray(plan.engineLineItems) || !Currency.validCode(plan.currency))) return false;
     state.roomPlan = plan; return true;
   }
   function toNumber(v) { return (v === "" || v === null || v === undefined) ? NaN : Number(v); }
@@ -156,10 +156,18 @@
   function refLookup(state, it) {
     var country = (state.getRegion && state.getRegion()) || it.country;
     if (!state.rp || !state.records || !country || !it.subtype) return null;
+    var expected = Currency.codeForMarket(country);
+    if (!expected || !Currency.matchesMarket(state.currency, country)) {
+      state.currencyNotice = expected
+        ? "Sourced rates are in " + expected + "; enter your own rate for " + (Currency.validCode(state.currency) ? Currency.normalizeCode(state.currency) : "a valid currency") + "."
+        : "A sourced rate is unavailable until its market and currency match.";
+      return null;
+    }
     return state.rp.select(state.records, { country: country, category: "flooring", subtype: it.subtype });
   }
   function buildEstimateInput(state) {
-    var currency = String(state.currency || "").trim().toUpperCase();
+    var currency = Currency.normalizeCode(state.currency);
+    state.currencyNotice = "";
     var hasManualPrices = state.items.some(function (it) { return it.mode === "known" || it.mode === "range"; });
     if (hasManualPrices && !Currency.validCode(currency)) throw new Error("Choose your country before entering or calculating manual prices.");
     state.items.forEach(function (it) {
@@ -290,7 +298,8 @@
     var text = ["HomeProjectWise project list (planning estimate, not a quote)"].concat(lines, [""], totals, budgetLine ? [budgetLine] : [], notes.length ? [""].concat(notes) : []).join("\n");
     var disclaimer = refsInfo.length && state.rp ? state.rp.DISCLAIMER : (state.roomPlan ? state.roomPlan.disclaimer : "");
     if (state.roomPlan && state.roomPlan.wallFinishNote) disclaimer = (disclaimer ? disclaimer + " " : "") + state.roomPlan.wallFinishNote;
-    return { ok: true, estimate: est, lines: lines, totals: totals, budgetLine: budgetLine, refsInfo: refsInfo, roomPlanSources: roomPlanSources, currencyChanged: (refsInfo.length > 0 || !!state.roomPlan) && previousCurrency !== cur, disclaimer: disclaimer, text: text };
+    if (state.currencyNotice) { notes.push(state.currencyNotice); text = [text, "", state.currencyNotice].join("\n"); }
+    return { ok: true, estimate: est, lines: lines, totals: totals, budgetLine: budgetLine, refsInfo: refsInfo, roomPlanSources: roomPlanSources, currencyChanged: (refsInfo.length > 0 || !!state.roomPlan) && previousCurrency !== cur, currencyNotice: state.currencyNotice, disclaimer: disclaimer, text: text };
   }
   function link(url, label) { return /^https:\/\//.test(String(url || "")) ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : esc(label); }
   function selectHtml(id, prefix, field, label, placeholder, options, current) {
@@ -310,7 +319,7 @@
       h += '<div class="calc-field"><small>Typical range: ' + esc(d.range) + (pk ? ', about ' + pk.low.toFixed(2) + '–' + pk.high.toFixed(2) + ' ' + esc(pk.currency) + ' per pack of ' + esc(it.coverage) + ' ' + esc(it.coverageUnit) : '') + (ac ? ', about ' + ac.low.toFixed(2) + '–' + ac.high.toFixed(2) + ' ' + esc(ac.currency) + ' for ' + esc(it.quantity) + ' ' + esc(it.unit) : '') +
         '. Approximate, from ' + link(d.url, d.sourceName) + ', observed ' + esc(d.observedAt) + (d.older ? ' (older data)' : '') + '. ' + esc(d.caveats) + ' Replace it with your own price or two quotes for a better estimate.</small></div>';
     } else if (country && it.subtype) {
-      h += '<div class="calc-field"><small>' + esc(state.rp.NO_REFERENCE) + '</small></div>';
+      h += '<div class="calc-field"><small>' + esc(state.currencyNotice || state.rp.NO_REFERENCE) + '</small></div>';
     }
     return h;
   }
@@ -347,6 +356,7 @@
     var h = "<ul>" + s.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
     h += s.totals.map(function (t) { return /^Total/.test(t) ? "<p><strong>" + esc(t) + "</strong></p>" : "<p>" + esc(t) + "</p>"; }).join("");
     if (s.budgetLine) h += "<p>" + esc(s.budgetLine) + "</p>";
+    if (s.currencyNotice) h += '<p class="wp-note" role="status">' + esc(s.currencyNotice) + '</p>';
     s.refsInfo.forEach(function (x) {
       h += '<p class="wp-note">Reference for ' + esc(x.name) + ': ' + link(x.d.url, x.d.sourceName) + ' (' + esc(x.d.publisher) + '), ' + esc(x.d.geography) + ', observed ' + esc(x.d.observedAt) + ', retrieved ' + esc(x.d.retrievedAt) + (x.d.older ? ' (older data)' : '') + '. Caveat: ' + esc(x.d.caveats) + '</p>';
     });
@@ -379,7 +389,7 @@
     "<div class=\"calc-field\"><label for=\"plist-unit\">Sold by (unit)</label><input id=\"plist-unit\" type=\"text\" maxlength=\"20\" placeholder=\"e.g. gallon, box, roll\"></div></div>" +
     "<p class=\"calc-error\" id=\"plist-add-error\" role=\"alert\"></p><button class=\"wp-btn\" type=\"submit\">Add item</button></form>" +
     "<form class=\"calc\" id=\"plist-calc-form\" novalidate aria-labelledby=\"plist-settings-title\"><h4 class=\"plist-settings-title\" id=\"plist-settings-title\">List settings</h4><div class=\"calc-grid\">" +
-    "<div class=\"calc-field\"><label for=\"plist-currency\">Currency code (from selected country)</label><input id=\"plist-currency\" class=\"currency-display\" type=\"text\" maxlength=\"3\" value=\"\" placeholder=\"Choose your country above\" readonly aria-describedby=\"plist-currency-note\"><small id=\"plist-currency-note\">Choose your country above to set the currency. Quantities can still be listed.</small></div>" +
+    "<div class=\"calc-field\"><label for=\"plist-currency\">Currency code (prefilled from country)</label><input id=\"plist-currency\" class=\"currency-display\" type=\"text\" maxlength=\"3\" value=\"\" placeholder=\"e.g. USD\" aria-describedby=\"plist-currency-note\"><small id=\"plist-currency-note\">Enter a valid ISO 4217 currency code or choose your country above. Quantities can still be listed.</small></div>" +
     "<div class=\"calc-field\"><label for=\"plist-contingency\">Contingency allowance (%), your choice</label><input id=\"plist-contingency\" type=\"number\" min=\"0\" max=\"100\" step=\"any\" placeholder=\"e.g. 10\"><small>Leave blank to add none.</small></div>" +
     "<div class=\"calc-field\"><label for=\"plist-budget\">Budget (optional)</label><input id=\"plist-budget\" type=\"number\" min=\"0\" step=\"any\"></div></div>" +
     "<p class=\"calc-error\" id=\"plist-error\" role=\"alert\"></p><button class=\"calc-btn\" type=\"submit\">Calculate project list</button></form>" +
@@ -421,7 +431,7 @@
       var currencyField = doc.getElementById("plist-currency");
       if (currencyField) currencyField.value = state.currency;
       var currencyNote = doc.getElementById("plist-currency-note");
-      if (currencyNote) currencyNote.textContent = state.currency ? "Manual prices use " + state.currency + ". Changing country clears entered prices and quotes." : "Choose a supported country above before entering prices; quantities can still be listed.";
+      if (currencyNote) currencyNote.textContent = state.currency ? "Manual prices use " + state.currency + ". Changing country clears entered prices and quotes." : "Enter a valid ISO 4217 currency code or choose your country above; quantities can still be listed.";
       paintItems();
       clearResult();
     }
@@ -430,6 +440,32 @@
     doc.getElementById("plist-preset-hang-mount").addEventListener("click", function () { applyPreset("hang-and-mount"); });
     if (win && win.addEventListener) win.addEventListener("hpw-room-plan", syncRoomPlan);
     syncRoomPlan();
+    var currencyField = doc.getElementById("plist-currency");
+    var currencyNoteField = doc.getElementById("plist-currency-note");
+    if (currencyField) currencyField.addEventListener("change", function () {
+      var nextCurrency = Currency.normalizeCode(currencyField.value);
+      if (nextCurrency !== state.currency) {
+        /* Prices and a budget can only be tied to an earlier currency if that currency was a valid code. Going from an empty or invalid code to a first valid one loses nothing, so keep what was typed. */
+        var hadCurrency = Currency.validCode(state.currency);
+        if (hadCurrency) state.items.forEach(function (it) {
+          if (it.mode === "known" || it.mode === "range") {
+            it.mode = "unknown"; it.price = ""; it.low = ""; it.high = ""; it.currency = "";
+          }
+        });
+        state.currency = nextCurrency;
+        currencyField.value = nextCurrency;
+        var budgetField = doc.getElementById("plist-budget"); if (budgetField && hadCurrency) budgetField.value = "";
+        if (Currency.validCode(nextCurrency)) {
+          var market = state.getRegion && state.getRegion(), expected = Currency.codeForMarket(market);
+          if (currencyNoteField) currencyNoteField.textContent = expected && expected !== nextCurrency
+            ? "Sourced rates are in " + expected + "; enter your own rate for " + nextCurrency + "." + (hadCurrency ? " Manual prices were cleared; no conversion is performed." : " No conversion is performed.")
+            : "Manual prices use " + nextCurrency + ". Changing this code clears existing price quotes; no conversion is performed.";
+        } else if (currencyNoteField) currencyNoteField.textContent = "Enter a valid ISO 4217 currency code (for example TND or GBP). Quantities can still be listed.";
+        clearResult(); paintItems();
+      } else if (!Currency.validCode(nextCurrency) && currencyNoteField) {
+        currencyNoteField.textContent = "Enter a valid ISO 4217 currency code (for example TND or GBP). Quantities can still be listed.";
+      }
+    });
     itemsEl.addEventListener("input", function (e) {
       var t = e.target; if (!t || !t.getAttribute) return;
       var id = t.getAttribute("data-id"), f = t.getAttribute("data-field");
@@ -457,7 +493,8 @@
     });
     doc.getElementById("plist-calc-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      state.currency = Currency.codeForMarket(win && win.hpwRegion) || (state.roomPlan && state.roomPlan.currency) || "";
+      state.currency = Currency.normalizeCode(doc.getElementById("plist-currency").value);
+      doc.getElementById("plist-currency").value = state.currency;
       state.contingency = doc.getElementById("plist-contingency").value;
       state.budget = doc.getElementById("plist-budget").value;
       var s = summarize(state, estimator);
@@ -488,6 +525,7 @@
     });
     if (win && win.addEventListener) win.addEventListener("hpw-region", function () {
       setMarket(state, win.hpwRegion);
+      var budgetField = doc.getElementById("plist-budget"); if (budgetField) budgetField.value = "";
       var currencyField = doc.getElementById("plist-currency"); if (currencyField) currencyField.value = state.currency;
       var currencyNote = doc.getElementById("plist-currency-note");
       if (currencyNote) currencyNote.textContent = "Country changed. Manual prices and quote ranges were cleared; re-enter them in " + (state.currency || "the selected market currency") + ". Quantities were kept.";
