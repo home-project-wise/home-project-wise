@@ -3349,3 +3349,12 @@ Calculator Owner — Claude.
 - **Next (one task):** merge #543, check main, then close D2 and D3 with a scripted browser check at 320, 390 and 1280 px and record the results. Then ask the owner about D1, D4 and D5. P1 starts only after the ledger is cleared or explicitly accepted.
 
 Calculator Owner — Claude.
+
+## 2026-12-03 — Calculator Owner (Claude) — Live Cost Intelligence P0 CLOSED: #543 merged
+
+- **Merged:** #543 squash-merged to main as `c134fea5682d4c2f68661727bb4f3be1a2c9da0e`, pinned to the reviewed head `85e76a6`. The two files on main have the same blob SHAs as on the PR branch (contract `332aa41`, template `c9fa32d`), so nothing changed between review and merge. Docs only; no code, data, formula or workflow change.
+- **P0 state:** CLOSED. Gates met: ChatGPT review (PASS), Claude architecture review (APPROVED, nine P1 items recorded in the previous entry), exact-head `quality` and `chromium-visual-qa` SUCCESS.
+- **Not started and not allowed yet:** P1 (schema validation, adapters). It waits for the debt ledger in the previous entry.
+- **Next (one task):** close D2 and D3 with a scripted browser check at 320, 390 and 1280 px (tools hub, and the currency flows of Home Project Calculator and Project List in the eight markets) and record the results. The owner decides D1, D4 and D5.
+
+Calculator Owner — Claude.
