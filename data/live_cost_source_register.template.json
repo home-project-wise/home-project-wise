@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "template_status": "EMPTY_TEMPLATE_NOT_APPROVED_SOURCES",
+  "generated_at": null,
+  "instructions": "Add a source only after inspecting its primary content and exact terms. Record OPENED-FULL or EXTRACT-ONLY. Unknown or unclear permissions must remain unknown and block the corresponding use.",
+  "sources": [],
+  "source_entry_template": {
+    "source_id": "REPLACE_WITH_STABLE_ID",
+    "publisher": "REQUIRED",
+    "title_or_dataset": "REQUIRED",
+    "source_type": "official_statistics | retailer_listing | manufacturer_specification | labour_or_service_dataset | other",
+    "source_url": "https://REQUIRED",
+    "terms_url": "https://REQUIRED",
+    "geography": {
+      "country_code": "ISO_3166-1_ALPHA-2",
+      "region_or_jurisdiction": null,
+      "geographic_resolution": "country | state_province | region | utility_area | municipality | postal_area | other",
+      "stated_coverage": "REQUIRED_EXACT_SCOPE"
+    },
+    "content_review": {
+      "inspected_status": "OPENED-FULL | EXTRACT-ONLY",
+      "inspected_at": "YYYY-MM-DD",
+      "inspected_parts": "REQUIRED",
+      "source_publication_or_version_date": null,
+      "evidence_note": "REQUIRED"
+    },
+    "update_policy": {
+      "stated_update_cadence": "REQUIRED_OR_UNKNOWN",
+      "expected_refresh_days": null,
+      "stale_after_days": null,
+      "late_or_stale_action": "mark_stale_and_block_current_use"
+    },
+    "permissions": {
+      "terms_version_or_date": "REQUIRED",
+      "fetch_permission": "allowed | denied | unknown | not_applicable",
+      "store_raw_content": "allowed | denied | unknown | not_applicable",
+      "store_derived_facts": "allowed | denied | unknown | not_applicable",
+      "cache_content_or_facts": "allowed | denied | unknown | not_applicable",
+      "display_values": "allowed | denied | unknown | not_applicable",
+      "display_excerpts": "allowed | denied | unknown | not_applicable",
+      "attribution_required": "yes | no | unknown",
+      "attribution_text": null,
+      "redistribution": "allowed | denied | unknown | not_applicable",
+      "commercial_use": "allowed | denied | unknown | not_applicable",
+      "retention_or_deletion_terms": "REQUIRED_OR_UNKNOWN",
+      "rate_limits_or_access_conditions": "REQUIRED_OR_UNKNOWN",
+      "restrictions": "REQUIRED"
+    },
+    "intended_use": {
+      "fetch": "yes | no",
+      "store_raw": "yes | no",
+      "store_derived_facts": "yes | no",
+      "cache": "yes | no",
+      "display_values": "yes | no",
+      "display_excerpts": "yes | no",
+      "redistribute": "yes | no",
+      "justification": "REQUIRED"
+    },
+    "review": {
+      "status": "pending | approved | rejected | suspended | expired",
+      "reviewer": "REQUIRED",
+      "reviewed_at": "YYYY-MM-DD_OR_NULL",
+      "next_review_trigger": "REQUIRED",
+      "approval_scope": "EXACT_PERMITTED_USE_OR_NONE",
+      "unresolved_questions": []
+    },
+    "maintenance": {
+      "owner": "REQUIRED",
+      "failure_contact_or_process": "REQUIRED",
+      "notes": null
+    }
+  }
+}
