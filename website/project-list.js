@@ -445,18 +445,20 @@
     if (currencyField) currencyField.addEventListener("change", function () {
       var nextCurrency = Currency.normalizeCode(currencyField.value);
       if (nextCurrency !== state.currency) {
-        state.items.forEach(function (it) {
+        /* Prices and a budget can only be tied to an earlier currency if that currency was a valid code. Going from an empty or invalid code to a first valid one loses nothing, so keep what was typed. */
+        var hadCurrency = Currency.validCode(state.currency);
+        if (hadCurrency) state.items.forEach(function (it) {
           if (it.mode === "known" || it.mode === "range") {
             it.mode = "unknown"; it.price = ""; it.low = ""; it.high = ""; it.currency = "";
           }
         });
         state.currency = nextCurrency;
         currencyField.value = nextCurrency;
-        var budgetField = doc.getElementById("plist-budget"); if (budgetField) budgetField.value = "";
+        var budgetField = doc.getElementById("plist-budget"); if (budgetField && hadCurrency) budgetField.value = "";
         if (Currency.validCode(nextCurrency)) {
           var market = state.getRegion && state.getRegion(), expected = Currency.codeForMarket(market);
           if (currencyNoteField) currencyNoteField.textContent = expected && expected !== nextCurrency
-            ? "Sourced rates are in " + expected + "; enter your own rate for " + nextCurrency + ". Manual prices were cleared; no conversion is performed."
+            ? "Sourced rates are in " + expected + "; enter your own rate for " + nextCurrency + "." + (hadCurrency ? " Manual prices were cleared; no conversion is performed." : " No conversion is performed.")
             : "Manual prices use " + nextCurrency + ". Changing this code clears existing price quotes; no conversion is performed.";
         } else if (currencyNoteField) currencyNoteField.textContent = "Enter a valid ISO 4217 currency code (for example TND or GBP). Quantities can still be listed.";
         clearResult(); paintItems();

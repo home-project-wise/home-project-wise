@@ -210,6 +210,30 @@ ok("invalid Project List currency blocks entered prices but quantities-only stil
   assert.equal(q.e["plist-error"].textContent, "");
   assert.match(q.e["plist-result"].innerHTML, /quantities only/);
 });
+ok("Project List keeps a budget typed before any currency exists when the first valid code is chosen", () => {
+  const x = newList(null);
+  assert.equal(x.c.state.currency, "");
+  const added = L.addItem(x.c.state, { name: "Quantity only", unit: "pack", quantity: 2 });
+  assert.equal(added.ok, true);
+  assert.equal(L.setField(x.c.state, added.item.id, "mode", "known"), false);
+  x.e["plist-budget"].value = "500";
+  x.e["plist-currency"].value = "GBP"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "GBP");
+  assert.equal(x.e["plist-budget"].value, "500");
+  assert.match(x.e["plist-currency-note"].textContent, /Manual prices use GBP/);
+});
+ok("Project List clears prices and the budget when one valid code changes to another, with no conversion", () => {
+  const x = newList(null);
+  x.e["plist-currency"].value = "GBP"; fire(x.e["plist-currency"], "change");
+  const added = L.addItem(x.c.state, { name: "Visitor-priced item", unit: "pack", quantity: 1, price: 12, currency: "GBP" });
+  assert.equal(added.ok, true);
+  x.e["plist-budget"].value = "500";
+  x.e["plist-currency"].value = "EUR"; fire(x.e["plist-currency"], "change");
+  assert.equal(x.c.state.currency, "EUR");
+  assert.equal(x.e["plist-budget"].value, "");
+  const it = x.c.state.items[0];
+  assert.equal(it.mode, "unknown"); assert.equal(it.price, ""); assert.equal(it.currency, "");
+});
 ok("a visitor-edited ISO code updates Project List currency without FX", () => {
   const x = newList(null);
   x.e["plist-currency"].value = "CAD";
