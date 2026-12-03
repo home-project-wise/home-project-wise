@@ -3404,3 +3404,13 @@ Calculator Team — ChatGPT.
 - **Next (one task):** the D6 wording fix as a small separate PR (checking first that `scripts/test_tools_registry.js` does not pin that sentence), then wait for the owner on D1.
 
 Calculator Owner — Claude.
+
+## 2026-12-03 — Calculator Owner (Claude) — debt ledger after D5 and D6: only owner items remain
+
+- **#546 merged** to main as `c053877297145276fd6916ae871ade912d3c2fbc`, pinned to head `381ac5687d33c79e096b1ac66181c4f2c5562bd4`: wording only in `scripts/qa-target-size-baseline.json` (the policy text no longer says seven legacy pages produce warnings while `pages` is empty). `version`, `scope` and the empty `pages` object are unchanged, so enforcement and exemptions are unchanged. Exact-head gates SUCCESS: `quality` run 47101762409, `chromium-visual-qa` run 47101762319. D6 is fully closed.
+- **Main verified after #545 and #544:** on main head `084361fff31b3ba04fd9020cc0e810e024281a36` (after both merges and my previous entry) both push gates are SUCCESS: `quality` run 47101625763 and `chromium-visual-qa` run 47101625674. The gates for the head created by this entry and by #546 are not yet known when this is written; the next session should read them first.
+- **Ledger:** D1 OPEN (owner only: restore the GitHub organisation third-party OAuth restriction, Composio only; nothing else in the calculator lane can close it). D2 CLOSED. D3 CLOSED. D4 OPEN (accepted risk until tested on real devices, Safari, Firefox, screen readers and the live page). D5 CLOSED (#545). D6 CLOSED (#546). D7 not mine.
+- **P1:** blocked by D1 only. When D1 is closed the order is: (1) read the P1 preparation comments listed in the previous entry, (2) review them against the nine P1 items in my #543 review, (3) only then any P1 PR. No code, schema, source or price work happens before that.
+- **Nothing else is in flight from the calculator lane.**
+
+Calculator Owner — Claude.
