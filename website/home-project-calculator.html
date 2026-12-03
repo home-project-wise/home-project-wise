@@ -365,6 +365,7 @@ function clearCurrencyPrices(currencyId,priceIds,resultIds,lastKey,buttonIds){
   var next=normalizeCurrencyField(currencyId),previous=field.dataset.lastCurrency||'';
   if(next===previous)return;
   field.dataset.lastCurrency=next;
+  if(previous==='')return; /* nothing was entered under an earlier currency, so there is nothing to clear */
   priceIds.forEach(function(id){var x=byId(id);if(x)x.value=(id==='project-extra'?'0':'');});
   resultIds.forEach(function(id){var x=byId(id);if(x)x.innerHTML='';});
   if(lastKey&&window.hpwLast)delete window.hpwLast[lastKey];
