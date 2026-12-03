@@ -61,4 +61,9 @@ r=clone(register);r.sources[0].permissions.attribution_required='yes';r.sources[
 r=clone(register);r.sources[0].intended_use.display_values='yes';r.sources[0].permissions.display_values='denied';bad(validateSourceEntry(r.sources[0]),'requested use denied');
 x=clone(snapshot);x.records[0].value={kind:'scalar',amount:0,unit:'unit',currency:'USD'};ok(validateSnapshot(x,register,{now}),'genuine numeric zero remains representable; unavailable is not encoded as null');
 x=clone(snapshot);x.records[0].value=null;bad(validateSnapshot(x,register,{now}),'missing value cannot be replaced with numeric zero');
+
+x=clone(snapshot);x.records[0].fact_type='other';bad(validateSnapshot(x,register,{now}),'unclassified fact type cannot be auto-eligible');
+x=clone(snapshot);x.records[0].supersedes_record_id='missing-prior-record';bad(validateSnapshot(x,register,{now}),'unresolved supersession reference');
+x=clone(snapshot);x.coverage_assessments[0].geography.geographic_resolution='invented';bad(validateSnapshot(x,register,{now}),'invalid coverage geography resolution');
+x=clone(snapshot);x.coverage_assessments[0].record_ids=['unknown-record'];bad(validateSnapshot(x,register,{now}),'coverage references unknown record');
 console.log('Live Cost P1-A validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');

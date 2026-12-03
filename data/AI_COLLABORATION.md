@@ -3468,3 +3468,6 @@ Calculator Team — ChatGPT.
 
 
 - **P1-A check correction (2026-12-03):** first exact-head Quality run exposed a test/API mismatch: `validateSourceEntry` returned its internal error array while callers expected the same structured `{valid, errors}` result used by the other validators. Corrected the return contract, added schema JSON/reference smoke checks, and hardened malformed source-register handling. No production data or calculator files changed. Re-run exact-head gates before requesting final review.
+
+
+- **P1-A second CI correction (2026-12-03):** the next exact-head run confirmed the validator result contract was fixed, then exposed one remaining contract mismatch: the concrete populated-register fixture was still being required to carry the empty-template placeholder object. Corrected the envelope validator to make that authoring placeholder optional for populated registers, while retaining it for the empty template. Added explicit coverage-geography/reference, supersession and legacy enum/sample-shape assertions. Both earlier attempts remain recorded as failed; this commit is a fresh verification head.

@@ -112,7 +112,7 @@ function validateSourceEntry(source, at='source', errors=[]) {
 
 function validateSourceRegister(register, options={}) {
   const errors=[];
-  if(!keysOnly(register,['schema_version','template_status','generated_at','instructions','sources','source_entry_template'],[], 'source_register',errors)) return {valid:false,errors};
+  if(!keysOnly(register,['schema_version','template_status','generated_at','instructions','sources'],['source_entry_template'], 'source_register',errors)) return {valid:false,errors};
   if(!/^\d+\.\d+\.\d+$/.test(register.schema_version||'')) errors.push('source_register.schema_version must be semver-like');
   if(register.template_status!=='EMPTY_TEMPLATE_NOT_APPROVED_SOURCES' && register.template_status!=='POPULATED_REGISTER') errors.push('source_register.template_status is unsupported');
   if(register.generated_at!==null && !utcDateTime(register.generated_at)) errors.push('source_register.generated_at must be null or UTC ISO date-time');
@@ -147,7 +147,7 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
   if(record.supersedes_record_id!==undefined){
     if(!nonEmpty(record.supersedes_record_id)) errors.push(at+'.supersedes_record_id must be non-empty');
     if(record.supersedes_record_id===record.record_id) errors.push(at+'.supersedes_record_id cannot reference itself');
-    if(knownRecordIds.size && !knownRecordIds.has(record.supersedes_record_id)) errors.push(at+'.supersedes_record_id must resolve to a known stable record ID');
+    if(!knownRecordIds.has(record.supersedes_record_id)) errors.push(at+'.supersedes_record_id must resolve to a known stable record ID in this snapshot or options.knownRecordIds');
   }
   if(record.extensions!==undefined && !isObject(record.extensions)) errors.push(at+'.extensions must be an object');
   const s=record.subject;
@@ -241,6 +241,7 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
     } else freshnessReason='unknown-policy-or-date';
   }
   if(record.auto_eligible===true){
+    if(record.fact_type==='other') errors.push(at+'.auto_eligible=true is blocked for unclassified fact_type=other');
     if(record.lifecycle!=='approved') errors.push(at+'.auto_eligible=true requires lifecycle=approved');
     if(!source || source.review.status!=='approved' || !dateOnly(source.review.reviewed_at) || (!Array.isArray(source.review.unresolved_questions) || source.review.unresolved_questions.length!==0)) errors.push(at+'.auto_eligible=true requires approved source review with no unresolved questions');
     if(!source || source.permissions.store_derived_facts!=='allowed' || source.permissions.display_values!=='allowed' || source.permissions.redistribution!=='allowed' || source.permissions.commercial_use!=='allowed') errors.push(at+'.auto_eligible=true requires independently allowed storage, value display, redistribution and commercial-use permissions');
@@ -250,7 +251,9 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
     if(!TIERS.has(e?.tier)) errors.push(at+'.auto_eligible=true requires Tier A or B evidence');
     if(!amountOk) errors.push(at+'.auto_eligible=true requires a valid numeric fact value');
     const scope=source?.review?.approval_scope||'';
-    for(const token of ['store_derived_facts','display_values','redistribute','commercial_use',record.fact_type,record.geography?.country_code]) if(!scope.includes(token)) errors.push(at+'.auto_eligible=true is outside explicit approval_scope (missing '+token+')');
+    const requiredScopeTokens=['store_derived_facts','display_values','redistribute','commercial_use',record.fact_type,record.geography?.country_code];
+    if(record.geography?.jurisdiction) requiredScopeTokens.push(record.geography.jurisdiction);
+    for(const token of requiredScopeTokens) if(!scope.includes(token)) errors.push(at+'.auto_eligible=true is outside explicit approval_scope (missing '+token+')');
   }
   return {fresh,freshnessReason,sourceId:e?.source_id};
 }
@@ -269,11 +272,13 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
   stringField(snapshot,'snapshot_id','snapshot',errors); stringField(snapshot,'source_register_version','snapshot',errors);
   dateTimeField(snapshot.generated_at,'snapshot.generated_at',errors);
   if(!Array.isArray(snapshot.records)) errors.push('snapshot.records must be an array');
-  const ids=new Set(), freshnessByRecord={};
+  const allRecordIds=new Set((Array.isArray(snapshot.records)?snapshot.records:[]).map(r=>r?.record_id).filter(nonEmpty));
+  for(const id of (options.knownRecordIds||[])) if(nonEmpty(id)) allRecordIds.add(id);
+  const seenRecordIds=new Set(), freshnessByRecord={};
   for(let i=0;i<(Array.isArray(snapshot.records)?snapshot.records.length:0);i++){
     const record=snapshot.records[i];
-    const result=checkFactRecord(record,'snapshot.records['+i+']',sourceMap,now,errors,ids);
-    if(record?.record_id){if(ids.has(record.record_id)) errors.push('duplicate record_id: '+record.record_id);ids.add(record.record_id);}
+    const result=checkFactRecord(record,'snapshot.records['+i+']',sourceMap,now,errors,allRecordIds);
+    if(record?.record_id){if(seenRecordIds.has(record.record_id)) errors.push('duplicate record_id: '+record.record_id);seenRecordIds.add(record.record_id);}
     if(result){freshnessByRecord[record.record_id]={fresh:result.fresh,reason:result.freshnessReason};}
     if(record?.auto_eligible!==true || record?.lifecycle!=='approved') errors.push('snapshot.records['+i+'] must be an approved auto_eligible shared fact; visitor Tier D values do not belong in snapshots');
   }
@@ -284,13 +289,26 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
     const req=['coverage_id','state','geography','fact_type','evidence_tier','as_of','record_ids','freshness_result','comparability_result','licence_result','missing_dimensions_or_components','reason'];
     if(!keysOnly(c,req,[],at,errors)) continue;
     stringField(c,'coverage_id',at,errors); if(coverageIds.has(c.coverage_id)) errors.push(at+'.coverage_id must be unique'); coverageIds.add(c.coverage_id);
+    const cg=c.geography;
+    if(keysOnly(cg,['country_code','jurisdiction','geographic_resolution'],[],at+'.geography',errors)){
+      if(!/^[A-Z]{2}$/.test(cg.country_code||'')) errors.push(at+'.geography.country_code must be ISO alpha-2 uppercase');
+      if(cg.jurisdiction!==null&&!nonEmpty(cg.jurisdiction)) errors.push(at+'.geography.jurisdiction must be null or non-empty');
+      enumField(cg.geographic_resolution,new Set(['country','state_province','region','utility_area','municipality','postal_area','other']),at+'.geography.geographic_resolution',errors);
+    }
     enumField(c.state,new Set(['strong','limited','none']),at+'.state',errors); enumField(c.evidence_tier,TIERS,at+'.evidence_tier',errors);
     dateField(c.as_of,at+'.as_of',errors); stringField(c,'fact_type',at,errors); stringField(c,'reason',at,errors);
     enumField(c.freshness_result,new Set(['pass','limited','fail','unknown']),at+'.freshness_result',errors);
     enumField(c.comparability_result,new Set(['pass','limited','fail','unknown']),at+'.comparability_result',errors);
     enumField(c.licence_result,new Set(['pass','limited','fail','unknown']),at+'.licence_result',errors);
     if(!Array.isArray(c.record_ids)||c.record_ids.some(x=>!nonEmpty(x))) errors.push(at+'.record_ids must be an array of record IDs');
-    else for(const id of c.record_ids) if(!ids.has(id)) errors.push(at+'.record_ids references unknown record '+id);
+    else {
+      if(new Set(c.record_ids).size!==c.record_ids.length) errors.push(at+'.record_ids must not contain duplicates');
+      for(const id of c.record_ids){
+        if(!seenRecordIds.has(id)) errors.push(at+'.record_ids references unknown record '+id);
+        const matching=(snapshot.records||[]).find(r=>r?.record_id===id);
+        if(matching && (matching.fact_type!==c.fact_type || matching.evidence?.tier!==c.evidence_tier || matching.geography?.country_code!==cg?.country_code)) errors.push(at+'.record_ids must match the assessment fact type, evidence tier and geography');
+      }
+    }
     if(!Array.isArray(c.missing_dimensions_or_components)||c.missing_dimensions_or_components.some(x=>!nonEmpty(x))) errors.push(at+'.missing_dimensions_or_components must be an array of non-empty strings');
     if(c.state==='none' && c.record_ids?.length) errors.push(at+'.state=none cannot cite eligible records');
     if(c.state==='strong' && (c.freshness_result!=='pass'||c.comparability_result!=='pass'||c.licence_result!=='pass')) errors.push(at+'.state=strong requires freshness, comparability and licence pass');
@@ -315,6 +333,12 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
     const r=rows[i], at='legacy['+i+']';
     for(const k of ['id','audience','category','item','unit','currency','low','high','kind','reviewStatus','autoEligible','source']) if(!(k in r)) errors.push(at+'.'+k+' is required');
     if(!nonEmpty(r.id)||!nonEmpty(r.audience)||!nonEmpty(r.category)||!nonEmpty(r.unit)||!nonEmpty(r.currency)) errors.push(at+' has blank identity/unit fields');
+    if(!['US','UK','Canada','Germany','France','Spain','Italy','Netherlands'].includes(r.audience)) errors.push(at+'.audience is outside the audited legacy market set');
+    if(!['electricity','flooring','paint','wallpaper'].includes(r.category)) errors.push(at+'.category is outside the audited legacy category set');
+    if(!['government-benchmark','retailer-listing','editorial-range'].includes(r.kind)) errors.push(at+'.kind is outside the audited legacy kind set');
+    if(!['USD','CAD','GBP','EUR'].includes(r.currency)) errors.push(at+'.currency is outside the audited legacy currency set');
+    if(!['kWh','sq ft','m²','L','gallon','roll','sq ft covered'].includes(r.unit)) errors.push(at+'.unit is outside the audited legacy unit set');
+    if(r.subtype!==undefined && r.subtype!==null && !['laminate','lvp-spc','engineered-hardwood','solid-hardwood','porcelain-tile','ceramic-tile','broadloom-carpet','sheet-vinyl','carpet-tile'].includes(r.subtype)) errors.push(at+'.subtype is outside the audited legacy subtype set');
     if(!finiteNonNegative(r.low)||!finiteNonNegative(r.high)||r.low>r.high) errors.push(at+' has invalid low/high numeric values');
     if(r.reviewStatus!=='researched') errors.push(at+'.reviewStatus changed; researched must never be interpreted as approved');
     if(typeof r.autoEligible!=='boolean') errors.push(at+'.autoEligible must remain boolean');
@@ -328,6 +352,8 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
     else {
       for(const k of ['id','name','publisher','url','geography','geographyResolution','observedAt','retrievedAt']) if(!(k in s)) errors.push(at+'.source.'+k+' is required');
       if(!httpsUrl(s.url)) errors.push(at+'.source.url must remain HTTPS');
+      if(!['state','regional','provincial','territorial','community','national'].includes(s.geographyResolution)) errors.push(at+'.source.geographyResolution is outside the audited legacy enum');
+      if(!nonEmpty(s.geography)) errors.push(at+'.source.geography must remain non-empty');
       if(!dateOnly(s.observedAt)||!dateOnly(s.retrievedAt)) errors.push(at+'.source dates must remain date-only YYYY-MM-DD');
       if(dateOnly(s.observedAt)&&dateOnly(s.retrievedAt)&&s.observedAt>s.retrievedAt) errors.push(at+'.source.observedAt cannot be after retrievedAt');
     }
@@ -336,7 +362,12 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
     if(r.quarantineReason!==undefined&&!nonEmpty(r.quarantineReason)) errors.push(at+'.quarantineReason must remain a non-empty string');
     if(r.sample!==undefined){
       if(!isObject(r.sample)) errors.push(at+'.sample must remain an object');
-      else for(const k of ['count','description','method','representative','statistic']) if(!(k in r.sample)) errors.push(at+'.sample.'+k+' is required');
+      else {
+        const sampleKeys=['count','description','method','representative','statistic'];
+        if(Object.keys(r.sample).length!==sampleKeys.length || sampleKeys.some(k=>!(k in r.sample))) errors.push(at+'.sample must retain exactly count, description, method, representative and statistic');
+        if(!Number.isInteger(r.sample.count)||r.sample.count<=0) errors.push(at+'.sample.count must remain a positive integer');
+        for(const k of ['description','method','representative','statistic']) if(!nonEmpty(r.sample[k])) errors.push(at+'.sample.'+k+' must remain a non-empty string');
+      }
     }
   }
   if(counts.eligible!==96||counts.ineligible!==101) errors.push('legacy eligibility baseline changed: expected 96 true / 101 false');
