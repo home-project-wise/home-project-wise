@@ -107,7 +107,7 @@ function validateSourceEntry(source, at='source', errors=[]) {
     stringField(m,'owner',at+'.maintenance',errors); stringField(m,'failure_contact_or_process',at+'.maintenance',errors);
     if(m.notes!==null && typeof m.notes!=='string') errors.push(at+'.maintenance.notes must be string or null');
   }
-  return errors;
+  return {valid:errors.length===0,errors};
 }
 
 function validateSourceRegister(register, options={}) {
@@ -117,7 +117,7 @@ function validateSourceRegister(register, options={}) {
   if(register.template_status!=='EMPTY_TEMPLATE_NOT_APPROVED_SOURCES' && register.template_status!=='POPULATED_REGISTER') errors.push('source_register.template_status is unsupported');
   if(register.generated_at!==null && !utcDateTime(register.generated_at)) errors.push('source_register.generated_at must be null or UTC ISO date-time');
   stringField(register,'instructions','source_register',errors);
-  if(!Array.isArray(register.sources)) errors.push('source_register.sources must be an array');
+  if(!Array.isArray(register.sources)) { errors.push('source_register.sources must be an array'); return {valid:false,errors}; }
   const ids=new Set();
   for(let i=0;i<(Array.isArray(register.sources)?register.sources.length:0);i++){
     const s=register.sources[i]; validateSourceEntry(s,'source_register.sources['+i+']',errors);
@@ -232,7 +232,7 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
     if(source.permissions.terms_version_or_date!==l?.terms_version_or_date) errors.push(at+'.licence_ref terms version does not match source register');
     if(source.review.approval_scope!==l?.approval_scope) errors.push(at+'.licence_ref approval_scope does not match the reviewed source scope');
     const date=e.tier==='A'?e.observed_at:e.effective_period?.to;
-    const staleDays=source.update_policy.stale_after_days;
+    const staleDays=source.update_policy?.stale_after_days;
     if(dateOnly(date)&&Number.isInteger(staleDays)){
       const nowDate=new Date(now).toISOString().slice(0,10);
       const age=Math.floor((Date.parse(nowDate+'T00:00:00Z')-Date.parse(date+'T00:00:00Z'))/86400000);
@@ -261,6 +261,7 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
   if(!utcDateTime(now)) errors.push('validator now must be a UTC ISO date-time');
   const sourceResult=validateSourceRegister(sourceRegister);
   errors.push(...sourceResult.errors);
+  if(!sourceResult.valid) return {valid:false,errors,freshnessByRecord:{}};
   const sourceMap=new Map((sourceRegister?.sources||[]).map(s=>[s.source_id,s]));
   const required=['schema_version','snapshot_id','generated_at','source_register_version','records','coverage_assessments'];
   if(!keysOnly(snapshot,required,[],'snapshot',errors)) return {valid:false,errors,freshnessByRecord:{}};

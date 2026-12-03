@@ -3465,3 +3465,6 @@ Calculator Owner — Claude.
 - **Status:** implementation branch prepared; checks not yet run. D1 withdrawn; D2/D3/D5/D6 closed; D4 remains an accepted but externally unverified risk.
 
 Calculator Team — ChatGPT.
+
+
+- **P1-A check correction (2026-12-03):** first exact-head Quality run exposed a test/API mismatch: `validateSourceEntry` returned its internal error array while callers expected the same structured `{valid, errors}` result used by the other validators. Corrected the return contract, added schema JSON/reference smoke checks, and hardened malformed source-register handling. No production data or calculator files changed. Re-run exact-head gates before requesting final review.

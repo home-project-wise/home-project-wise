@@ -10,6 +10,16 @@ const source=loadJson('scripts/fixtures/live-cost-source-entry.fixture.json');
 const snapshot=loadJson('scripts/fixtures/live-cost-snapshot.fixture.json');
 const register={...registerFixtureBase(),sources:[source]};
 function registerFixtureBase(){return {schema_version:'0.1.0',template_status:'POPULATED_REGISTER',generated_at:null,instructions:'Fixture only',sources:[]};}
+const schemaPaths=[
+  'schemas/live-cost-source-entry.schema.json',
+  'schemas/live-cost-source-register.schema.json',
+  'schemas/live-cost-fact-record.schema.json',
+  'schemas/live-cost-fact-snapshot.schema.json'
+];
+const schemas=Object.fromEntries(schemaPaths.map(p=>[p,JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))]));
+for(const p of schemaPaths) assert.equal(schemas[p].$schema,'https://json-schema.org/draft/2020-12/schema',p+' uses JSON Schema 2020-12');
+assert.equal(schemas['schemas/live-cost-source-register.schema.json'].properties.sources.items.$ref,'live-cost-source-entry.schema.json');
+assert.equal(schemas['schemas/live-cost-fact-snapshot.schema.json'].properties.records.items.$ref,'live-cost-fact-record.schema.json');
 const now='2026-12-03T12:00:00Z';
 function ok(result,label){assert.equal(result.valid,true,label+': '+(result.errors||[]).join('; '));}
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
