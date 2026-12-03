@@ -3442,3 +3442,12 @@ Calculator Owner — Claude.
 - **Verification:** validate all schema JSON, the existing empty template, positive/negative fixtures, and a byte-identity/hash check of the legacy catalogue; run exact-head quality and Chromium Visual QA before any merge.
 - **Conflict check:** current open PRs #534, #449, #302 and #299 are editorial-only and do not touch the proposed files. No active calculator PR or D2/D3 work remains.
 - **Status:** CLAIMED / design and implementation not yet started. This is a reversible, isolated PR; do not merge if any schema/validator mismatch or required check is not green.
+
+
+## Affiliate programme and placement register (2026-12-03)
+
+- The owner confirms the current baseline is four affiliate links. The verified company/project/article mapping is maintained in `data/AFFILIATE_REGISTER.md`; use that file as the detailed placement register and update it only after verifying a published link.
+- Current placements: Argendon — crawl-space humidity problem; Alorair — crawl-space dehumidifier sizing; Simple Project (Awin programme account name: Shenzhen Cangyu Technology Co., Ltd.) — macerating toilets for basement bathrooms; BIG Wall Décor — oversized wall art.
+- Preserve all existing links. Do not add, remove, or alter affiliate placements without the owner's explicit approval. Keep disclosures contextual and avoid intrusive sitewide affiliate messaging.
+- The existing weekly Gmail review task “مراجعة عروض الأفلييت الأسبوعية” remains enabled for Mondays at approximately 08:00 Africa/Tunis. It now checks new offers against the register, reads relevant terms, and reports only material opportunities or important changes. It must not accept programmes, create links, publish promotions, or spend money.
+- Review principle: first consider whether a suitable existing article can be improved; a new affiliate opportunity is not by itself a reason to create an article. Distinguish programme invitations from accepted/active partnerships.
