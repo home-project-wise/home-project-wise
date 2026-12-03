@@ -24,9 +24,11 @@ Safety-critical objects are closed to unknown keys. Additive non-safety metadata
 - Optional `productOrSku`, `sample`, `displayOnly`, and `quarantineReason` remain optional and typed.
 - Legacy `kind` is not translated to Tier A/B. Any future adapter needs an explicit, separately reviewed mapping.
 
-The pinned Git blob is `fc0bcf0d5f4fb5309a23b371c06ba19ed5547fcb`. A legitimate future legacy catalogue update must deliberately refresh this baseline after review; it must not be changed as part of P1-A.
+The pinned Git blob is `fc0bcf0d5f4fb5309a23b371c06ba19ed5547fcb`. A legitimate future legacy catalogue update must deliberately refresh this baseline after review; it must not be changed as part of P1-A. Any future catalogue PR must explicitly update the pinned blob and audited counts in the same reviewed change.
 
 ## Eligibility and freshness
+
+**Schema execution status:** the four JSON Schemas are currently structural contract documents and are **non-normative** until CI validates the fixtures against them with a Draft 2020-12-capable validator. The dependency-free JavaScript cross-field validator is the active executable gate in P1-A; schema/validator drift is tracked for P1-B.
 
 A snapshot may contain only approved, auto-eligible Tier A/B records. Tier C and visitor/session Tier D are rejected. A record is eligible only when its source is approved for the exact scope, has no unresolved questions, declares each intended action, and separately permits derived-fact storage, value display, redistribution and commercial use. The semicolon-delimited approval scope is parsed as exact tokens (for example, `store_derived_facts`, `fact_type=material_price`, `country_code=US`); substring matches and negated/embedded tokens do not qualify. Attribution requirements must be resolved.
 
