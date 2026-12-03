@@ -100,7 +100,7 @@ function validateSourceEntry(source, at='source', errors=[]) {
     stringField(r,'reviewer',at+'.review',errors); stringField(r,'next_review_trigger',at+'.review',errors); stringField(r,'approval_scope',at+'.review',errors);
     if(r.reviewed_at!==null) dateField(r.reviewed_at,at+'.review.reviewed_at',errors);
     if(!Array.isArray(r.unresolved_questions) || r.unresolved_questions.some(x=>!nonEmpty(x))) errors.push(at+'.review.unresolved_questions must be an array of non-empty strings');
-    if(r.status==='approved' && (!dateOnly(r.reviewed_at) || r.unresolved_questions.length!==0)) errors.push(at+'.review approved status requires reviewed_at and zero unresolved questions');
+    if(r.status==='approved' && (!dateOnly(r.reviewed_at) || !Array.isArray(r.unresolved_questions) || r.unresolved_questions.length!==0)) errors.push(at+'.review approved status requires reviewed_at and zero unresolved questions');
   }
   const m=source.maintenance;
   if(keysOnly(m,['owner','failure_contact_or_process','notes'],[],at+'.maintenance',errors)){
@@ -114,7 +114,7 @@ function validateSourceRegister(register, options={}) {
   const errors=[];
   if(!keysOnly(register,['schema_version','template_status','generated_at','instructions','sources','source_entry_template'],[], 'source_register',errors)) return {valid:false,errors};
   if(!/^\d+\.\d+\.\d+$/.test(register.schema_version||'')) errors.push('source_register.schema_version must be semver-like');
-  if(register.template_status!=='EMPTY_TEMPLATE_NOT_APPROVED_SOURCES') errors.push('source_register.template_status must remain EMPTY_TEMPLATE_NOT_APPROVED_SOURCES');
+  if(register.template_status!=='EMPTY_TEMPLATE_NOT_APPROVED_SOURCES' && register.template_status!=='POPULATED_REGISTER') errors.push('source_register.template_status is unsupported');
   if(register.generated_at!==null && !utcDateTime(register.generated_at)) errors.push('source_register.generated_at must be null or UTC ISO date-time');
   stringField(register,'instructions','source_register',errors);
   if(!Array.isArray(register.sources)) errors.push('source_register.sources must be an array');
@@ -125,8 +125,12 @@ function validateSourceRegister(register, options={}) {
   }
   const template=register.source_entry_template;
   const templateKeys=['source_id','publisher','title_or_dataset','source_type','source_url','terms_url','geography','content_review','update_policy','permissions','intended_use','review','maintenance'];
-  if(!isObject(template)) errors.push('source_register.source_entry_template must be a placeholder object');
-  else for(const k of templateKeys) if(!(k in template)) errors.push('source_register.source_entry_template.'+k+' placeholder is missing');
+  if(template!==undefined){
+    if(!isObject(template)) errors.push('source_register.source_entry_template must be a placeholder object');
+    else for(const k of templateKeys) if(!(k in template)) errors.push('source_register.source_entry_template.'+k+' placeholder is missing');
+  }
+  if(register.sources.length===0 && register.template_status!=='EMPTY_TEMPLATE_NOT_APPROVED_SOURCES') errors.push('an empty register must retain EMPTY_TEMPLATE_NOT_APPROVED_SOURCES status');
+  if(register.sources.length>0 && register.template_status!=='POPULATED_REGISTER') errors.push('a populated register must use POPULATED_REGISTER status');
   if(options.requireEmptyTemplate && register.sources.length!==0) errors.push('the authoring template must keep sources empty');
   return {valid:errors.length===0,errors,sourceIds:ids};
 }
@@ -238,7 +242,7 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
   }
   if(record.auto_eligible===true){
     if(record.lifecycle!=='approved') errors.push(at+'.auto_eligible=true requires lifecycle=approved');
-    if(!source || source.review.status!=='approved' || !dateOnly(source.review.reviewed_at) || source.review.unresolved_questions.length!==0) errors.push(at+'.auto_eligible=true requires approved source review with no unresolved questions');
+    if(!source || source.review.status!=='approved' || !dateOnly(source.review.reviewed_at) || (!Array.isArray(source.review.unresolved_questions) || source.review.unresolved_questions.length!==0)) errors.push(at+'.auto_eligible=true requires approved source review with no unresolved questions');
     if(!source || source.permissions.store_derived_facts!=='allowed' || source.permissions.display_values!=='allowed' || source.permissions.redistribution!=='allowed' || source.permissions.commercial_use!=='allowed') errors.push(at+'.auto_eligible=true requires independently allowed storage, value display, redistribution and commercial-use permissions');
     if(!source || source.intended_use.store_derived_facts!=='yes' || source.intended_use.display_values!=='yes' || source.intended_use.redistribute!=='yes') errors.push(at+'.auto_eligible=true requires matching intended-use declarations');
     if(!source || source.permissions.attribution_required==='unknown' || (source.permissions.attribution_required==='yes'&&!nonEmpty(source.permissions.attribution_text))) errors.push(at+'.auto_eligible=true requires resolved attribution');

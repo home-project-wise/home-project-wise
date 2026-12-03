@@ -9,7 +9,7 @@ const template=loadJson('data/live_cost_source_register.template.json');
 const source=loadJson('scripts/fixtures/live-cost-source-entry.fixture.json');
 const snapshot=loadJson('scripts/fixtures/live-cost-snapshot.fixture.json');
 const register={...registerFixtureBase(),sources:[source]};
-function registerFixtureBase(){return {schema_version:'0.1.0',template_status:'EMPTY_TEMPLATE_NOT_APPROVED_SOURCES',generated_at:null,instructions:'Fixture only',sources:[],source_entry_template:{source_id:'PLACEHOLDER_ONLY'}};}
+function registerFixtureBase(){return {schema_version:'0.1.0',template_status:'POPULATED_REGISTER',generated_at:null,instructions:'Fixture only',sources:[]};}
 const now='2026-12-03T12:00:00Z';
 function ok(result,label){assert.equal(result.valid,true,label+': '+(result.errors||[]).join('; '));}
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}

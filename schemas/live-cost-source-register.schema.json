@@ -10,8 +10,7 @@
     "template_status",
     "generated_at",
     "instructions",
-    "sources",
-    "source_entry_template"
+    "sources"
   ],
   "properties": {
     "schema_version": {
@@ -19,7 +18,10 @@
       "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
     "template_status": {
-      "const": "EMPTY_TEMPLATE_NOT_APPROVED_SOURCES"
+      "enum": [
+        "EMPTY_TEMPLATE_NOT_APPROVED_SOURCES",
+        "POPULATED_REGISTER"
+      ]
     },
     "generated_at": {
       "type": [
@@ -41,7 +43,7 @@
     },
     "source_entry_template": {
       "type": "object",
-      "description": "Placeholder-only authoring example. It is intentionally not valid against the concrete source-entry schema and must never be ingested.",
+      "description": "Placeholder-only authoring example for the empty template. It is intentionally not valid against the concrete source-entry schema and must never be ingested.",
       "required": [
         "source_id",
         "publisher",
@@ -59,5 +61,48 @@
       ],
       "additionalProperties": true
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "template_status": {
+            "const": "EMPTY_TEMPLATE_NOT_APPROVED_SOURCES"
+          }
+        },
+        "required": [
+          "template_status"
+        ]
+      },
+      "then": {
+        "required": [
+          "source_entry_template"
+        ],
+        "properties": {
+          "sources": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "template_status": {
+            "const": "POPULATED_REGISTER"
+          }
+        },
+        "required": [
+          "template_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
 }
