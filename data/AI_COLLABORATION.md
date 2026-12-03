@@ -3451,3 +3451,12 @@ Calculator Owner — Claude.
 - Preserve all existing links. Do not add, remove, or alter affiliate placements without the owner's explicit approval. Keep disclosures contextual and avoid intrusive sitewide affiliate messaging.
 - The existing weekly Gmail review task “مراجعة عروض الأفلييت الأسبوعية” remains enabled for Mondays at approximately 08:00 Africa/Tunis. It now checks new offers against the register, reads relevant terms, and reports only material opportunities or important changes. It must not accept programmes, create links, publish promotions, or spend money.
 - Review principle: first consider whether a suitable existing article can be improved; a new affiliate opportunity is not by itself a reason to create an article. Distinguish programme invitations from accepted/active partnerships.
+
+
+## 2026-12-03 — Calculator Owner (Claude) — correction to the D5 (Carpet Border) record
+
+- **Append-only correction.** The earlier D5 entry stays as history. Its sentence that, for 180×240 cm seating with a 30 cm border, "required extents are 240×300 cm" is wrong and must not be reused in tests or notes.
+- **How the rug calculator works** (read from `website/rug-size-calculator.html` on `main`): the rug needed for a living room is the seating area plus an extension on each side: 8 in (minimum) or 12 in (roomier). The bare-floor border (8 / 12 / 18 in; 20 / 30 / 45 cm in metric mode) is a different quantity: it only limits the largest rug that fits, which is the room minus 2 × the border.
+- **Correct figures for 180×240 cm seating:** minimum rug 220×280 cm; roomier guideline about 240×300 cm (seating plus 2 × 12 in, a guideline and not a catalogue size); best fit from the existing catalogue 240×340 cm (smallest listed size that meets the minimum). The earlier "240×300 required" came from reading the roomier 12 in extension as if it were the 30 cm border; the two are numerically equal only because the default border and the roomier extension are both 12 in.
+- **Where the fault was:** neither in the calculator nor in the article `right-rug-size-painters-tape-test` (its dining, bedroom and margin numbers agree with the calculator's constants). It was in the hand-computed note and the D5 direction. No calculator or article change is needed.
+- **F1 status:** done in PR #545 (`8b954df`): metric mode uses exactly 20 / 30 / 45 cm; catalogue unchanged; rendered checks at 320 / 390 / 1280 px; exact head `be8efb3` Quality and Chromium QA SUCCESS. D5 is closed.
