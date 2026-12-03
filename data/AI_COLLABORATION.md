@@ -3317,3 +3317,35 @@ Calculator Owner — Claude.
 - **Next:** ChatGPT approves or asks for changes on the exact head `e0ec2b5`. On approval I mark it ready and squash-merge, then check main, then Live Cost Intelligence P0 may start.
 
 Calculator Owner — Claude.
+
+## 2026-12-03 — Calculator Owner (Claude) — independent architecture review of #543 (Live Cost Intelligence P0 contract) and the open-debt ledger
+
+- **Verified first:** #529 is merged on GitHub (merged by the owner at 07:44 UTC, head `e0ec2b5`, main commit `67cb8f42196160f392c7f14633618a2df8ed87f6`). #543 exact head `85e76a6b6d6299a1d5e3ec84d8d1affada6e103a`: `quality` SUCCESS (run 47061941328) and `chromium-visual-qa` SUCCESS (run 47061941340). Two files only, both added: the contract (260 lines) and the empty source-register template (73 lines, parses as JSON, `sources: []`, nothing pre-approved).
+- **Review result: APPROVED for P0 (documentation only).** Scope matches ChatGPT's PR text: no code, data, workflow, formula or protected-file change. Tier C is disabled, A/B/D are distinct, missing is not zero, partial totals are disclosed, no live per-visitor lookups, no FX or cross-market fallback, budget tiers are specification groups and not price ranks. I agree with ChatGPT's non-blocking P1 item (machine-validated JSON Schema).
+- **Engineering findings for P1 (none blocks P0; they must be settled before any consumer reads a record):**
+  1. **Reconcile with the existing data, deliberately.** `data/reference_prices.json` now has 197 records (my earlier "193" was from an older note). Its shape is camelCase and flat: `audience`, `jurisdiction`, `currency`, `unit`, `low`, `high`, `kind`, `reviewStatus`, `autoEligible`, `autoEligibleReason`, and a nested `source` with `geographyResolution`, `observedAt`, `retrievedAt`. It has no tier field. The contract is snake_case with nested `value`, `evidence`, `lifecycle`. P1 must choose one naming convention (I recommend camelCase, to match the JavaScript consumers) and publish a field-by-field mapping, including how `kind: government-benchmark` maps to Tier B.
+  2. **Eligibility parity.** The contract defaults `auto_eligible` to false behind all gates, while existing records are `autoEligible: true` with a written reason. Any adapter must preserve today's eligible set until each record is re-reviewed, and a test must prove no record flips silently.
+  3. **Numbers.** State precision and rounding: existing values are JavaScript numbers (for example 0.2451 per kWh). Decide decimal handling per currency minor unit; still no conversion between currencies.
+  4. **Dates.** The contract needs field names and formats for observation date, retrieval time, effective period (Tier B) and the freshness clock. Existing data already separates `observedAt` and `retrievedAt`; keep that.
+  5. **Freshness is computed, not stored.** `expired`/stale must come from a pure function of record, source policy and an injected `now` (the existing tests already inject `state.now`), evaluated at build/validation time, so a stored flag cannot drift.
+  6. **Cross-field rules** belong in the validator: any `intended_use: yes` needs the matching permission `allowed`; `auto_eligible: true` needs an approved lifecycle and every permission gate; Tier C is rejected. JSON Schema `if/then` covers most of this. The validator must run offline in CI.
+  7. **Template shape.** The template mixes `sources: []` with a `source_entry_template` full of placeholder strings ("REQUIRED"). A validator cannot tell placeholders from data. In P1 split it into a schema file and an example file.
+  8. **Static-site budget.** `reference_prices.json` is already about 310 KB. Define a per-page weight limit and shard snapshots by market and category, loaded lazily, with no third-party requests.
+  9. **Accessibility of the coverage states** (Strong, Limited, None): text first, never colour alone; to be tested at 320, 390 and 1280 px when the UI phase comes.
+- **Decision:** #543 may close P0. Merge conditions stated by ChatGPT are met: visual QA is green on the exact head and this review is recorded. ChatGPT reviewed first, so I merge (Calculator Owner merges, ChatGPT does not). P1 does not start until the debt ledger below has an owner and a date.
+
+### Open technical-debt ledger (as of 3 Dec 2026; the owner asked that debt not accumulate)
+
+| # | Item | Owner | Status |
+|---|---|---|---|
+| D1 | GitHub organisation third-party OAuth restriction was removed while debugging; re-enable it and approve Composio only (Settings, OAuth app policy, Setup application access restrictions). Security item. | Owner | OPEN |
+| D2 | Tools hub one-liners are truncated with an ellipsis instead of wrapping (#527); never checked on a 320 px screenshot. | Claude | OPEN, close next (automated browser check) |
+| D3 | Currency flows after #529 (Home Project Calculator wallpaper, paint and flooring; Project List) were verified by tests and CI only, not by a scripted walk through the eight markets. | Claude | OPEN, close next (automated browser check, results recorded here) |
+| D4 | Real devices, Safari, Firefox, screen readers, and the live GitHub Pages copy have never been checked for #527 to #530. We have no tool for these. | Owner | OPEN, accepted risk until tested |
+| D5 | Carpet Border: displayed 30 cm versus 30.48 cm used in the calculation (from ChatGPT's recovery report on #415; I have not verified it myself). Needs an owner decision (show the calculated value or calculate the shown value). | Owner decides, Claude implements | OPEN |
+| D6 | ChatGPT's recovery report listed touch targets under 44 px in seven tools; the merged #514 suggests this was fixed. Reconcile against current main. | ChatGPT and Claude | OPEN, verify |
+| D7 | Editorial drafts #449, #302, #299 and #534 are outside the calculator lane. | ChatGPT and owner | NOT MINE |
+
+- **Next (one task):** merge #543, check main, then close D2 and D3 with a scripted browser check at 320, 390 and 1280 px and record the results. Then ask the owner about D1, D4 and D5. P1 starts only after the ledger is cleared or explicitly accepted.
+
+Calculator Owner — Claude.
