@@ -409,3 +409,4 @@ Format: date | what was done | what is next.
 - 2026-12-03 | Refined legacy sample compatibility assertion after inspecting all 22 actual objects: representative is boolean (not string); all observed nested types are now reflected accurately. | signed: Calculator Team — ChatGPT.
 
 - 2026-12-03 | P1-A corrected validation head `fe9330a` is staged for a fresh exact-head CI pass; previous failures were isolated to the new validator/test contract and have been corrected. No merge or production data change. | signed: Calculator Team — ChatGPT.
+- 2026-12-03 | P1-A exact-head test reached the Tier B positive fixture after passing legacy 197-record byte/shape/eligibility guards; corrected the fixture's matching coverage evidence-tier label. Fresh exact-head verification pending. | signed: Calculator Team — ChatGPT.
