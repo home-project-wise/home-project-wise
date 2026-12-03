@@ -3471,3 +3471,5 @@ Calculator Team — ChatGPT.
 
 
 - **P1-A second CI correction (2026-12-03):** the next exact-head run confirmed the validator result contract was fixed, then exposed one remaining contract mismatch: the concrete populated-register fixture was still being required to carry the empty-template placeholder object. Corrected the envelope validator to make that authoring placeholder optional for populated registers, while retaining it for the empty template. Added explicit coverage-geography/reference, supersession and legacy enum/sample-shape assertions. Both earlier attempts remain recorded as failed; this commit is a fresh verification head.
+
+- **Legacy-shape audit correction (2026-12-03):** rechecked the 22 actual legacy `sample` objects rather than guessing nested types. `count` is numeric; `description`, `method` and `statistic` are strings; `representative` is boolean. The validator now preserves and asserts those exact observed types.

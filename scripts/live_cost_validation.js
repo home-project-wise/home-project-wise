@@ -366,7 +366,8 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
         const sampleKeys=['count','description','method','representative','statistic'];
         if(Object.keys(r.sample).length!==sampleKeys.length || sampleKeys.some(k=>!(k in r.sample))) errors.push(at+'.sample must retain exactly count, description, method, representative and statistic');
         if(!Number.isInteger(r.sample.count)||r.sample.count<=0) errors.push(at+'.sample.count must remain a positive integer');
-        for(const k of ['description','method','representative','statistic']) if(!nonEmpty(r.sample[k])) errors.push(at+'.sample.'+k+' must remain a non-empty string');
+        for(const k of ['description','method','statistic']) if(!nonEmpty(r.sample[k])) errors.push(at+'.sample.'+k+' must remain a non-empty string');
+        if(typeof r.sample.representative!=='boolean') errors.push(at+'.sample.representative must remain boolean');
       }
     }
   }
