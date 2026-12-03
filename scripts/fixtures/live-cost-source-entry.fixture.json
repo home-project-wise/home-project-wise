@@ -55,7 +55,7 @@
     "reviewer": "Automated fixture",
     "reviewed_at": "2026-12-02",
     "next_review_trigger": "Fixture change",
-    "approval_scope": "store_derived_facts; display_values; redistribute; commercial_use; fact_type=material_price; geography=US; synthetic fixture only",
+    "approval_scope": "store_derived_facts; display_values; redistribute; commercial_use; fact_type=material_price; country_code=US; synthetic fixture only",
     "unresolved_questions": []
   },
   "maintenance": {
