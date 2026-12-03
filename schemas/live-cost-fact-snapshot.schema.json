@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-cost-fact-snapshot.schema.json",
+  "title": "Live Cost Intelligence shared-fact snapshot",
+  "description": "Immutable snapshot envelope. Snapshot-level validator resolves source licences, uniqueness, freshness and eligibility across records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "generated_at",
+    "source_register_version",
+    "records",
+    "coverage_assessments"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_register_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "live-cost-fact-record.schema.json"
+      },
+      "uniqueItems": true
+    },
+    "coverage_assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "coverage_id",
+          "state",
+          "geography",
+          "fact_type",
+          "evidence_tier",
+          "as_of",
+          "record_ids",
+          "freshness_result",
+          "comparability_result",
+          "licence_result",
+          "missing_dimensions_or_components",
+          "reason"
+        ],
+        "properties": {
+          "coverage_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "strong",
+              "limited",
+              "none"
+            ]
+          },
+          "geography": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "country_code",
+              "jurisdiction",
+              "geographic_resolution"
+            ],
+            "properties": {
+              "country_code": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "jurisdiction": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "geographic_resolution": {
+                "enum": [
+                  "country",
+                  "state_province",
+                  "region",
+                  "utility_area",
+                  "municipality",
+                  "postal_area",
+                  "other"
+                ]
+              }
+            }
+          },
+          "fact_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_tier": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "freshness_result": {
+            "enum": [
+              "pass",
+              "limited",
+              "fail",
+              "unknown"
+            ]
+          },
+          "comparability_result": {
+            "enum": [
+              "pass",
+              "limited",
+              "fail",
+              "unknown"
+            ]
+          },
+          "licence_result": {
+            "enum": [
+              "pass",
+              "limited",
+              "fail",
+              "unknown"
+            ]
+          },
+          "missing_dimensions_or_components": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

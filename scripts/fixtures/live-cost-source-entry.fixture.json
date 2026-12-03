@@ -1,0 +1,66 @@
+{
+  "source_id": "FIXTURE-ONLY-NOT-A-REAL-SOURCE",
+  "publisher": "Synthetic fixture publisher",
+  "title_or_dataset": "Synthetic approved source fixture — not a real source",
+  "source_type": "official_statistics",
+  "source_url": "https://example.invalid/dataset",
+  "terms_url": "https://example.invalid/terms",
+  "geography": {
+    "country_code": "US",
+    "region_or_jurisdiction": null,
+    "geographic_resolution": "country",
+    "stated_coverage": "Synthetic test fixture only; no real geographic coverage"
+  },
+  "content_review": {
+    "inspected_status": "OPENED-FULL",
+    "inspected_at": "2026-12-02",
+    "inspected_parts": "Synthetic fixture metadata only",
+    "source_publication_or_version_date": "2026-12-01",
+    "evidence_note": "Synthetic test fixture; not evidence of an actual source inspection"
+  },
+  "update_policy": {
+    "stated_update_cadence": "Synthetic fixture cadence",
+    "expected_refresh_days": 30,
+    "stale_after_days": 90,
+    "late_or_stale_action": "mark_stale_and_block_current_use"
+  },
+  "permissions": {
+    "terms_version_or_date": "fixture-v1",
+    "fetch_permission": "allowed",
+    "store_raw_content": "denied",
+    "store_derived_facts": "allowed",
+    "cache_content_or_facts": "allowed",
+    "display_values": "allowed",
+    "display_excerpts": "denied",
+    "attribution_required": "no",
+    "attribution_text": null,
+    "redistribution": "allowed",
+    "commercial_use": "allowed",
+    "retention_or_deletion_terms": "Synthetic fixture only",
+    "rate_limits_or_access_conditions": "Synthetic fixture only",
+    "restrictions": "Not a real source; never use outside tests"
+  },
+  "intended_use": {
+    "fetch": "no",
+    "store_raw": "no",
+    "store_derived_facts": "yes",
+    "cache": "no",
+    "display_values": "yes",
+    "display_excerpts": "no",
+    "redistribute": "yes",
+    "justification": "Synthetic validator fixture only"
+  },
+  "review": {
+    "status": "approved",
+    "reviewer": "Automated fixture",
+    "reviewed_at": "2026-12-02",
+    "next_review_trigger": "Fixture change",
+    "approval_scope": "store_derived_facts; display_values; redistribute; commercial_use; fact_type=material_price; geography=US; synthetic fixture only",
+    "unresolved_questions": []
+  },
+  "maintenance": {
+    "owner": "Test suite",
+    "failure_contact_or_process": "Update fixture only",
+    "notes": "Never a real source approval"
+  }
+}

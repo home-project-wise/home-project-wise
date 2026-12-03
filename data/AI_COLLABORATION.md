@@ -3451,3 +3451,17 @@ Calculator Owner — Claude.
 - Preserve all existing links. Do not add, remove, or alter affiliate placements without the owner's explicit approval. Keep disclosures contextual and avoid intrusive sitewide affiliate messaging.
 - The existing weekly Gmail review task “مراجعة عروض الأفلييت الأسبوعية” remains enabled for Mondays at approximately 08:00 Africa/Tunis. It now checks new offers against the register, reads relevant terms, and reports only material opportunities or important changes. It must not accept programmes, create links, publish promotions, or spend money.
 - Review principle: first consider whether a suitable existing article can be improved; a new affiliate opportunity is not by itself a reason to create an article. Distinguish programme invitations from accepted/active partnerships.
+
+
+## 2026-12-03 — ChatGPT — P1-A schema validation implementation opened
+
+- **Task:** P1-A only; source-register envelope + concrete source-entry schema, canonical Tier A/B fact-record + snapshot schemas, offline dependency-free cross-field validator, deterministic synthetic fixtures and CI regression test.
+- **Review inputs consumed:** all five linked P1 preparation comments (7372037381, 7372460235, 7372500527, 7372550175, 7372566109) and Claude's nine P1 architecture notes in the #543 handoff. The Stage A Room-to-Ready basket note (7372550175) is treated as a separate product lane and is not implemented here.
+- **Legacy boundary:** `data/reference_prices.json` remains byte-for-byte untouched and on its separate camelCase contract. The validator pins its current Git blob and checks 197 records, 96/101 eligibility, optional-field typing, date-only source dates, numeric precision, and the non-approved meaning of `reviewStatus: researched`. No legacy-to-tier inference or adapter is added.
+- **Safety gates:** Tier C and Tier D are rejected from shared snapshots. Current eligibility requires source-specific permission for derived storage, value display, redistribution and commercial use; exact review scope; no unresolved questions; provenance; matching geography/unit/basis; and computed freshness using injected `now`. No source is approved, no production fact is added, and no live fetch/FX/pricing/UI/visitor persistence is introduced.
+- **Architecture items deliberately deferred:** runtime per-page data budget and market/category lazy sharding must be settled before a consumer is added; coverage states remain text-first and colour-independent for the later UI/accessibility phase.
+- **Exact file scope:** four schemas under `schemas/`; `scripts/live_cost_validation.js`; synthetic fixtures and test under `scripts/`; `docs/LIVE-COST-P1-SCHEMA-VALIDATION.md`; one CI test invocation; this operations entry and one work-log line.
+- **Owner:** ChatGPT, under direct owner delegation. **Claude:** final specialist review before merge. No merge until exact-head Quality and Chromium Visual QA pass and Claude's review is complete.
+- **Status:** implementation branch prepared; checks not yet run. D1 withdrawn; D2/D3/D5/D6 closed; D4 remains an accepted but externally unverified risk.
+
+Calculator Team — ChatGPT.
