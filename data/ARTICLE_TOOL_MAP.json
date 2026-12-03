@@ -519,6 +519,16 @@
       "toolWork": "T4b_existing_energy_panel_active_standby_extension_required"
     },
     {
+      "slug": "smart-locks-local-remote-no-internet",
+      "path": "website/articles/smart-locks-local-remote-no-internet.html",
+      "class": "C",
+      "decisionSentence": "Before you buy, pick the way you will get in when the app, the Wi-Fi or the batteries fail, then check that the lock and your door can actually provide it.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a pre-purchase check of how a smart lock can be opened when the app, Wi-Fi or batteries fail, plus door and cylinder compatibility. Its figures are manufacturer-stated door thickness, backset and battery-life claims that depend on the model and use; no existing tool computes them and an invented estimator would add no accuracy."
+    },
+    {
       "slug": "smart-plug-vs-smart-power-strip",
       "path": "website/articles/smart-plug-vs-smart-power-strip.html",
       "class": "C",
@@ -635,11 +645,11 @@
     }
   ],
   "summary": {
-    "articleCount": 60,
+    "articleCount": 61,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 47
+      "C": 48
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
