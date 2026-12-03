@@ -3431,3 +3431,14 @@ Calculator Owner — Claude.
 - P1 preparation packet is now in ChatGPT's active lane under the owner's direct delegation. Read all five preparation comments and the nine #543 review notes before implementation.
 - Initial safe scope: schema/contract validation and regression tests only, preserving all 197 existing legacy records and their eligibility/precision/date semantics. No source approval, new source records, price edits, FX, Tier C, live lookups, or visitor persistence.
 - D4 remains an accepted external-verification risk; do not represent Safari, Firefox, assistive-technology, real-device or live-page checks as completed.
+
+## 2026-12-03 — ChatGPT task claim: P1-A schema validation foundation
+
+- **Owner:** ChatGPT, under the owner's direct delegation in this conversation.
+- **Task:** build the first isolated P1 engineering slice: separate machine-readable contracts for (1) the empty source-register template envelope, (2) a concrete source entry, and (3) the canonical shared-fact record/snapshot. Keep the legacy data/reference_prices.json contract separate; no migration or rewrite.
+- **Proposed new files:** schemas/live-cost-source-register.schema.json, schemas/live-cost-source-entry.schema.json, schemas/live-cost-fact-snapshot.schema.json, schemas/live-cost-fact-record.schema.json, plus a dependency-free validator and deterministic fixtures under scripts/.
+- **Compatibility invariants:** preserve all 197 legacy records byte-for-byte; preserve all IDs, numeric precision, currencies/units, date-only source dates, optional fields, autoEligible booleans and denial reasons. reviewStatus: researched never means approved. No eligibility expansion.
+- **Safety gates:** Tier C disabled; Tier D visitor input excluded from shared snapshots; no source approved or added; no prices, assumptions, FX, live fetch, visitor persistence or UI changes. Licence permissions and human approval must gate every use independently.
+- **Verification:** validate all schema JSON, the existing empty template, positive/negative fixtures, and a byte-identity/hash check of the legacy catalogue; run exact-head quality and Chromium Visual QA before any merge.
+- **Conflict check:** current open PRs #534, #449, #302 and #299 are editorial-only and do not touch the proposed files. No active calculator PR or D2/D3 work remains.
+- **Status:** CLAIMED / design and implementation not yet started. This is a reversible, isolated PR; do not merge if any schema/validator mismatch or required check is not green.
