@@ -1,0 +1,102 @@
+{
+  "schema_version": "0.1.0",
+  "snapshot_id": "fixture-snapshot-001",
+  "generated_at": "2026-12-03T10:00:00Z",
+  "source_register_version": "fixture-register-v1",
+  "records": [
+    {
+      "record_id": "fixture-material-price-001",
+      "fact_type": "material_price",
+      "subject": {
+        "category": "synthetic_material",
+        "description": "Synthetic test material price",
+        "specification": {
+          "grade": "fixture-grade",
+          "size": "1 unit"
+        }
+      },
+      "value": {
+        "kind": "range",
+        "low": 10.125,
+        "high": 12.375,
+        "unit": "unit",
+        "currency": "USD"
+      },
+      "basis": {
+        "quantity": 1,
+        "unit": "unit",
+        "pricing_basis": "per unit",
+        "tax_treatment": "not_verified",
+        "included_components": [
+          "material"
+        ],
+        "excluded_components": [
+          "labour",
+          "delivery",
+          "tax"
+        ]
+      },
+      "geography": {
+        "country_code": "US",
+        "jurisdiction": null,
+        "geographic_resolution": "country",
+        "stated_coverage": "Synthetic test fixture only"
+      },
+      "evidence": {
+        "tier": "A",
+        "source_id": "FIXTURE-ONLY-NOT-A-REAL-SOURCE",
+        "source_location": "https://example.invalid/dataset/item-1",
+        "observed_at": "2026-12-01",
+        "retrieved_at": "2026-12-02T10:00:00Z",
+        "effective_period": null,
+        "method": null
+      },
+      "comparability": {
+        "comparable_group_key": "fixture-material-unit",
+        "dimensions": {
+          "grade": "fixture-grade",
+          "size": "1 unit"
+        },
+        "sale_basis": "per unit"
+      },
+      "licence_ref": {
+        "source_id": "FIXTURE-ONLY-NOT-A-REAL-SOURCE",
+        "terms_version_or_date": "fixture-v1",
+        "approval_scope": "store_derived_facts; display_values; redistribute; commercial_use; fact_type=material_price; country_code=US; synthetic fixture only"
+      },
+      "quality": {
+        "confidence_rationale": "Synthetic deterministic fixture",
+        "limitations": [
+          "Not real market data"
+        ],
+        "review_notes": "Test only"
+      },
+      "lifecycle": "approved",
+      "auto_eligible": true,
+      "created_at": "2026-12-02T10:00:00Z",
+      "updated_at": "2026-12-02T10:00:00Z"
+    }
+  ],
+  "coverage_assessments": [
+    {
+      "coverage_id": "fixture-coverage-001",
+      "state": "strong",
+      "geography": {
+        "country_code": "US",
+        "jurisdiction": null,
+        "geographic_resolution": "country"
+      },
+      "fact_type": "material_price",
+      "evidence_tier": "A",
+      "as_of": "2026-12-03",
+      "record_ids": [
+        "fixture-material-price-001"
+      ],
+      "freshness_result": "pass",
+      "comparability_result": "pass",
+      "licence_result": "pass",
+      "missing_dimensions_or_components": [],
+      "reason": "Synthetic fixture only; demonstrates a structurally complete example"
+    }
+  ]
+}

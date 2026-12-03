@@ -1,0 +1,529 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-cost-fact-record.schema.json",
+  "title": "Live Cost Intelligence canonical shared fact",
+  "description": "Only Tier A/B shared facts. Tier C and Tier D are deliberately absent. Safety-critical objects are closed; additive metadata belongs under extensions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "fact_type",
+    "subject",
+    "value",
+    "basis",
+    "geography",
+    "evidence",
+    "comparability",
+    "licence_ref",
+    "quality",
+    "lifecycle",
+    "auto_eligible",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "fact_type": {
+      "enum": [
+        "material_price",
+        "product_specification",
+        "labour_rate",
+        "delivery_fee",
+        "waste_allowance",
+        "tax_or_fee",
+        "energy_tariff",
+        "service_rate",
+        "other"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "description",
+        "specification"
+      ],
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtype": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "brand": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "specification": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": true
+        }
+      }
+    },
+    "value": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "amount",
+            "unit"
+          ],
+          "properties": {
+            "kind": {
+              "const": "scalar"
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "low",
+            "high",
+            "unit"
+          ],
+          "properties": {
+            "kind": {
+              "const": "range"
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      ]
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quantity",
+        "unit",
+        "pricing_basis",
+        "tax_treatment",
+        "included_components",
+        "excluded_components"
+      ],
+      "properties": {
+        "quantity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pricing_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tax_treatment": {
+          "enum": [
+            "included",
+            "excluded",
+            "mixed",
+            "not_verified",
+            "not_applicable"
+          ]
+        },
+        "included_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excluded_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "geography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country_code",
+        "jurisdiction",
+        "geographic_resolution",
+        "stated_coverage"
+      ],
+      "properties": {
+        "country_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "jurisdiction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "geographic_resolution": {
+          "enum": [
+            "country",
+            "state_province",
+            "region",
+            "utility_area",
+            "municipality",
+            "postal_area",
+            "other"
+          ]
+        },
+        "stated_coverage": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "source_id",
+        "source_location",
+        "observed_at",
+        "retrieved_at",
+        "effective_period",
+        "method"
+      ],
+      "properties": {
+        "tier": {
+          "enum": [
+            "A",
+            "B"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_location": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "effective_period": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date"
+            },
+            "to": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "method": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "description",
+            "transformation",
+            "input_dataset",
+            "input_version",
+            "method_version"
+          ],
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "transformation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_dataset": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "comparability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparable_group_key",
+        "dimensions",
+        "sale_basis"
+      ],
+      "properties": {
+        "comparable_group_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimensions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": true
+        },
+        "sale_basis": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "licence_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "terms_version_or_date",
+        "approval_scope"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms_version_or_date": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confidence_rationale",
+        "limitations",
+        "review_notes"
+      ],
+      "properties": {
+        "confidence_rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "review_notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "lifecycle": {
+      "enum": [
+        "proposed",
+        "in_review",
+        "approved",
+        "suspended",
+        "expired",
+        "rejected",
+        "retired"
+      ]
+    },
+    "auto_eligible": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "supersedes_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Explicit namespace for non-safety additive metadata; unknown keys elsewhere fail.",
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "tier": {
+                "const": "A"
+              }
+            },
+            "required": [
+              "tier"
+            ]
+          }
+        },
+        "required": [
+          "evidence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "observed_at": {
+                "type": "string",
+                "format": "date"
+              },
+              "effective_period": {
+                "type": "null"
+              },
+              "method": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "tier": {
+                "const": "B"
+              }
+            },
+            "required": [
+              "tier"
+            ]
+          }
+        },
+        "required": [
+          "evidence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "observed_at": {
+                "type": "null"
+              },
+              "effective_period": {
+                "type": "object"
+              },
+              "method": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "auto_eligible": {
+            "const": true
+          }
+        },
+        "required": [
+          "auto_eligible"
+        ]
+      },
+      "then": {
+        "properties": {
+          "lifecycle": {
+            "const": "approved"
+          }
+        }
+      }
+    }
+  ]
+}

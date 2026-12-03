@@ -1,0 +1,694 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-cost-source-entry.schema.json",
+  "title": "Live Cost Intelligence source entry",
+  "description": "A concrete source record. Inspection is not permission; intended use, individual permissions and scoped human review are independent gates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "publisher",
+    "title_or_dataset",
+    "source_type",
+    "source_url",
+    "terms_url",
+    "geography",
+    "content_review",
+    "update_policy",
+    "permissions",
+    "intended_use",
+    "review",
+    "maintenance"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title_or_dataset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_type": {
+      "enum": [
+        "official_statistics",
+        "retailer_listing",
+        "manufacturer_specification",
+        "labour_or_service_dataset",
+        "other"
+      ]
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "terms_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "geography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country_code",
+        "region_or_jurisdiction",
+        "geographic_resolution",
+        "stated_coverage"
+      ],
+      "properties": {
+        "country_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "region_or_jurisdiction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "geographic_resolution": {
+          "enum": [
+            "country",
+            "state_province",
+            "region",
+            "utility_area",
+            "municipality",
+            "postal_area",
+            "other"
+          ]
+        },
+        "stated_coverage": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "content_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inspected_status",
+        "inspected_at",
+        "inspected_parts",
+        "source_publication_or_version_date",
+        "evidence_note"
+      ],
+      "properties": {
+        "inspected_status": {
+          "enum": [
+            "OPENED-FULL",
+            "EXTRACT-ONLY"
+          ]
+        },
+        "inspected_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "inspected_parts": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_publication_or_version_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "evidence_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "update_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stated_update_cadence",
+        "expected_refresh_days",
+        "stale_after_days",
+        "late_or_stale_action"
+      ],
+      "properties": {
+        "stated_update_cadence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_refresh_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "stale_after_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "late_or_stale_action": {
+          "const": "mark_stale_and_block_current_use"
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terms_version_or_date",
+        "fetch_permission",
+        "store_raw_content",
+        "store_derived_facts",
+        "cache_content_or_facts",
+        "display_values",
+        "display_excerpts",
+        "attribution_required",
+        "attribution_text",
+        "redistribution",
+        "commercial_use",
+        "retention_or_deletion_terms",
+        "rate_limits_or_access_conditions",
+        "restrictions"
+      ],
+      "properties": {
+        "terms_version_or_date": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fetch_permission": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "store_raw_content": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "store_derived_facts": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "cache_content_or_facts": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "display_values": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "display_excerpts": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "attribution_required": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "attribution_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "redistribution": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "commercial_use": {
+          "enum": [
+            "allowed",
+            "denied",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "retention_or_deletion_terms": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rate_limits_or_access_conditions": {
+          "type": "string",
+          "minLength": 1
+        },
+        "restrictions": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "intended_use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fetch",
+        "store_raw",
+        "store_derived_facts",
+        "cache",
+        "display_values",
+        "display_excerpts",
+        "redistribute",
+        "justification"
+      ],
+      "properties": {
+        "fetch": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "store_raw": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "store_derived_facts": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "cache": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "display_values": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "display_excerpts": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "redistribute": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewer",
+        "reviewed_at",
+        "next_review_trigger",
+        "approval_scope",
+        "unresolved_questions"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "suspended",
+            "expired"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "next_review_trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unresolved_questions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "maintenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "failure_contact_or_process",
+        "notes"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failure_contact_or_process": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review": {
+            "properties": {
+              "status": {
+                "const": "approved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "review"
+        ]
+      },
+      "then": {
+        "properties": {
+          "review": {
+            "properties": {
+              "reviewed_at": {
+                "type": "string",
+                "format": "date"
+              },
+              "unresolved_questions": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "attribution_required": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "attribution_required"
+            ]
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "attribution_text": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intended_use": {
+            "properties": {
+              "fetch": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "fetch"
+            ]
+          }
+        },
+        "required": [
+          "intended_use"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "fetch_permission": {
+                "const": "allowed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intended_use": {
+            "properties": {
+              "store_raw": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "store_raw"
+            ]
+          }
+        },
+        "required": [
+          "intended_use"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "store_raw_content": {
+                "const": "allowed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intended_use": {
+            "properties": {
+              "store_derived_facts": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "store_derived_facts"
+            ]
+          }
+        },
+        "required": [
+          "intended_use"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "store_derived_facts": {
+                "const": "allowed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intended_use": {
+            "properties": {
+              "cache": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "cache"
+            ]
+          }
+        },
+        "required": [
+          "intended_use"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "cache_content_or_facts": {
+                "const": "allowed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intended_use": {
+            "properties": {
+              "display_values": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "display_values"
+            ]
+          }
+        },
+        "required": [
+          "intended_use"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "display_values": {
+                "const": "allowed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intended_use": {
+            "properties": {
+              "display_excerpts": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "display_excerpts"
+            ]
+          }
+        },
+        "required": [
+          "intended_use"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "display_excerpts": {
+                "const": "allowed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "intended_use": {
+            "properties": {
+              "redistribute": {
+                "const": "yes"
+              }
+            },
+            "required": [
+              "redistribute"
+            ]
+          }
+        },
+        "required": [
+          "intended_use"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "redistribution": {
+                "const": "allowed"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
