@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -385,6 +385,16 @@
       "linkStatus": "already_linked"
     },
     {
+      "slug": "presence-sensor-vs-motion-sensor-smart-home",
+      "path": "website/articles/presence-sensor-vs-motion-sensor-smart-home.html",
+      "class": "C",
+      "decisionSentence": "Use a motion sensor where people pass through, and a presence sensor where people sit still.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide compares two sensor technologies and gives room-by-room considerations from makers' own descriptions. The sources give no universal detection range or accuracy figure, so no calculation can be justified."
+    },
+    {
       "slug": "protect-pipes-from-freezing-and-burst-pipe-response",
       "path": "website/articles/protect-pipes-from-freezing-and-burst-pipe-response.html",
       "class": "C",
@@ -615,11 +625,11 @@
     }
   ],
   "summary": {
-    "articleCount": 58,
+    "articleCount": 59,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 45
+      "C": 46
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -641,7 +651,8 @@
       "Updated 2026-11-29: why-is-my-toilet-running-or-refilling added as class C (a diagnosis procedure; no calculation is justified).",
       "Updated 2026-11-29: how-to-install-a-floating-shelf-on-drywall added as class C (an installation and fixing-choice procedure; kit load limits are maker-specific and no calculation is justified).",
       "Updated 2026-11-30: how-to-mount-a-tv-on-drywall added as class C (an installation and fixing-choice procedure; mount load limits are maker-specific and no calculation is justified).",
-      "Updated 2026-11-30: how-to-dry-out-a-wet-crawl-space added as class C (a safety-ordered drying procedure; sources give no universal time or moisture target)."
+      "Updated 2026-11-30: how-to-dry-out-a-wet-crawl-space added as class C (a safety-ordered drying procedure; sources give no universal time or moisture target).",
+      "Updated 2026-12-02: presence-sensor-vs-motion-sensor-smart-home added as class C (a technology comparison from makers descriptions; no universal range or accuracy figure)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
