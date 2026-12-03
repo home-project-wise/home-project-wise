@@ -272,6 +272,7 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
   if(!/^\d+\.\d+\.\d+$/.test(snapshot.schema_version||'')) errors.push('snapshot.schema_version must be semver-like');
   stringField(snapshot,'snapshot_id','snapshot',errors); stringField(snapshot,'source_register_version','snapshot',errors);
   dateTimeField(snapshot.generated_at,'snapshot.generated_at',errors);
+  if(utcDateTime(snapshot.generated_at) && utcDateTime(now) && Date.parse(snapshot.generated_at)>Date.parse(now)) errors.push('snapshot.generated_at cannot be after validator now');
   if(!Array.isArray(snapshot.records)) errors.push('snapshot.records must be an array');
   const allRecordIds=new Set((Array.isArray(snapshot.records)?snapshot.records:[]).map(r=>r?.record_id).filter(nonEmpty));
   for(const id of (options.knownRecordIds||[])) if(nonEmpty(id)) allRecordIds.add(id);
