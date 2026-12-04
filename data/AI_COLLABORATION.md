@@ -3492,3 +3492,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Incoming links added** from `smart-home-wifi-outage-test` and `smart-home-away-mode-lights-heating-alerts` to the locks article, and from `kitchen-counter-zone-that-stays-clear` to the appliance storage article.
 - **Next:** packet from ChatGPT for `organize-small-kitchen-without-pantry` (approved topic; the water-meter title was rejected as a duplicate of `how-to-read-your-water-meter-to-find-a-hidden-leak`). Owner requests Google indexing for both new articles.
 
+## Matter cameras published; offline guide extended (2026-12-04)
+
+- **Published:** `matter-cameras-which-platforms-support-them` (PR #561, class C, 64 articles). ChatGPT's packet was re-verified from search excerpts: Matter 1.5 cameras, Apple's Matter accessory list (no cameras), Google's "not officially supported" wording, Alexa's Matter page (modified 2026-10-30, no cameras), SmartThings official blog (2025-12-19). Added Home Assistant 2026.11 (Matter cameras), which the packet omitted. Not reused: HomeKit Secure Video storage details, Google camera API claims, Alexa camera skill claims, SmartThings storage trial and firmware dates. The page states no storage, subscription or outage-behaviour claim. Overlap check: no live article mentions Matter or security cameras.
+- **Improved existing page (no new URL):** `smart-devices-keep-going-offline` gained a section "Is it the device, the router, a hub or the cloud?" with a symptom-to-test table and links to the Wi-Fi outage test and the Thread border router guide. It had no hub or cloud coverage before (GSC: 5 clicks, 436 impressions, Sep 4 to Dec 2 aggregate, adjacent only).
+- **Held:** smart-plug expansion (already extended 2026-12-01; no maker documentation for hair dryers, grills or blenders). Drywall (California patch comparison) and wall art (frame material) wait for ChatGPT source packets.
+
