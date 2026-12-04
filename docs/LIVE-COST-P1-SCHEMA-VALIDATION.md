@@ -30,7 +30,11 @@ The pinned Git blob is `fc0bcf0d5f4fb5309a23b371c06ba19ed5547fcb`. A legitimate 
 
 Every source-register envelope carries `content_sha256`, a lowercase SHA-256 digest of its canonical JSON content. Canonicalization recursively sorts object keys, preserves array order, and omits only the top-level `content_sha256` field before hashing. The validator recomputes the digest; it does not trust the stored value. A snapshot carries `source_register_sha256`, which must equal the recomputed digest of the exact register supplied for validation. `schema_version` remains the contract/schema version and is not used as a data revision. The snapshot's required `source_register_version` is a human-readable provenance label only; it is not compared as an integrity or revision check. The SHA-256 fingerprint is the authoritative binding to exact register content. Any register content change therefore requires a new digest, and a snapshot cannot silently validate against a different register state.
 
-## Currency validation\n\nCanonical monetary facts accept only the ISO 4217 codes supported by the initial launch markets: `USD`, `CAD`, `GBP` and `EUR`. The offline validator enforces this exact allow-list, and the fact-record schema declares the same enum. Three-letter shape alone is insufficient (for example, `USS` is rejected); valid ISO codes outside the launch-market set are also rejected until their market is deliberately added. No currency conversion or FX is performed.\n\n## Eligibility and freshness
+## Currency validation
+
+Canonical monetary facts accept only the ISO 4217 codes supported by the initial launch markets: `USD`, `CAD`, `GBP` and `EUR`. The offline validator enforces this exact allow-list, and the fact-record schema declares the same enum. Three-letter shape alone is insufficient (for example, `USS` is rejected); valid ISO codes outside the launch-market set are also rejected until their market is deliberately added. No currency conversion or FX is performed.
+
+## Eligibility and freshness
 
 **Schema execution status:** the four JSON Schemas are currently structural contract documents and are **non-normative** until CI validates the fixtures against them with a Draft 2020-12-capable validator. The dependency-free JavaScript cross-field validator is the active executable gate in P1-A; schema/validator drift is tracked for P1-B.
 
