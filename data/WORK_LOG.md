@@ -405,4 +405,5 @@ Format: date | what was done | what is next.
 
 - 2026-12-03 | D5 record corrected (append-only): the rug calculator's border (bare floor, 20/30/45 cm in metric) only limits the largest rug; the required rug is seating + 8 in (minimum) or 12 in (roomier) per side. For 180×240 cm seating: minimum 220×280 cm, roomier guideline about 240×300 cm, best listed fit 240×340 cm. The earlier "240×300 required" note was a misreading, not a calculator or article defect. F1 was merged earlier in PR #545 (8b954df); D5 closed. | signed: Calculator Owner — Claude.
 - 2026-12-03 | Published article 144 (smart locks, PR #548, class C, 61 articles). Closed #299 and #449 as superseded under the owner's rule that nothing stays open. #302 (KIT-001) and #534 (packets 146, 147) still to write. | signed: Claude.
+- 2026-12-04 | Published where-to-store-small-kitchen-appliances (PR #553, 62 articles). Closed #299, #449, #302, #534, #549 and #555 under the nothing-stays-open rule; #534 packets were all already done. Added incoming links to the locks and kitchen articles. | signed: Claude.
 
