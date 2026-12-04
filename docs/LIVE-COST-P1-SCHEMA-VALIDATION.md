@@ -26,6 +26,10 @@ Safety-critical objects are closed to unknown keys. Additive non-safety metadata
 
 The pinned Git blob is `fc0bcf0d5f4fb5309a23b371c06ba19ed5547fcb`. A legitimate future legacy catalogue update must deliberately refresh this baseline after review; it must not be changed as part of P1-A. Any future catalogue PR must explicitly update the pinned blob and audited counts in the same reviewed change.
 
+## Source-register fingerprint binding
+
+Every source-register envelope carries `content_sha256`, a lowercase SHA-256 digest of its canonical JSON content. Canonicalization recursively sorts object keys, preserves array order, and omits only the top-level `content_sha256` field before hashing. The validator recomputes the digest; it does not trust the stored value. A snapshot carries `source_register_sha256`, which must equal the recomputed digest of the exact register supplied for validation. `schema_version` remains the contract/schema version and is not used as a data revision. Any register content change therefore requires a new digest, and a snapshot cannot silently validate against a different register state.
+
 ## Eligibility and freshness
 
 **Schema execution status:** the four JSON Schemas are currently structural contract documents and are **non-normative** until CI validates the fixtures against them with a Draft 2020-12-capable validator. The dependency-free JavaScript cross-field validator is the active executable gate in P1-A; schema/validator drift is tracked for P1-B.
