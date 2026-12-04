@@ -188,6 +188,139 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | REC-006 | Reconnect OpenSEO; verify project/domain and refresh date; export keywords and competitor data | ChatGPT | BLOCKED — connection |
 | REC-007 | Recover original 150-title portfolio; if unrecoverable, create a new evidence-led portfolio without claiming it is the original | ChatGPT proposes; owner approves | PENDING |
 
+
+
+# J. Recovered historical candidate-title register
+
+**Recovery result (2026-12-04):** Repository records confirm a 100-title working candidate portfolio in the 2026-11-10 Operating Charter, plus 12 later Smart Home expansion examples in section 14.4. This yields **112 recorded title entries**, not a verified 150-title master list. Some entries may overlap with one another or with published pages; they are preserved as historical leads, not as approved or qualified articles.
+
+**Canonical source files:** [Operating Charter](https://github.com/home-project-wise/home-project-wise/blob/main/docs/HOMEPROJECTWISE-OPERATING-CHARTER-2026-11-10.md) and [100-title preliminary audit](https://github.com/home-project-wise/home-project-wise/blob/main/docs/HOMEPROJECTWISE-ARTICLE-PORTFOLIO-AUDIT-2026-11-10.md). The audit contains repository-level KEEP / MERGE / DUPLICATE / DEFER decisions for the 100-title list; those decisions are preliminary and must be checked against current live pages, current GSC, SERPs and the owner's latest reader-value rule.
+
+## J1. Original 100-title candidate portfolio
+
+| Historical ID | Exact recorded title | Current register status |
+|---|---|---|
+| HIST-001 | How to Fix a Running Toilet: Causes, Parts, and Repair Costs | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-002 | Why Is My Water Heater Making Noise? Causes and Safe Checks | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-003 | How to Find the Source of a Hidden Water Leak | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-004 | What to Do Immediately After Discovering a Water Leak | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-005 | How to Fix a Slow-Draining Bathroom Sink | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-006 | Why Does My Toilet Keep Clogging? Causes and Solutions | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-007 | How to Repair Cracked Drywall Before Painting | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-008 | How to Patch a Large Hole in Drywall Without Replacing the Wall | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-009 | How to Fix Peeling Paint on Walls and Ceilings | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-010 | Why Does Paint Bubble or Blister? Causes and Prevention | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-011 | How to Repair Cracked Caulk Around a Bathtub | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-012 | How to Remove and Replace Old Bathroom Caulk | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-013 | Why Is Grout Cracking and When Should You Replace It? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-014 | How to Fix Loose Floor Tiles Without Replacing the Entire Floor | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-015 | Why Does My Door Stick? How to Diagnose and Fix It | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-016 | How to Fix a Door That Will Not Latch Properly | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-017 | How to Stop Water From Seeping Into a Basement | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-018 | Why Is My Ceiling Stained? How to Identify the Cause | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-019 | How to Diagnose a Musty Smell Coming From a Crawl Space | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-020 | Home Maintenance Problems You Should Fix Before They Become Expensive | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-021 | Smart Thermostat Compatibility: How to Check Before You Buy | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-022 | C-Wire vs. No C-Wire: What Your Thermostat Actually Needs | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-023 | Matter vs. Zigbee vs. Thread vs. Wi-Fi: Which Smart Home Standard Should You Choose? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-024 | Why Do Smart Bulbs Disconnect and How Can You Fix Them? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-025 | Smart Switch vs. Smart Bulb: Which Is Better for Your Room? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-026 | How to Choose a Smart Dimmer for LED Lights | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-027 | Can You Use Smart Switches With Three-Way Lighting? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-028 | How to Build a Smart Lighting Schedule That Saves Energy | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-029 | Smart Home Hub vs. No Hub: What Do You Really Need? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-030 | How to Check Whether Smart Devices Work Together Before Buying | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-031 | Smart Door Sensors vs. Motion Sensors: Which Should You Use? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-032 | Where to Place Smart Motion Sensors for Reliable Detection | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-033 | Smart Water Shutoff Valves: Are They Worth Installing? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-034 | Smart Leak Detector vs. Automatic Water Shutoff: What's the Difference? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-035 | How to Make Smart Home Devices Work During an Internet Outage | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-036 | How to Secure a Smart Home Network Without Complicated Settings | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-037 | Smart Plug vs. Smart Power Strip: Which Is Safer? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-038 | How Much Electricity Do Smart Home Devices Use on Standby? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-039 | How to Choose a Smart Smoke and Carbon Monoxide Alarm | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-040 | A Practical Smart Home Upgrade Plan for Older Houses | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-041 | How to Perform a Home Energy Audit Without Special Equipment | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-042 | Where Does a House Lose the Most Heat? A Room-by-Room Guide | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-043 | How to Find Air Leaks Around Windows, Doors, and Outlets | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-044 | Attic Insulation vs. Air Sealing: What Should You Do First? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-045 | How Much Insulation Does Your Attic Need? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-046 | How to Choose the Right Insulation for Your Home | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-047 | Why Is One Room Colder Than the Rest of the House? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-048 | How to Reduce Heating Costs Without Replacing Your HVAC System | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-049 | Heat Pump vs. Furnace: Cost, Efficiency, and Home Compatibility | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-050 | How Often Should You Replace HVAC Filters? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-051 | How to Choose the Right HVAC Filter MERV Rating | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-052 | Why Does My Air Conditioner Run but Not Cool the House? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-053 | How to Reduce Indoor Humidity Without Overusing a Dehumidifier | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-054 | What Is the Ideal Indoor Humidity for Different Rooms? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-055 | How to Improve Bedroom Ventilation Without Losing Comfort | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-056 | Bathroom Fan vs. Open Window: Which Removes Moisture Better? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-057 | How to Stop Condensation on Windows in Winter | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-058 | Why Does My Attic Get Too Hot? Causes and Practical Fixes | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-059 | How to Calculate the Running Cost of a Space Heater | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-060 | Which Home Upgrades Reduce Energy Bills the Most? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-061 | How to Install a Bathroom Exhaust Fan: Planning, Wiring, and Venting | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-062 | How to Replace a Bathroom Faucet Without Damaging the Sink | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-063 | How to Install a Kitchen Backsplash: Materials, Layout, and Cost | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-064 | How to Prepare a Wall Before Painting | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-065 | How to Paint a Room Without Visible Roller Marks | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-066 | How to Choose and Apply Primer for Different Wall Surfaces | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-067 | How to Install Peel-and-Stick Wallpaper Without Common Mistakes | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-068 | How to Remove Wallpaper Without Damaging Drywall | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-069 | How to Plan a Tile Layout Before Cutting the First Tile | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-070 | How to Install Floor Tiles: Subfloor Preparation to Grouting | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-071 | How to Install Vinyl Plank Flooring Around Doorways | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-072 | Laminate vs. Vinyl Plank Flooring: Installation and Long-Term Costs | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-073 | How to Install Baseboards and Avoid Visible Gaps | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-074 | How to Replace Interior Door Weatherstripping | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-075 | How to Install a Door Sweep and Check the Seal | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-076 | How to Build a Simple Under-Sink Leak Protection Setup | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-077 | How to Install a Water Leak Sensor Near Appliances | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-078 | How to Plan Lighting Layers Before Renovating a Room | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-079 | How to Prepare a Basement for a Moisture-Safe Renovation | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-080 | How to Plan a Small Bathroom Renovation Before Buying Materials | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-081 | How Much Tile Do You Need? Waste, Cuts, and Box Coverage Explained | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-082 | How Much Paint Do You Need for Two Coats? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-083 | How Many Wallpaper Rolls Do You Need for Patterned Walls? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-084 | How to Calculate Flooring Waste Before Ordering | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-085 | How to Compare Flooring Quotes Apples to Apples | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-086 | How to Estimate the Total Cost of a Bathroom Renovation | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-087 | How to Compare Contractor Quotes Before Hiring | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-088 | How to Choose the Right Caulk for Bathrooms, Windows, and Trim | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-089 | Silicone vs. Acrylic Caulk: Where Each One Works Best | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-090 | Thinset vs. Mastic: Which Tile Adhesive Should You Use? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-091 | Grout Types Explained: Sanded, Unsanded, and Epoxy | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-092 | Primer vs. Paint-and-Primer: What Is the Real Difference? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-093 | Paint Sheen Guide: Flat, Eggshell, Satin, and Semi-Gloss | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-094 | How to Choose a Dehumidifier by Room Size and Moisture Level | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-095 | How to Choose an Exhaust Fan by Bathroom Size and Duct Length | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-096 | What Size Air Filter Does Your HVAC System Need? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-097 | How to Choose the Right Extension Cord for Home Appliances | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-098 | How to Calculate Appliance Electricity Costs Before Buying | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-099 | What Should a Home Renovation Estimate Include? | HISTORICAL CANDIDATE — REVALIDATE |
+| HIST-100 | DIY vs. Hiring a Contractor: How to Compare the Real Cost | HISTORICAL CANDIDATE — REVALIDATE |
+
+## J2. Later Smart Home expansion examples (12)
+
+| Historical ID | Exact recorded title | Current register status |
+|---|---|---|
+| HIST-SH-01 | What Matter 1.6 Means for Homeowners: Setup, Sharing and Device Compatibility. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-02 | Do You Need a Thread Border Router? How to Check Before Buying More Devices. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-03 | Matter Multi-Admin: Share One Smart Home Across Apple, Google and Alexa. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-04 | Matter Cameras: What Works Across Platforms, and What Still Depends on the Brand App? | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-05 | Smart Blinds and Garage Doors: Compatibility, Controls and Safety Checks. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-06 | Smart Home Energy Management: Coordinate EV Charging, Solar, Batteries and Time-of-Use Rates. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-07 | Smart Home Presence Sensors: mmWave vs PIR Motion Sensors and Where Each Works Best. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-08 | Local vs Cloud Smart Home Automations: What Keeps Working When the Internet Is Down? | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-09 | Smart Irrigation and Soil Sensors: Automate Watering Without Overwatering. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-10 | Smart Home Security Sensor History: What Event Logs Can and Cannot Tell You. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-11 | How to Build a Reliable Smart Home Network: Wi-Fi Coverage, Thread Border Routers and Device Placement. | SMART HOME EXPANSION — REVALIDATE |
+| HIST-SH-12 | A Practical Smart Home Retrofit Plan for Renters and Older Houses. | SMART HOME EXPANSION — REVALIDATE |
+
+**Important:** Do not treat 112 entries as 112 new URLs. First map each title to current published URLs, improvements, merged ideas and the current research queue. The old 100-title list predates the owner's latest rule that every article must deliver a distinctive, non-obvious reader benefit; none is automatically qualified by historical inclusion.
+
 ## Change log
 
+- **2026-12-04 (recovery):** Recovered 100 exact candidate titles from the 2026-11-10 Operating Charter and 12 later Smart Home expansion titles from section 14.4. Recorded as historical leads only; no automatic qualification or publication approval.
 - **2026-12-04:** Initial recovery register created from `data/CONTENT_INVENTORY.md` (2026-11-10), `docs/ARTICLE-PRODUCTION-QUEUE.md`, Claude's 2026-12-01 Smart Home review, December handoff/PR notes and the direct GSC snapshot. Original 150-title source not yet recovered. Items requiring current deployment verification are explicitly labelled.
