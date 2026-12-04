@@ -75,9 +75,46 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-033 | Smart Locks: What Works Locally, Remotely and Without Internet? (144) | PR #548 merged; follow-up #552 | EXISTING—VERIFY LIVE |
 | IMP-001 | Smart plug guide extension | PR #535 | IMPROVE EXISTING — PUB-011, not a new URL |
 | IMP-002 | Automatic water shutoff valve vs leak sensor (146) | PR #537 | IMPROVE EXISTING — PUB-030, not a new URL |
-| PUB-034 | Kitchen counter appliance-storage article | PR #555 was reported pending final check in handoff | EXISTING—VERIFY LIVE; confirm merge and URL |
+| PUB-034 | Where to Store Small Kitchen Appliances in a Small Kitchen | `where-to-store-small-kitchen-appliances` | Source file confirmed on main; deployment/indexing not independently verified |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
+
+
+## A3. Additional article source files found on current main (27)
+
+These files were found directly in the current main-branch tree and are not part of the original 30-slug inventory or the four later entries above. This is source-file evidence only; it does not prove that each URL is deployed or indexed. The sitemap currently contains fewer article URLs than the source tree, so Pages deployment and indexing need a separate check.
+
+| Source ID | Slug | Status |
+|---|---|---|
+| SRC-001 | `diy-home-energy-audit-walkthrough` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-002 | `do-you-need-a-thread-border-router` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-003 | `how-much-weight-can-drywall-anchors-hold` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-004 | `how-to-adjust-kitchen-cabinet-hinges` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-005 | `how-to-dry-out-a-wet-crawl-space` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-006 | `how-to-find-a-wall-stud-without-a-stud-finder` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-007 | `how-to-find-and-operate-your-main-water-shutoff` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-008 | `how-to-fix-a-squeaky-wood-floor` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-009 | `how-to-fix-a-sticking-interior-door` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-010 | `how-to-hang-a-heavy-mirror-on-drywall` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-011 | `how-to-install-a-floating-shelf-on-drywall` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-012 | `how-to-install-flooring-transition-strips` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-013 | `how-to-measure-hvac-air-filter-size` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-014 | `how-to-mount-a-tv-on-drywall` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-015 | `how-to-patch-a-large-hole-in-drywall` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-016 | `how-to-prepare-a-subfloor-for-lvp` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-017 | `how-to-read-your-water-meter-to-find-a-hidden-leak` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-018 | `how-to-regrout-a-shower-without-rebuilding-it` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-019 | `how-to-repair-or-replace-kitchen-drawer-slides` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-020 | `how-to-replace-a-cracked-floor-tile` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-021 | `how-to-replace-bathtub-and-shower-caulk` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-022 | `how-to-shut-off-water-to-a-toilet-sink-or-washing-machine` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-023 | `plug-in-power-meter-vs-smart-plug-energy-monitoring` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-024 | `protect-pipes-from-freezing-and-burst-pipe-response` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-025 | `smart-plug-vs-smart-power-strip` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-026 | `what-to-do-first-when-you-discover-a-water-leak` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-027 | `why-is-my-toilet-running-or-refilling` | Source file exists on main; deployment/indexing not independently verified |
+
+**Redirect stub excluded from article count:** `stop-kitchen-counter-clutter` redirects to `kitchen-counter-zone-that-stays-clear`; it is not a separate article.
 
 ---
 
