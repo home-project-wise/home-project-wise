@@ -1,0 +1,294 @@
+{
+  "schema_version": "0.1.0",
+  "template_status": "POPULATED_REGISTER",
+  "generated_at": null,
+  "instructions": "Pending research register only. No source is approved. Unknown or third-party rights block the corresponding use. Manual acquisition only; no automated fetch, scraping, price import or production use before dual review and a separate pilot decision.",
+  "sources": [
+    {
+      "source_id": "US-BLS-PPI-CONSTRUCTION-MATERIALS",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "title_or_dataset": "Producer Price Indexes: construction materials and product-level producer price series",
+      "source_type": "official_statistics",
+      "acquisition": "manual",
+      "source_url": "https://www.bls.gov/ppi/",
+      "terms_url": "https://www.bls.gov/opub/copyright-information.htm",
+      "geography": {
+        "country_code": "US",
+        "region_or_jurisdiction": "United States; national producer series",
+        "geographic_resolution": "country",
+        "stated_coverage": "Domestic producer selling prices for products made in the 50 states and DC; product coverage varies."
+      },
+      "content_review": {
+        "inspected_status": "OPENED-FULL",
+        "inspected_at": "2026-12-04",
+        "inspected_parts": "PPI FAQ, PPI program page and BLS Copyright Information.",
+        "source_publication_or_version_date": null,
+        "evidence_note": "PPI measures seller-side price change; BLS does not publish actual transaction prices and suggests moving a published anchor by the applicable PPI. About 10,000 series are released monthly and may be revised for four months. Construction-material grouping code 012011 appears in detailed reporting; exact series ID still needs confirmation."
+      },
+      "update_policy": {
+        "stated_update_cadence": "Monthly; revisions may continue up to four months.",
+        "expected_refresh_days": 35,
+        "stale_after_days": 150,
+        "late_or_stale_action": "mark_stale_and_block_current_use"
+      },
+      "permissions": {
+        "terms_version_or_date": "BLS copyright policy; inspected 2026-12-04.",
+        "fetch_permission": "allowed",
+        "store_raw_content": "allowed",
+        "store_derived_facts": "allowed",
+        "cache_content_or_facts": "allowed",
+        "display_values": "allowed",
+        "display_excerpts": "allowed",
+        "attribution_required": "yes",
+        "attribution_text": "Source: U.S. Bureau of Labor Statistics, PPI [series], [period], accessed [date].",
+        "redistribution": "allowed",
+        "commercial_use": "allowed",
+        "retention_or_deletion_terms": "No special retention term for published public-domain data; do not retain confidential respondent data.",
+        "rate_limits_or_access_conditions": "Manual only in this phase; verify exact series endpoint/API conditions before automation.",
+        "restrictions": "Public-domain permission excludes previously copyrighted photos/illustrations. PPI is producer-side movement, not retail price. Exact product series and revision flags are mandatory."
+      },
+      "intended_use": {
+        "fetch": "no",
+        "store_raw": "yes",
+        "store_derived_facts": "yes",
+        "cache": "yes",
+        "display_values": "yes",
+        "display_excerpts": "no",
+        "redistribute": "yes",
+        "justification": "If dual review approves an exact series, store published index observations and use the index ratio to move a separately sourced, dated market anchor; never represent the index as a shelf price."
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "ChatGPT initial dossier; Claude dual review pending",
+        "reviewed_at": null,
+        "review_expires_at": null,
+        "next_review_trigger": "Claude validates series fit and terms before any one-source pilot.",
+        "approval_scope": "None; pending only. No import or production use approved.",
+        "unresolved_questions": [
+          "Confirm exact series identifier for each material family.",
+          "Match index product definition to the dated anchor."
+        ]
+      },
+      "maintenance": {
+        "owner": "ChatGPT — research/source-data owner",
+        "failure_contact_or_process": "Check publisher release/revision notices; mark stale and block current use if late, revised, discontinued or rights change.",
+        "notes": "A separate dated anchor must come from a source licensed for commercial storage, display and redistribution."
+      }
+    },
+    {
+      "source_id": "CA-STATCAN-IPPI-BUILDING-MATERIALS",
+      "publisher": "Statistics Canada",
+      "title_or_dataset": "Industrial product price index, by product, monthly (Table 18-10-0266-01)",
+      "source_type": "official_statistics",
+      "acquisition": "manual",
+      "source_url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810026601",
+      "terms_url": "https://www.statcan.gc.ca/en/terms-conditions/open-licence",
+      "geography": {
+        "country_code": "CA",
+        "region_or_jurisdiction": "Canada; national producer series",
+        "geographic_resolution": "country",
+        "stated_coverage": "Monthly industrial product price indexes; product-level NAPCS series may support precise material matching."
+      },
+      "content_review": {
+        "inspected_status": "OPENED-FULL",
+        "inspected_at": "2026-12-04",
+        "inspected_parts": "Statistics Canada product-group/product-level IPPI tables and Open Licence/FAQ.",
+        "source_publication_or_version_date": null,
+        "evidence_note": "IPPI is producer-side, not retail. Major groups include lumber/wood, fabricated metal/construction materials and cement/glass/non-metallic minerals. Open Licence permits commercial use, sale and redistribution with attribution; third-party material is excluded."
+      },
+      "update_policy": {
+        "stated_update_cadence": "Monthly; check Statistics Canada release calendar.",
+        "expected_refresh_days": 45,
+        "stale_after_days": 120,
+        "late_or_stale_action": "mark_stale_and_block_current_use"
+      },
+      "permissions": {
+        "terms_version_or_date": "Statistics Canada Open Licence; current page inspected 2026-12-04.",
+        "fetch_permission": "allowed",
+        "store_raw_content": "allowed",
+        "store_derived_facts": "allowed",
+        "cache_content_or_facts": "allowed",
+        "display_values": "allowed",
+        "display_excerpts": "allowed",
+        "attribution_required": "yes",
+        "attribution_text": "Source: Statistics Canada, Industrial product price index, by product, monthly, [reference date]; label adaptations and do not imply endorsement.",
+        "redistribution": "allowed",
+        "commercial_use": "allowed",
+        "retention_or_deletion_terms": "No fixed retention term; rights continue subject to licence. Third-party-owned material excluded.",
+        "rate_limits_or_access_conditions": "Manual only in this phase; official table downloads. Review developer/API conditions before automation.",
+        "restrictions": "Reproduce accurately; no implied endorsement or misrepresentation; no linkage to identify persons/businesses. IPPI is producer-side, not retail."
+      },
+      "intended_use": {
+        "fetch": "no",
+        "store_raw": "yes",
+        "store_derived_facts": "yes",
+        "cache": "yes",
+        "display_values": "yes",
+        "display_excerpts": "no",
+        "redistribute": "yes",
+        "justification": "If dual review approves an exact series, store published index observations and use the index ratio to move a separately sourced, dated market anchor; never represent the index as a shelf price."
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "ChatGPT initial dossier; Claude dual review pending",
+        "reviewed_at": null,
+        "review_expires_at": null,
+        "next_review_trigger": "Claude validates series fit and terms before any one-source pilot.",
+        "approval_scope": "None; pending only. No import or production use approved.",
+        "unresolved_questions": [
+          "Confirm exact NAPCS series, unit, base period and breaks.",
+          "Identify a separate dated Canadian anchor with commercial reuse rights."
+        ]
+      },
+      "maintenance": {
+        "owner": "ChatGPT — research/source-data owner",
+        "failure_contact_or_process": "Check publisher release/revision notices; mark stale and block current use if late, revised, discontinued or rights change.",
+        "notes": "Prefer product-level 18-10-0266-01 over broader major groups."
+      }
+    },
+    {
+      "source_id": "UK-DBT-CONSTRUCTION-MATERIAL-PRICE-INDICES",
+      "publisher": "Department for Business and Trade",
+      "title_or_dataset": "Building Materials and Components Statistics — Table 1 Construction Material Price Indices",
+      "source_type": "official_statistics",
+      "acquisition": "manual",
+      "source_url": "https://www.gov.uk/government/collections/building-materials-and-components-monthly-statistics-2012",
+      "terms_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "geography": {
+        "country_code": "GB",
+        "region_or_jurisdiction": "United Kingdom; verify coverage per series",
+        "geographic_resolution": "country",
+        "stated_coverage": "Monthly indices for new housing, other new work, repair and maintenance, and all work; wider publication includes selected materials."
+      },
+      "content_review": {
+        "inspected_status": "OPENED-FULL",
+        "inspected_at": "2026-12-04",
+        "inspected_parts": "DBT CMPI methodology, current collection/data.gov.uk metadata and National Archives OGL v3 terms.",
+        "source_publication_or_version_date": null,
+        "evidence_note": "DBT describes notional contractor input-cost trends, not local merchant prices. Table 1 values are supplied by BCIS and derived from BCIS RCIs/PAFI, mainly using ONS PPIs plus additional BCIS series. Latest provisional values are normally two months behind and firm after three months. Dataset is labelled OGL, but BCIS rights need clarification."
+      },
+      "update_policy": {
+        "stated_update_cadence": "Monthly; usually first Wednesday; two-month lag and three-month provisional period.",
+        "expected_refresh_days": 35,
+        "stale_after_days": 150,
+        "late_or_stale_action": "mark_stale_and_block_current_use"
+      },
+      "permissions": {
+        "terms_version_or_date": "Open Government Licence v3.0; DBT notice and National Archives terms inspected 2026-12-04.",
+        "fetch_permission": "unknown",
+        "store_raw_content": "unknown",
+        "store_derived_facts": "unknown",
+        "cache_content_or_facts": "unknown",
+        "display_values": "unknown",
+        "display_excerpts": "unknown",
+        "attribution_required": "yes",
+        "attribution_text": "Contains public sector information licensed under OGL v3.0; attribute DBT, dataset/table and reference month. BCIS rights require clearance.",
+        "redistribution": "unknown",
+        "commercial_use": "unknown",
+        "retention_or_deletion_terms": "OGL v3 is perpetual for licensed material; BCIS/third-party Table 1 rights not confirmed.",
+        "rate_limits_or_access_conditions": "Manual only; no automated download until BCIS/DBT rights scope is clarified.",
+        "restrictions": "OGL allows commercial copying/adaptation/redistribution of licensed material but excludes third-party rights. DBT methodology says Table 1 indices are supplied by BCIS."
+      },
+      "intended_use": {
+        "fetch": "no",
+        "store_raw": "yes",
+        "store_derived_facts": "yes",
+        "cache": "yes",
+        "display_values": "yes",
+        "display_excerpts": "no",
+        "redistribute": "yes",
+        "justification": "Potential UK material trend source, but all intended use is blocked until DBT/BCIS rights are confirmed."
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "ChatGPT initial dossier; Claude dual review pending",
+        "reviewed_at": null,
+        "review_expires_at": null,
+        "next_review_trigger": "Claude validates series fit and terms before any one-source pilot.",
+        "approval_scope": "None; pending only. No import or production use approved.",
+        "unresolved_questions": [
+          "Confirm DBT authority to license BCIS-supplied Table 1 values for commercial storage/display/redistribution.",
+          "Identify any BCIS or other third-party restrictions."
+        ]
+      },
+      "maintenance": {
+        "owner": "ChatGPT — research/source-data owner",
+        "failure_contact_or_process": "Check publisher release/revision notices; mark stale and block current use if late, revised, discontinued or rights change.",
+        "notes": "Promising UK material-trend source, but pending and not approved."
+      }
+    },
+    {
+      "source_id": "EUROSTAT-CONSTRUCTION-PRICE-COST-INDEX",
+      "publisher": "Eurostat, European Commission",
+      "title_or_dataset": "Construction producer price and construction cost indices — quarterly (sts_copi_q)",
+      "source_type": "official_statistics",
+      "acquisition": "manual",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/sts_copi_q/default/table?lang=en",
+      "terms_url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "geography": {
+        "country_code": "EU",
+        "region_or_jurisdiction": "EU Member States; focus DE, FR, ES, IT, NL",
+        "geographic_resolution": "country",
+        "stated_coverage": "Quarterly construction output-price/cost indicators for new residential buildings; not an EU-wide material-only index."
+      },
+      "content_review": {
+        "inspected_status": "OPENED-FULL",
+        "inspected_at": "2026-12-04",
+        "inspected_parts": "Eurostat sts_copi_q overview, construction price/cost methodology, national metadata examples and reuse terms.",
+        "source_publication_or_version_date": null,
+        "evidence_note": "CPPI measures construction-activity prices; CCI may include materials, labour, plant and overheads. Eurostat notes no recent EU aggregate for construction costs. Some national metadata describe separate material components, but availability varies. Commercial reuse is allowed with attribution for Eurostat-owned EU Member State data; third-party and non-EU data are excluded."
+      },
+      "update_policy": {
+        "stated_update_cadence": "Quarterly; national release/revision schedules vary.",
+        "expected_refresh_days": 100,
+        "stale_after_days": 210,
+        "late_or_stale_action": "mark_stale_and_block_current_use"
+      },
+      "permissions": {
+        "terms_version_or_date": "Eurostat Copyright Notice and free re-use policy; inspected 2026-12-04.",
+        "fetch_permission": "allowed",
+        "store_raw_content": "allowed",
+        "store_derived_facts": "allowed",
+        "cache_content_or_facts": "allowed",
+        "display_values": "allowed",
+        "display_excerpts": "allowed",
+        "attribution_required": "yes",
+        "attribution_text": "Source: Eurostat, [dataset], online data code sts_copi_q, [access date]; state modifications.",
+        "redistribution": "allowed",
+        "commercial_use": "allowed",
+        "retention_or_deletion_terms": "No fixed retention term stated for Eurostat-owned statistics; exceptions apply.",
+        "rate_limits_or_access_conditions": "Manual only; restrict commercial use to EU Member State series and verify individual notices.",
+        "restrictions": "Third-party data and non-EU/EFTA/candidate-country data excluded from commercial reuse. CPPI/CCI is construction output/cost, not material-only."
+      },
+      "intended_use": {
+        "fetch": "no",
+        "store_raw": "yes",
+        "store_derived_facts": "yes",
+        "cache": "yes",
+        "display_values": "no",
+        "display_excerpts": "no",
+        "redistribute": "no",
+        "justification": "Cross-check/discovery only. Do not use broad CPPI/CCI as a material-price index; verify a country-specific material-only series first."
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "ChatGPT initial dossier; Claude dual review pending",
+        "reviewed_at": null,
+        "review_expires_at": null,
+        "next_review_trigger": "Claude validates series fit and terms before any one-source pilot.",
+        "approval_scope": "None; pending only. No import or production use approved.",
+        "unresolved_questions": [
+          "Identify material-only series for DE, FR, ES, IT and NL.",
+          "Check comparability, VAT basis, construction type, frequency and revisions.",
+          "If no material-only series exists, leave that market unsupported."
+        ]
+      },
+      "maintenance": {
+        "owner": "ChatGPT — research/source-data owner",
+        "failure_contact_or_process": "Check publisher release/revision notices; mark stale and block current use if late, revised, discontinued or rights change.",
+        "notes": "EU is not one homogeneous market; each country needs a separate material-series applicability check."
+      }
+    }
+  ],
+  "content_sha256": "80c68ec28f1a2967600fe24507e79061f46c43569f2d0d003cf3c307506a8436"
+}
