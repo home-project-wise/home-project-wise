@@ -50,6 +50,7 @@
         "publisher",
         "title_or_dataset",
         "source_type",
+        "acquisition",
         "source_url",
         "terms_url",
         "geography",
@@ -60,7 +61,13 @@
         "review",
         "maintenance"
       ],
-      "additionalProperties": true
+      "additionalProperties": true,
+      "properties": {
+        "acquisition": {
+          "type": "string",
+          "description": "Placeholder text; choose manual or automated. Automated acquisition requires fetch_permission=allowed."
+        }
+      }
     },
     "content_sha256": {
       "type": "string",

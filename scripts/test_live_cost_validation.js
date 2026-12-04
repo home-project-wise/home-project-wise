@@ -4,6 +4,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 const {validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash}=require('./live_cost_validation');
 const clone=x=>JSON.parse(JSON.stringify(x));
+function bindRegister(r,snap=snapshot){r.content_sha256=sourceRegisterContentHash(r);const bound=clone(snap);bound.source_register_sha256=r.content_sha256;return bound;}
 const root=path.resolve(__dirname,'..');
 const template=loadJson('data/live_cost_source_register.template.json');
 const source=loadJson('scripts/fixtures/live-cost-source-entry.fixture.json');
@@ -71,6 +72,13 @@ x=clone(snapshot);x.records[0].unreviewed_typo='unsafe';bad(validateSnapshot(x,r
 x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method={description:'Official calculation',transformation:'sum inputs / population',input_dataset:'Synthetic dataset',input_version:'v1',method_version:'m1'};ok(validateSnapshot(x,register,{now}),'Tier B reproducible method');
 x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method=null;bad(validateSnapshot(x,register,{now}),'Tier B missing reproducible method');
 let r=clone(register);r.sources[0].permissions.display_values='unknown';bad(validateSnapshot(snapshot,r,{now}),'unknown display permission blocks eligibility');
+r=clone(register);r.sources[0].review.review_expires_at='2026-12-02';bad(validateSnapshot(bindRegister(r),r,{now}),'expired source review blocks auto eligibility');
+r=clone(register);r.sources[0].review.review_expires_at='2026-12-03';ok(validateSnapshot(bindRegister(r),r,{now}),'review remains valid through inclusive expiry date');
+r=clone(register);r.sources[0].review.review_expires_at='2026-12-04';r.sources[0].review.reviewed_at='2026-12-05';bad(validateSourceEntry(r.sources[0]),'review expiry cannot precede approval date');
+r=clone(register);r.sources[0].review.review_expires_at='not-a-date';bad(validateSourceEntry(r.sources[0]),'malformed review expiry is rejected');
+r=clone(register);r.sources[0].acquisition='automated';r.sources[0].permissions.fetch_permission='denied';bad(validateSourceEntry(r.sources[0]),'automated acquisition requires fetch permission');
+r=clone(register);r.sources[0].acquisition='automated';r.sources[0].permissions.fetch_permission='allowed';ok(validateSourceEntry(r.sources[0]),'automated acquisition with fetch permission is structurally valid');
+r=clone(register);r.sources[0].acquisition='remote_magic';bad(validateSourceEntry(r.sources[0]),'unknown acquisition mode is rejected');
 r=clone(register);r.sources[0].review.status='pending';bad(validateSnapshot(snapshot,r,{now}),'pending human review blocks eligibility');
 r=clone(register);r.sources[0].update_policy.stale_after_days=1;bad(validateSnapshot(snapshot,r,{now}),'stale source blocks current eligibility');
 r=clone(register);r.sources[0].intended_use.redistribute='no';bad(validateSnapshot(snapshot,r,{now}),'missing intended-use action blocks eligibility');

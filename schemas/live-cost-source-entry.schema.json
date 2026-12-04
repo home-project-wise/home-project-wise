@@ -10,6 +10,7 @@
     "publisher",
     "title_or_dataset",
     "source_type",
+    "acquisition",
     "source_url",
     "terms_url",
     "geography",
@@ -346,6 +347,7 @@
         "status",
         "reviewer",
         "reviewed_at",
+        "review_expires_at",
         "next_review_trigger",
         "approval_scope",
         "unresolved_questions"
@@ -385,6 +387,14 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "review_expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "description": "Inclusive UTC calendar date through which approval remains valid; null is allowed only before approval."
         }
       }
     },
@@ -412,9 +422,73 @@
           ]
         }
       }
+    },
+    "acquisition": {
+      "enum": [
+        "manual",
+        "automated"
+      ],
+      "description": "How source material is obtained. Automated acquisition requires explicit fetch permission."
     }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "acquisition": {
+            "const": "automated"
+          }
+        },
+        "required": [
+          "acquisition"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "fetch_permission": {
+                "const": "allowed"
+              }
+            },
+            "required": [
+              "fetch_permission"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "review": {
+            "properties": {
+              "status": {
+                "const": "approved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "review"
+        ]
+      },
+      "then": {
+        "properties": {
+          "review": {
+            "properties": {
+              "review_expires_at": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {

@@ -62,13 +62,15 @@
       "reviewed_at": "YYYY-MM-DD_OR_NULL",
       "next_review_trigger": "REQUIRED",
       "approval_scope": "EXACT_PERMITTED_USE_OR_NONE",
-      "unresolved_questions": []
+      "unresolved_questions": [],
+      "review_expires_at": "YYYY-MM-DD_OR_NULL"
     },
     "maintenance": {
       "owner": "REQUIRED",
       "failure_contact_or_process": "REQUIRED",
       "notes": null
-    }
+    },
+    "acquisition": "manual | automated"
   },
-  "content_sha256": "4e7eeca9308699193752d056e81bed72c2efa90ea1c87cd93cab0184adf128c2"
+  "content_sha256": "70829a9d7e4cf57af0c8ed7ce2a96da1ce4bbe8a3d275015fdaaedc70b302b4a"
 }

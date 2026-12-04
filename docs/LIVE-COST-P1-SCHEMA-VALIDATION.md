@@ -24,7 +24,7 @@ Safety-critical objects are closed to unknown keys. Additive non-safety metadata
 - Optional `productOrSku`, `sample`, `displayOnly`, and `quarantineReason` remain optional and typed.
 - Legacy `kind` is not translated to Tier A/B. Any future adapter needs an explicit, separately reviewed mapping.
 
-The pinned Git blob is `fc0bcf0d5f4fb5309a23b371c06ba19ed5547fcb`. A legitimate future legacy catalogue update must deliberately refresh this baseline after review; it must not be changed as part of P1-A. Any future catalogue PR must explicitly update the pinned blob and audited counts in the same reviewed change.
+The pinned Git blob is `fc0bcf0d5f4fb5309a23b371c06ba19ed5547fcb`. It is a byte-level compatibility lock, not a data source or approval signal. A legitimate future legacy catalogue update must be deliberate and separately reviewed. The same PR must update (1) `LEGACY_REFERENCE_PRICES_BLOB` to the new Git blob SHA and (2) the audited record, category and eligibility counts in the validator tests and this document. It must show the before/after catalogue diff and explain every changed row. A data change without a matching pin, or a pin change without matching audited counts and review, must fail the gate. Never refresh the pin merely to make a failing test pass.
 
 ## Source-register fingerprint binding
 
@@ -34,9 +34,15 @@ Every source-register envelope carries `content_sha256`, a lowercase SHA-256 dig
 
 Canonical monetary facts accept only the ISO 4217 codes supported by the initial launch markets: `USD`, `CAD`, `GBP` and `EUR`. The offline validator enforces this exact allow-list, and the fact-record schema declares the same enum. Three-letter shape alone is insufficient (for example, `USS` is rejected); valid ISO codes outside the launch-market set are also rejected until their market is deliberately added. No currency conversion or FX is performed.
 
+## Review expiry and acquisition mode
+
+An approved source review requires a date-only `review_expires_at` on or after `reviewed_at`. The expiry date is inclusive: approval remains current through that UTC calendar date and expires on the following date. Auto-eligible facts require an approved, unexpired review at the injected validator `now`, with no unresolved questions. Expiry is evaluated at validation time; no persisted approval boolean is trusted.
+
+Each source declares `acquisition: manual | automated`. Automated acquisition is allowed only when `permissions.fetch_permission` is explicitly `allowed`; denied, unknown or not-applicable permission blocks it. Manual acquisition does not imply permission to fetch. Intended-use declarations remain separate from permission grants.
+
 ## Eligibility and freshness
 
-**Schema execution status:** the four JSON Schemas are currently structural contract documents and are **non-normative** until CI validates the fixtures against them with a Draft 2020-12-capable validator. The dependency-free JavaScript cross-field validator is the active executable gate in P1-A; schema/validator drift is tracked for P1-B.
+All four Draft 2020-12 JSON Schemas are executed in the Editorial Quality Gate against the empty template, a synthetic populated register, a source entry, a fact record and a snapshot. The CI-only validator is pinned as a development/test dependency and is not part of the website runtime. The JavaScript validator remains responsible for cross-record, time-dependent and policy checks that JSON Schema cannot express.
 
 A snapshot may contain only approved, auto-eligible Tier A/B records. Tier C and visitor/session Tier D are rejected. A record is eligible only when its source is approved for the exact scope, has no unresolved questions, declares each intended action, and separately permits derived-fact storage, value display, redistribution and commercial use. The semicolon-delimited approval scope is parsed as exact tokens (for example, `store_derived_facts`, `fact_type=material_price`, `country_code=US`); substring matches and negated/embedded tokens do not qualify. Attribution requirements must be resolved.
 
@@ -54,4 +60,4 @@ Tier B requires a reproducible transformation, input dataset/version and method 
 
 ## Verification
 
-Run `node scripts/test_live_cost_validation.js`. The test also verifies the exact current legacy Git blob, 197-record count, 96/101 eligibility split, optional fields, date semantics and category gates. CI runs this command in the Editorial Quality Gate.
+Run `node scripts/test_live_cost_validation.js` and `python scripts/test_live_cost_json_schemas.py`. The JavaScript test verifies the exact current legacy Git blob, 197-record count, 96/101 eligibility split, optional fields, date semantics and category gates. The Python test executes all four Draft 2020-12 schemas with format checking against the fixtures and representative invalid mutations. CI runs both commands in the Editorial Quality Gate.
