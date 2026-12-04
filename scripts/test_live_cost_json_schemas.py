@@ -59,6 +59,10 @@ bad = copy.deepcopy(source); bad.pop("acquisition")
 assert_invalid("source_entry", bad, "acquisition is required")
 bad = copy.deepcopy(source); bad["acquisition"] = "crawler_without_permission"
 assert_invalid("source_entry", bad, "unknown acquisition is rejected")
+bad = copy.deepcopy(source); bad["acquisition"] = "automated"; bad["permissions"]["fetch_permission"] = "denied"
+assert_invalid("source_entry", bad, "automated acquisition without fetch permission is rejected")
+bad = copy.deepcopy(source); bad["review"]["review_expires_at"] = None
+assert_invalid("source_entry", bad, "approved review requires an expiry date")
 bad = copy.deepcopy(source); bad["review"]["review_expires_at"] = "not-a-date"
 assert_invalid("source_entry", bad, "review expiry must be a date")
 bad = copy.deepcopy(fact); bad["value"]["currency"] = "USS"
