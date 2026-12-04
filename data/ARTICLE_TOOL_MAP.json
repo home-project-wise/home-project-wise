@@ -364,6 +364,16 @@
       "toolUrl": null
     },
     {
+      "slug": "matter-cameras-which-platforms-support-them",
+      "path": "website/articles/matter-cameras-which-platforms-support-them.html",
+      "class": "C",
+      "decisionSentence": "Before you buy a camera because it says Matter, check that your own platform lists Matter cameras and that the exact model offers the features you need.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a pre-purchase compatibility check between a camera, a smart home platform and the features each exposes. The facts are dated platform statements, not a calculation, and no existing tool covers camera compatibility."
+    },
+    {
       "slug": "motion-lighting-that-actually-helps",
       "path": "website/articles/motion-lighting-that-actually-helps.html",
       "class": "C",
@@ -665,11 +675,11 @@
     }
   ],
   "summary": {
-    "articleCount": 63,
+    "articleCount": 64,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 50
+      "C": 51
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
