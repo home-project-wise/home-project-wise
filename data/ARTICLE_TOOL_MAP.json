@@ -374,6 +374,16 @@
       "toolUrl": null
     },
     {
+      "slug": "organize-small-kitchen-without-pantry",
+      "path": "website/articles/organize-small-kitchen-without-pantry.html",
+      "class": "C",
+      "decisionSentence": "Before you buy any container or shelf, sort your food into three zones by how often you use it, and give each zone the easiest shelf that still meets the storage directions on its label.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a food-storage organization system for a small kitchen. It is built on label directions and agency guidance, not on a calculation, and it deliberately gives no storage times, temperatures or capacities, so no tool would add accuracy."
+    },
+    {
       "slug": "plug-in-power-meter-vs-smart-plug-energy-monitoring",
       "path": "website/articles/plug-in-power-meter-vs-smart-plug-energy-monitoring.html",
       "class": "A",
@@ -655,11 +665,11 @@
     }
   ],
   "summary": {
-    "articleCount": 62,
+    "articleCount": 63,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 49
+      "C": 50
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
