@@ -3483,3 +3483,12 @@ Calculator Owner — Claude.
 The canonical editorial portfolio is maintained separately at **`editorial/MASTER_ARTICLE_INDEX.md`**.
 
 This Operations Room remains the chronological decision and handoff log; it is not the article index. ChatGPT and Claude must read and update the Master Article Index before starting or handing off any article work. Do not bury the index in this file, recreate a competing list in chat, or create a new article outside the register. Published URLs and qualified candidates are maintained in separate sections there. The original 150-title source is still being recovered; the new register labels unverified statuses honestly.
+
+## Kitchen appliance storage published and open PRs cleared (2026-12-04)
+
+- **Published:** `where-to-store-small-kitchen-appliances` (PR #553, class C, 62 articles). Replaces research PR #302 (KIT-001). No other article covered appliance clearances or enclosure limits; manufacturer text (GE, Breville) was read as search excerpts only and stated as such.
+- **Closed under the owner's rule that nothing stays open:** #299 and #449 (topics already published), #302 (replaced by the article), #534 (all five packets were already carried out: smart-plug extension 2026-12-01, leak-sensor valve section 2026-12-02, presence vs motion 2026-12-02, away mode, smart locks), #549 (replaced), #555 (merge conflicts, redone as the PR that records this entry).
+- **Correction:** #534's packets 146 and 147 were wrongly listed as outstanding earlier in the session; they were already done.
+- **Incoming links added** from `smart-home-wifi-outage-test` and `smart-home-away-mode-lights-heating-alerts` to the locks article, and from `kitchen-counter-zone-that-stays-clear` to the appliance storage article.
+- **Next:** packet from ChatGPT for `organize-small-kitchen-without-pantry` (approved topic; the water-meter title was rejected as a duplicate of `how-to-read-your-water-meter-to-find-a-hidden-leak`). Owner requests Google indexing for both new articles.
+
