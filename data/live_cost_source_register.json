@@ -191,13 +191,13 @@
       },
       "intended_use": {
         "fetch": "no",
-        "store_raw": "yes",
-        "store_derived_facts": "yes",
-        "cache": "yes",
-        "display_values": "yes",
+        "store_raw": "no",
+        "store_derived_facts": "no",
+        "cache": "no",
+        "display_values": "no",
         "display_excerpts": "no",
-        "redistribute": "yes",
-        "justification": "Potential UK material trend source, but all intended use is blocked until DBT/BCIS rights are confirmed."
+        "redistribute": "no",
+        "justification": "No use is authorised until DBT confirms the BCIS-derived Table 1 values are covered by commercial storage, display and redistribution rights."
       },
       "review": {
         "status": "pending",
@@ -290,5 +290,5 @@
       }
     }
   ],
-  "content_sha256": "80c68ec28f1a2967600fe24507e79061f46c43569f2d0d003cf3c307506a8436"
+  "content_sha256": "52cf00b6aeb757b29b78514b566b4173c4d848bb03fc6f77f64ee9fa16e9ac94"
 }
