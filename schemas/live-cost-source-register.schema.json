@@ -64,10 +64,8 @@
       "additionalProperties": true,
       "properties": {
         "acquisition": {
-          "enum": [
-            "manual",
-            "automated"
-          ]
+          "type": "string",
+          "description": "Placeholder text; choose manual or automated. Automated acquisition requires fetch_permission=allowed."
         }
       }
     },
