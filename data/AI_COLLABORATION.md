@@ -3474,3 +3474,12 @@ Calculator Owner — Claude.
 - Closed as superseded: #299 (DR-001, HVAC-001 and PL-001 all published) and #449 (frozen pipes, published as `protect-pipes-from-freezing-and-burst-pipe-response`).
 - Still to resolve: #302 (KIT-001 small kitchen appliance storage: a real gap, the canonical kitchen-counter guide does not own that intent, so write the article) and #534 (packets 146 and 147; 143 and 144 are done).
 
+
+
+---
+
+## Permanent pointer — Master Article Index (2026-12-04)
+
+The canonical editorial portfolio is maintained separately at **`editorial/MASTER_ARTICLE_INDEX.md`**.
+
+This Operations Room remains the chronological decision and handoff log; it is not the article index. ChatGPT and Claude must read and update the Master Article Index before starting or handing off any article work. Do not bury the index in this file, recreate a competing list in chat, or create a new article outside the register. Published URLs and qualified candidates are maintained in separate sections there. The original 150-title source is still being recovered; the new register labels unverified statuses honestly.
