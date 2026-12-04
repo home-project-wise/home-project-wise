@@ -106,7 +106,13 @@
             },
             "currency": {
               "type": "string",
-              "enum": [\n            "USD",\n            "CAD",\n            "GBP",\n            "EUR"\n          ],\n          "description": "ISO 4217 currency codes supported by the initial launch markets."
+              "enum": [
+                "USD",
+                "CAD",
+                "GBP",
+                "EUR"
+              ],
+              "description": "ISO 4217 currency codes supported by the initial launch markets."
             }
           }
         },
@@ -137,7 +143,13 @@
             },
             "currency": {
               "type": "string",
-              "enum": [\n            "USD",\n            "CAD",\n            "GBP",\n            "EUR"\n          ],\n          "description": "ISO 4217 currency codes supported by the initial launch markets."
+              "enum": [
+                "USD",
+                "CAD",
+                "GBP",
+                "EUR"
+              ],
+              "description": "ISO 4217 currency codes supported by the initial launch markets."
             }
           }
         }
