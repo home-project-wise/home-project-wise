@@ -297,6 +297,7 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
   }
   if(!Array.isArray(snapshot.coverage_assessments)) errors.push('snapshot.coverage_assessments must be an array');
   const coverageIds=new Set();
+  const coverageAssessmentKeys=new Set();
   for(let i=0;i<(Array.isArray(snapshot.coverage_assessments)?snapshot.coverage_assessments.length:0);i++){
     const c=snapshot.coverage_assessments[i], at='snapshot.coverage_assessments['+i+']';
     const req=['coverage_id','state','geography','fact_type','evidence_tier','as_of','record_ids','freshness_result','comparability_result','licence_result','missing_dimensions_or_components','reason'];
@@ -308,6 +309,9 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
       if(cg.jurisdiction!==null&&!nonEmpty(cg.jurisdiction)) errors.push(at+'.geography.jurisdiction must be null or non-empty');
       enumField(cg.geographic_resolution,new Set(['country','state_province','region','utility_area','municipality','postal_area','other']),at+'.geography.geographic_resolution',errors);
     }
+    const assessmentKey=JSON.stringify([cg?.country_code,cg?.jurisdiction,cg?.geographic_resolution,c.fact_type,c.evidence_tier]);
+    if(coverageAssessmentKeys.has(assessmentKey)) errors.push(at+'.geography/fact_type/evidence_tier duplicates an existing coverage assessment');
+    else coverageAssessmentKeys.add(assessmentKey);
     enumField(c.state,new Set(['strong','limited','none']),at+'.state',errors); enumField(c.evidence_tier,TIERS,at+'.evidence_tier',errors);
     dateField(c.as_of,at+'.as_of',errors); stringField(c,'fact_type',at,errors); stringField(c,'reason',at,errors);
     enumField(c.freshness_result,new Set(['pass','limited','fail','unknown']),at+'.freshness_result',errors);
@@ -320,6 +324,7 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
         if(!seenRecordIds.has(id)) errors.push(at+'.record_ids references unknown record '+id);
         const matching=(snapshot.records||[]).find(r=>r?.record_id===id);
         if(matching && (matching.fact_type!==c.fact_type || matching.evidence?.tier!==c.evidence_tier || matching.geography?.country_code!==cg?.country_code)) errors.push(at+'.record_ids must match the assessment fact type, evidence tier and geography');
+        if(matching && (matching.geography?.jurisdiction!==cg?.jurisdiction || matching.geography?.geographic_resolution!==cg?.geographic_resolution)) errors.push(at+'.record_ids cannot support a more specific or different jurisdiction/geographic_resolution than the cited record');
       }
     }
     const cited=(Array.isArray(c.record_ids)?c.record_ids:[]).map(id=>(snapshot.records||[]).find(r=>r?.record_id===id)).filter(Boolean);

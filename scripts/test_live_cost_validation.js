@@ -71,6 +71,9 @@ x=clone(snapshot);x.records[0].value=null;bad(validateSnapshot(x,register,{now})
 x=clone(snapshot);x.records[0].fact_type='other';bad(validateSnapshot(x,register,{now}),'unclassified fact type cannot be auto-eligible');
 x=clone(snapshot);x.records[0].supersedes_record_id='missing-prior-record';bad(validateSnapshot(x,register,{now}),'unresolved supersession reference');
 x=clone(snapshot);x.coverage_assessments[0].geography.geographic_resolution='invented';bad(validateSnapshot(x,register,{now}),'invalid coverage geography resolution');
+x=clone(snapshot);x.coverage_assessments[0].geography.jurisdiction='US-CA';bad(validateSnapshot(x,register,{now}),'country-level record cannot support a narrower jurisdiction claim');
+x=clone(snapshot);x.coverage_assessments[0].geography.geographic_resolution='state_province';bad(validateSnapshot(x,register,{now}),'country-level record cannot support a more specific geographic resolution claim');
+x=clone(snapshot);x.coverage_assessments.push({...clone(x.coverage_assessments[0]),coverage_id:'fixture-coverage-002',state:'limited'});bad(validateSnapshot(x,register,{now}),'duplicate geography/fact type/evidence tier assessment is rejected even with a different state');
 x=clone(snapshot);x.coverage_assessments[0].record_ids=['unknown-record'];bad(validateSnapshot(x,register,{now}),'coverage references unknown record');
 x=clone(snapshot);x.coverage_assessments[0].record_ids=[];bad(validateSnapshot(x,register,{now}),'strong coverage cannot claim no cited records');
 x=clone(snapshot);x.coverage_assessments[0].as_of='2019-01-01';bad(validateSnapshot(x,register,{now}),'coverage as_of cannot predate cited evidence');
@@ -84,4 +87,4 @@ x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evide
 x=clone(snapshot);x.records[0].evidence.retrieved_at='2026-12-03T11:00:00Z';bad(validateSnapshot(x,register,{now}),'retrieval cannot postdate snapshot generation');
 x=clone(snapshot);x.generated_at='2026-12-04T00:00:00Z';bad(validateSnapshot(x,register,{now}),'snapshot generation cannot postdate validator now');
 x=clone(snapshot);x.records[0].created_at='2026-12-03T11:00:00Z';bad(validateSnapshot(x,register,{now}),'record creation cannot postdate snapshot generation');
-console.log('Live Cost P1-A validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');
+console.log('Live Cost P1-A/P1-B validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');
