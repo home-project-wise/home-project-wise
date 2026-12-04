@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install pinned JSON Schema test dependency
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
       - name: Validate site structure and quality-gate script
         run: |
           python -m py_compile scripts/quality_gate.py scripts/queue_audit.py scripts/content_similarity.py scripts/qa_concrete_quick_estimate.py
@@ -50,4 +52,5 @@ jobs:
           node scripts/test_baseboard_skirting_trim.js
           node scripts/test_roof_covering_quantity.js
           node scripts/test_live_cost_validation.js
+          python scripts/test_live_cost_json_schemas.py
           node scripts/test_tools_registry.js

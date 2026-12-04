@@ -50,6 +50,7 @@
         "publisher",
         "title_or_dataset",
         "source_type",
+        "acquisition",
         "source_url",
         "terms_url",
         "geography",
@@ -60,7 +61,15 @@
         "review",
         "maintenance"
       ],
-      "additionalProperties": true
+      "additionalProperties": true,
+      "properties": {
+        "acquisition": {
+          "enum": [
+            "manual",
+            "automated"
+          ]
+        }
+      }
     },
     "content_sha256": {
       "type": "string",

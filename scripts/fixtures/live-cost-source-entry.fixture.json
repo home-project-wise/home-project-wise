@@ -56,11 +56,13 @@
     "reviewed_at": "2026-12-02",
     "next_review_trigger": "Fixture change",
     "approval_scope": "store_derived_facts; display_values; redistribute; commercial_use; fact_type=material_price; country_code=US; synthetic fixture only",
-    "unresolved_questions": []
+    "unresolved_questions": [],
+    "review_expires_at": "2027-03-02"
   },
   "maintenance": {
     "owner": "Test suite",
     "failure_contact_or_process": "Update fixture only",
     "notes": "Never a real source approval"
-  }
+  },
+  "acquisition": "manual"
 }

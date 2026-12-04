@@ -61,10 +61,11 @@ function dateField(value, at, errors, nullable=false) {
 function dateTimeField(value, at, errors) { if (!utcDateTime(value)) errors.push(at + ' must be a UTC ISO date-time ending in Z'); }
 
 function validateSourceEntry(source, at='source', errors=[]) {
-  const top=['source_id','publisher','title_or_dataset','source_type','source_url','terms_url','geography','content_review','update_policy','permissions','intended_use','review','maintenance'];
+  const top=['source_id','publisher','title_or_dataset','source_type','acquisition','source_url','terms_url','geography','content_review','update_policy','permissions','intended_use','review','maintenance'];
   if (!keysOnly(source,top,[],at,errors)) return {valid:false,errors};
   for (const k of ['source_id','publisher','title_or_dataset']) stringField(source,k,at,errors);
   if (!['official_statistics','retailer_listing','manufacturer_specification','labour_or_service_dataset','other'].includes(source.source_type)) errors.push(at+'.source_type is invalid');
+  enumField(source.acquisition,new Set(['manual','automated']),at+'.acquisition',errors);
   for (const k of ['source_url','terms_url']) if (!httpsUrl(source[k])) errors.push(at+'.'+k+' must be an absolute HTTPS URL');
   const g=source.geography;
   if(keysOnly(g,['country_code','region_or_jurisdiction','geographic_resolution','stated_coverage'],[],at+'.geography',errors)){
@@ -90,6 +91,7 @@ function validateSourceEntry(source, at='source', errors=[]) {
   const permissionKeys=['terms_version_or_date','fetch_permission','store_raw_content','store_derived_facts','cache_content_or_facts','display_values','display_excerpts','attribution_required','attribution_text','redistribution','commercial_use','retention_or_deletion_terms','rate_limits_or_access_conditions','restrictions'];
   if(keysOnly(p,permissionKeys,[],at+'.permissions',errors)){
     stringField(p,'terms_version_or_date',at+'.permissions',errors);
+    if(source.acquisition==='automated' && p.fetch_permission!=='allowed') errors.push(at+'.acquisition=automated requires permissions.fetch_permission=allowed');
     for(const k of ['fetch_permission','store_raw_content','store_derived_facts','cache_content_or_facts','display_values','display_excerpts','redistribution','commercial_use']) enumField(p[k],PERMISSION_VALUES,at+'.permissions.'+k,errors);
     enumField(p.attribution_required,new Set(['yes','no','unknown']),at+'.permissions.attribution_required',errors);
     if(p.attribution_text!==null && typeof p.attribution_text!=='string') errors.push(at+'.permissions.attribution_text must be string or null');
@@ -104,12 +106,14 @@ function validateSourceEntry(source, at='source', errors=[]) {
     for(const [action,permission] of Object.entries(SOURCE_ACTIONS)) if(use[action]==='yes' && p?.[permission]!=='allowed') errors.push(at+'.intended_use.'+action+' requests use without '+permission+'=allowed');
   }
   const r=source.review;
-  if(keysOnly(r,['status','reviewer','reviewed_at','next_review_trigger','approval_scope','unresolved_questions'],[],at+'.review',errors)){
+  if(keysOnly(r,['status','reviewer','reviewed_at','review_expires_at','next_review_trigger','approval_scope','unresolved_questions'],[],at+'.review',errors)){
     enumField(r.status,REVIEW_STATES,at+'.review.status',errors);
     stringField(r,'reviewer',at+'.review',errors); stringField(r,'next_review_trigger',at+'.review',errors); stringField(r,'approval_scope',at+'.review',errors);
     if(r.reviewed_at!==null) dateField(r.reviewed_at,at+'.review.reviewed_at',errors);
+    dateField(r.review_expires_at,at+'.review.review_expires_at',errors,true);
+    if(dateOnly(r.reviewed_at) && dateOnly(r.review_expires_at) && r.review_expires_at<r.reviewed_at) errors.push(at+'.review.review_expires_at cannot precede reviewed_at');
     if(!Array.isArray(r.unresolved_questions) || r.unresolved_questions.some(x=>!nonEmpty(x))) errors.push(at+'.review.unresolved_questions must be an array of non-empty strings');
-    if(r.status==='approved' && (!dateOnly(r.reviewed_at) || !Array.isArray(r.unresolved_questions) || r.unresolved_questions.length!==0)) errors.push(at+'.review approved status requires reviewed_at and zero unresolved questions');
+    if(r.status==='approved' && (!dateOnly(r.reviewed_at) || !dateOnly(r.review_expires_at) || !Array.isArray(r.unresolved_questions) || r.unresolved_questions.length!==0)) errors.push(at+'.review approved status requires reviewed_at, review_expires_at and zero unresolved questions');
   }
   const m=source.maintenance;
   if(keysOnly(m,['owner','failure_contact_or_process','notes'],[],at+'.maintenance',errors)){
@@ -254,7 +258,9 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
   if(record.auto_eligible===true){
     if(record.fact_type==='other') errors.push(at+'.auto_eligible=true is blocked for unclassified fact_type=other');
     if(record.lifecycle!=='approved') errors.push(at+'.auto_eligible=true requires lifecycle=approved');
-    if(!source || source.review.status!=='approved' || !dateOnly(source.review.reviewed_at) || (!Array.isArray(source.review.unresolved_questions) || source.review.unresolved_questions.length!==0)) errors.push(at+'.auto_eligible=true requires approved source review with no unresolved questions');
+    const reviewCurrent=!!source && dateOnly(source.review?.review_expires_at) && source.review.review_expires_at>=new Date(now).toISOString().slice(0,10);
+    if(!source || source.review.status!=='approved' || !dateOnly(source.review.reviewed_at) || !reviewCurrent || (!Array.isArray(source.review.unresolved_questions) || source.review.unresolved_questions.length!==0)) errors.push(at+'.auto_eligible=true requires an approved, unexpired source review with no unresolved questions');
+    if(source?.acquisition==='automated' && source.permissions?.fetch_permission!=='allowed') errors.push(at+'.auto_eligible=true with automated acquisition requires fetch_permission=allowed');
     if(!source || source.permissions.store_derived_facts!=='allowed' || source.permissions.display_values!=='allowed' || source.permissions.redistribution!=='allowed' || source.permissions.commercial_use!=='allowed') errors.push(at+'.auto_eligible=true requires independently allowed storage, value display, redistribution and commercial-use permissions');
     if(!source || source.intended_use.store_derived_facts!=='yes' || source.intended_use.display_values!=='yes' || source.intended_use.redistribute!=='yes') errors.push(at+'.auto_eligible=true requires matching intended-use declarations');
     if(!source || source.permissions.attribution_required==='unknown' || (source.permissions.attribution_required==='yes'&&!nonEmpty(source.permissions.attribution_text))) errors.push(at+'.auto_eligible=true requires resolved attribution');
@@ -358,7 +364,7 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
       if(c.comparability_result!==expectedComparability) errors.push(at+'.comparability_result must be derived from cited-record comparability ('+expectedComparability+')');
       const licensed=cited.every(r=>{
         const s=sourceMap.get(r?.evidence?.source_id);
-        return !!s && s.review?.status==='approved' && dateOnly(s.review?.reviewed_at) && Array.isArray(s.review?.unresolved_questions) && s.review.unresolved_questions.length===0 && s.permissions?.store_derived_facts==='allowed' && s.permissions?.display_values==='allowed' && s.permissions?.redistribution==='allowed' && s.permissions?.commercial_use==='allowed' && s.intended_use?.store_derived_facts==='yes' && s.intended_use?.display_values==='yes' && s.intended_use?.redistribute==='yes' && s.permissions?.attribution_required!=='unknown' && (s.permissions?.attribution_required!=='yes' || nonEmpty(s.permissions?.attribution_text));
+        return !!s && s.review?.status==='approved' && dateOnly(s.review?.reviewed_at) && dateOnly(s.review?.review_expires_at) && s.review.review_expires_at>=new Date(now).toISOString().slice(0,10) && Array.isArray(s.review?.unresolved_questions) && s.review.unresolved_questions.length===0 && s.permissions?.store_derived_facts==='allowed' && s.permissions?.display_values==='allowed' && s.permissions?.redistribution==='allowed' && s.permissions?.commercial_use==='allowed' && s.intended_use?.store_derived_facts==='yes' && s.intended_use?.display_values==='yes' && s.intended_use?.redistribute==='yes' && s.permissions?.attribution_required!=='unknown' && (s.permissions?.attribution_required!=='yes' || nonEmpty(s.permissions?.attribution_text));
       });
       const expectedLicence=licensed?'pass':'fail';
       if(c.licence_result!==expectedLicence) errors.push(at+'.licence_result must agree with cited-record source permission/review gates ('+expectedLicence+')');
