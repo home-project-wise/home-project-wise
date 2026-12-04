@@ -29,6 +29,10 @@ function ok(result,label){assert.equal(result.valid,true,label+': '+(result.erro
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
 ok(validateSourceRegister(template,{requireEmptyTemplate:true}),'real empty source-register template');
 assert.equal(sourceRegisterContentHash(template),template.content_sha256,'template fingerprint is reproducible');
+let badRegisterHash=clone(template);delete badRegisterHash.content_sha256;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register missing fingerprint is rejected');
+badRegisterHash=clone(template);badRegisterHash.content_sha256=null;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register null fingerprint is rejected');
+badRegisterHash=clone(template);badRegisterHash.content_sha256=template.content_sha256.toUpperCase();bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register uppercase fingerprint is rejected');
+badRegisterHash=clone(template);badRegisterHash.content_sha256=template.content_sha256.slice(0,63);bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register short fingerprint is rejected');
 let tamperedRegister=clone(template);tamperedRegister.instructions+=' tampered';bad(validateSourceRegister(tamperedRegister,{requireEmptyTemplate:true}),'register content mutation invalidates fingerprint');
 ok(validateSourceEntry(source),'synthetic concrete source entry');
 const malformedSourceResult=validateSourceEntry({});
@@ -36,6 +40,8 @@ assert.equal(malformedSourceResult.valid,false,'malformed top-level source must 
 assert.ok(Array.isArray(malformedSourceResult.errors),'malformed top-level source must return structured errors');
 bad(validateSnapshot(snapshot,register,{now:'not-a-date'}),'invalid injected validator clock fails closed');
 ok(validateSnapshot(snapshot,register,{now}),'valid Tier A snapshot');
+let missingSnapshotHash=clone(snapshot);delete missingSnapshotHash.source_register_sha256;bad(validateSnapshot(missingSnapshotHash,register,{now}),'snapshot missing fingerprint is rejected');
+let malformedSnapshotHash=clone(snapshot);malformedSnapshotHash.source_register_sha256='A'.repeat(64);bad(validateSnapshot(malformedSnapshotHash,register,{now}),'snapshot malformed uppercase fingerprint is rejected');
 let mismatchedSnapshot=clone(snapshot);mismatchedSnapshot.source_register_sha256='0'.repeat(64);bad(validateSnapshot(mismatchedSnapshot,register,{now}),'snapshot cannot cite a different source-register fingerprint');
 let tamperedRegisterForSnapshot=clone(register);tamperedRegisterForSnapshot.sources[0].publisher+=' changed';bad(validateSnapshot(snapshot,tamperedRegisterForSnapshot,{now}),'snapshot rejects a register mutated after fingerprinting');
 assert.equal(validateSnapshot(snapshot,register,{now}).freshnessByRecord[snapshot.records[0].record_id].reason,'fresh');
@@ -54,7 +60,8 @@ x=clone(snapshot);x.records[0].value.high=Infinity;bad(validateSnapshot(x,regist
 x=clone(snapshot);x.records[0].created_at='2026-12-03';bad(validateSnapshot(x,register,{now}),'date-only audit timestamp');
 x=clone(snapshot);x.records[0].evidence.observed_at='03/12/2026';bad(validateSnapshot(x,register,{now}),'locale source date');
 x=clone(snapshot);x.records[0].value.unit='m2';bad(validateSnapshot(x,register,{now}),'unit/basis mismatch');
-x=clone(snapshot);x.records[0].value.currency='US';bad(validateSnapshot(x,register,{now}),'invalid currency');
+for(const code of ['USD','CAD','GBP','EUR']){x=clone(snapshot);x.records[0].value.currency=code;ok(validateSnapshot(x,register,{now}),'supported launch ISO 4217 currency '+code);}
+for(const code of ['US','USS','ABC','12A','TND','usd']){x=clone(snapshot);x.records[0].value.currency=code;bad(validateSnapshot(x,register,{now}),'unsupported or non-canonical currency '+code);}
 x=clone(snapshot);delete x.records[0].evidence.source_location;bad(validateSnapshot(x,register,{now}),'missing provenance location');
 x=clone(snapshot);x.records[0].auto_eligible=false;bad(validateSnapshot(x,register,{now}),'unapproved/ineligible record in published snapshot');
 x=clone(snapshot);x.records[0].lifecycle='proposed';bad(validateSnapshot(x,register,{now}),'non-approved lifecycle in snapshot');
