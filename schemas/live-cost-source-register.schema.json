@@ -10,7 +10,8 @@
     "template_status",
     "generated_at",
     "instructions",
-    "sources"
+    "sources",
+    "content_sha256"
   ],
   "properties": {
     "schema_version": {
@@ -60,6 +61,11 @@
         "maintenance"
       ],
       "additionalProperties": true
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of canonical JSON for the register with this field omitted; object keys sorted recursively and array order preserved."
     }
   },
   "allOf": [
