@@ -340,7 +340,7 @@
         "display_values": "yes",
         "display_excerpts": "no",
         "redistribute": "yes",
-        "justification": "Candidate dated US producer-price anchor for a narrowly scoped bulk construction sand/gravel reference, subject to product-scope match with the selected BLS PPI series and dual review."
+        "justification": "Potential future US producer-side benchmark for bulk construction sand/gravel, subject to exact BLS series match and dual review. No current calculator consumes this quantity; no integration is approved."
       },
       "review": {
         "status": "pending",
@@ -359,9 +359,9 @@
       "maintenance": {
         "owner": "ChatGPT — research/source-data owner",
         "failure_contact_or_process": "Refresh annually from the USGS Mineral Commodity Summaries data release; mark stale and block if the new release is late or changes the definition.",
-        "notes": "Potential anchor for bulk construction aggregate in the Paver & Patio material workflow; not applicable to bagged concrete mix, ready-mix concrete or local delivered prices."
+        "notes": "This source does not map to the current Paver & Patio calculator, which explicitly excludes base, bedding sand and sub-base quantities. Any future connection needs an approved aggregate-quantity workflow and, if converting volume to mass, a separate approved density source."
       }
     }
   ],
-  "content_sha256": "fd47309bd206b2733e0fa09bd5a5231048a7e6faf09f40ac21395541164e35d6"
+  "content_sha256": "085b8901d634a82a4f8fd2cf6b7f9674542dc4ec7f35717cf3c0082919d01636"
 }
