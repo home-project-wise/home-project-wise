@@ -3460,3 +3460,17 @@ Calculator Owner — Claude.
 - **Correct figures for 180×240 cm seating:** minimum rug 220×280 cm; roomier guideline about 240×300 cm (seating plus 2 × 12 in, a guideline and not a catalogue size); best fit from the existing catalogue 240×340 cm (smallest listed size that meets the minimum). The earlier "240×300 required" came from reading the roomier 12 in extension as if it were the 30 cm border; the two are numerically equal only because the default border and the roomier extension are both 12 in.
 - **Where the fault was:** neither in the calculator nor in the article `right-rug-size-painters-tape-test` (its dining, bedroom and margin numbers agree with the calculator's constants). It was in the hand-computed note and the D5 direction. No calculator or article change is needed.
 - **F1 status:** done in PR #545 (`8b954df`): metric mode uses exactly 20 / 30 / 45 cm; catalogue unchanged; rendered checks at 320 / 390 / 1280 px; exact head `be8efb3` Quality and Chromium QA SUCCESS. D5 is closed.
+
+## Article 144 published: smart locks (2026-12-03)
+
+- **Done:** PR #548 merged; quality, guard and chromium-visual-qa green; Pages deployment success; live page, hero and three SVG files return HTTP 200. Slug `smart-locks-local-remote-no-internet`, class C in `data/ARTICLE_TOOL_MAP.json` (61 articles), about 2,200 words, no affiliate link, no security-rating claims.
+- **Sources:** only the Schlage "Do Encode Series Locks Require Wi-Fi?" page was opened in full; the other Schlage, Aqara U200 and Tedee GO sources were read as search excerpts and the article says so. From the ChatGPT 144 packet, not reused: BE489 backset quote, Aqara power table, 10-15 daily cycles claim. Yale, Level and BHMA claims not used.
+- **Finding for later packets:** two Schlage help pages contradict each other on whether a lock never paired to Wi-Fi drains batteries; the article states the disagreement and does not pick a side.
+- **Open after merge:** incoming links to this article from `smart-home-wifi-outage-test` and `smart-home-away-mode-lights-heating-alerts`; owner requests Google indexing.
+
+## Owner rule: nothing stays open once passed (2026-12-03)
+
+- Every open PR or research item is either closed or published. If it overlaps an existing article, look for a gap and publish; close only when it is identical or superseded.
+- Closed as superseded: #299 (DR-001, HVAC-001 and PL-001 all published) and #449 (frozen pipes, published as `protect-pipes-from-freezing-and-burst-pipe-response`).
+- Still to resolve: #302 (KIT-001 small kitchen appliance storage: a real gap, the canonical kitchen-counter guide does not own that intent, so write the article) and #534 (packets 146 and 147; 143 and 144 are done).
+
