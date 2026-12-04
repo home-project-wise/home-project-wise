@@ -3474,3 +3474,11 @@ Calculator Owner — Claude.
 - Closed as superseded: #299 (DR-001, HVAC-001 and PL-001 all published) and #449 (frozen pipes, published as `protect-pipes-from-freezing-and-burst-pipe-response`).
 - Still to resolve: #302 (KIT-001 small kitchen appliance storage: a real gap, the canonical kitchen-counter guide does not own that intent, so write the article) and #534 (packets 146 and 147; 143 and 144 are done).
 
+## Article 148-series cleanup complete: kitchen appliance storage published (2026-12-04)
+
+- **Published:** `where-to-store-small-kitchen-appliances` (PR #553, class C, 62 articles). Replaces research PR #302 (KIT-001). Gap check: none of the 61 other articles covers appliance clearances, heat or enclosure limits; the counter hub had one FAQ sentence. Manufacturer placement text (GE, Breville) read as search excerpts only and stated as such; no universal clearance given.
+- **Closed under the owner's rule that nothing stays open:** #299 and #449 (topics already published), #302 (replaced by the article), #534 (all five packets already carried out: smart-plug extension 2026-12-01, leak-sensor valve section 2026-12-02, presence vs motion 2026-12-02, away mode, smart locks), #549 (replaced by #552).
+- **Correction:** earlier in this session #534's packets 146 and 147 were wrongly listed as outstanding. They were already done.
+- **Incoming links added** from `smart-home-wifi-outage-test` and `smart-home-away-mode-lights-heating-alerts` to the smart locks article, and from `kitchen-counter-zone-that-stays-clear` to the appliance storage article.
+- **Open now:** only #554, another lane's work, not touched. Owner requests Google indexing for both new articles.
+
