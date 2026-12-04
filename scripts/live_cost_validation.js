@@ -429,4 +429,4 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
 }
 
 function loadJson(relativePath) { return JSON.parse(fs.readFileSync(path.join(ROOT,relativePath),'utf8')); }
-module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,LEGACY_REFERENCE_PRICES_BLOB};
+module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash,LEGACY_REFERENCE_PRICES_BLOB};
