@@ -7,10 +7,10 @@
     {
       "source_id": "US-BLS-PPI-CONSTRUCTION-MATERIALS",
       "publisher": "U.S. Bureau of Labor Statistics",
-      "title_or_dataset": "Producer Price Indexes: construction materials and product-level producer price series",
+      "title_or_dataset": "Producer Price Indexes: construction materials and product-level series (including construction sand/gravel item 210120 and hydraulic cement item 2201)",
       "source_type": "official_statistics",
       "acquisition": "manual",
-      "source_url": "https://www.bls.gov/ppi/",
+      "source_url": "https://www.bls.gov/ppi/detailed-report/ppi-detailed-report-october-2026.pdf",
       "terms_url": "https://www.bls.gov/opub/copyright-information.htm",
       "geography": {
         "country_code": "US",
@@ -21,9 +21,9 @@
       "content_review": {
         "inspected_status": "OPENED-FULL",
         "inspected_at": "2026-12-04",
-        "inspected_parts": "PPI FAQ, PPI program page and BLS Copyright Information.",
-        "source_publication_or_version_date": null,
-        "evidence_note": "PPI measures seller-side price change; BLS does not publish actual transaction prices and suggests moving a published anchor by the applicable PPI. About 10,000 series are released monthly and may be revised for four months. Construction-material grouping code 012011 appears in detailed reporting; exact series ID still needs confirmation."
+        "inspected_parts": "BLS PPI FAQ, October 2026 PPI Detailed Report Table 9, PPI program page and BLS Copyright Information.",
+        "source_publication_or_version_date": "2026-11-13",
+        "evidence_note": "BLS October 2026 Detailed Report Table 9 lists construction sand and gravel (run of pit/bank, washed, screened, etc.; item code 210120) and hydraulic cement (item code 2201) with monthly unadjusted index observations. This provides product-level candidates for the USGS construction sand/gravel and cement mill-value anchors. Exact BLS series IDs and exact product-scope equivalence still require confirmation. PPI is producer-side, not retail; BLS FAQ recommends using a separately published actual-price anchor and moving it by the applicable PPI. Monthly observations may be revised."
       },
       "update_policy": {
         "stated_update_cadence": "Monthly; revisions may continue up to four months.",
@@ -288,7 +288,80 @@
         "failure_contact_or_process": "Check publisher release/revision notices; mark stale and block current use if late, revised, discontinued or rights change.",
         "notes": "EU is not one homogeneous market; each country needs a separate material-series applicability check."
       }
+    },
+    {
+      "source_id": "USGS-MCS2026-CONSTRUCTION-SAND-GRAVEL-PRICE",
+      "publisher": "U.S. Geological Survey, National Minerals Information Center",
+      "title_or_dataset": "Mineral Commodity Summaries 2026 Data Release — Construction Sand and Gravel salient statistics",
+      "source_type": "official_statistics",
+      "acquisition": "manual",
+      "source_url": "https://www.usgs.gov/data/mineral-commodity-summaries-2026-data-release",
+      "terms_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "geography": {
+        "country_code": "US",
+        "region_or_jurisdiction": "United States; national producer average unit value",
+        "geographic_resolution": "country",
+        "stated_coverage": "Construction sand and gravel sold or used by producers across the United States; not a local delivered or retail price."
+      },
+      "content_review": {
+        "inspected_status": "OPENED-FULL",
+        "inspected_at": "2026-12-04",
+        "inspected_parts": "USGS Mineral Commodity Summaries 2026 Data Release landing page, 2026 PDF chapter for Sand and Gravel (Construction), and CC0 1.0 terms.",
+        "source_publication_or_version_date": "2026-09-18",
+        "evidence_note": "USGS reports a 2025 estimate of $14.50 per metric ton as the average unit value for U.S. construction sand and gravel. The chapter estimates 870 million tons produced and $12.6 billion in value. The USGS data-release page marks the underlying 2026 CSV data release CC0 1.0. This is a national producer average, not a retail, bagged-product or delivered-local price; it is a single point, not a sourced range."
+      },
+      "update_policy": {
+        "stated_update_cadence": "Annual Mineral Commodity Summaries data release; the current 2026 release reports 2025 estimates.",
+        "expected_refresh_days": 365,
+        "stale_after_days": 450,
+        "late_or_stale_action": "mark_stale_and_block_current_use"
+      },
+      "permissions": {
+        "terms_version_or_date": "CC0 1.0 Universal; USGS data-release page explicitly marks the dataset CC0 1.0, inspected 2026-12-04.",
+        "fetch_permission": "allowed",
+        "store_raw_content": "allowed",
+        "store_derived_facts": "allowed",
+        "cache_content_or_facts": "allowed",
+        "display_values": "allowed",
+        "display_excerpts": "allowed",
+        "attribution_required": "no",
+        "attribution_text": "Recommended credit: U.S. Geological Survey, Mineral Commodity Summaries 2026 Data Release, Sand and Gravel (Construction), 2025 estimate; DOI 10.5066/P1WKQ63T. Do not imply USGS endorsement.",
+        "redistribution": "allowed",
+        "commercial_use": "allowed",
+        "retention_or_deletion_terms": "CC0 waives copyright and related rights to the extent permitted by law; no fixed retention/deletion term. Other rights such as trademark are unaffected.",
+        "rate_limits_or_access_conditions": "Manual acquisition only for this phase. Use the USGS CSV data-release entity, not report imagery; no automated fetch until separately reviewed.",
+        "restrictions": "CC0 permits commercial copying, modification and redistribution without permission. Do not imply USGS endorsement. The reported value is an estimated national producer average, rounded and not a delivered retail price."
+      },
+      "intended_use": {
+        "fetch": "no",
+        "store_raw": "yes",
+        "store_derived_facts": "yes",
+        "cache": "yes",
+        "display_values": "yes",
+        "display_excerpts": "no",
+        "redistribute": "yes",
+        "justification": "Candidate dated US producer-price anchor for a narrowly scoped bulk construction sand/gravel reference, subject to product-scope match with the selected BLS PPI series and dual review."
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "ChatGPT initial dossier; Claude dual review pending",
+        "reviewed_at": null,
+        "review_expires_at": null,
+        "next_review_trigger": "Claude verifies the underlying CSV entity/value, product scope and exact BLS item/series mapping before any pilot.",
+        "approval_scope": "None; pending only. No import or production use approved.",
+        "unresolved_questions": [
+          "Verify the downloadable CSV entity contains the same 2025 estimate and definition as the PDF table.",
+          "Confirm BLS item code 210120 measures a sufficiently comparable product mix and producer stage; do not substitute broader code 2101 without review.",
+          "Confirm the eventual calculator can consume the anchor in USD per metric ton; any volume-to-mass conversion requires a separate approved density source.",
+          "The source provides one point, not a low–high range; do not manufacture a range."
+        ]
+      },
+      "maintenance": {
+        "owner": "ChatGPT — research/source-data owner",
+        "failure_contact_or_process": "Refresh annually from the USGS Mineral Commodity Summaries data release; mark stale and block if the new release is late or changes the definition.",
+        "notes": "Potential anchor for bulk construction aggregate in the Paver & Patio material workflow; not applicable to bagged concrete mix, ready-mix concrete or local delivered prices."
+      }
     }
   ],
-  "content_sha256": "52cf00b6aeb757b29b78514b566b4173c4d848bb03fc6f77f64ee9fa16e9ac94"
+  "content_sha256": "fd47309bd206b2733e0fa09bd5a5231048a7e6faf09f40ac21395541164e35d6"
 }
