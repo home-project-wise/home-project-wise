@@ -199,3 +199,15 @@ Keyword counts over stripped HTML; evidence of coverage, not of ranking. Live SE
 | SH-005 | Overlaps section 5 of `smart-lighting` and the Wi-Fi outage test; fast-changing standards. | DEFER until current authoritative specs and a distinct decision tree exist |
 
 Alternative rule: when Claude rejects or merges a candidate it must name the replacement or the better-fitting existing URL and give evidence (query-level demand, SERP review, size of the reader problem) in the research brief, so work continues instead of stopping.
+
+
+---
+
+## Canonical portfolio register — mandatory (2026-12-04)
+
+Before selecting, researching, assigning, writing, editing or publishing any article, read **`editorial/MASTER_ARTICLE_INDEX.md`**. This is the canonical portfolio register and is deliberately separate from the Operations Room and this production workflow.
+
+- The Master Article Index owns the published/existing URL list, qualified candidates, improvements, merged/deferred ideas and status history.
+- This queue owns production-stage workflow only. Do not create a competing article list here.
+- ChatGPT and Claude must update the Master Article Index when an article status or title changes, when a PR is opened/merged, and when a URL is deployed.
+- Never start a new URL until overlap with the Master Article Index and live repository has been checked.
