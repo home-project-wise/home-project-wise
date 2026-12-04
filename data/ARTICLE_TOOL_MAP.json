@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -634,6 +634,16 @@
       "noToolReason": "Keep this as a guide checklist, not a standalone planner. The article already names the six main locations, says one sensor is needed for each place, identifies the three first-priority spots, lists optional extras and explains that there is no official total. A checkbox tool would only count selected labels; it would not discover how many actual toilets or bathroom-sink cabinets a home has, distinguish model-specific sensing accessories, or establish coverage. The article itself supplies no sourced per-country sensor count or coverage rule. A checklist in the guide is clearer and avoids implying that a category count guarantees protection."
     },
     {
+      "slug": "where-to-store-small-kitchen-appliances",
+      "path": "website/articles/where-to-store-small-kitchen-appliances.html",
+      "class": "C",
+      "decisionSentence": "Before you buy a shelf or cart, decide where each small appliance will run and where it will rest, because the safe operating spot and the storage spot are often different places.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a placement and storage decision for small kitchen appliances. Its key figures are manufacturer clearances that differ by model, so no generic calculator would be accurate, and no existing tool covers appliance placement."
+    },
+    {
       "slug": "why-is-my-toilet-running-or-refilling",
       "path": "website/articles/why-is-my-toilet-running-or-refilling.html",
       "class": "C",
@@ -645,11 +655,11 @@
     }
   ],
   "summary": {
-    "articleCount": 61,
+    "articleCount": 62,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 48
+      "C": 49
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
