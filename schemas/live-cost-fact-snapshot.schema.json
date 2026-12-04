@@ -11,7 +11,8 @@
     "generated_at",
     "source_register_version",
     "records",
-    "coverage_assessments"
+    "coverage_assessments",
+    "source_register_sha256"
   ],
   "properties": {
     "schema_version": {
@@ -159,6 +160,11 @@
           }
         }
       }
+    },
+    "source_register_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Must equal the content_sha256 of the exact validated source register used to validate this snapshot."
     }
   }
 }

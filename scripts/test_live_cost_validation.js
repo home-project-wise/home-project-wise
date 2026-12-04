@@ -2,13 +2,15 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
-const {validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson}=require('./live_cost_validation');
+const {validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash}=require('./live_cost_validation');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const root=path.resolve(__dirname,'..');
 const template=loadJson('data/live_cost_source_register.template.json');
 const source=loadJson('scripts/fixtures/live-cost-source-entry.fixture.json');
 const snapshot=loadJson('scripts/fixtures/live-cost-snapshot.fixture.json');
 const register={...registerFixtureBase(),sources:[source]};
+register.content_sha256=sourceRegisterContentHash(register);
+snapshot.source_register_sha256=register.content_sha256;
 function registerFixtureBase(){return {schema_version:'0.1.0',template_status:'POPULATED_REGISTER',generated_at:null,instructions:'Fixture only',sources:[]};}
 const schemaPaths=[
   'schemas/live-cost-source-entry.schema.json',
@@ -19,17 +21,23 @@ const schemaPaths=[
 const schemas=Object.fromEntries(schemaPaths.map(p=>[p,JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))]));
 for(const p of schemaPaths) assert.equal(schemas[p].$schema,'https://json-schema.org/draft/2020-12/schema',p+' uses JSON Schema 2020-12');
 assert.equal(schemas['schemas/live-cost-source-register.schema.json'].properties.sources.items.$ref,'live-cost-source-entry.schema.json');
+assert.ok(schemas['schemas/live-cost-source-register.schema.json'].required.includes('content_sha256'));
+assert.ok(schemas['schemas/live-cost-fact-snapshot.schema.json'].required.includes('source_register_sha256'));
 assert.equal(schemas['schemas/live-cost-fact-snapshot.schema.json'].properties.records.items.$ref,'live-cost-fact-record.schema.json');
 const now='2026-12-03T12:00:00Z';
 function ok(result,label){assert.equal(result.valid,true,label+': '+(result.errors||[]).join('; '));}
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
 ok(validateSourceRegister(template,{requireEmptyTemplate:true}),'real empty source-register template');
+assert.equal(sourceRegisterContentHash(template),template.content_sha256,'template fingerprint is reproducible');
+let tamperedRegister=clone(template);tamperedRegister.instructions+=' tampered';bad(validateSourceRegister(tamperedRegister,{requireEmptyTemplate:true}),'register content mutation invalidates fingerprint');
 ok(validateSourceEntry(source),'synthetic concrete source entry');
 const malformedSourceResult=validateSourceEntry({});
 assert.equal(malformedSourceResult.valid,false,'malformed top-level source must return valid=false');
 assert.ok(Array.isArray(malformedSourceResult.errors),'malformed top-level source must return structured errors');
 bad(validateSnapshot(snapshot,register,{now:'not-a-date'}),'invalid injected validator clock fails closed');
 ok(validateSnapshot(snapshot,register,{now}),'valid Tier A snapshot');
+let mismatchedSnapshot=clone(snapshot);mismatchedSnapshot.source_register_sha256='0'.repeat(64);bad(validateSnapshot(mismatchedSnapshot,register,{now}),'snapshot cannot cite a different source-register fingerprint');
+let tamperedRegisterForSnapshot=clone(register);tamperedRegisterForSnapshot.sources[0].publisher+=' changed';bad(validateSnapshot(snapshot,tamperedRegisterForSnapshot,{now}),'snapshot rejects a register mutated after fingerprinting');
 assert.equal(validateSnapshot(snapshot,register,{now}).freshnessByRecord[snapshot.records[0].record_id].reason,'fresh');
 const legacy=validateLegacyReferencePrices(path.join(root,'data/reference_prices.json'));
 ok(legacy,'legacy 197-record compatibility baseline');

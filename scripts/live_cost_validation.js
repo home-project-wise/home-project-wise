@@ -21,6 +21,13 @@ const FACT_LIFECYCLES = new Set(['proposed','in_review','approved','suspended','
 const TIERS = new Set(['A','B']);
 
 function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+function sourceRegisterContentHash(register) {
+  if (!isObject(register)) return null;
+  const payload = {};
+  for (const key of Object.keys(register).sort()) if (key !== 'content_sha256') payload[key] = register[key];
+  const canonical = value => Array.isArray(value) ? value.map(canonical) : isObject(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+  return crypto.createHash('sha256').update(JSON.stringify(canonical(payload)), 'utf8').digest('hex');
+}
 function nonEmpty(v) { return typeof v === 'string' && v.trim().length > 0; }
 function finiteNonNegative(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0; }
 function dateOnly(v) {
@@ -112,7 +119,9 @@ function validateSourceEntry(source, at='source', errors=[]) {
 
 function validateSourceRegister(register, options={}) {
   const errors=[];
-  if(!keysOnly(register,['schema_version','template_status','generated_at','instructions','sources'],['source_entry_template'], 'source_register',errors)) return {valid:false,errors};
+  if(!keysOnly(register,['schema_version','template_status','generated_at','instructions','sources','content_sha256'],['source_entry_template'], 'source_register',errors)) return {valid:false,errors};
+  if(typeof register.content_sha256!=='string' || !/^[a-f0-9]{64}$/.test(register.content_sha256)) errors.push('source_register.content_sha256 must be a lowercase SHA-256 hex digest');
+  else if(sourceRegisterContentHash(register)!==register.content_sha256) errors.push('source_register.content_sha256 does not match the canonical register content');
   if(!/^\d+\.\d+\.\d+$/.test(register.schema_version||'')) errors.push('source_register.schema_version must be semver-like');
   if(register.template_status!=='EMPTY_TEMPLATE_NOT_APPROVED_SOURCES' && register.template_status!=='POPULATED_REGISTER') errors.push('source_register.template_status is unsupported');
   if(register.generated_at!==null && !utcDateTime(register.generated_at)) errors.push('source_register.generated_at must be null or UTC ISO date-time');
@@ -267,10 +276,12 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
   errors.push(...sourceResult.errors);
   if(!sourceResult.valid) return {valid:false,errors,freshnessByRecord:{}};
   const sourceMap=new Map((sourceRegister?.sources||[]).map(s=>[s.source_id,s]));
-  const required=['schema_version','snapshot_id','generated_at','source_register_version','records','coverage_assessments'];
+  const required=['schema_version','snapshot_id','generated_at','source_register_version','source_register_sha256','records','coverage_assessments'];
   if(!keysOnly(snapshot,required,[],'snapshot',errors)) return {valid:false,errors,freshnessByRecord:{}};
   if(!/^\d+\.\d+\.\d+$/.test(snapshot.schema_version||'')) errors.push('snapshot.schema_version must be semver-like');
   stringField(snapshot,'snapshot_id','snapshot',errors); stringField(snapshot,'source_register_version','snapshot',errors);
+  if(typeof snapshot.source_register_sha256!=='string' || !/^[a-f0-9]{64}$/.test(snapshot.source_register_sha256)) errors.push('snapshot.source_register_sha256 must be a lowercase SHA-256 hex digest');
+  else if(snapshot.source_register_sha256!==sourceRegister.content_sha256) errors.push('snapshot.source_register_sha256 does not match the validated source register content hash');
   dateTimeField(snapshot.generated_at,'snapshot.generated_at',errors);
   if(utcDateTime(snapshot.generated_at) && utcDateTime(now) && Date.parse(snapshot.generated_at)>Date.parse(now)) errors.push('snapshot.generated_at cannot be after validator now');
   if(!Array.isArray(snapshot.records)) errors.push('snapshot.records must be an array');
@@ -418,4 +429,4 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
 }
 
 function loadJson(relativePath) { return JSON.parse(fs.readFileSync(path.join(ROOT,relativePath),'utf8')); }
-module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,LEGACY_REFERENCE_PRICES_BLOB};
+module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash,LEGACY_REFERENCE_PRICES_BLOB};

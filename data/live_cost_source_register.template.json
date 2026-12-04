@@ -69,5 +69,6 @@
       "failure_contact_or_process": "REQUIRED",
       "notes": null
     }
-  }
+  },
+  "content_sha256": "4e7eeca9308699193752d056e81bed72c2efa90ea1c87cd93cab0184adf128c2"
 }

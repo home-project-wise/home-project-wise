@@ -98,5 +98,6 @@
       "missing_dimensions_or_components": [],
       "reason": "Synthetic fixture only; demonstrates a structurally complete example"
     }
-  ]
+  ],
+  "source_register_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
 }
