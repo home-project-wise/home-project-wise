@@ -19,6 +19,8 @@ const PERMISSION_VALUES = new Set(['allowed','denied','unknown','not_applicable'
 const REVIEW_STATES = new Set(['pending','approved','rejected','suspended','expired']);
 const FACT_LIFECYCLES = new Set(['proposed','in_review','approved','suspended','expired','rejected','retired']);
 const TIERS = new Set(['A','B']);
+// P1 launch markets currently map only to these ISO 4217 currencies.
+const LAUNCH_CURRENCY_CODES = new Set(['USD','CAD','GBP','EUR']);
 
 function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 function sourceRegisterContentHash(register) {
@@ -180,7 +182,7 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
     unit=v.unit; currency=v.currency;
   } else errors.push(at+'.value must be a scalar or low/high range object; missing is not zero');
   if(!nonEmpty(unit)) errors.push(at+'.value.unit is required');
-  if(currency!==undefined && !/^[A-Z]{3}$/.test(currency||'')) errors.push(at+'.value.currency must be an ISO-style three-letter code');
+  if(currency!==undefined && !LAUNCH_CURRENCY_CODES.has(currency)) errors.push(at+'.value.currency must be one of the supported launch ISO 4217 codes (USD, CAD, GBP, EUR)');
   const monetary=MONETARY_FACT_TYPES.has(record.fact_type);
   if(monetary && !currency) errors.push(at+'.value.currency is required for monetary fact types');
   if(!monetary && currency!==undefined) errors.push(at+'.value.currency is not allowed for non-monetary product specifications');
