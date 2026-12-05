@@ -334,3 +334,28 @@ test("a direct retailer and a marketplace seller that share the same id text are
   const tricky2 = obs(Object.assign({ seller_id: "a", marketplace_name: "b", marketplace_seller_id: "x" }, key, { product_id: "pt1" }));
   assert.equal(M.validateDataset([tricky1, tricky2], ctx()).valid.length, 2);
 });
+
+test("dataset identity is an unambiguous tuple: ids containing the old separator cannot merge two versions", () => {
+  const a = batch(6, 6, null, { dataset_id: "a@b", dataset_version: "c" });
+  const b = batch(6, 6, null, { dataset_id: "a", dataset_version: "b@c" });
+  const mixed = a.concat(b);
+  const v = M.validateDataset(mixed, ctx());
+  assert.equal(v.datasetErrors.length, 1);
+  assert.equal(v.valid.length, 0);
+  assert.equal(M.aggregateDataset(mixed, ctx()).status, "invalid_dataset");
+  // the same pair repeated is still one version
+  assert.equal(M.validateDataset(a, ctx()).datasetErrors.length, 0);
+  assert.equal(M.aggregateDataset(a, ctx()).status, undefined);
+});
+
+test("duplicate-window identity is an unambiguous tuple: product and SKU values containing the old separator do not collide", () => {
+  const base = { seller_id: "pipeseller", market_region: "TX" };
+  const x = obs(Object.assign({ product_id: "p|q", seller_sku: "r" }, base));
+  const y = obs(Object.assign({ product_id: "p", seller_sku: "q|r" }, base));
+  const r = M.validateDataset([x, y], ctx());
+  assert.equal(r.valid.length, 2);
+  assert.equal(r.rejected.length, 0);
+  // genuine duplicates with separator-bearing values are still rejected
+  const z1 = obs(Object.assign({ product_id: "p|q", seller_sku: "r" }, base)), z2 = obs(Object.assign({ product_id: "p|q", seller_sku: "r" }, base));
+  assert.equal(M.validateDataset([z1, z2], ctx()).valid.length, 0);
+});
