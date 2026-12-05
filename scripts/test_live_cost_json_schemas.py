@@ -144,4 +144,4 @@ bad = copy.deepcopy(market_range_fact); bad["slices"]["all"]["unreviewed_field"]
 assert_invalid("d_price_market_range_fact", bad, "market-range fact rejects unknown slice fields")
 
 
-print("Live Cost Draft 2020-12 JSON Schema tests passed: four schemas, local refs, format checks, empty/populated registers, source entry, fact record, snapshot and negative mutations.")
+print("Live Cost Draft 2020-12 JSON Schema tests passed: six schemas, local refs, format checks, empty/populated registers, source entry, fact record, snapshot, D-PRICE observation, market-range fact and negative mutations.")
