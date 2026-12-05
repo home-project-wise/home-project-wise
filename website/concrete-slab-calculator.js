@@ -218,6 +218,8 @@
     modeInputs.forEach(function (el) { el.addEventListener("change", updateMode); });
     if (productSelect) productSelect.addEventListener("change", updateQuickProduct);
     if (bagYieldUnit) bagYieldUnit.addEventListener("change", function () {
+      // A yield the visitor typed is theirs: changing the unit must never replace it with a preset.
+      if (yieldSource === "visitor" && bagYieldInput.value !== "") return;
       if (productSelect && productSelect.value && productSelect.value !== "other") applyPublishedYield();
     });
     if (bagYieldInput) bagYieldInput.addEventListener("input", function () {
