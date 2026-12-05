@@ -384,43 +384,73 @@ test("one region gives a single_region result that never claims a national avera
 
 const RULE = { approved: true, approval_ref: "room-415-decision-1", approved_at: "2026-12-01", expires_at: "2027-12-01", regions: ["CA", "TX", "NY"] };
 const twoRegions = () => batch(6, 6, null, { market_region: "TX" }).concat(batch(6, 6, null, { market_region: "CA" }));
-const pooledCtx = (rule, id) => ctx({ marketRule: id === undefined ? "us-multi-v1" : id, marketRules: { "us-multi-v1": rule } });
+const POOL = ctx({ marketRule: "us-multi-v1" });
+/** Engine bound to a registry document that hashes correctly; the hash is computed with the module's own function. */
+const engineFor = (rule, id) => { const d = { schema_version: "0.1.0", rules: { [id === undefined ? "us-multi-v1" : id]: rule } }; return M.withMarketRuleRegistry(d, M.marketRuleRegistryHash(d)); };
 
-test("several regions are not pooled unless an approved, current rule from the registry covers every region", () => {
-  const rows = twoRegions();
-  const noRule = M.aggregateDataset(rows, ctx());
-  assert.equal(noRule.status, "market_rule_required");
-  assert.deepEqual(noRule.slices, {});
-  assert.equal(noRule.market.mode, "unpooled");
-  assert.deepEqual(noRule.market.regions_covered.map((r) => r.market_region), ["CA", "TX"]);
-  assert.equal(noRule.dataset_id, "pilot");
-  const refuse = (c, why) => { const r = M.aggregateDataset(rows, c); assert.equal(r.status, "market_rule_required", why); assert.deepEqual(r.slices, {}); return r; };
-  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX", "NY"] })), "rule regions do not include every region present");
-  refuse(pooledCtx(Object.assign({}, RULE, { approved: false })), "not approved");
-  refuse(pooledCtx(Object.assign({}, RULE, { approved: "yes" })), "approved must be boolean true");
-  refuse(pooledCtx(Object.assign({}, RULE, { approval_ref: "" })), "no approval reference");
-  refuse(pooledCtx(Object.assign({}, RULE, { expires_at: "2026-12-04" })), "expired");
-  refuse(pooledCtx(Object.assign({}, RULE, { approved_at: "2026-12-06" })), "not yet in force");
-  refuse(pooledCtx(Object.assign({}, RULE, { approved_at: "2026-02-31" })), "invalid date");
-  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX"] })), "a pooling rule needs at least two regions");
-  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX", "TX", "CA"] })), "duplicate regions");
-  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX", ""] })), "blank region");
-  refuse(pooledCtx(RULE, "other-id"), "id not in the registry");
-  refuse(pooledCtx(RULE, ""), "blank id");
-  refuse(ctx({ marketRule: "us-multi-v1", marketRules: null }), "registry missing");
-  refuse(ctx({ marketRule: "us-multi-v1", marketRules: "x" }), "registry not an object");
-  refuse(ctx({ marketRule: "__proto__", marketRules: {} }), "prototype key is not a registry entry");
+test("the pinned registry file loads, verifies and is empty today: no multi-region pooling is approved yet", () => {
+  const fs = require("fs"), path = require("path");
+  const doc = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "d_price_market_rules.json"), "utf8"));
+  assert.equal(M.marketRuleRegistryHash(doc), M.PINNED_MARKET_RULES_SHA256);
+  assert.deepEqual(doc, { schema_version: "0.1.0", rules: {} });
+  const out = M.aggregateDataset(twoRegions(), POOL);
+  assert.equal(out.status, "market_rule_required");
+  assert.ok(out.errors[0].includes("not in the approved market-rule registry"));
 });
 
-test("an inline rule supplied by the caller as data never authorises pooling", () => {
+test("a registry supplied by the caller in ctx is ignored: it cannot authorise pooling", () => {
   const rows = twoRegions();
-  for (const inline of [{ rule_id: "us-two-state-v1", regions: ["CA", "TX"] }, RULE, ["CA", "TX"], true])
+  const forged = { "us-multi-v1": RULE };
+  for (const key of ["marketRules", "marketRuleRegistry", "registry", "rules"])
+    assert.equal(M.aggregateDataset(rows, ctx({ marketRule: "us-multi-v1", [key]: forged })).status, "market_rule_required", key);
+  assert.equal(M.aggregateObservations(rows, ctx({ marketRule: "us-multi-v1", marketRules: forged })).result.status, "market_rule_required");
+  const options = { marketRules: forged, registry: forged };
+  assert.equal(M.aggregateDataset(rows, POOL, options).status, "market_rule_required");
+  // inline rule objects are not ids either
+  for (const inline of [{ rule_id: "x", regions: ["CA", "TX"] }, RULE, ["CA", "TX"], true])
     assert.equal(M.aggregateDataset(rows, ctx({ marketRule: inline })).status, "market_rule_required");
-  assert.equal(M.aggregateDataset(rows, ctx({ marketRule: { rule_id: "x", regions: ["CA", "TX"] }, marketRules: { x: RULE } })).status, "market_rule_required");
 });
 
-test("an approved current rule that covers every region pools them and says so", () => {
-  const out = M.aggregateDataset(twoRegions(), pooledCtx(RULE));
+test("a registry document must hash to the expected SHA-256 to be used at all", () => {
+  const doc = { schema_version: "0.1.0", rules: { "us-multi-v1": RULE } };
+  const good = M.marketRuleRegistryHash(doc);
+  assert.match(good, /^[a-f0-9]{64}$/);
+  assert.doesNotThrow(() => M.withMarketRuleRegistry(doc, good));
+  assert.throws(() => M.withMarketRuleRegistry(doc, "0".repeat(64)), /pinned SHA-256/);
+  assert.throws(() => M.withMarketRuleRegistry(doc, good.toUpperCase()), /pinned SHA-256/);
+  const tampered = JSON.parse(JSON.stringify(doc)); tampered.rules["us-multi-v1"].regions.push("FL");
+  assert.throws(() => M.withMarketRuleRegistry(tampered, good), /pinned SHA-256/);
+  const tamperedApproval = JSON.parse(JSON.stringify(doc)); tamperedApproval.rules["us-multi-v1"].expires_at = "2099-01-01";
+  assert.throws(() => M.withMarketRuleRegistry(tamperedApproval, good), /pinned SHA-256/);
+  for (const bad of [null, "x", [], { rules: {} }, { schema_version: "0.1.0" }, { schema_version: "0.1.0", rules: [] }, { schema_version: "9", rules: {} }])
+    assert.throws(() => M.withMarketRuleRegistry(bad, M.marketRuleRegistryHash(bad)), /invalid shape/);
+  // key order does not change the hash; content does
+  const reordered = { rules: { "us-multi-v1": { regions: RULE.regions, expires_at: RULE.expires_at, approved_at: RULE.approved_at, approval_ref: RULE.approval_ref, approved: true } }, schema_version: "0.1.0" };
+  assert.equal(M.marketRuleRegistryHash(reordered), good);
+});
+
+test("pooling needs an approved, current rule in a verified registry that covers every region", () => {
+  const rows = twoRegions();
+  const refuse = (rule, why, id, c) => { const r = engineFor(rule, id).aggregateDataset(rows, c || POOL); assert.equal(r.status, "market_rule_required", why); assert.deepEqual(r.slices, {}); return r; };
+  assert.deepEqual(M.aggregateDataset(rows, ctx()).slices, {});
+  refuse(Object.assign({}, RULE, { regions: ["TX", "NY"] }), "rule regions do not include every region present");
+  refuse(Object.assign({}, RULE, { approved: false }), "not approved");
+  refuse(Object.assign({}, RULE, { approved: "yes" }), "approved must be boolean true");
+  refuse(Object.assign({}, RULE, { approval_ref: "" }), "no approval reference");
+  refuse(Object.assign({}, RULE, { expires_at: "2026-12-04" }), "expired");
+  refuse(Object.assign({}, RULE, { approved_at: "2026-12-06" }), "not yet in force");
+  refuse(Object.assign({}, RULE, { approved_at: "2026-02-31" }), "invalid date");
+  refuse(Object.assign({}, RULE, { regions: ["TX"] }), "a pooling rule needs at least two regions");
+  refuse(Object.assign({}, RULE, { regions: ["TX", "TX", "CA"] }), "duplicate regions");
+  refuse(Object.assign({}, RULE, { regions: ["TX", ""] }), "blank region");
+  refuse(RULE, "id not in the registry", "other-id");
+  refuse(RULE, "blank id in ctx", "us-multi-v1", ctx({ marketRule: "" }));
+  refuse(RULE, "prototype key is not a registry entry", "us-multi-v1", ctx({ marketRule: "__proto__" }));
+  refuse(RULE, "constructor is not a registry entry", "us-multi-v1", ctx({ marketRule: "constructor" }));
+});
+
+test("an approved current rule from a verified registry that covers every region pools them and says so", () => {
+  const out = engineFor(RULE).aggregateDataset(twoRegions(), POOL);
   assert.equal(out.status, undefined);
   assert.equal(out.market.mode, "pooled_documented");
   assert.equal(out.market.rule_id, "us-multi-v1");
@@ -429,7 +459,7 @@ test("an approved current rule that covers every region pools them and says so",
   assert.deepEqual(out.market.regions_covered, [{ market_region: "CA", observation_count: 6 }, { market_region: "TX", observation_count: 6 }]);
   assert.equal(out.slices.all.status, "ok");
   assert.equal(out.slices.all.observation_count, 12);
-  const onLastDay = M.aggregateDataset(twoRegions(), Object.assign(pooledCtx(Object.assign({}, RULE, { expires_at: "2026-12-05" }))));
+  const onLastDay = engineFor(Object.assign({}, RULE, { expires_at: "2026-12-05" })).aggregateDataset(twoRegions(), POOL);
   assert.equal(onLastDay.market.mode, "pooled_documented");
 });
 
@@ -455,9 +485,8 @@ test("aggregateObservations aggregates the valid records and reports the rejecte
   assert.equal(out.rejected.length, 1);
   assert.equal(out.result.slices.all.observation_count, 7);
   assert.deepEqual(out.result, M.aggregateDataset(M.validateDataset(rows, ctx()).valid, ctx()));
-  const multi = M.aggregateObservations(twoRegions(), ctx());
-  assert.equal(multi.result.status, "market_rule_required");
-  assert.equal(M.aggregateObservations(twoRegions(), pooledCtx(RULE)).result.market.mode, "pooled_documented");
+  assert.equal(M.aggregateObservations(twoRegions(), ctx()).result.status, "market_rule_required");
+  assert.equal(engineFor(RULE).aggregateObservations(twoRegions(), POOL).result.market.mode, "pooled_documented");
 });
 
 test("market coverage output names regions and counts only, never sellers", () => {
