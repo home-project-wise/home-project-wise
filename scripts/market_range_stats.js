@@ -50,7 +50,17 @@ function percentileType7(sortedAscending, p) {
 }
 function median(sortedAscending) { return percentileType7(sortedAscending, 0.5); }
 function mean(values) { return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null; }
-function sellerKey(o) { return nonEmpty(o.marketplace_seller_id) ? "mp:" + o.marketplace_seller_id : "s:" + o.seller_id; }
+/**
+ * Unambiguous seller identity. Marketplace seller ids are scoped to their marketplace, so the key is the
+ * tuple (marketplace, seller id), JSON-encoded so no separator can make two different tuples collide.
+ * The marketplace name is compared trimmed and case-insensitively (a spelling variant must not inflate the
+ * distinct-seller count); a direct retailer is the tuple ("direct", seller_id).
+ */
+function sellerKey(o) {
+  return nonEmpty(o.marketplace_seller_id)
+    ? JSON.stringify(["marketplace", String(o.marketplace_name == null ? "" : o.marketplace_name).trim().toLowerCase(), String(o.marketplace_seller_id)])
+    : JSON.stringify(["direct", String(o.seller_id)]);
+}
 function captureWindow(o) {
   const ms = Date.parse(o.captured_at);
   return Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : "invalid-instant";
@@ -96,7 +106,7 @@ function validateObservation(o, ctx) {
   if (o.clearance_flag !== false) errs.push("clearance prices are excluded");
   if (o.availability_status !== "in_stock") errs.push("only in-stock offers are eligible");
   // marketplace consistency
-  if (nonEmpty(o.marketplace_name) && !nonEmpty(o.marketplace_seller_id)) errs.push("marketplace offers need marketplace_seller_id");
+  if (nonEmpty(o.marketplace_name) !== nonEmpty(o.marketplace_seller_id)) errs.push("marketplace offers need both marketplace_name and marketplace_seller_id");
   // time
   if (!validInstant(o.captured_at)) errs.push("captured_at must be an ISO 8601 instant with offset");
   else if (Date.parse(o.captured_at) > Date.parse(ctx.now)) errs.push("captured_at is in the future");
