@@ -198,9 +198,27 @@ function aggregateSlice(obs) {
   };
 }
 
-function validMarketRule(rule) {
-  return isObj(rule) && nonEmpty(rule.rule_id) && Array.isArray(rule.regions) && rule.regions.length > 0
-    && rule.regions.every(nonEmpty) && new Set(rule.regions).size === rule.regions.length;
+/**
+ * A market rule is never accepted from the caller as data. It must be looked up by id in an approved registry
+ * (ctx.marketRules, loaded from a reviewed data file) and the entry must be currently valid:
+ * { approved: true, approval_ref, approved_at, expires_at, regions: [...] }.
+ * Returns { ok, rule_id, regions } or { ok: false, why }.
+ */
+function resolveMarketRule(ctx) {
+  const id = isObj(ctx) ? ctx.marketRule : null;
+  if (!nonEmpty(id)) return { ok: false, why: "ctx.marketRule must be the id of an approved market rule" };
+  const reg = ctx.marketRules;
+  if (!isObj(reg) || !Object.prototype.hasOwnProperty.call(reg, id)) return { ok: false, why: "market rule " + id + " is not in the approved market-rule registry" };
+  const r = reg[id];
+  if (!isObj(r) || r.approved !== true) return { ok: false, why: "market rule " + id + " is not approved" };
+  if (!nonEmpty(r.approval_ref)) return { ok: false, why: "market rule " + id + " has no approval reference" };
+  if (!validDate(r.approved_at) || !validDate(r.expires_at)) return { ok: false, why: "market rule " + id + " needs valid approved_at and expires_at dates" };
+  if (!validInstant(ctx.now)) return { ok: false, why: "validation clock (ctx.now) is missing or invalid" };
+  const today = ctx.now.slice(0, 10);
+  if (r.approved_at > today) return { ok: false, why: "market rule " + id + " is not yet in force" };
+  if (r.expires_at < today) return { ok: false, why: "market rule " + id + " has expired" };
+  if (!Array.isArray(r.regions) || r.regions.length < 2 || !r.regions.every(nonEmpty) || new Set(r.regions).size !== r.regions.length) return { ok: false, why: "market rule " + id + " needs at least two unique non-empty regions" };
+  return { ok: true, rule_id: id, regions: r.regions };
 }
 
 /**
@@ -209,9 +227,10 @@ function validMarketRule(rule) {
  * observation whose aggregate display is not authorised.
  *
  * Provenance and market scope travel with the result (dataset_id, dataset_version, market): one region gives a
- * single_region result; several regions are pooled only under a documented rule in ctx.marketRule
- * ({ rule_id, regions: [...] }) that covers every region present, otherwise the result is market_rule_required
- * with no slices. No result ever claims a national average.
+ * single_region result; several regions are pooled only under an approved, current rule looked up by id
+ * (ctx.marketRule in ctx.marketRules, see resolveMarketRule) that covers every region present, otherwise the
+ * result is market_rule_required with no slices. No result ever claims a national average.
+ * Input must already be validated; use aggregateObservations for the full validate-then-aggregate flow.
  */
 function aggregateDataset(valid, ctx, options) {
   const publicOutput = !!(options && options.publicOutput);
@@ -227,14 +246,14 @@ function aggregateDataset(valid, ctx, options) {
   if (regions.length === 1) {
     base.market = { mode: "single_region", rule_id: null, regions_covered: covered, national_average_claimed: false, coverage_statement: "Single region (" + regions[0] + "); not a national average." };
   } else if (regions.length > 1) {
-    const rule = isObj(ctx) ? ctx.marketRule : null;
-    if (validMarketRule(rule) && regions.every((r) => rule.regions.includes(r))) {
+    const rule = resolveMarketRule(ctx);
+    if (rule.ok && regions.every((r) => rule.regions.includes(r))) {
       base.market = { mode: "pooled_documented", rule_id: rule.rule_id, regions_covered: covered, national_average_claimed: false,
-        coverage_statement: "Pooled across " + regions.length + " regions under documented market rule " + rule.rule_id + "; not a national average." };
+        coverage_statement: "Pooled across " + regions.length + " regions under approved market rule " + rule.rule_id + "; not a national average." };
     } else {
       return { ...base, status: "market_rule_required",
-        market: { mode: "unpooled", rule_id: null, regions_covered: covered, national_average_claimed: false, coverage_statement: "Observations span " + regions.length + " regions and no documented market rule covers them." },
-        errors: ["observations span " + regions.length + " market regions (" + regions.join(", ") + ") and no valid documented market rule (ctx.marketRule) covers all of them; incomparable local markets are not pooled"], slices: {} };
+        market: { mode: "unpooled", rule_id: null, regions_covered: covered, national_average_claimed: false, coverage_statement: "Observations span " + regions.length + " regions and no approved market rule covers them." },
+        errors: ["observations span " + regions.length + " market regions (" + regions.join(", ") + ") and no approved, current market rule covers all of them (" + (rule.ok ? "the rule's regions do not include every region present" : rule.why) + "); incomparable local markets are not pooled"], slices: {} };
     }
   }
   const out = { ...base, slices: {} };
@@ -247,5 +266,21 @@ function aggregateDataset(valid, ctx, options) {
   return out;
 }
 
+
+/**
+ * Full flow for raw observations: validate the dataset, then aggregate the valid records. A dataset-level
+ * failure (mixed versions, non-array input) is preserved as a fail-closed invalid_dataset result instead of
+ * collapsing into an empty aggregate. Per-record rejections are reported in the returned `rejected` list.
+ */
+function aggregateObservations(observations, ctx, options) {
+  const checked = validateDataset(observations, ctx);
+  if (checked.datasetErrors.length) {
+    return { result: { cohort_id: PILOT_COHORT.cohort_id, as_of: isObj(ctx) && validInstant(ctx.now) ? ctx.now : null, dataset_id: null, dataset_version: null,
+      market: { mode: "none", rule_id: null, regions_covered: [], national_average_claimed: false, coverage_statement: "No valid observations." },
+      status: "invalid_dataset", errors: checked.datasetErrors.slice(), slices: {} }, rejected: checked.rejected };
+  }
+  return { result: aggregateDataset(checked.valid, ctx, options), rejected: checked.rejected };
+}
+
 module.exports = { PILOT_COHORT, GATES, TIERS, GALLONS_PER_UNIT, US_GALLON_L, normalizeToGallon, percentileType7, median, mean,
-  validateObservation, validateDataset, aggregateSlice, aggregateDataset };
+  validateObservation, validateDataset, aggregateSlice, aggregateDataset, aggregateObservations, resolveMarketRule };
