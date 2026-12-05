@@ -19,6 +19,9 @@ const PILOT_COHORT = Object.freeze({
 });
 const TIERS = ["economy", "standard", "premium", "unclassified"];
 const GATES = Object.freeze({ minObservations: 6, minSellers: 3, maxSellerShare: 0.5, trimFrom: 20, trimLow: 0.05, trimHigh: 0.95 });
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
 const HEX64 = /^[a-f0-9]{64}$/;
 const ISO_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -198,18 +201,45 @@ function aggregateSlice(obs) {
   };
 }
 
+/* ---- Approved market-rule registry: the trust root lives in reviewed code, never in the caller's data ----
+ * Rules that allow pooling several regions live in data/d_price_market_rules.json. The module loads that file
+ * itself and accepts it only if the canonical SHA-256 of its content equals PINNED_MARKET_RULES_SHA256 below,
+ * so adding or changing a rule is a reviewed change to the file AND to this constant in the same PR. Nothing in
+ * `ctx` can supply, extend or replace the registry: ctx.marketRule is only the id of a rule to look up.
+ */
+const MARKET_RULES_FILE = path.join(__dirname, "..", "data", "d_price_market_rules.json");
+const PINNED_MARKET_RULES_SHA256 = "91934e7069add50f3af48affe502a444382f40136c47f290d5d757e60347a72c";
+
+function canonicalJson(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonicalJson).join(",") + "]";
+  if (isObj(v)) return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonicalJson(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+function marketRuleRegistryHash(doc) { return crypto.createHash("sha256").update(canonicalJson(doc), "utf8").digest("hex"); }
+function registryShapeOk(doc) { return isObj(doc) && doc.schema_version === "0.1.0" && isObj(doc.rules); }
+
+/** Verified registry: { rules, why }. rules is null (and why says so) when the registry cannot be trusted. */
+function verifiedRegistry(doc, expectedSha256) {
+  if (!registryShapeOk(doc)) return { rules: null, why: "market-rule registry has an invalid shape" };
+  if (marketRuleRegistryHash(doc) !== expectedSha256) return { rules: null, why: "market-rule registry does not match its pinned SHA-256" };
+  return { rules: doc.rules, why: null };
+}
+function loadDefaultRegistry() {
+  try { return verifiedRegistry(JSON.parse(fs.readFileSync(MARKET_RULES_FILE, "utf8")), PINNED_MARKET_RULES_SHA256); }
+  catch (err) { return { rules: null, why: "market-rule registry file is unavailable or unreadable" }; }
+}
+
 /**
- * A market rule is never accepted from the caller as data. It must be looked up by id in an approved registry
- * (ctx.marketRules, loaded from a reviewed data file) and the entry must be currently valid:
+ * Looks up ctx.marketRule (an id) in the verified registry. The entry must be currently valid:
  * { approved: true, approval_ref, approved_at, expires_at, regions: [...] }.
  * Returns { ok, rule_id, regions } or { ok: false, why }.
  */
-function resolveMarketRule(ctx) {
+function resolveMarketRule(ctx, registry) {
   const id = isObj(ctx) ? ctx.marketRule : null;
   if (!nonEmpty(id)) return { ok: false, why: "ctx.marketRule must be the id of an approved market rule" };
-  const reg = ctx.marketRules;
-  if (!isObj(reg) || !Object.prototype.hasOwnProperty.call(reg, id)) return { ok: false, why: "market rule " + id + " is not in the approved market-rule registry" };
-  const r = reg[id];
+  if (!registry || !isObj(registry.rules)) return { ok: false, why: registry && registry.why ? registry.why : "no verified market-rule registry" };
+  if (!Object.prototype.hasOwnProperty.call(registry.rules, id)) return { ok: false, why: "market rule " + id + " is not in the approved market-rule registry" };
+  const r = registry.rules[id];
   if (!isObj(r) || r.approved !== true) return { ok: false, why: "market rule " + id + " is not approved" };
   if (!nonEmpty(r.approval_ref)) return { ok: false, why: "market rule " + id + " has no approval reference" };
   if (!validDate(r.approved_at) || !validDate(r.expires_at)) return { ok: false, why: "market rule " + id + " needs valid approved_at and expires_at dates" };
@@ -228,11 +258,11 @@ function resolveMarketRule(ctx) {
  *
  * Provenance and market scope travel with the result (dataset_id, dataset_version, market): one region gives a
  * single_region result; several regions are pooled only under an approved, current rule looked up by id
- * (ctx.marketRule in ctx.marketRules, see resolveMarketRule) that covers every region present, otherwise the
+ * (ctx.marketRule, resolved in the pinned registry file; see the registry section) that covers every region present, otherwise the
  * result is market_rule_required with no slices. No result ever claims a national average.
  * Input must already be validated; use aggregateObservations for the full validate-then-aggregate flow.
  */
-function aggregateDataset(valid, ctx, options) {
+function aggregateDatasetWith(valid, ctx, options, registry) {
   const publicOutput = !!(options && options.publicOutput);
   const none = { mode: "none", rule_id: null, regions_covered: [], national_average_claimed: false, coverage_statement: "No valid observations." };
   const base = { cohort_id: PILOT_COHORT.cohort_id, as_of: isObj(ctx) && validInstant(ctx.now) ? ctx.now : null, dataset_id: null, dataset_version: null, market: none };
@@ -246,7 +276,7 @@ function aggregateDataset(valid, ctx, options) {
   if (regions.length === 1) {
     base.market = { mode: "single_region", rule_id: null, regions_covered: covered, national_average_claimed: false, coverage_statement: "Single region (" + regions[0] + "); not a national average." };
   } else if (regions.length > 1) {
-    const rule = resolveMarketRule(ctx);
+    const rule = resolveMarketRule(ctx, registry);
     if (rule.ok && regions.every((r) => rule.regions.includes(r))) {
       base.market = { mode: "pooled_documented", rule_id: rule.rule_id, regions_covered: covered, national_average_claimed: false,
         coverage_statement: "Pooled across " + regions.length + " regions under approved market rule " + rule.rule_id + "; not a national average." };
@@ -272,15 +302,35 @@ function aggregateDataset(valid, ctx, options) {
  * failure (mixed versions, non-array input) is preserved as a fail-closed invalid_dataset result instead of
  * collapsing into an empty aggregate. Per-record rejections are reported in the returned `rejected` list.
  */
-function aggregateObservations(observations, ctx, options) {
+function aggregateObservationsWith(observations, ctx, options, registry) {
   const checked = validateDataset(observations, ctx);
   if (checked.datasetErrors.length) {
     return { result: { cohort_id: PILOT_COHORT.cohort_id, as_of: isObj(ctx) && validInstant(ctx.now) ? ctx.now : null, dataset_id: null, dataset_version: null,
       market: { mode: "none", rule_id: null, regions_covered: [], national_average_claimed: false, coverage_statement: "No valid observations." },
       status: "invalid_dataset", errors: checked.datasetErrors.slice(), slices: {} }, rejected: checked.rejected };
   }
-  return { result: aggregateDataset(checked.valid, ctx, options), rejected: checked.rejected };
+  return { result: aggregateDatasetWith(checked.valid, ctx, options, registry), rejected: checked.rejected };
+}
+
+
+/** Public entry points use the registry file pinned in this module; the caller cannot supply a registry. */
+function aggregateDataset(valid, ctx, options) { return aggregateDatasetWith(valid, ctx, options, loadDefaultRegistry()); }
+function aggregateObservations(observations, ctx, options) { return aggregateObservationsWith(observations, ctx, options, loadDefaultRegistry()); }
+
+/**
+ * Test and tooling hook, NOT for production callers: binds the aggregation functions to a registry document
+ * that must hash to the SHA-256 given by the caller. Production code uses aggregateDataset / aggregateObservations,
+ * which can only ever use the pinned file. Throws on a bad shape or a hash mismatch.
+ */
+function withMarketRuleRegistry(doc, expectedSha256) {
+  const reg = verifiedRegistry(doc, expectedSha256);
+  if (!reg.rules) throw new Error(reg.why);
+  return Object.freeze({
+    aggregateDataset: (valid, ctx, options) => aggregateDatasetWith(valid, ctx, options, reg),
+    aggregateObservations: (observations, ctx, options) => aggregateObservationsWith(observations, ctx, options, reg)
+  });
 }
 
 module.exports = { PILOT_COHORT, GATES, TIERS, GALLONS_PER_UNIT, US_GALLON_L, normalizeToGallon, percentileType7, median, mean,
-  validateObservation, validateDataset, aggregateSlice, aggregateDataset, aggregateObservations, resolveMarketRule };
+  validateObservation, validateDataset, aggregateSlice, aggregateDataset, aggregateObservations,
+  withMarketRuleRegistry, marketRuleRegistryHash, PINNED_MARKET_RULES_SHA256 };
