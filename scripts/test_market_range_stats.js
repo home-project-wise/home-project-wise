@@ -297,6 +297,8 @@ test("mixed dataset versions fail closed end to end", () => {
   const direct = M.aggregateDataset(mixed, ctx());
   assert.equal(direct.status, "invalid_dataset");
   assert.deepEqual(direct.slices, {});
+  assert.equal(direct.dataset_id, null);
+  assert.equal(direct.market.mode, "none");
 });
 
 test("reviewed_at in the future is rejected", () => {
@@ -358,4 +360,55 @@ test("duplicate-window identity is an unambiguous tuple: product and SKU values 
   // genuine duplicates with separator-bearing values are still rejected
   const z1 = obs(Object.assign({ product_id: "p|q", seller_sku: "r" }, base)), z2 = obs(Object.assign({ product_id: "p|q", seller_sku: "r" }, base));
   assert.equal(M.validateDataset([z1, z2], ctx()).valid.length, 0);
+});
+
+test("the result carries immutable dataset provenance; an empty dataset has none", () => {
+  const out = M.aggregateDataset(batch(6, 6), ctx());
+  assert.equal(out.dataset_id, "pilot");
+  assert.equal(out.dataset_version, "1");
+  const empty = M.aggregateDataset([], ctx());
+  assert.equal(empty.dataset_id, null);
+  assert.equal(empty.dataset_version, null);
+  assert.equal(empty.market.mode, "none");
+  assert.deepEqual(empty.market.regions_covered, []);
+});
+
+test("one region gives a single_region result that never claims a national average", () => {
+  const out = M.aggregateDataset(batch(12, 4), ctx());
+  assert.equal(out.market.mode, "single_region");
+  assert.deepEqual(out.market.regions_covered, [{ market_region: "TX", observation_count: 12 }]);
+  assert.equal(out.market.national_average_claimed, false);
+  assert.ok(out.market.coverage_statement.includes("not a national average"));
+  assert.equal(out.market.rule_id, null);
+});
+
+test("several regions are not pooled without a valid documented market rule that covers every region", () => {
+  const rows = batch(6, 6, null, { market_region: "TX" }).concat(batch(6, 6, null, { market_region: "CA" }));
+  const noRule = M.aggregateDataset(rows, ctx());
+  assert.equal(noRule.status, "market_rule_required");
+  assert.deepEqual(noRule.slices, {});
+  assert.equal(noRule.market.mode, "unpooled");
+  assert.deepEqual(noRule.market.regions_covered.map((r) => r.market_region), ["CA", "TX"]);
+  assert.equal(noRule.dataset_id, "pilot");
+  const partial = M.aggregateDataset(rows, ctx({ marketRule: { rule_id: "r1", regions: ["TX"] } }));
+  assert.equal(partial.status, "market_rule_required");
+  for (const bad of [{ rule_id: "", regions: ["TX", "CA"] }, { rule_id: "r1", regions: [] }, { rule_id: "r1", regions: ["TX", "TX", "CA"] }, { rule_id: "r1", regions: ["TX", ""] }, { regions: ["TX", "CA"] }, null, "r1"])
+    assert.equal(M.aggregateDataset(rows, ctx({ marketRule: bad })).status, "market_rule_required");
+});
+
+test("a documented market rule that covers every region pools them and says so", () => {
+  const rows = batch(6, 6, null, { market_region: "TX" }).concat(batch(6, 6, null, { market_region: "CA" }));
+  const out = M.aggregateDataset(rows, ctx({ marketRule: { rule_id: "us-two-state-v1", regions: ["CA", "TX", "NY"] } }));
+  assert.equal(out.status, undefined);
+  assert.equal(out.market.mode, "pooled_documented");
+  assert.equal(out.market.rule_id, "us-two-state-v1");
+  assert.equal(out.market.national_average_claimed, false);
+  assert.deepEqual(out.market.regions_covered, [{ market_region: "CA", observation_count: 6 }, { market_region: "TX", observation_count: 6 }]);
+  assert.equal(out.slices.all.status, "ok");
+  assert.equal(out.slices.all.observation_count, 12);
+});
+
+test("market coverage output names regions and counts only, never sellers", () => {
+  const out = M.aggregateDataset(batch(6, 3), ctx(), { publicOutput: true });
+  assert.ok(!/seller-|Seller|Paint|sku/.test(JSON.stringify(out)));
 });
