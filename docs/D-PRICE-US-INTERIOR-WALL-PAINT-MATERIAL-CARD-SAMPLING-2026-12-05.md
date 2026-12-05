@@ -14,11 +14,11 @@ The pilot is research data only. It must not alter the live catalogue, existing 
 Eligibility is permission-first:
 - Review the applicable source terms and law for the exact intended action; do not infer permission from a page being publicly viewable.
 - Classify every source before use: **A — explicit permission/agreement** covering the intended acquisition, retention, derived statistical analysis and aggregate display; **B — public page whose applicable terms have been reviewed and do not prohibit manual recording of the displayed price as a factual observation**, subject to applicable law and the other safeguards here; **C — terms prohibit the intended use, are unclear, or cannot be verified: blocked; collect nothing**. If review is inconclusive, classify C.
-- A B-source is limited to manual recording of the displayed factual price. It does not authorize automated acquisition, bulk copying, or retention of page content, images or descriptions.
+- A B-source is limited to manual recording of the displayed factual price and internal use only, after a documented review. It does not by itself authorize public aggregate display, automated acquisition, bulk copying, or retention of page content, images or descriptions. Public display requires a separate documented legal/terms basis.
 - Home Depot affiliate feed and Lowe's partner catalog/API remain candidates only until their actual agreements and policies are reviewed for the intended uses.
 - No scraping, bypassing controls, automated collection, or use of unlicensed feeds. Automated acquisition requires the owner's separate written approval after legal review; this document does not grant it.
 - Manual collection may proceed only from an individually reviewed A or B source and within its permitted scope. The observation dataset starts empty; this specification itself collects no prices.
-- The public UI may show aggregate statistics only, never copied seller listings, images, descriptions or seller-specific prices. Use neutral visitor-facing labels: **أداء موثّق أساسي / Basic documented performance**, **أداء موثّق متوسط / Intermediate documented performance**, and **أداء موثّق عالٍ / High documented performance**. These labels describe documented performance, not price or value.
+- The public UI may show aggregate statistics only where the source permission review separately confirms that derived aggregate display is permitted; never show copied seller listings, images, descriptions or seller-specific prices. Use neutral visitor-facing labels: **أداء موثّق أساسي / Basic documented performance**, **أداء موثّق متوسط / Intermediate documented performance**, and **أداء موثّق عالٍ / High documented performance**. These labels describe documented performance, not price or value.
 
 ## 2. Material card — cohort identity
 
@@ -68,9 +68,9 @@ Record these four performance attributes:
 
 Tier assignment for this pilot:
 
-- **Economy:** a verified, ordinary interior wall-paint product with a complete identity/TDS, but no more than one of attributes 1–3 is supported by a test result or defined technical performance class. Coverage is still recorded when published. This is a lower documented-performance band, not a claim that the paint is defective or unsuitable.
-- **Standard:** at least two of attributes 1–3 are supported by a named test/result or defined technical performance class, and the TDS supplies coverage information.
-- **Premium:** all three attributes 1–3 are documented, both scrub durability and hiding/opacity have a numeric result or defined class under a named method, and the product meets the pre-registered high-performance cut-offs for those methods.
+- **Economy (internal code; visitor label: أداء موثّق أساسي / Basic documented performance):** a verified, ordinary interior wall-paint product with a complete identity/TDS, but no more than one of attributes 1–3 is supported by a test result or defined technical performance class. Coverage is still recorded when published. This is a lower documented-performance band, not a claim that the paint is defective or unsuitable.
+- **Standard (internal code; visitor label: أداء موثّق متوسط / Intermediate documented performance):** at least two of attributes 1–3 are supported by a named test/result or defined technical performance class, and the TDS supplies coverage information.
+- **Premium (internal code; visitor label: أداء موثّق عالٍ / High documented performance):** all three attributes 1–3 are documented, both scrub durability and hiding/opacity have a numeric result or defined class under a named method, and the product meets the pre-registered high-performance cut-offs for those methods.
 - **Unclassified / hold:** the product cannot be assigned without guessing, methods are not comparable, or the TDS/evidence is missing.
 
 **Important calibration gate:** the numeric “high-performance” cut-offs for Premium must be fixed in a separate, price-blind technical note after checking the applicable test methods and their units. Do not invent thresholds in this document, infer them from the observed sample, or move cut-offs after prices are seen. Until that note exists, do not assign Premium on an improvised basis; mark it “premium candidate — tier pending”. If comparable test methods/results cannot be obtained across products, retain unclassified records and revise the cohort rather than force a tier.
@@ -94,7 +94,7 @@ A slice may publish only with **at least 6 valid observations from at least 3 di
 1. Approve and record the source and exact permitted uses before collecting anything. Keep blocked candidates out of the acquisition allowlist.
 2. Fix the cohort, geography, tax basis, pack-normalization rule, observation window and tier-rule version before reviewing prices.
 3. Select products using the price-blind material card. Record all eligible products encountered under the predeclared sampling frame; do not cherry-pick by price.
-4. Seek at least four independent sellers. Count a seller as a distinct legal retail business, not a website, store branch or marketplace storefront alias. Record marketplace seller separately from the platform. In every published slice, no single seller may contribute more than 50% of valid observations; if it does, the slice remains unpublished until the sample is rebalanced.
+4. Seek at least four independent sellers. Count a seller as a distinct legal retail business, not a website, store branch or marketplace storefront alias. Record marketplace seller separately from the platform. No seller may account for more than 50% of a slice intended for publication; rebalance the sample or withhold that slice. In every published slice, no single seller may contribute more than 50% of valid observations; if it does, the slice remains unpublished until the sample is rebalanced.
 5. Capture one current ordinary price per seller × SKU × market × capture window. Deduplicate repeated pages for the same seller/SKU; do not count variants or duplicate listings as independent observations.
 6. Record the advertised pack price and stated net volume. Normalize to USD/US gallon only when both are explicit and the arithmetic is exact.
 7. Exclude non-comparable sale/member/bundle/clearance prices from this ordinary-price cohort. If a future sale-price study is wanted, define it as a separate price-basis cohort.
@@ -120,7 +120,7 @@ One record represents one seller's eligible price observation for one exact prod
 |---|---|---|
 | observation_id | Stable unique ID | Deduplication and audit |
 | dataset_id, dataset_version | Stable IDs | Immutable collection round |
-| source_id, permission_review_id | Required foreign keys | Prove source allowlist and approved scope |
+| source_id, permission_review_id | Required foreign keys | Prove source classification and approved scope |
 | acquisition_method | Controlled enum: approved partner feed/API or other explicitly permitted route | Trace acquisition route; no unapproved scraping |
 | source_reference | Exact feed record / permitted product reference; private internal | Evidence trace |
 | captured_at | ISO 8601 timestamp with offset | Observation time |
@@ -169,7 +169,7 @@ The deterministic aggregation function should:
 - return “insufficient sample” rather than a partial, guessed or cross-tier range;
 - be offline and deterministic, with no runtime network or automatic collection.
 
-Required tests include: 5 vs 6 observations; 2 vs 3 sellers; same total sample but insufficient tier slice; duplicate SKU/listing; cross-market and finish mismatch; sale/member/bundle/clearance exclusions; unknown permission; expired/restricted permission; missing evidence; unclassified tier; pack-volume arithmetic; gallon/litre conversion; 19 vs 20 observations; percentile boundary/tie behavior; empty dataset; and deterministic repeat output.
+Required tests include: 5 vs 6 observations; 2 vs 3 sellers; seller share at and above 50%; same total sample but insufficient tier slice; duplicate SKU/listing; cross-market and finish mismatch; sale/member/bundle/clearance exclusions; unknown permission; expired/restricted permission; missing evidence; unclassified tier; pack-volume arithmetic; gallon/litre conversion; 19 vs 20 observations; percentile boundary/tie behavior; empty dataset; and deterministic repeat output.
 
 ## 7. Current source status and next decisions
 
