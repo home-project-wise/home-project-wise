@@ -51,7 +51,10 @@ function percentileType7(sortedAscending, p) {
 function median(sortedAscending) { return percentileType7(sortedAscending, 0.5); }
 function mean(values) { return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null; }
 function sellerKey(o) { return nonEmpty(o.marketplace_seller_id) ? "mp:" + o.marketplace_seller_id : "s:" + o.seller_id; }
-function captureWindow(o) { return String(o.captured_at).slice(0, 10); }
+function captureWindow(o) {
+  const ms = Date.parse(o.captured_at);
+  return Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : "invalid-instant";
+}
 
 /**
  * ctx = { now: ISO instant, tierRuleVersion: string, premiumCutoffsApproved: boolean,
@@ -99,7 +102,10 @@ function validateObservation(o, ctx) {
   else if (Date.parse(o.captured_at) > Date.parse(ctx.now)) errs.push("captured_at is in the future");
   if (o.effective_at !== null && o.effective_at !== undefined && !validInstant(o.effective_at)) errs.push("effective_at must be null or an ISO 8601 instant");
   if (!validInstant(o.reviewed_at)) errs.push("reviewed_at is required before an observation is valid");
-  else if (validInstant(o.captured_at) && Date.parse(o.reviewed_at) < Date.parse(o.captured_at)) errs.push("reviewed_at precedes captured_at");
+  else {
+    if (Date.parse(o.reviewed_at) > Date.parse(ctx.now)) errs.push("reviewed_at is in the future");
+    if (validInstant(o.captured_at) && Date.parse(o.reviewed_at) < Date.parse(o.captured_at)) errs.push("reviewed_at precedes captured_at");
+  }
   // price and volume
   if (!posNum(o.advertised_pack_price)) errs.push("advertised_pack_price must be a positive finite number");
   if (!posNum(o.pack_volume_value)) errs.push("pack_volume_value must be a positive finite number");
@@ -120,24 +126,36 @@ function validateObservation(o, ctx) {
   return errs;
 }
 
-/** Validate a whole dataset version: per-record rules plus duplicate and single-version checks. */
+/**
+ * Validate a whole dataset version: per-record rules plus duplicate and single-version checks.
+ * Fail-closed and order-independent: every member of a duplicate group is rejected (the group must be
+ * reconciled by a reviewer before it can count), and a dataset that mixes versions yields no valid records.
+ */
 function validateDataset(observations, ctx) {
   const datasetErrors = [], valid = [], rejected = [];
   if (!Array.isArray(observations)) return { valid, rejected, datasetErrors: ["observations must be an array"] };
   const versions = new Set(observations.filter(isObj).map((o) => o.dataset_id + "@" + o.dataset_version));
   if (versions.size > 1) datasetErrors.push("one aggregation may use one immutable dataset version only: " + Array.from(versions).sort().join(", "));
-  const seenIds = new Map(), seenWindows = new Map();
-  observations.forEach((o) => { if (isObj(o) && nonEmpty(o.observation_id)) seenIds.set(o.observation_id, (seenIds.get(o.observation_id) || 0) + 1); });
+  const idCounts = new Map(), windowCounts = new Map();
+  const windowKey = (o) => [sellerKey(o), o.product_id, o.seller_sku, o.market_region, captureWindow(o)].join("|");
+  for (const o of observations) {
+    if (!isObj(o)) continue;
+    if (nonEmpty(o.observation_id)) idCounts.set(o.observation_id, (idCounts.get(o.observation_id) || 0) + 1);
+    windowCounts.set(windowKey(o), (windowCounts.get(windowKey(o)) || 0) + 1);
+  }
   for (const o of observations) {
     const errs = validateObservation(o, ctx);
     if (isObj(o)) {
-      if (seenIds.get(o.observation_id) > 1) errs.push("duplicate observation_id");
-      const wk = [sellerKey(o), o.product_id, o.seller_sku, o.market_region, captureWindow(o)].join("|");
-      if (seenWindows.has(wk)) errs.push("duplicate seller x SKU x market x capture window (first: " + seenWindows.get(wk) + ")");
-      else seenWindows.set(wk, o.observation_id);
+      if (idCounts.get(o.observation_id) > 1) errs.push("duplicate observation_id");
+      const n = windowCounts.get(windowKey(o));
+      if (n > 1) errs.push("duplicate seller x SKU x market x UTC capture day (" + n + " records; the whole group is rejected until a reviewer reconciles it)");
     }
     if (errs.length) rejected.push({ observation_id: isObj(o) ? o.observation_id : null, errors: errs });
     else valid.push(o);
+  }
+  if (datasetErrors.length) {
+    for (const o of valid) rejected.push({ observation_id: o.observation_id, errors: ["rejected: the dataset mixes versions, so nothing is aggregatable"] });
+    return { valid: [], rejected, datasetErrors };
   }
   return { valid, rejected, datasetErrors };
 }
@@ -176,6 +194,8 @@ function aggregateSlice(obs) {
 function aggregateDataset(valid, ctx, options) {
   const publicOutput = !!(options && options.publicOutput);
   const out = { cohort_id: PILOT_COHORT.cohort_id, as_of: isObj(ctx) && validInstant(ctx.now) ? ctx.now : null, slices: {} };
+  const versions = new Set(valid.map((o) => o.dataset_id + "@" + o.dataset_version));
+  if (versions.size > 1) return { ...out, status: "invalid_dataset", errors: ["one aggregation may use one immutable dataset version only: " + Array.from(versions).sort().join(", ")] };
   const defs = { all: valid, economy: valid.filter((o) => o.tier === "economy"), standard: valid.filter((o) => o.tier === "standard"), premium: valid.filter((o) => o.tier === "premium") };
   for (const name of ["all", "economy", "standard", "premium"]) {
     const obs = defs[name];
