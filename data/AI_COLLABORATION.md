@@ -3535,3 +3535,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Reported by the owner:** some articles show tables as cards and others do not. Cause (audit): the card rule applies only to tables with three or more columns; 55 two-column tables in 50 articles stayed tables, and some carry an inline min-width of 520 to 660 px that forces sideways scrolling. Owner chose: they stay tables but must fit the screen.
 - **Change (CSS only, no article HTML touched):** at 640 px and below, two-column tables get `min-width:0`, full width and wrapping text; `.table-scroll` no longer clips. Cards for three or more columns unchanged.
 - **Open:** `stop-kitchen-counter-clutter.html` has no `toc.js` and no `main.article` (separate page; not changed). Not verified: look on a real phone, light and dark.
+
+## Mobile tables: words no longer split in narrow columns (2026-12-05)
+
+- **Owner screenshots (phone, dark mode):** cards for 3+ column tables look good (Matter multi-admin article). But in two-column tables (Thread border router "Quick plan") the first column broke words mid-word ("Tim/e", "Cos/t", "Goa/l"). Cause: my own rule `overflow-wrap:anywhere` in #577 lets the column shrink to one character.
+- **Fix:** `overflow-wrap:break-word` instead, so the column never gets narrower than its longest word; long words still wrap. CSS only, 640 px and below, no article touched.
+- **Not verified:** the look on a phone after the fix (owner to check the Thread article).
