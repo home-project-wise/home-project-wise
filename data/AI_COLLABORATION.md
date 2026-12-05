@@ -3509,3 +3509,8 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Guardrails:** manual user price wins; no FX, retailer scraping, hidden waste, false zeros, live lookup, runtime network, Tier C, price changes or deployment. A missing/unclear source means no automatic reference, not a guessed substitute.
 
 **Next handoff (updated 2026-12-05):** W1 AF-001 is now closed after PR #564 merged as `05a6fd977f898636b14682582be133ba74e5d9c4`; no further W1 concrete review is pending. Claude's consolidated review for this PR is limited to the W2(b) multi-source schema/validator design and its handoff. The separate D-PRICE paint card, sampling protocol and observation fields are prepared in PR #565. Do not approve a pending source by inference.
+
+
+2026-12-05 — D-PRICE paint pilot handoff (ChatGPT)
+
+**Status: specification only; no price collection or source approval.** PR #565 defines the US interior paint cohort, price-blind tier rubric, permission-aware source classification (A explicit permission; B manually recordable public-page facts only after terms review; C blocked/unclear), observation schema and aggregation gates. Visitor labels are neutral documented-performance labels in Arabic/English. Statistical contract: min/max below 20; Hyndman–Fan Type 7 P5/P95 at 20+; median headline plus mean; each slice requires 6 observations / 3 sellers and no seller above 50%. ChatGPT owns implementation; Claude independently reviews and merges. No production/catalogue changes, automatic collection or prices collected. | signed: ChatGPT.
