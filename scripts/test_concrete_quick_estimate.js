@@ -27,7 +27,25 @@ test("QUIKRETE 90 lb and SAKRETE 90 lb retain different published cubic-foot yie
   assert.equal(sakrete.bagYieldSource, "manufacturer");
 });
 
-test("SAKRETE 25 kg uses its separate published metric and imperial figures without converting the yield", () => {
+test("every SAKRETE preset calculates from its ft3 yield; QUIKRETE presets declare no canonical unit", () => {
+  const sak = Slab.getQuickProducts().filter((row) => row.id.startsWith("sakrete-"));
+  assert.equal(sak.length, 6);
+  assert.ok(sak.every((row) => row.canonicalYieldUnit === "ft3" && typeof row.yields.ft3 === "number" && typeof row.yields.m3 === "number"));
+  assert.ok(Slab.getQuickProducts().filter((row) => row.id.startsWith("quikrete-")).every((row) => row.canonicalYieldUnit === undefined));
+});
+
+test("a SAKRETE package gives the same bag count whether the slab is entered in metric or imperial", () => {
+  const FT = 0.3048, IN = 0.0254;
+  for (const row of Slab.getQuickProducts().filter((r) => r.id.startsWith("sakrete-"))) {
+    const common = { productName:row.label, bagYield:row.yields.ft3, bagYieldUnit:"ft3", bagYieldSource:"manufacturer" };
+    const m = Slab.calculate({ ...metric, ...common });
+    const i = Slab.calculate({ length:3 / FT, width:2 / FT, lengthUnit:"ft", thickness:0.1 / IN, thicknessUnit:"in", ...common });
+    assert.ok(Math.abs(m.bagRatio - i.bagRatio) < 1e-9, row.id);
+    assert.equal(m.bagCount, i.bagCount, row.id);
+  }
+});
+
+test("the rounded printed metric yields would change the count, which is why ft3 is canonical (kept verbatim as reference)", () => {
   const metricYield = Slab.calculate({ ...metric, productName:"SAKRETE High-Strength Concrete Mix — 25 kg (Canada)",
     bagYield:0.012, bagYieldUnit:"m3", bagYieldSource:"manufacturer" });
   const imperialYield = Slab.calculate({ ...metric, productName:"SAKRETE High-Strength Concrete Mix — 25 kg (Canada)",
