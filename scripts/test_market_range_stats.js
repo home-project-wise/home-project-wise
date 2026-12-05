@@ -145,12 +145,14 @@ test("dataset validation: duplicate ids, duplicate seller x SKU x market x windo
   assert.ok(r1.rejected.every((r) => has(r.errors, "duplicate observation_id")));
   const same = { seller_id: "same", product_id: "pp", seller_sku: "ss", market_region: "TX" };
   const r2 = M.validateDataset([obs(same), obs(same)], ctx());
-  assert.equal(r2.valid.length, 1);
-  assert.ok(has(r2.rejected[0].errors, "duplicate seller x SKU"));
+  assert.equal(r2.valid.length, 0);
+  assert.equal(r2.rejected.length, 2);
+  assert.ok(r2.rejected.every((r) => has(r.errors, "duplicate seller x SKU")));
   const nextDay = M.validateDataset([obs(same), obs(Object.assign({ captured_at: "2026-12-03T10:00:00Z", reviewed_at: "2026-12-03T11:00:00Z" }, same))], ctx());
   assert.equal(nextDay.valid.length, 2);
   const r3 = M.validateDataset([obs({ dataset_version: "1" }), obs({ dataset_version: "2" })], ctx());
   assert.ok(r3.datasetErrors.length === 1);
+  assert.equal(r3.valid.length, 0);
   const r4 = M.validateDataset([], ctx());
   assert.deepEqual(r4, { valid: [], rejected: [], datasetErrors: [] });
   assert.ok(M.validateDataset("x", ctx()).datasetErrors.length === 1);
@@ -257,4 +259,46 @@ test("end to end: validate then aggregate, rejected records never reach the stat
   const out = M.aggregateDataset(valid, ctx());
   assert.equal(out.slices.all.observation_count, 7);
   assert.ok(out.slices.all.low >= 40);
+});
+
+test("duplicate groups are rejected whole, so the result does not depend on input order", () => {
+  const key = { seller_id: "dupseller", product_id: "pp", seller_sku: "ss", market_region: "TX" };
+  const a = obs(Object.assign({ advertised_pack_price: 30, normalized_price: 30 }, key));
+  const b = obs(Object.assign({ advertised_pack_price: 55, normalized_price: 55 }, key));
+  const others = batch(6, 6);
+  const fwd = M.validateDataset([a, b].concat(others), ctx());
+  const rev = M.validateDataset([b, a].concat(others.slice().reverse()), ctx());
+  assert.equal(fwd.valid.length, 6);
+  assert.equal(rev.valid.length, 6);
+  assert.deepEqual(M.aggregateDataset(fwd.valid, ctx()).slices.all, M.aggregateDataset(rev.valid, ctx()).slices.all);
+  assert.ok(fwd.valid.every((o) => o.normalized_price !== 30 && o.normalized_price !== 55));
+});
+
+test("the duplicate capture day is the UTC day of the parsed instant, not the text prefix", () => {
+  const key = { seller_id: "utcseller", product_id: "pu", seller_sku: "su", market_region: "TX", reviewed_at: "2026-12-05T10:00:00Z" };
+  // 2026-12-04T23:30-05:00 is 2026-12-05T04:30Z: same UTC day as 2026-12-05T01:00Z even though the text prefixes differ.
+  const sameDay = M.validateDataset([obs(Object.assign({ captured_at: "2026-12-04T23:30:00-05:00" }, key)), obs(Object.assign({ captured_at: "2026-12-05T01:00:00Z" }, key))], ctx());
+  assert.equal(sameDay.valid.length, 0);
+  // same text prefix but different UTC days: 2026-12-05T00:30+02:00 is 2026-12-04T22:30Z, 2026-12-05T01:00Z is the next UTC day.
+  const diffDay = M.validateDataset([obs(Object.assign({ captured_at: "2026-12-05T00:30:00+02:00" }, key)), obs(Object.assign({ captured_at: "2026-12-05T01:00:00Z" }, key))], ctx());
+  assert.equal(diffDay.valid.length, 2);
+  // exactly midnight UTC belongs to the new day
+  const mid = M.validateDataset([obs(Object.assign({ captured_at: "2026-12-04T23:59:59Z" }, key)), obs(Object.assign({ captured_at: "2026-12-05T00:00:00Z" }, key))], ctx());
+  assert.equal(mid.valid.length, 2);
+});
+
+test("mixed dataset versions fail closed end to end", () => {
+  const mixed = batch(6, 6, null, { dataset_version: "1" }).concat(batch(6, 6, null, { dataset_version: "2" }));
+  const v = M.validateDataset(mixed, ctx());
+  assert.equal(v.valid.length, 0);
+  assert.equal(v.datasetErrors.length, 1);
+  assert.equal(v.rejected.length, 12);
+  const direct = M.aggregateDataset(mixed, ctx());
+  assert.equal(direct.status, "invalid_dataset");
+  assert.deepEqual(direct.slices, {});
+});
+
+test("reviewed_at in the future is rejected", () => {
+  assert.ok(has(errsOf(obs({ reviewed_at: "2026-12-06T00:00:00Z" })), "reviewed_at is in the future"));
+  assert.deepEqual(errsOf(obs({ reviewed_at: NOW })), []);
 });
