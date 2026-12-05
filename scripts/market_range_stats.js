@@ -61,6 +61,8 @@ function sellerKey(o) {
     ? JSON.stringify(["marketplace", String(o.marketplace_name == null ? "" : o.marketplace_name).trim().toLowerCase(), String(o.marketplace_seller_id)])
     : JSON.stringify(["direct", String(o.seller_id)]);
 }
+/** Unambiguous dataset identity: a JSON tuple, so no delimiter inside an id or version can merge two pairs. */
+function datasetKey(o) { return JSON.stringify([String(o.dataset_id), String(o.dataset_version)]); }
 function captureWindow(o) {
   const ms = Date.parse(o.captured_at);
   return Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : "invalid-instant";
@@ -144,10 +146,10 @@ function validateObservation(o, ctx) {
 function validateDataset(observations, ctx) {
   const datasetErrors = [], valid = [], rejected = [];
   if (!Array.isArray(observations)) return { valid, rejected, datasetErrors: ["observations must be an array"] };
-  const versions = new Set(observations.filter(isObj).map((o) => o.dataset_id + "@" + o.dataset_version));
+  const versions = new Set(observations.filter(isObj).map(datasetKey));
   if (versions.size > 1) datasetErrors.push("one aggregation may use one immutable dataset version only: " + Array.from(versions).sort().join(", "));
   const idCounts = new Map(), windowCounts = new Map();
-  const windowKey = (o) => [sellerKey(o), o.product_id, o.seller_sku, o.market_region, captureWindow(o)].join("|");
+  const windowKey = (o) => JSON.stringify([sellerKey(o), String(o.product_id), String(o.seller_sku), String(o.market_region), captureWindow(o)]);
   for (const o of observations) {
     if (!isObj(o)) continue;
     if (nonEmpty(o.observation_id)) idCounts.set(o.observation_id, (idCounts.get(o.observation_id) || 0) + 1);
@@ -204,7 +206,7 @@ function aggregateSlice(obs) {
 function aggregateDataset(valid, ctx, options) {
   const publicOutput = !!(options && options.publicOutput);
   const out = { cohort_id: PILOT_COHORT.cohort_id, as_of: isObj(ctx) && validInstant(ctx.now) ? ctx.now : null, slices: {} };
-  const versions = new Set(valid.map((o) => o.dataset_id + "@" + o.dataset_version));
+  const versions = new Set(valid.map(datasetKey));
   if (versions.size > 1) return { ...out, status: "invalid_dataset", errors: ["one aggregation may use one immutable dataset version only: " + Array.from(versions).sort().join(", ")] };
   const defs = { all: valid, economy: valid.filter((o) => o.tier === "economy"), standard: valid.filter((o) => o.tier === "standard"), premium: valid.filter((o) => o.tier === "premium") };
   for (const name of ["all", "economy", "standard", "premium"]) {
