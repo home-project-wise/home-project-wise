@@ -120,7 +120,7 @@ One record represents one seller's eligible price observation for one exact prod
 |---|---|---|
 | observation_id | Stable unique ID | Deduplication and audit |
 | dataset_id, dataset_version | Stable IDs | Immutable collection round |
-| source_id, permission_review_id | Required foreign keys | Prove source classification and approved scope |
+| source_id, permission_review_id | Required foreign keys | Prove source classification and approved scope |\n| aggregate_display_authorized | Boolean derived from a separate current legal/terms review; false by default | Prevent public display unless independently permitted |
 | acquisition_method | Controlled enum: approved partner feed/API or other explicitly permitted route | Trace acquisition route; no unapproved scraping |
 | source_reference | Exact feed record / permitted product reference; private internal | Evidence trace |
 | captured_at | ISO 8601 timestamp with offset | Observation time |
@@ -149,7 +149,7 @@ Do not store seller images, product descriptions or copied page text unless the 
 ## 6. Validation and deterministic aggregation contract
 
 The observation validator should fail closed unless:
-- the source exists in the pinned source register and its current permission review explicitly covers acquisition, retention, derived statistics and commercial display;
+- the source exists in the pinned source register with a current A/B/C classification and a permission review covering the exact acquisition and internal-retention actions used; class C is always rejected; class B is manual-only; any public aggregate display additionally requires a separately recorded legal/terms review explicitly authorizing that display;
 - the record's market, material family, finish, base, unit and tax basis match the pilot card;
 - seller, product, price, pack volume, capture time and evidence reference are present and valid;
 - price and pack volume are positive finite decimals; currency is USD; the exact US-gallon conversion is used;
@@ -166,7 +166,7 @@ The deterministic aggregation function should:
 - use min/max below 20 and P5/P95 at 20+, with a named, tested percentile estimator;
 - compute median and arithmetic mean from the untrimmed valid observations unless the owner approves a different explicit rule;
 - preserve full precision internally and round only for display using a documented currency rounding rule;
-- return “insufficient sample” rather than a partial, guessed or cross-tier range;
+- return “insufficient sample” rather than a partial, guessed or cross-tier range;\n- refuse public aggregate output unless every contributing source has aggregate_display_authorized=true;
 - be offline and deterministic, with no runtime network or automatic collection.
 
 Required tests include: 5 vs 6 observations; 2 vs 3 sellers; seller share at and above 50%; same total sample but insufficient tier slice; duplicate SKU/listing; cross-market and finish mismatch; sale/member/bundle/clearance exclusions; unknown permission; expired/restricted permission; missing evidence; unclassified tier; pack-volume arithmetic; gallon/litre conversion; 19 vs 20 observations; percentile boundary/tie behavior; empty dataset; and deterministic repeat output.
