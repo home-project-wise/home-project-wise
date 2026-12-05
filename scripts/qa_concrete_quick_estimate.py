@@ -112,25 +112,46 @@ with sync_playwright() as p:
         check("SAKRETE 90 lb imperial hand case rounds 33⅓ ft³ ÷ 0.66 to 51 bags at %dpx" % width,
               "rounded up to 51 whole bags" in result, result)
 
-        # 3 m × 2 m × 10 cm = 0.6 m³. SAKRETE 25 kg publishes 0.012 m³
-        # and 0.41 ft³ as separate values; the two selected units intentionally
-        # produce different whole-bag counts (50 and 52).
+        # 3 m × 2 m × 10 cm = 0.6 m³. SAKRETE 25 kg prints 0.41 ft³ and a
+        # separately rounded 0.012 m³. The count always uses the ft³ yield, so
+        # the metric unit choice must not change it (52 bags, not 50).
         page.fill("#slab-length", "3"); page.fill("#slab-width", "2")
         page.select_option("#slab-length-unit", "m")
         page.fill("#slab-thickness", "10"); page.select_option("#slab-thickness-unit", "cm")
         page.select_option("#slab-quick-product", "sakrete-high-strength-25kg")
         page.select_option("#slab-bag-yield-unit", "m3")
-        check("SAKRETE 25 kg metric yield is exactly 0.012 m³ at %dpx" % width,
-              page.locator("#slab-bag-yield").input_value() == "0.012")
+        note = page.locator("#slab-quick-source-note").inner_text()
+        check("SAKRETE 25 kg keeps the ft³ yield 0.41 even when metric is chosen at %dpx" % width,
+              page.locator("#slab-bag-yield").input_value() == "0.41"
+              and page.locator("#slab-bag-yield-unit").input_value() == "ft3"
+              and "0.012 m³" in note and "reference only" in note, note)
         page.click('#concrete-slab-form button[type="submit"]')
-        check("SAKRETE 25 kg metric 0.6 m³ ÷ 0.012 yields 50 bags at %dpx" % width,
-              "rounded up to 50 whole bags" in page.locator("#concrete-slab-result").inner_text())
+        result = page.locator("#concrete-slab-result").inner_text()
+        check("SAKRETE 25 kg metric slab 0.6 m³ ÷ 0.41 ft³ yields 52 bags and states the m³ figure was not used at %dpx" % width,
+              "rounded up to 52 whole bags" in result and "0.012 m³ figure" in result and "was not used" in result, result)
         page.select_option("#slab-bag-yield-unit", "ft3")
         check("SAKRETE 25 kg imperial yield is exactly 0.41 ft³ at %dpx" % width,
               page.locator("#slab-bag-yield").input_value() == "0.41")
         page.click('#concrete-slab-form button[type="submit"]')
-        check("SAKRETE 25 kg imperial 0.6 m³ ÷ 0.41 ft³ yields 52 bags at %dpx" % width,
+        check("SAKRETE 25 kg gives the same 52 bags with the ft³ unit chosen at %dpx" % width,
               "rounded up to 52 whole bags" in page.locator("#concrete-slab-result").inner_text())
+
+        # Manual-override precedence: a visitor-edited yield survives a unit change.
+        page.select_option("#slab-quick-product", "sakrete-high-strength-90")
+        page.fill("#slab-bag-yield", "0.5")
+        page.select_option("#slab-bag-yield-unit", "m3")
+        check("visitor-edited SAKRETE yield and chosen unit survive a unit change at %dpx" % width,
+              page.locator("#slab-bag-yield").input_value() == "0.5"
+              and page.locator("#slab-bag-yield-unit").input_value() == "m3")
+        page.click('#concrete-slab-form button[type="submit"]')
+        result = page.locator("#concrete-slab-result").inner_text()
+        check("after the unit change the visitor's 0.5 m³ is used and labelled as visitor data at %dpx" % width,
+              "Yield entered or edited by you" in result and "0.5 m³ per bag" in result
+              and "rounded up to 2 whole bags" in result and "was not used" not in result, result)
+        page.select_option("#slab-quick-product", "sakrete-high-strength-90")
+        check("choosing the product again restores the preset 0.66 ft³ at %dpx" % width,
+              page.locator("#slab-bag-yield").input_value() == "0.66"
+              and page.locator("#slab-bag-yield-unit").input_value() == "ft3")
 
         # QUIKRETE's metric figure is in litres, not m³. A missing unit is not
         # converted or invented; a visitor may type the yield shown on the bag.

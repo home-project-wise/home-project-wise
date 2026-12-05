@@ -11,12 +11,12 @@
     {id:"quikrete-1101-60",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"60 lb",label:"QUIKRETE Concrete Mix 1101 — 60 lb",yields:{ft3:0.45,L:12.7},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf"},
     {id:"quikrete-1101-80",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"80 lb",label:"QUIKRETE Concrete Mix 1101 — 80 lb",yields:{ft3:0.60,L:17},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf"},
     {id:"quikrete-1101-90",publisher:"The QUIKRETE Companies",product:"QUIKRETE Concrete Mix 1101",package:"90 lb (regional availability)",label:"QUIKRETE Concrete Mix 1101 — 90 lb (regional availability)",yields:{ft3:0.675,L:19.1},date:"Copyright ©2022; no revision date shown",page:"PDF page 1",url:"https://www.quikrete.com/pdfs/data_sheet-concrete%20mix%201101.pdf",quikreteScope:true},
-    {id:"sakrete-high-strength-40",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"40 lb",label:"SAKRETE High-Strength Concrete Mix — 40 lb",yields:{ft3:0.30,m3:0.008},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
-    {id:"sakrete-high-strength-60",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"60 lb",label:"SAKRETE High-Strength Concrete Mix — 60 lb",yields:{ft3:0.45,m3:0.012},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
-    {id:"sakrete-high-strength-80",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"80 lb",label:"SAKRETE High-Strength Concrete Mix — 80 lb",yields:{ft3:0.60,m3:0.016},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
-    {id:"sakrete-high-strength-90",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"90 lb",label:"SAKRETE High-Strength Concrete Mix — 90 lb",yields:{ft3:0.66,m3:0.02},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
-    {id:"sakrete-high-strength-25kg",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"25 kg (Canada)",label:"SAKRETE High-Strength Concrete Mix — 25 kg (Canada)",yields:{ft3:0.41,m3:0.012},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
-    {id:"sakrete-high-strength-30kg",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"30 kg (Canada)",label:"SAKRETE High-Strength Concrete Mix — 30 kg (Canada)",yields:{ft3:0.50,m3:0.014},date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"}
+    {id:"sakrete-high-strength-40",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"40 lb",label:"SAKRETE High-Strength Concrete Mix — 40 lb",yields:{ft3:0.30,m3:0.008},canonicalYieldUnit:"ft3",date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-60",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"60 lb",label:"SAKRETE High-Strength Concrete Mix — 60 lb",yields:{ft3:0.45,m3:0.012},canonicalYieldUnit:"ft3",date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-80",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"80 lb",label:"SAKRETE High-Strength Concrete Mix — 80 lb",yields:{ft3:0.60,m3:0.016},canonicalYieldUnit:"ft3",date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-90",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"90 lb",label:"SAKRETE High-Strength Concrete Mix — 90 lb",yields:{ft3:0.66,m3:0.02},canonicalYieldUnit:"ft3",date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-25kg",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"25 kg (Canada)",label:"SAKRETE High-Strength Concrete Mix — 25 kg (Canada)",yields:{ft3:0.41,m3:0.012},canonicalYieldUnit:"ft3",date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"},
+    {id:"sakrete-high-strength-30kg",publisher:"SAKRETE of North America LLC",product:"SAKRETE High-Strength Concrete Mix",package:"30 kg (Canada)",label:"SAKRETE High-Strength Concrete Mix — 30 kg (Canada)",yields:{ft3:0.50,m3:0.014},canonicalYieldUnit:"ft3",date:"Copyright ©2023; no revision date shown",page:"PDF page 1",url:"https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf"}
   ];
   function positive(value, label) {
     if (value === "" || value === null || value === undefined) throw new Error(label + " is required.");
@@ -161,6 +161,15 @@
     function applyPublishedYield() {
       var row = productSelect && getQuickProduct(productSelect.value);
       if (!row) return;
+      if (row.canonicalYieldUnit && row.yields[row.canonicalYieldUnit] !== undefined) {
+        var canon = row.canonicalYieldUnit, canonValue = row.yields[canon];
+        bagYieldUnit.value = canon;
+        bagYieldInput.value = String(canonValue);
+        yieldSource = "manufacturer";
+        var reference = row.yields.m3 !== undefined ? " The data sheet also prints " + row.yields.m3 + " m³ for this package, rounded separately; it is shown for reference only and is not used, so the count is the same whether you enter metric or imperial dimensions." : "";
+        setSourceNote("Published yield used for the count: " + canonValue + " " + unitLabel(canon) + " per " + row.package + ", as printed." + reference + " The field remains editable; any edit uses your entered value.", row);
+        return;
+      }
       var unit = bagYieldUnit.value;
       var published = unit && Object.prototype.hasOwnProperty.call(row.yields, unit) ? row.yields[unit] : null;
       if (published === null || published === undefined) {
@@ -209,6 +218,8 @@
     modeInputs.forEach(function (el) { el.addEventListener("change", updateMode); });
     if (productSelect) productSelect.addEventListener("change", updateQuickProduct);
     if (bagYieldUnit) bagYieldUnit.addEventListener("change", function () {
+      // A yield the visitor typed is theirs: changing the unit must never replace it with a preset.
+      if (yieldSource === "visitor" && bagYieldInput.value !== "") return;
       if (productSelect && productSelect.value && productSelect.value !== "other") applyPublishedYield();
     });
     if (bagYieldInput) bagYieldInput.addEventListener("input", function () {
@@ -276,6 +287,7 @@
           line("Optional volume-equivalent minimum for "+data.productName+": "+fmtNumber(data.bagVolumeInUnit,3)+" "+unitText+" ÷ "+data.bagYield+" "+unitText+" per bag = "+data.bagRatio.toLocaleString("en-US",{maximumFractionDigits:4})+" bags; rounded up to "+data.bagCount+" whole bags (volume-equivalent minimum).");
           if (data.bagYieldSource === "manufacturer") line("Published manufacturer yield used as printed without converting the yield: "+data.bagPublisher+"; "+data.bagSourceDate+"; "+data.bagSourcePage+". Check the bag you buy.");
           else line("Yield entered or edited by you; no manufacturer preset was assumed for this value.");
+          if (data.bagYieldSource === "manufacturer" && selectedRow && selectedRow.canonicalYieldUnit && selectedRow.yields.m3 !== undefined && data.bagYieldUnit === selectedRow.canonicalYieldUnit) line("The manufacturer's separately rounded " + selectedRow.yields.m3 + " m³ figure for this package is shown for reference only and was not used, so the whole-bag count does not depend on the units you entered.");
         }
         line("This is a volume calculation only, not a slab design.");
       } catch (e) { error.textContent=e&&e.message?e.message:"Check the measurements and try again."; }
