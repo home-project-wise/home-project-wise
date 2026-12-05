@@ -27,7 +27,7 @@
 <div id="slab-quick-settings" hidden>
 <div class="cs-field"><label for="slab-quick-product">Named product and package (example data)</label>
 <select id="slab-quick-product" aria-describedby="slab-quick-source-note"><option value="" selected>Choose a named product and package</option><option value="other">Other product — no preset</option></select></div>
-<p class="cs-help">Example data — not an endorsement; check the bag you buy. Select the yield unit printed in the source. The yield field stays editable. No conversion, interpolation or yield-from-weight estimate is used.</p>
+<p class="cs-help">Example data — not an endorsement; check the bag you buy. Select the yield unit printed in the source. The yield field stays editable. No conversion, interpolation or yield-from-weight estimate is used. For SAKRETE, the imperial (ft³) yield is always the calculation input; its separately rounded metric figure is shown for reference only.</p>
 <p id="slab-quick-source-note" class="cs-note" role="status">Choose a named product and package, then choose a yield unit that the manufacturer publishes for that package.</p>
 </div>
 <p class="cs-help">In manual mode, enter a named product and its published yield per bag. In Quick Estimate, select a listed package; a preset appears only for a yield unit shown in that product’s source.</p>
@@ -62,7 +62,7 @@
 <tr><td>SAKRETE High-Strength Concrete Mix</td><td>30 kg (Canada)</td><td>0.50 ft³</td><td>0.014 m³</td><td>©2023, PDF p. 1 — <a href="https://www.sakrete.com/wp-content/uploads/2024/01/Sakrete-High-Strength-Concrete-Mix-TDS.pdf" target="_blank" rel="noopener">SAKRETE technical data sheet</a></td></tr>
 </tbody></table></div>
 <p class="cs-help">QUIKRETE sheet scope: Concrete Mix 1101 is described as designed for placements 2 in (50 mm) or thicker. The calculator shows this source note when a QUIKRETE row is selected and the entered thickness is below 50 mm.</p>
-<p class="cs-help">SAKRETE's metric and imperial yields are the separate published figures in its data sheet. For example, 90 lb is 0.66 ft³ and 0.02 m³; 25 kg is 0.41 ft³ and 0.012 m³. These are not replaced with conversions of one another.</p>
+<p class="cs-help">For SAKRETE, the bag count always uses the imperial (ft³) yield, so the same package gives the same count whichever units you enter. The metric figures in the table are copied as the manufacturer printed them; they are rounded separately (for example 90 lb is 0.66 ft³ and 0.02 m³, and 25 kg is 0.41 ft³ and 0.012 m³) and are reference only. They are not converted from, or into, each other.</p>
 </details>
 <h2>Formula and limits</h2>
 <p><strong>Volume = length × width × thickness.</strong> All three dimensions are converted to metres before multiplying. The result is then converted to ft³ and yd³ using the factors shown in the calculation.</p>
