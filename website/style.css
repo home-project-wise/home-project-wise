@@ -344,7 +344,7 @@ footer nav a,footer .newsletter-cta{display:inline-block;padding:5px 0;min-heigh
 /* Two-column tables on phones (2026-12-05): they stay tables but must fit the screen. Removes the inline min-width some articles set and lets long words wrap. Tables with three or more columns become cards (see .hpw-stack above). */
 @media(max-width:640px){
 .article table:not(.hpw-stack){width:100%!important;min-width:0!important;table-layout:auto}
-.article table:not(.hpw-stack) th,.article table:not(.hpw-stack) td{overflow-wrap:anywhere;word-break:normal}
+.article table:not(.hpw-stack) th,.article table:not(.hpw-stack) td{overflow-wrap:break-word;word-break:normal}
 .article .table-scroll{overflow-x:visible}
 /* The concrete-slab source table is a deliberate scroll region (11 rows, tested by visual QA): keep its own minimum width. */
 .dp-wrap .dp-source-table-scroll table{min-width:640px!important}

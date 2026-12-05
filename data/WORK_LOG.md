@@ -419,4 +419,5 @@ Format: date | what was done | what is next.
 - 2026-12-05 | D-PRICE paint pilot specification (ChatGPT): added the US interior paint material card, price-blind evidence tiers, source permission classes A/B/C, observation fields and deterministic sampling/aggregation gates. Visitor labels are neutral documented-performance labels. No source approved, no prices collected, no production/catalogue changes. ChatGPT owns implementation; Claude owns independent final review and merge. | signed: ChatGPT.
 - 2026-12-05 | Mobile table cards: toc.js labels cells, style.css stacks tables with 3+ columns at 640 px and below (63 of 65 articles affected, no article HTML edited); Master Article Index: Matter multi-admin marked published. | signed: Claude.
 - 2026-12-05 | Two-column tables fit phone screens (CSS only, 640 px and below; 55 tables in 50 articles); stop-kitchen-counter-clutter.html left as is (no toc.js). | signed: Claude.
+- 2026-12-05 | Mobile two-column tables: fixed words splitting mid-word in the first column (overflow-wrap:anywhere to break-word), found from owner screenshots; CSS only. | signed: Claude.
 
