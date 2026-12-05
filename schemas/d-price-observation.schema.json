@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "d-price-observation.schema.json",
   "title": "D-PRICE market observation",
-  "description": "One seller's ordinary, tax-exclusive US interior wall-paint offer for one product/SKU and market at one capture time. Structural contract only: source-register permission, time ordering, exact price arithmetic, dataset uniqueness and aggregation gates remain contextual validator responsibilities.",
+  "description": "One seller's ordinary, tax-exclusive US interior wall-paint offer for one product/SKU and market at one capture time. Structural contract only: source-register permission, time ordering, exact price arithmetic, dataset uniqueness and aggregation gates remain contextual validator responsibilities. Field names follow the current validator API: seller_id is the legal seller identity; product_id plus seller_sku identify the product offer; captured_at records capture time; advertised_pack_price plus pack_volume_value/pack_volume_unit preserve the pack arithmetic; source_reference is the evidence reference.",
   "type": "object",
   "additionalProperties": false,
   "required": [
