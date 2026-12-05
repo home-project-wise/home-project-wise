@@ -382,30 +382,82 @@ test("one region gives a single_region result that never claims a national avera
   assert.equal(out.market.rule_id, null);
 });
 
-test("several regions are not pooled without a valid documented market rule that covers every region", () => {
-  const rows = batch(6, 6, null, { market_region: "TX" }).concat(batch(6, 6, null, { market_region: "CA" }));
+const RULE = { approved: true, approval_ref: "room-415-decision-1", approved_at: "2026-12-01", expires_at: "2027-12-01", regions: ["CA", "TX", "NY"] };
+const twoRegions = () => batch(6, 6, null, { market_region: "TX" }).concat(batch(6, 6, null, { market_region: "CA" }));
+const pooledCtx = (rule, id) => ctx({ marketRule: id === undefined ? "us-multi-v1" : id, marketRules: { "us-multi-v1": rule } });
+
+test("several regions are not pooled unless an approved, current rule from the registry covers every region", () => {
+  const rows = twoRegions();
   const noRule = M.aggregateDataset(rows, ctx());
   assert.equal(noRule.status, "market_rule_required");
   assert.deepEqual(noRule.slices, {});
   assert.equal(noRule.market.mode, "unpooled");
   assert.deepEqual(noRule.market.regions_covered.map((r) => r.market_region), ["CA", "TX"]);
   assert.equal(noRule.dataset_id, "pilot");
-  const partial = M.aggregateDataset(rows, ctx({ marketRule: { rule_id: "r1", regions: ["TX"] } }));
-  assert.equal(partial.status, "market_rule_required");
-  for (const bad of [{ rule_id: "", regions: ["TX", "CA"] }, { rule_id: "r1", regions: [] }, { rule_id: "r1", regions: ["TX", "TX", "CA"] }, { rule_id: "r1", regions: ["TX", ""] }, { regions: ["TX", "CA"] }, null, "r1"])
-    assert.equal(M.aggregateDataset(rows, ctx({ marketRule: bad })).status, "market_rule_required");
+  const refuse = (c, why) => { const r = M.aggregateDataset(rows, c); assert.equal(r.status, "market_rule_required", why); assert.deepEqual(r.slices, {}); return r; };
+  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX", "NY"] })), "rule regions do not include every region present");
+  refuse(pooledCtx(Object.assign({}, RULE, { approved: false })), "not approved");
+  refuse(pooledCtx(Object.assign({}, RULE, { approved: "yes" })), "approved must be boolean true");
+  refuse(pooledCtx(Object.assign({}, RULE, { approval_ref: "" })), "no approval reference");
+  refuse(pooledCtx(Object.assign({}, RULE, { expires_at: "2026-12-04" })), "expired");
+  refuse(pooledCtx(Object.assign({}, RULE, { approved_at: "2026-12-06" })), "not yet in force");
+  refuse(pooledCtx(Object.assign({}, RULE, { approved_at: "2026-02-31" })), "invalid date");
+  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX"] })), "a pooling rule needs at least two regions");
+  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX", "TX", "CA"] })), "duplicate regions");
+  refuse(pooledCtx(Object.assign({}, RULE, { regions: ["TX", ""] })), "blank region");
+  refuse(pooledCtx(RULE, "other-id"), "id not in the registry");
+  refuse(pooledCtx(RULE, ""), "blank id");
+  refuse(ctx({ marketRule: "us-multi-v1", marketRules: null }), "registry missing");
+  refuse(ctx({ marketRule: "us-multi-v1", marketRules: "x" }), "registry not an object");
+  refuse(ctx({ marketRule: "__proto__", marketRules: {} }), "prototype key is not a registry entry");
 });
 
-test("a documented market rule that covers every region pools them and says so", () => {
-  const rows = batch(6, 6, null, { market_region: "TX" }).concat(batch(6, 6, null, { market_region: "CA" }));
-  const out = M.aggregateDataset(rows, ctx({ marketRule: { rule_id: "us-two-state-v1", regions: ["CA", "TX", "NY"] } }));
+test("an inline rule supplied by the caller as data never authorises pooling", () => {
+  const rows = twoRegions();
+  for (const inline of [{ rule_id: "us-two-state-v1", regions: ["CA", "TX"] }, RULE, ["CA", "TX"], true])
+    assert.equal(M.aggregateDataset(rows, ctx({ marketRule: inline })).status, "market_rule_required");
+  assert.equal(M.aggregateDataset(rows, ctx({ marketRule: { rule_id: "x", regions: ["CA", "TX"] }, marketRules: { x: RULE } })).status, "market_rule_required");
+});
+
+test("an approved current rule that covers every region pools them and says so", () => {
+  const out = M.aggregateDataset(twoRegions(), pooledCtx(RULE));
   assert.equal(out.status, undefined);
   assert.equal(out.market.mode, "pooled_documented");
-  assert.equal(out.market.rule_id, "us-two-state-v1");
+  assert.equal(out.market.rule_id, "us-multi-v1");
   assert.equal(out.market.national_average_claimed, false);
+  assert.ok(out.market.coverage_statement.includes("not a national average"));
   assert.deepEqual(out.market.regions_covered, [{ market_region: "CA", observation_count: 6 }, { market_region: "TX", observation_count: 6 }]);
   assert.equal(out.slices.all.status, "ok");
   assert.equal(out.slices.all.observation_count, 12);
+  const onLastDay = M.aggregateDataset(twoRegions(), Object.assign(pooledCtx(Object.assign({}, RULE, { expires_at: "2026-12-05" }))));
+  assert.equal(onLastDay.market.mode, "pooled_documented");
+});
+
+test("aggregateObservations preserves a dataset-level failure instead of returning an empty aggregate", () => {
+  const mixed = batch(6, 6, null, { dataset_version: "1" }).concat(batch(6, 6, null, { dataset_version: "2" }));
+  const viaPipeline = M.aggregateObservations(mixed, ctx());
+  assert.equal(viaPipeline.result.status, "invalid_dataset");
+  assert.equal(viaPipeline.result.errors.length, 1);
+  assert.deepEqual(viaPipeline.result.slices, {});
+  assert.equal(viaPipeline.result.market.mode, "none");
+  // the two-step flow alone would have hidden the failure: validateDataset returns no valid records,
+  // and aggregating that list is a normal empty aggregate
+  const twoStep = M.aggregateDataset(M.validateDataset(mixed, ctx()).valid, ctx());
+  assert.equal(twoStep.status, undefined);
+  assert.equal(twoStep.slices.all.status, "insufficient_sample");
+  assert.equal(M.aggregateObservations("not an array", ctx()).result.status, "invalid_dataset");
+});
+
+test("aggregateObservations aggregates the valid records and reports the rejected ones", () => {
+  const rows = batch(7, 4);
+  rows.push(obs({ seller_id: "bad", promotion_type: "coupon", advertised_pack_price: 5, normalized_price: 5 }));
+  const out = M.aggregateObservations(rows, ctx());
+  assert.equal(out.rejected.length, 1);
+  assert.equal(out.result.slices.all.observation_count, 7);
+  assert.deepEqual(out.result, M.aggregateDataset(M.validateDataset(rows, ctx()).valid, ctx()));
+  const multi = M.aggregateObservations(twoRegions(), ctx());
+  assert.equal(multi.result.status, "market_rule_required");
+  assert.equal(M.aggregateObservations(twoRegions(), pooledCtx(RULE)).result.market.mode, "pooled_documented");
 });
 
 test("market coverage output names regions and counts only, never sellers", () => {
