@@ -1,0 +1,605 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "d-price-market-range-fact.schema.json",
+  "title": "D-PRICE market-range aggregate fact",
+  "description": "The deterministic aggregateDataset result for the fixed pilot cohort. A successful slice is structurally publishable only after the runtime permission gate; this schema does not establish legal permission or validate cross-field arithmetic/order relationships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cohort_id",
+    "as_of",
+    "slices"
+  ],
+  "properties": {
+    "cohort_id": {
+      "const": "us-interior-latex-eggshell-white-v1"
+    },
+    "as_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "slices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all",
+        "economy",
+        "standard",
+        "premium"
+      ],
+      "properties": {
+        "all": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 6
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 3
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                },
+                "status": {
+                  "const": "ok"
+                },
+                "low": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "high": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "trimmed": {
+                  "type": "boolean"
+                },
+                "untrimmed_min": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "untrimmed_max": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "median": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "mean": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "currency": {
+                  "const": "USD"
+                },
+                "unit": {
+                  "const": "USD_per_us_liquid_gallon"
+                },
+                "tax_basis": {
+                  "const": "tax_exclusive"
+                },
+                "observed_from": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "observed_to": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "status",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share",
+                "low",
+                "high",
+                "trimmed",
+                "untrimmed_min",
+                "untrimmed_max",
+                "median",
+                "mean",
+                "currency",
+                "unit",
+                "tax_basis",
+                "observed_from",
+                "observed_to"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "status": {
+                  "const": "insufficient_sample"
+                },
+                "reasons": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "reasons",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "observation_count"
+              ],
+              "properties": {
+                "status": {
+                  "const": "display_not_authorized"
+                },
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "economy": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 6
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 3
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                },
+                "status": {
+                  "const": "ok"
+                },
+                "low": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "high": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "trimmed": {
+                  "type": "boolean"
+                },
+                "untrimmed_min": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "untrimmed_max": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "median": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "mean": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "currency": {
+                  "const": "USD"
+                },
+                "unit": {
+                  "const": "USD_per_us_liquid_gallon"
+                },
+                "tax_basis": {
+                  "const": "tax_exclusive"
+                },
+                "observed_from": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "observed_to": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "status",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share",
+                "low",
+                "high",
+                "trimmed",
+                "untrimmed_min",
+                "untrimmed_max",
+                "median",
+                "mean",
+                "currency",
+                "unit",
+                "tax_basis",
+                "observed_from",
+                "observed_to"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "status": {
+                  "const": "insufficient_sample"
+                },
+                "reasons": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "reasons",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "observation_count"
+              ],
+              "properties": {
+                "status": {
+                  "const": "display_not_authorized"
+                },
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "standard": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 6
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 3
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                },
+                "status": {
+                  "const": "ok"
+                },
+                "low": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "high": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "trimmed": {
+                  "type": "boolean"
+                },
+                "untrimmed_min": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "untrimmed_max": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "median": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "mean": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "currency": {
+                  "const": "USD"
+                },
+                "unit": {
+                  "const": "USD_per_us_liquid_gallon"
+                },
+                "tax_basis": {
+                  "const": "tax_exclusive"
+                },
+                "observed_from": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "observed_to": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "status",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share",
+                "low",
+                "high",
+                "trimmed",
+                "untrimmed_min",
+                "untrimmed_max",
+                "median",
+                "mean",
+                "currency",
+                "unit",
+                "tax_basis",
+                "observed_from",
+                "observed_to"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "status": {
+                  "const": "insufficient_sample"
+                },
+                "reasons": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "reasons",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "observation_count"
+              ],
+              "properties": {
+                "status": {
+                  "const": "display_not_authorized"
+                },
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "premium": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 6
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 3
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                },
+                "status": {
+                  "const": "ok"
+                },
+                "low": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "high": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "trimmed": {
+                  "type": "boolean"
+                },
+                "untrimmed_min": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "untrimmed_max": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "median": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "mean": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "currency": {
+                  "const": "USD"
+                },
+                "unit": {
+                  "const": "USD_per_us_liquid_gallon"
+                },
+                "tax_basis": {
+                  "const": "tax_exclusive"
+                },
+                "observed_from": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "observed_to": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "status",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share",
+                "low",
+                "high",
+                "trimmed",
+                "untrimmed_min",
+                "untrimmed_max",
+                "median",
+                "mean",
+                "currency",
+                "unit",
+                "tax_basis",
+                "observed_from",
+                "observed_to"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distinct_sellers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_seller_share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "status": {
+                  "const": "insufficient_sample"
+                },
+                "reasons": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "reasons",
+                "observation_count",
+                "distinct_sellers",
+                "max_seller_share"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "observation_count"
+              ],
+              "properties": {
+                "status": {
+                  "const": "display_not_authorized"
+                },
+                "observation_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
