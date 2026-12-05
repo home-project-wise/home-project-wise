@@ -16,6 +16,13 @@ PAGES = [
     ("home", "/"), ("guides", "/guides.html"), ("tools", "/tools.html"), ("motion-sensor-coverage", "/motion-sensor-coverage-calculator.html"),
     ("calculator", "/home-project-calculator.html"), ("budget-planner", "/budget-planner.html"),
     ("search", "/search.html"), ("about", "/about.html"),
+    # Representative articles (search landing pages): long, table-heavy, interactive and recently published.
+    ("article-crawl-space", "/articles/how-to-fix-damp-crawl-space-humidity.html"),
+    ("article-condensation", "/articles/reduce-bathroom-condensation.html"),
+    ("article-leak-sensors", "/articles/where-to-put-water-leak-sensors.html"),
+    ("article-smart-plug", "/articles/what-can-you-plug-into-a-smart-plug.html"),
+    ("article-exhaust-fan", "/articles/choose-bathroom-exhaust-fan.html"),
+    ("article-macerating-toilet", "/articles/macerating-toilet-basement-bathroom.html"),
 ]
 VIEWPORTS = [("mobile", 390, 844), ("mobile-small", 320, 740), ("desktop", 1280, 900), ("wide", 1440, 1000)]
 
