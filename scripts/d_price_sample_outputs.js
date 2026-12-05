@@ -26,7 +26,8 @@ const trimmed = many(20, (i) => ({ seller_id: "q" + (i % 5), advertised_pack_pri
 const unauth = obs({ source_id: "S5", permission_review_id: "R5", aggregate_display_authorized: false, seller_id: "u" });
 const observations = [obs(), obs({ marketplace_name: "Synthetic Mall", marketplace_seller_id: "m1" }), obs({ tier: "unclassified", tier_evidence: null }), obs({ tier: "premium" }), obs({ pack_volume_unit: "l", pack_volume_value: 3.785411784, advertised_pack_price: 50, normalized_price: 50 })];
 const v = M.validateDataset(tx, ctx()).valid;
-const rules = { "synthetic-two-region-v1": { approved: true, approval_ref: "synthetic-approval", approved_at: "2026-12-01", expires_at: "2027-12-01", regions: ["CA", "TX"] } };
+const registryDoc = { schema_version: "0.1.0", rules: { "synthetic-two-region-v1": { approved: true, approval_ref: "synthetic-approval", approved_at: "2026-12-01", expires_at: "2027-12-01", regions: ["CA", "TX"] } } };
+const pooledEngine = M.withMarketRuleRegistry(registryDoc, M.marketRuleRegistryHash(registryDoc));
 const aggregates = {
   single_region_with_insufficient_slices: M.aggregateDataset(v, ctx()),
   public_ok: M.aggregateDataset(v, ctx(), { publicOutput: true }),
@@ -37,7 +38,7 @@ const aggregates = {
   invalid_dataset_input_shape: M.aggregateObservations("not an array", ctx()).result,
   pipeline_single_region: M.aggregateObservations(tx, ctx()).result,
   market_rule_required: M.aggregateDataset(v.concat(ca), ctx()),
-  pooled_documented: M.aggregateDataset(v.concat(ca), ctx({ marketRule: "synthetic-two-region-v1", marketRules: rules })),
-  pipeline_pooled_documented: M.aggregateObservations(tx.concat(ca), ctx({ marketRule: "synthetic-two-region-v1", marketRules: rules })).result
+  pooled_documented: pooledEngine.aggregateDataset(v.concat(ca), ctx({ marketRule: "synthetic-two-region-v1" })),
+  pipeline_pooled_documented: pooledEngine.aggregateObservations(tx.concat(ca), ctx({ marketRule: "synthetic-two-region-v1" })).result
 };
 process.stdout.write(JSON.stringify({ observations, aggregates }));
