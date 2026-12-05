@@ -198,16 +198,46 @@ function aggregateSlice(obs) {
   };
 }
 
+function validMarketRule(rule) {
+  return isObj(rule) && nonEmpty(rule.rule_id) && Array.isArray(rule.regions) && rule.regions.length > 0
+    && rule.regions.every(nonEmpty) && new Set(rule.regions).size === rule.regions.length;
+}
+
 /**
  * Aggregates already-validated observations. Slices: all tiers (unclassified allowed) and each classified tier
  * (never borrowing from another tier). options.publicOutput=true refuses any slice with a contributing
  * observation whose aggregate display is not authorised.
+ *
+ * Provenance and market scope travel with the result (dataset_id, dataset_version, market): one region gives a
+ * single_region result; several regions are pooled only under a documented rule in ctx.marketRule
+ * ({ rule_id, regions: [...] }) that covers every region present, otherwise the result is market_rule_required
+ * with no slices. No result ever claims a national average.
  */
 function aggregateDataset(valid, ctx, options) {
   const publicOutput = !!(options && options.publicOutput);
-  const out = { cohort_id: PILOT_COHORT.cohort_id, as_of: isObj(ctx) && validInstant(ctx.now) ? ctx.now : null, slices: {} };
+  const none = { mode: "none", rule_id: null, regions_covered: [], national_average_claimed: false, coverage_statement: "No valid observations." };
+  const base = { cohort_id: PILOT_COHORT.cohort_id, as_of: isObj(ctx) && validInstant(ctx.now) ? ctx.now : null, dataset_id: null, dataset_version: null, market: none };
   const versions = new Set(valid.map(datasetKey));
-  if (versions.size > 1) return { ...out, status: "invalid_dataset", errors: ["one aggregation may use one immutable dataset version only: " + Array.from(versions).sort().join(", ")] };
+  if (versions.size > 1) return { ...base, status: "invalid_dataset", errors: ["one aggregation may use one immutable dataset version only: " + Array.from(versions).sort().join(", ")], slices: {} };
+  if (valid.length) { base.dataset_id = String(valid[0].dataset_id); base.dataset_version = String(valid[0].dataset_version); }
+  const counts = new Map();
+  for (const o of valid) counts.set(String(o.market_region), (counts.get(String(o.market_region)) || 0) + 1);
+  const regions = Array.from(counts.keys()).sort();
+  const covered = regions.map((r) => ({ market_region: r, observation_count: counts.get(r) }));
+  if (regions.length === 1) {
+    base.market = { mode: "single_region", rule_id: null, regions_covered: covered, national_average_claimed: false, coverage_statement: "Single region (" + regions[0] + "); not a national average." };
+  } else if (regions.length > 1) {
+    const rule = isObj(ctx) ? ctx.marketRule : null;
+    if (validMarketRule(rule) && regions.every((r) => rule.regions.includes(r))) {
+      base.market = { mode: "pooled_documented", rule_id: rule.rule_id, regions_covered: covered, national_average_claimed: false,
+        coverage_statement: "Pooled across " + regions.length + " regions under documented market rule " + rule.rule_id + "; not a national average." };
+    } else {
+      return { ...base, status: "market_rule_required",
+        market: { mode: "unpooled", rule_id: null, regions_covered: covered, national_average_claimed: false, coverage_statement: "Observations span " + regions.length + " regions and no documented market rule covers them." },
+        errors: ["observations span " + regions.length + " market regions (" + regions.join(", ") + ") and no valid documented market rule (ctx.marketRule) covers all of them; incomparable local markets are not pooled"], slices: {} };
+    }
+  }
+  const out = { ...base, slices: {} };
   const defs = { all: valid, economy: valid.filter((o) => o.tier === "economy"), standard: valid.filter((o) => o.tier === "standard"), premium: valid.filter((o) => o.tier === "premium") };
   for (const name of ["all", "economy", "standard", "premium"]) {
     const obs = defs[name];
