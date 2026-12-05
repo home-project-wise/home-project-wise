@@ -3529,3 +3529,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Reported by the owner:** on phones, article tables are wider than the screen and the last column needs a sideways swipe. Audit: 63 of 65 articles contain tables (many with inline min-width of 520 to 660 px), all inside the `.table-scroll` wrapper.
 - **Change (site-wide, no article HTML touched):** `toc.js` labels each cell with its column heading for tables with three or more columns and no merged cells; `style.css` turns those tables into one card per row at 640 px and below. Wide screens and two-column tables are unchanged; without JavaScript the table still scrolls sideways.
 - **Not verified:** how the cards look on a real phone and in dark mode (CI visual QA only). Owner to check one article with a wide table, for example the Matter multi-admin article, and report.
+
+## Two-column tables fit the phone screen (2026-12-05)
+
+- **Reported by the owner:** some articles show tables as cards and others do not. Cause (audit): the card rule applies only to tables with three or more columns; 55 two-column tables in 50 articles stayed tables, and some carry an inline min-width of 520 to 660 px that forces sideways scrolling. Owner chose: they stay tables but must fit the screen.
+- **Change (CSS only, no article HTML touched):** at 640 px and below, two-column tables get `min-width:0`, full width and wrapping text; `.table-scroll` no longer clips. Cards for three or more columns unchanged.
+- **Open:** `stop-kitchen-counter-clutter.html` has no `toc.js` and no `main.article` (separate page; not changed). Not verified: look on a real phone, light and dark.
