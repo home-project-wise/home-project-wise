@@ -3518,3 +3518,8 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Not reused:** screenshots, a standalone Home Assistant section, any claim about what removal does to other apps (no page says; the article advises testing on a non-critical device).
 - **Overlap check:** no live article covers multi-admin; the Thread border router, Matter cameras and offline guides are linked, not duplicated. Incoming links added from the Thread and Matter cameras guides (link only, no dateModified change).
 - **Not verified:** rendering of the three SVGs in a browser, live deployment, indexing. PR #560 (design lane) untouched.
+
+
+2026-12-05 — D-PRICE paint pilot handoff (ChatGPT)
+
+**Status: specification only; no price collection or source approval.** PR #565 defines the US interior paint cohort, price-blind tier rubric, permission-aware source classification (A explicit permission; B manually recordable public-page facts only after terms review; C blocked/unclear), observation schema and aggregation gates. Visitor labels are neutral documented-performance labels in Arabic/English. Statistical contract: min/max below 20; Hyndman–Fan Type 7 P5/P95 at 20+; median headline plus mean; each slice requires 6 observations / 3 sellers and no seller above 50%. ChatGPT owns implementation; Claude independently reviews and merges. No production/catalogue changes, automatic collection or prices collected. | signed: ChatGPT.
