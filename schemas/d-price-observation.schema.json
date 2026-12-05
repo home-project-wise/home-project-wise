@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "d-price-observation.schema.json",
+  "title": "D-PRICE market observation",
+  "description": "One seller's ordinary, tax-exclusive US interior wall-paint offer for one product/SKU and market at one capture time. Structural contract only: source-register permission, time ordering, exact price arithmetic, dataset uniqueness and aggregation gates remain contextual validator responsibilities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observation_id",
+    "dataset_id",
+    "dataset_version",
+    "source_id",
+    "permission_review_id",
+    "aggregate_display_authorized",
+    "acquisition_method",
+    "source_reference",
+    "captured_at",
+    "effective_at",
+    "seller_id",
+    "seller_name",
+    "marketplace_name",
+    "marketplace_seller_id",
+    "market_country",
+    "market_region",
+    "product_id",
+    "seller_sku",
+    "manufacturer",
+    "product_name",
+    "product_family",
+    "chemistry",
+    "substrate",
+    "finish",
+    "colour_base",
+    "pack_volume_value",
+    "pack_volume_unit",
+    "advertised_pack_price",
+    "currency",
+    "tax_basis",
+    "promotion_type",
+    "membership_required",
+    "bundle_flag",
+    "clearance_flag",
+    "availability_status",
+    "normalized_price",
+    "normalized_unit",
+    "normalization_method",
+    "conversion_constant_version",
+    "tier",
+    "tier_rule_version",
+    "tier_evidence",
+    "evidence_captured_hash",
+    "exclusion_status",
+    "reviewer_id",
+    "reviewed_at"
+  ],
+  "properties": {
+    "observation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "permission_review_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "aggregate_display_authorized": {
+      "type": "boolean",
+      "default": false,
+      "description": "Must be false unless a separate, current source-specific legal/terms review authorizes aggregate display."
+    },
+    "acquisition_method": {
+      "enum": [
+        "manual",
+        "partner_feed"
+      ],
+      "description": "Class B sources are manual-only; partner-feed use requires the source register to prove the relevant permission."
+    },
+    "source_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effective_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "seller_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Stable legal retail business identity; not a marketplace platform or storefront alias."
+    },
+    "seller_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "marketplace_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "marketplace_seller_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "market_country": {
+      "const": "US"
+    },
+    "market_region": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "product_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "seller_sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "manufacturer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "product_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "product_family": {
+      "const": "interior_wall_paint"
+    },
+    "chemistry": {
+      "const": "waterborne_latex"
+    },
+    "substrate": {
+      "const": "interior_drywall_plaster"
+    },
+    "finish": {
+      "const": "eggshell"
+    },
+    "colour_base": {
+      "const": "standard_white"
+    },
+    "pack_volume_value": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "pack_volume_unit": {
+      "enum": [
+        "gal_us",
+        "qt_us",
+        "pt_us",
+        "fl_oz_us",
+        "l",
+        "ml"
+      ]
+    },
+    "advertised_pack_price": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "currency": {
+      "const": "USD"
+    },
+    "tax_basis": {
+      "const": "tax_exclusive"
+    },
+    "promotion_type": {
+      "const": "none"
+    },
+    "membership_required": {
+      "const": false
+    },
+    "bundle_flag": {
+      "const": false
+    },
+    "clearance_flag": {
+      "const": false
+    },
+    "availability_status": {
+      "const": "in_stock"
+    },
+    "normalized_price": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "normalized_unit": {
+      "const": "USD_per_us_liquid_gallon"
+    },
+    "normalization_method": {
+      "const": "exact_unit_conversion_v1"
+    },
+    "conversion_constant_version": {
+      "const": "us_gal_3.785411784_v1"
+    },
+    "tier": {
+      "enum": [
+        "economy",
+        "standard",
+        "premium",
+        "unclassified"
+      ]
+    },
+    "tier_rule_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "tier_evidence": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "minProperties": 1,
+      "additionalProperties": true
+    },
+    "evidence_captured_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "exclusion_status": {
+      "enum": [
+        "included",
+        null
+      ]
+    },
+    "reviewer_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "marketplace_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketplace_name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "marketplace_seller_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "marketplace_seller_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketplace_seller_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "marketplace_name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tier": {
+            "const": "unclassified"
+          }
+        },
+        "required": [
+          "tier"
+        ]
+      },
+      "then": {
+        "properties": {
+          "tier_evidence": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tier": {
+            "enum": [
+              "economy",
+              "standard",
+              "premium"
+            ]
+          }
+        },
+        "required": [
+          "tier"
+        ]
+      },
+      "then": {
+        "properties": {
+          "tier_evidence": {
+            "type": "object",
+            "minProperties": 1
+          }
+        }
+      }
+    }
+  ]
+}
