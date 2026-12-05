@@ -26,15 +26,18 @@ const trimmed = many(20, (i) => ({ seller_id: "q" + (i % 5), advertised_pack_pri
 const unauth = obs({ source_id: "S5", permission_review_id: "R5", aggregate_display_authorized: false, seller_id: "u" });
 const observations = [obs(), obs({ marketplace_name: "Synthetic Mall", marketplace_seller_id: "m1" }), obs({ tier: "unclassified", tier_evidence: null }), obs({ tier: "premium" }), obs({ pack_volume_unit: "l", pack_volume_value: 3.785411784, advertised_pack_price: 50, normalized_price: 50 })];
 const v = M.validateDataset(tx, ctx()).valid;
-const rule = { rule_id: "synthetic-two-region-v1", regions: ["CA", "TX"] };
+const rules = { "synthetic-two-region-v1": { approved: true, approval_ref: "synthetic-approval", approved_at: "2026-12-01", expires_at: "2027-12-01", regions: ["CA", "TX"] } };
 const aggregates = {
   single_region_with_insufficient_slices: M.aggregateDataset(v, ctx()),
   public_ok: M.aggregateDataset(v, ctx(), { publicOutput: true }),
   trimmed: M.aggregateDataset(trimmed, ctx()),
   display_not_authorized: M.aggregateDataset(v.concat([unauth]), ctx(), { publicOutput: true }),
   empty: M.aggregateDataset([], ctx()),
-  invalid_dataset: M.aggregateDataset([obs({ dataset_version: "1" }), obs({ dataset_version: "2" })], ctx()),
+  invalid_dataset: M.aggregateObservations([obs({ dataset_version: "1" }), obs({ dataset_version: "2" })], ctx()).result,
+  invalid_dataset_input_shape: M.aggregateObservations("not an array", ctx()).result,
+  pipeline_single_region: M.aggregateObservations(tx, ctx()).result,
   market_rule_required: M.aggregateDataset(v.concat(ca), ctx()),
-  pooled_documented: M.aggregateDataset(v.concat(ca), ctx({ marketRule: rule }))
+  pooled_documented: M.aggregateDataset(v.concat(ca), ctx({ marketRule: "synthetic-two-region-v1", marketRules: rules })),
+  pipeline_pooled_documented: M.aggregateObservations(tx.concat(ca), ctx({ marketRule: "synthetic-two-region-v1", marketRules: rules })).result
 };
 process.stdout.write(JSON.stringify({ observations, aggregates }));
