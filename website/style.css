@@ -346,4 +346,6 @@ footer nav a,footer .newsletter-cta{display:inline-block;padding:5px 0;min-heigh
 .article table:not(.hpw-stack){width:100%!important;min-width:0!important;table-layout:auto}
 .article table:not(.hpw-stack) th,.article table:not(.hpw-stack) td{overflow-wrap:anywhere;word-break:normal}
 .article .table-scroll{overflow-x:visible}
+/* The concrete-slab source table is a deliberate scroll region (11 rows, tested by visual QA): keep its own minimum width. */
+.dp-wrap .dp-source-table-scroll table{min-width:640px!important}
 }
