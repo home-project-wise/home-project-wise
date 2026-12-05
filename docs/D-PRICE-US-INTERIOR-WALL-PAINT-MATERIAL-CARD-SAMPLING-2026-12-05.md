@@ -12,11 +12,12 @@ Define one reproducible market cohort for the first D-PRICE pilot: **US interior
 The pilot is research data only. It must not alter the live catalogue, existing calculator reference data, production snapshots, calculator outputs or displayed prices.
 
 Eligibility is permission-first:
-- A source is eligible only when its actual licence, partner agreement or published terms explicitly permit the intended acquisition, retention of price observations, derived statistical analysis and commercial display of our aggregate results.
-- Public visibility alone is not permission. If terms are silent, unclear, restrictive or do not cover any intended action, mark the source pending/blocked and collect nothing from it.
-- Home Depot affiliate feed and Lowe's partner catalog/API remain candidates only until their actual agreements and policies are reviewed and expressly cover our intended use.
-- No retailer-page scraping, bypassing controls, or use of unlicensed feeds. Level 3 automated public-page collection requires the owner's separate written approval after legal advice; this document does not grant it.
-- Do not collect or import any prices while no qualifying source is approved. The observation dataset starts empty.
+- Review the applicable source terms and law for the exact intended action; do not infer permission from a page being publicly viewable.
+- Classify every source before use: **A — explicit permission/agreement** covering the intended acquisition, retention, derived statistical analysis and aggregate display; **B — public page whose applicable terms have been reviewed and do not prohibit manual recording of the displayed price as a factual observation**, subject to applicable law and the other safeguards here; **C — terms prohibit the intended use, are unclear, or cannot be verified: blocked; collect nothing**. If review is inconclusive, classify C.
+- A B-source is limited to manual recording of the displayed factual price. It does not authorize automated acquisition, bulk copying, or retention of page content, images or descriptions.
+- Home Depot affiliate feed and Lowe's partner catalog/API remain candidates only until their actual agreements and policies are reviewed for the intended uses.
+- No scraping, bypassing controls, automated collection, or use of unlicensed feeds. Automated acquisition requires the owner's separate written approval after legal review; this document does not grant it.
+- Manual collection may proceed only from an individually reviewed A or B source and within its permitted scope. The observation dataset starts empty; this specification itself collects no prices.
 - The public UI may show aggregate statistics only, never copied seller listings, images, descriptions or seller-specific prices. Use neutral visitor-facing labels: **أداء موثّق أساسي / Basic documented performance**, **أداء موثّق متوسط / Intermediate documented performance**, and **أداء موثّق عالٍ / High documented performance**. These labels describe documented performance, not price or value.
 
 ## 2. Material card — cohort identity
