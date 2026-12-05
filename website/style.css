@@ -328,3 +328,9 @@ footer nav a,footer .newsletter-cta{display:inline-block;padding:5px 0;min-heigh
 .dp-wrap .dp-source-table-scroll th{background:#2a373d;color:#eef1ee}
 .dp-wrap .dp-source-table-scroll th,.dp-wrap .dp-source-table-scroll td{border-color:#34444b}
 }
+
+/* Mobile article tables: many article tables carry an inline min-width of 520-660 px, which forced a sideways swipe on phones. Let them fit the screen and wrap words. */
+@media (max-width:700px){
+.article table{min-width:0!important}
+.article td,.article th{overflow-wrap:anywhere}
+}
