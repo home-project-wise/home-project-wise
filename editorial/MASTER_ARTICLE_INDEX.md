@@ -76,7 +76,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | IMP-001 | Smart plug guide extension | PR #535 | IMPROVE EXISTING — PUB-011, not a new URL |
 | IMP-002 | Automatic water shutoff valve vs leak sensor (146) | PR #537 | IMPROVE EXISTING — PUB-030, not a new URL |
 | PUB-034 | Where to Store Small Kitchen Appliances in a Small Kitchen | `where-to-store-small-kitchen-appliances` | Source file confirmed on main; deployment/indexing not independently verified |
-| PUB-035 | Share a Matter Device Across Apple Home, Google Home and Alexa (HIST-SH-03) | `share-matter-device-apple-home-google-home-alexa` | Merged via PR #563 on 2026-12-05 once checks pass; deployment/indexing not independently verified |
+| PUB-035 | Share a Matter Device Across Apple Home, Google Home and Alexa (HIST-SH-03) | `share-matter-device-apple-home-google-home-alexa` | PUBLISHED: owner confirmed the page is live and works (2026-12-05); indexing requested by owner |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -299,7 +299,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 
 | Historical ID | Exact recorded title | Current register status |
 |---|---|---|
-| HIST-SH-03 | Matter Multi-Admin: Share One Smart Home Across Apple, Google and Alexa. | DRAFT PR #563 2026-12-05 as `share-matter-device-apple-home-google-home-alexa`; becomes PUBLISHED after merge and live check |
+| HIST-SH-03 | Matter Multi-Admin: Share One Smart Home Across Apple, Google and Alexa. | PUBLISHED 2026-12-05 as `share-matter-device-apple-home-google-home-alexa` |
 | HIST-SH-04 | Matter Cameras: What Works Across Platforms, and What Still Depends on the Brand App? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-05 | Smart Blinds and Garage Doors: Compatibility, Controls and Safety Checks. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-06 | Smart Home Energy Management: Coordinate EV Charging, Solar, Batteries and Time-of-Use Rates. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |

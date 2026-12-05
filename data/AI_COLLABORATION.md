@@ -3523,3 +3523,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 2026-12-05 — D-PRICE paint pilot handoff (ChatGPT)
 
 **Status: specification only; no price collection or source approval.** PR #565 defines the US interior paint cohort, price-blind tier rubric, permission-aware source classification (A explicit permission; B manually recordable public-page facts only after terms review; C blocked/unclear), observation schema and aggregation gates. Visitor labels are neutral documented-performance labels in Arabic/English. Statistical contract: min/max below 20; Hyndman–Fan Type 7 P5/P95 at 20+; median headline plus mean; each slice requires 6 observations / 3 sellers and no seller above 50%. ChatGPT owns implementation; Claude independently reviews and merges. No production/catalogue changes, automatic collection or prices collected. | signed: ChatGPT.
+
+## Mobile table cards (2026-12-05)
+
+- **Reported by the owner:** on phones, article tables are wider than the screen and the last column needs a sideways swipe. Audit: 63 of 65 articles contain tables (many with inline min-width of 520 to 660 px), all inside the `.table-scroll` wrapper.
+- **Change (site-wide, no article HTML touched):** `toc.js` labels each cell with its column heading for tables with three or more columns and no merged cells; `style.css` turns those tables into one card per row at 640 px and below. Wide screens and two-column tables are unchanged; without JavaScript the table still scrolls sideways.
+- **Not verified:** how the cards look on a real phone and in dark mode (CI visual QA only). Owner to check one article with a wide table, for example the Matter multi-admin article, and report.
