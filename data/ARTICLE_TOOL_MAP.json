@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -467,6 +467,16 @@
       "linkStatus": "already_linked"
     },
     {
+      "slug": "share-matter-device-apple-home-google-home-alexa",
+      "path": "website/articles/share-matter-device-apple-home-google-home-alexa.html",
+      "class": "C",
+      "decisionSentence": "Do not reset the device: generate a new sharing code in the app that already controls it, then enter it in the second app before it expires.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a setup procedure: make a sharing code in the app that already controls the device and enter it in the second app before it expires. Its figures are code lifetimes and a service cap quoted from the makers’ pages; no calculation is justified and no existing tool covers it."
+    },
+    {
       "slug": "simple-home-reset-that-prevents-weekend-chaos",
       "path": "website/articles/simple-home-reset-that-prevents-weekend-chaos.html",
       "class": "C",
@@ -675,11 +685,11 @@
     }
   ],
   "summary": {
-    "articleCount": 64,
+    "articleCount": 65,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 51
+      "C": 52
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -703,7 +713,8 @@
       "Updated 2026-11-30: how-to-mount-a-tv-on-drywall added as class C (an installation and fixing-choice procedure; mount load limits are maker-specific and no calculation is justified).",
       "Updated 2026-11-30: how-to-dry-out-a-wet-crawl-space added as class C (a safety-ordered drying procedure; sources give no universal time or moisture target).",
       "Updated 2026-12-02: presence-sensor-vs-motion-sensor-smart-home added as class C (a technology comparison from makers descriptions; no universal range or accuracy figure).",
-      "Updated 2026-12-03: smart-home-away-mode-lights-heating-alerts added as class C (a planning checklist; the sources give no universal temperature or schedule)."
+      "Updated 2026-12-03: smart-home-away-mode-lights-heating-alerts added as class C (a planning checklist; the sources give no universal temperature or schedule).",
+      "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
