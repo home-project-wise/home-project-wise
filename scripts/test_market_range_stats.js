@@ -124,7 +124,8 @@ test("evidence, review, time and numeric fields fail closed", () => {
   assert.ok(has(errsOf(obs({ pack_volume_unit: "barrel" })), "pack_volume_unit"));
   assert.ok(has(errsOf(obs({ normalized_price: 41 })), "exact conversion"));
   assert.ok(has(errsOf(obs({ normalized_price: undefined })), "normalized_price is required"));
-  assert.ok(has(errsOf(obs({ marketplace_name: "Mall" })), "marketplace_seller_id"));
+  assert.ok(has(errsOf(obs({ marketplace_name: "Mall" })), "both marketplace_name and marketplace_seller_id"));
+  assert.ok(has(errsOf(obs({ marketplace_seller_id: "m1" })), "both marketplace_name and marketplace_seller_id"));
   assert.ok(has(M.validateObservation(null, ctx()), "object"));
   assert.ok(has(M.validateObservation(obs(), { now: "bad" }), "clock"));
 });
@@ -301,4 +302,35 @@ test("mixed dataset versions fail closed end to end", () => {
 test("reviewed_at in the future is rejected", () => {
   assert.ok(has(errsOf(obs({ reviewed_at: "2026-12-06T00:00:00Z" })), "reviewed_at is in the future"));
   assert.deepEqual(errsOf(obs({ reviewed_at: NOW })), []);
+});
+
+test("marketplace seller ids are scoped to their marketplace: the same id on two marketplaces is two sellers", () => {
+  const key = { product_id: "pm", seller_sku: "sm", market_region: "TX", seller_id: "platform" };
+  const mall = obs(Object.assign({ marketplace_name: "Mall", marketplace_seller_id: "m1" }, key));
+  const bazaar = obs(Object.assign({ marketplace_name: "Bazaar", marketplace_seller_id: "m1" }, key));
+  const both = M.validateDataset([mall, bazaar], ctx());
+  assert.equal(both.valid.length, 2);
+  assert.equal(M.aggregateSlice(both.valid.concat(batch(4, 4))).distinct_sellers, 6);
+  const twoSellers = M.aggregateSlice([mall, bazaar].concat(batch(4, 1)));
+  assert.equal(twoSellers.distinct_sellers, 3);
+});
+
+test("the same marketplace and seller id still collide as a duplicate, including a spelling variant of the marketplace", () => {
+  const key = { product_id: "pm2", seller_sku: "sm2", market_region: "TX", seller_id: "platform", marketplace_seller_id: "m9" };
+  const a = obs(Object.assign({ marketplace_name: "Mall" }, key));
+  const b = obs(Object.assign({ marketplace_name: " mall " }, key));
+  const r = M.validateDataset([a, b], ctx());
+  assert.equal(r.valid.length, 0);
+  assert.ok(r.rejected.every((x) => has(x.errors, "duplicate seller x SKU")));
+});
+
+test("a direct retailer and a marketplace seller that share the same id text are different sellers", () => {
+  const key = { product_id: "pm3", seller_sku: "sm3", market_region: "TX" };
+  const direct = obs(Object.assign({ seller_id: "m1" }, key));
+  const market = obs(Object.assign({ seller_id: "platform", marketplace_name: "Mall", marketplace_seller_id: "m1" }, key));
+  assert.equal(M.validateDataset([direct, market], ctx()).valid.length, 2);
+  // the old "mp:" / "s:" prefix scheme could be fooled by a seller id that contains the separator
+  const tricky1 = obs(Object.assign({ seller_id: "a:b" }, key, { product_id: "pt1" }));
+  const tricky2 = obs(Object.assign({ seller_id: "a", marketplace_name: "b", marketplace_seller_id: "x" }, key, { product_id: "pt1" }));
+  assert.equal(M.validateDataset([tricky1, tricky2], ctx()).valid.length, 2);
 });
