@@ -69,7 +69,7 @@ with sync_playwright() as p:
             pg.fill("#wp2-currency", "EUR"); go(pg); t = pg.inner_text("#wp-result")
             check("mismatched currencies: no cost winner", "Lower estimated material cost" not in t and "same currency" in t, t)
             # blank second price stays unknown (not zero)
-            pg.fill("#wp2-price", ""); go(pg); t = pg.inner_text("#wp-result")
+            pg.fill("#wp2-currency", "USD"); pg.fill("#wp2-price", ""); go(pg); t = pg.inner_text("#wp-result")
             check("blank second price -> not entered, not zero", "Brand Beta: 34 × single roll\nCost: not entered" in t and "USD 0" not in t and "Lower estimated" not in t, t)
             # invalid second product blocks everything and names the product
             pg.fill("#wp2-rollwidth", ""); go(pg)
