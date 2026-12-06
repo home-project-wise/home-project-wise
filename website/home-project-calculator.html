@@ -231,9 +231,9 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 <div id="wp-budget" hidden>
 <h3>Check this wallpaper against a budget</h3>
 <div class="calc-grid">
-<div class="calc-field"><label for="wp-budget-amount">Budget for wallpaper</label><input id="wp-budget-amount" type="number" min="0" step="any"></div>
-<div class="calc-field"><label for="wp-budget-currency">Budget currency code</label><input id="wp-budget-currency" type="text" maxlength="3" value="USD" autocomplete="off"></div>
-<div class="calc-field"><label for="wp-contingency">Contingency (%)</label><input id="wp-contingency" type="number" min="0" max="100" step="any" value="10"></div>
+<div class="calc-field"><label for="wp-budget-amount">Budget for wallpaper</label><input id="wp-budget-amount" type="number" min="0" step="any" required></div>
+<div class="calc-field"><label for="wp-budget-currency">Budget currency code</label><input id="wp-budget-currency" type="text" maxlength="3" placeholder="e.g. USD or GBP" autocomplete="off" required></div>
+<div class="calc-field"><label for="wp-contingency">Contingency allowance (%) — optional</label><input id="wp-contingency" type="number" min="0" max="100" step="any" placeholder="e.g. 10"><small>Leave blank to add none. Enter a percentage only if you want a contingency allowance.</small></div>
 </div>
 <button type="button" class="calc-btn" id="wp-budget-btn">Check against budget</button>
 <div class="tool-result" id="wp-budget-out" aria-live="polite"></div>
@@ -337,19 +337,26 @@ byId('wp-form').addEventListener('submit',function(e){e.preventDefault();wpClear
   if(!cmp.ok){error('wp-error',cmp.error.message);return;}
   for(var i=0;i<2;i++){if(!cmp.products[i].estimate.ok){error('wp-error','Product '+(i+1)+': '+cmp.products[i].estimate.error.message);return;}}}
  var res=WP.estimateWallpaperProject(input);if(!res.ok){error('wp-error',res.error.message);return;}
- wpLast=res;wpRender(res);if(cmp)wpRenderCompare(cmp);byId('wp-budget').hidden=false;if(res.currency)byId('wp-budget-currency').value=res.currency;});
-window.addEventListener('hpw-region',function(){wpClear();byId('wp-price').value='';byId('wp2-price').value='';byId('wp-budget-amount').value='';});
+ wpLast=res;wpRender(res);if(cmp)wpRenderCompare(cmp);byId('wp-budget').hidden=false;byId('wp-budget-currency').value=res.currency||'';});
+window.addEventListener('hpw-region',function(){wpClear();byId('wp-price').value='';byId('wp2-price').value='';byId('wp-budget-amount').value='';byId('wp-budget-currency').value='';byId('wp-budget-out').textContent='';});
 byId('wp-budget-btn').addEventListener('click',function(){var out=byId('wp-budget-out');out.textContent='';
  function say(m){out.textContent=m;}
  if(!wpLast||!EST){say('Calculate the wallpaper first.');return;}
+ var budgetRaw=byId('wp-budget-amount').value.trim();
+ if(budgetRaw===''){say('Enter your wallpaper budget.');return;}
+ var budgetAmount=wpNum(budgetRaw);
+ if(!Number.isFinite(budgetAmount)||budgetAmount<0){say('Enter a non-negative wallpaper budget.');return;}
  var cur=byId('wp-budget-currency').value.trim().toUpperCase();
  cur=window.HPWCurrency.normalizeCode(cur);if(!window.HPWCurrency.validCode(cur)){say('Enter a valid ISO 4217 currency code for the budget, for example USD or TND.');return;}byId('wp-budget-currency').value=cur;
  if(wpLast.currency&&wpLast.currency!==cur){say('The budget currency ('+cur+') differs from the price currency ('+wpLast.currency+'). Amounts are never converted: use '+wpLast.currency+' for both.');return;}
+ var contingencyRaw=byId('wp-contingency').value.trim(),contingency=contingencyRaw===''?0:wpNum(contingencyRaw);
+ if(!Number.isFinite(contingency)||contingency<0||contingency>100){say('Enter a contingency from 0 to 100, or leave it blank.');return;}
  var item=WP.toProjectBudgetLineItem(wpLast,{id:'wallpaper',name:'Wallpaper'});if(!item.ok){say(item.error.message);return;}
- try{var est=EST.calculateEstimate({currency:cur,contingencyPct:wpNum(byId('wp-contingency').value),lineItems:[item.lineItem]}),
-   a=EST.assessBudget(est,{currency:cur,amount:wpNum(byId('wp-budget-amount').value)});
+ try{var est=EST.calculateEstimate({currency:cur,contingencyPct:contingency,lineItems:[item.lineItem]}),
+   a=EST.assessBudget(est,{currency:cur,amount:budgetAmount});
   out.appendChild(wpEl('p','','Result: '+a.status.replace(/-/g,' ')+'. '+a.reason));
-  if(a.estimateLow!==undefined){out.appendChild(wpEl('p','','Wallpaper estimate with contingency: '+cur+' '+fmt(a.estimateLow,2)+(a.estimateHigh!==a.estimateLow?' to '+fmt(a.estimateHigh,2):'')+'. Left in budget: '+cur+' '+fmt(a.remainingLow,2)+'.'));}
+  if(a.estimateLow!==undefined){var estimateLabel=contingencyRaw===''?'Wallpaper estimate (no contingency added): ':'Wallpaper estimate with '+fmt(contingency,1)+'% contingency: ';
+   out.appendChild(wpEl('p','',estimateLabel+cur+' '+fmt(a.estimateLow,2)+(a.estimateHigh!==a.estimateLow?' to '+fmt(a.estimateHigh,2):'')+'. Left in budget: '+cur+' '+fmt(a.remainingLow,2)+'.'));}
   out.appendChild(wpEl('p','wp-note','This checks the wallpaper line only; it does not include paint, labour or other project costs.'));
  }catch(err){say(err.message);}});
 wpAddRoom(false);
