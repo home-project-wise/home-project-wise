@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const M = require("./market_range_stats.js");
+const C = require("./market_range_core.js"); // internal core: tests only (the registry hook lives here)
 
 const NOW = "2026-12-05T12:00:00Z";
 const HASH = "a".repeat(64);
@@ -386,12 +387,12 @@ const RULE = { approved: true, approval_ref: "room-415-decision-1", approved_at:
 const twoRegions = () => batch(6, 6, null, { market_region: "TX" }).concat(batch(6, 6, null, { market_region: "CA" }));
 const POOL = ctx({ marketRule: "us-multi-v1" });
 /** Engine bound to a registry document that hashes correctly; the hash is computed with the module's own function. */
-const engineFor = (rule, id) => { const d = { schema_version: "0.1.0", rules: { [id === undefined ? "us-multi-v1" : id]: rule } }; return M.withMarketRuleRegistry(d, M.marketRuleRegistryHash(d)); };
+const engineFor = (rule, id) => { const d = { schema_version: "0.1.0", rules: { [id === undefined ? "us-multi-v1" : id]: rule } }; return C.withMarketRuleRegistry(d, C.marketRuleRegistryHash(d)); };
 
 test("the pinned registry file loads, verifies and is empty today: no multi-region pooling is approved yet", () => {
   const fs = require("fs"), path = require("path");
   const doc = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "d_price_market_rules.json"), "utf8"));
-  assert.equal(M.marketRuleRegistryHash(doc), M.PINNED_MARKET_RULES_SHA256);
+  assert.equal(C.marketRuleRegistryHash(doc), M.PINNED_MARKET_RULES_SHA256);
   assert.deepEqual(doc, { schema_version: "0.1.0", rules: {} });
   const out = M.aggregateDataset(twoRegions(), POOL);
   assert.equal(out.status, "market_rule_required");
@@ -413,20 +414,20 @@ test("a registry supplied by the caller in ctx is ignored: it cannot authorise p
 
 test("a registry document must hash to the expected SHA-256 to be used at all", () => {
   const doc = { schema_version: "0.1.0", rules: { "us-multi-v1": RULE } };
-  const good = M.marketRuleRegistryHash(doc);
+  const good = C.marketRuleRegistryHash(doc);
   assert.match(good, /^[a-f0-9]{64}$/);
-  assert.doesNotThrow(() => M.withMarketRuleRegistry(doc, good));
-  assert.throws(() => M.withMarketRuleRegistry(doc, "0".repeat(64)), /pinned SHA-256/);
-  assert.throws(() => M.withMarketRuleRegistry(doc, good.toUpperCase()), /pinned SHA-256/);
+  assert.doesNotThrow(() => C.withMarketRuleRegistry(doc, good));
+  assert.throws(() => C.withMarketRuleRegistry(doc, "0".repeat(64)), /pinned SHA-256/);
+  assert.throws(() => C.withMarketRuleRegistry(doc, good.toUpperCase()), /pinned SHA-256/);
   const tampered = JSON.parse(JSON.stringify(doc)); tampered.rules["us-multi-v1"].regions.push("FL");
-  assert.throws(() => M.withMarketRuleRegistry(tampered, good), /pinned SHA-256/);
+  assert.throws(() => C.withMarketRuleRegistry(tampered, good), /pinned SHA-256/);
   const tamperedApproval = JSON.parse(JSON.stringify(doc)); tamperedApproval.rules["us-multi-v1"].expires_at = "2099-01-01";
-  assert.throws(() => M.withMarketRuleRegistry(tamperedApproval, good), /pinned SHA-256/);
+  assert.throws(() => C.withMarketRuleRegistry(tamperedApproval, good), /pinned SHA-256/);
   for (const bad of [null, "x", [], { rules: {} }, { schema_version: "0.1.0" }, { schema_version: "0.1.0", rules: [] }, { schema_version: "9", rules: {} }])
-    assert.throws(() => M.withMarketRuleRegistry(bad, M.marketRuleRegistryHash(bad)), /invalid shape/);
+    assert.throws(() => C.withMarketRuleRegistry(bad, C.marketRuleRegistryHash(bad)), /invalid shape/);
   // key order does not change the hash; content does
   const reordered = { rules: { "us-multi-v1": { regions: RULE.regions, expires_at: RULE.expires_at, approved_at: RULE.approved_at, approval_ref: RULE.approval_ref, approved: true } }, schema_version: "0.1.0" };
-  assert.equal(M.marketRuleRegistryHash(reordered), good);
+  assert.equal(C.marketRuleRegistryHash(reordered), good);
 });
 
 test("pooling needs an approved, current rule in a verified registry that covers every region", () => {
@@ -492,4 +493,61 @@ test("aggregateObservations aggregates the valid records and reports the rejecte
 test("market coverage output names regions and counts only, never sellers", () => {
   const out = M.aggregateDataset(batch(6, 3), ctx(), { publicOutput: true });
   assert.ok(!/seller-|Seller|Paint|sku/.test(JSON.stringify(out)));
+});
+
+test("the production module exports no registry hook and no registry hash helper", () => {
+  assert.equal(M.withMarketRuleRegistry, undefined);
+  assert.equal(M.marketRuleRegistryHash, undefined);
+  assert.equal(M.resolveMarketRule, undefined);
+  assert.deepEqual(Object.keys(M).sort(), ["GALLONS_PER_UNIT", "GATES", "PILOT_COHORT", "PINNED_MARKET_RULES_SHA256", "TIERS", "US_GALLON_L",
+    "aggregateDataset", "aggregateObservations", "aggregateSlice", "mean", "median", "normalizeToGallon", "percentileType7", "validateDataset", "validateObservation"]);
+  assert.ok(Object.isFrozen(M));
+  assert.throws(() => { "use strict"; M.withMarketRuleRegistry = () => {}; }, TypeError);
+  // a consumer who fabricates a registry and its hash through the public surface gets nothing usable
+  const fake = { schema_version: "0.1.0", rules: { "us-multi-v1": RULE } };
+  assert.equal(typeof M.marketRuleRegistryHash, "undefined");
+  assert.equal(M.aggregateDataset(twoRegions(), ctx({ marketRule: "us-multi-v1", marketRules: fake })).status, "market_rule_required");
+});
+
+/** Files (relative paths) outside the allowed set that mention the internal core or the registry hook. */
+function scanForCoreUse(root, allowed) {
+  const fs = require("fs"), path = require("path");
+  const skipDirs = new Set(["node_modules", ".git"]);
+  const offenders = [], scanned = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name), rel = path.relative(root, full).split(path.sep).join("/");
+      if (entry.isDirectory()) { if (!skipDirs.has(entry.name)) walk(full); continue; }
+      if (!/\.(js|mjs|cjs|html|py|yml|yaml)$/.test(entry.name)) continue;
+      if (allowed.has(rel) || /^scripts\/(test_|qa_)/.test(rel)) continue;
+      scanned.push(rel);
+      if (/market_range_core|withMarketRuleRegistry|marketRuleRegistryHash/.test(fs.readFileSync(full, "utf8"))) offenders.push(rel);
+    }
+  })(root);
+  return { offenders, scanned };
+}
+const CORE_ALLOWED = new Set(["scripts/market_range_core.js", "scripts/market_range_stats.js", "scripts/d_price_sample_outputs.js"]);
+
+test("repository boundary scanner detects a production file that imports the core or the registry hook", () => {
+  const fs = require("fs"), os = require("os"), path = require("path");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dprice-boundary-"));
+  try {
+    fs.mkdirSync(path.join(tmp, "website")); fs.mkdirSync(path.join(tmp, "scripts"));
+    fs.writeFileSync(path.join(tmp, "website", "clean.js"), "const x = require('./market_range_stats.js');\n");
+    fs.writeFileSync(path.join(tmp, "website", "bad-core.js"), "const c = require('../scripts/market_range_core.js');\n");
+    fs.writeFileSync(path.join(tmp, "website", "bad-hook.html"), "<script>M.withMarketRuleRegistry(d, h)</script>\n");
+    fs.writeFileSync(path.join(tmp, "scripts", "bad-hash.js"), "marketRuleRegistryHash(doc)\n");
+    fs.writeFileSync(path.join(tmp, "scripts", "test_ok.js"), "require('./market_range_core.js')\n"); // tests may use the core
+    fs.writeFileSync(path.join(tmp, "scripts", "market_range_stats.js"), "require('./market_range_core.js')\n"); // the public wrapper may
+    const res = scanForCoreUse(tmp, CORE_ALLOWED);
+    assert.deepEqual(res.offenders.sort(), ["scripts/bad-hash.js", "website/bad-core.js", "website/bad-hook.html"]);
+    assert.equal(res.scanned.includes("website/clean.js"), true);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test("repository boundary: no production file imports the internal core or the registry hook", () => {
+  const path = require("path");
+  const res = scanForCoreUse(path.join(__dirname, ".."), CORE_ALLOWED);
+  assert.ok(res.scanned.length > 0, "the scan must cover at least one non-test source file");
+  assert.deepEqual(res.offenders, []);
 });
