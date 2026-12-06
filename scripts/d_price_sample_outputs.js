@@ -2,6 +2,7 @@
 // Prints deterministic synthetic observations and the REAL aggregateDataset results for contract tests.
 // Synthetic data only: no price, seller or source is real.
 const M = require("./market_range_stats.js");
+const C = require("./market_range_core.js"); // synthetic contract data only: needs the test hook for the pooled case
 const HASH = "a".repeat(64);
 const ctx = (over) => Object.assign({ now: "2026-12-05T12:00:00Z", tierRuleVersion: "tier-rules-v1", premiumCutoffsApproved: true, sources: {
   S1: { classification: "A", permission_review_id: "R1", internal_retention_permitted: true, aggregate_display_authorized: true, review_expires_at: "2027-06-30" },
@@ -27,7 +28,7 @@ const unauth = obs({ source_id: "S5", permission_review_id: "R5", aggregate_disp
 const observations = [obs(), obs({ marketplace_name: "Synthetic Mall", marketplace_seller_id: "m1" }), obs({ tier: "unclassified", tier_evidence: null }), obs({ tier: "premium" }), obs({ pack_volume_unit: "l", pack_volume_value: 3.785411784, advertised_pack_price: 50, normalized_price: 50 })];
 const v = M.validateDataset(tx, ctx()).valid;
 const registryDoc = { schema_version: "0.1.0", rules: { "synthetic-two-region-v1": { approved: true, approval_ref: "synthetic-approval", approved_at: "2026-12-01", expires_at: "2027-12-01", regions: ["CA", "TX"] } } };
-const pooledEngine = M.withMarketRuleRegistry(registryDoc, M.marketRuleRegistryHash(registryDoc));
+const pooledEngine = C.withMarketRuleRegistry(registryDoc, C.marketRuleRegistryHash(registryDoc));
 const aggregates = {
   single_region_with_insufficient_slices: M.aggregateDataset(v, ctx()),
   public_ok: M.aggregateDataset(v, ctx(), { publicOutput: true }),
