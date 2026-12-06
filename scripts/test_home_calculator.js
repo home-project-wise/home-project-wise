@@ -110,7 +110,7 @@ rejects('energy blank days is an error, not silent zero', submit('energy-form', 
 has('energy fractional days 15.5 -> 31 kWh', submit('energy-form', { ...E, 'energy-days': 15.5 }), '31 kWh per month');
 rejects('energy 25 hours', submit('energy-form', { ...E, 'energy-hours': 25 }));
 rejects('energy 32 days', submit('energy-form', { ...E, 'energy-days': 32 }));
-rejects('electricity rejects a finite wattage whose derived energy overflows', submit('energy-form', { ...E, 'energy-watts': 1e308, 'energy-hours': 24, 'energy-days': 31, 'energy-rate': 1 }));
+rejects('electricity rejects a derived cost that overflows', submit('energy-form', { ...E, 'energy-watts': 1e308, 'energy-hours': 24, 'energy-days': 31, 'energy-rate': 1e308 }));
 rejects('energy zero watts', submit('energy-form', { ...E, 'energy-watts': 0 }));
 // 5 Project cost
 const J = { 'project-quantity': 10, 'project-unit-price': 25, 'project-extra': 50, 'project-contingency': 10, 'project-tax': 20 };
