@@ -28,6 +28,7 @@ with sync_playwright() as p:
         reqs, cons, nav = [], [], []
         pg.on("request", lambda r: reqs.append(r.url)); pg.on("console", lambda m: cons.append(m.text))
         pg.goto(URL); pg.wait_for_selector("#tab-wallpaper")
+        check(f"{vw}: trim allowance starts blank", pg.input_value(".wp-trim") == "")
         pg.on("framenavigated", lambda f: nav.append(f.url))
         tabs = pg.locator(".calc-tabs button"); check(f"{vw}: six tabs", tabs.count() == 6)
         pg.focus("#tab-project"); pg.keyboard.press("ArrowRight")
@@ -37,7 +38,6 @@ with sync_playwright() as p:
         pg.click("#wp-form button[type=submit]")
         txt = pg.inner_text("#wp-result")
         check(f"{vw}: worked example 12 double rolls", "Total to buy: 12" in txt and "34 strip(s)" in txt and "3 strip(s) per double roll" in txt, txt[:200])
-        check(f"{vw}: trim allowance is not silently pre-filled", pg.input_value(".wp-trim") == "")
         check(f"{vw}: blank price -> cost not entered", "not entered" in txt)
         check(f"{vw}: no horizontal overflow", pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), pg.evaluate("document.documentElement.scrollWidth"))
         if vw in (360, 1280) and SHOTS: pg.locator("#panel-wallpaper").screenshot(path=str(SHOTS / f"wallpaper-{vw}.png"))
