@@ -277,7 +277,7 @@ function wpAddWall(room,focus){var box=room.querySelector('.wp-walls'),w=wpEl('d
 function wpAddRoom(focus){var fs=wpEl('fieldset','wp-room');fs.appendChild(wpEl('legend','wp-room-title','Room'));
  var g=wpEl('div','calc-grid');g.appendChild(wpField('Room name (optional)','text','wp-room-label',{maxlength:'40',autocomplete:'off'}));
  g.appendChild(wpField('Wall height','number','wp-height',{min:'0',step:'any'},true));
- var t=wpField('Trim allowance','number','wp-trim',{min:'0',step:'any',value:'0'},true);g.appendChild(t);fs.appendChild(g);
+ var t=wpField('Trim allowance (enter 0 if none)','number','wp-trim',{min:'0',step:'any',placeholder:'Enter the allowance; blank is not assumed to be zero'},true);g.appendChild(t);fs.appendChild(g);
  fs.appendChild(wpEl('p','wp-note','Enter each wall width you will paper. Add one entry per wall.'));
  fs.appendChild(wpEl('div','wp-walls'));
  var a=wpEl('div','wp-actions'),aw=wpEl('button','wp-btn wp-add-wall','Add wall'),rr=wpEl('button','wp-btn wp-remove-room','Remove room');aw.type='button';rr.type='button';a.appendChild(aw);a.appendChild(rr);fs.appendChild(a);
