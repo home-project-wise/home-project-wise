@@ -50,3 +50,5 @@ finally:
 print("PROBE: done", len(pages), "pages")
 (OUT / "visual-qa-report.json").write_text("{}", encoding="utf-8")
 sys.exit(0)
+
+# rerun
