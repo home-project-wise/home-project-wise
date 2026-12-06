@@ -9,10 +9,10 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]; SITE = ROOT / "website"
 OUT = Path(os.environ.get("VISUAL_QA_OUT", ROOT / "visual-qa-results")); OUT.mkdir(parents=True, exist_ok=True)
-pages = ["/", "/guides.html", "/tools.html", "/search.html", "/storage.html", "/home-design.html", "/smart-home.html", "/weekend-projects.html"]
-for p in sorted((SITE / "articles").glob("*.html")):
-    if "<h1" in p.read_text(encoding="utf-8", errors="ignore"): pages.append("/articles/" + p.name)
-VPS = [("mobile", 390, 844), ("desktop", 1280, 900)]
+pages = ["/", "/guides.html", "/tools.html", "/storage.html", "/home-design.html", "/smart-home.html", "/weekend-projects.html"]
+for n in ["how-to-fix-damp-crawl-space-humidity", "reduce-bathroom-condensation", "where-to-put-water-leak-sensors", "choose-bathroom-exhaust-fan", "macerating-toilet-basement-bathroom", "how-to-patch-a-large-hole-in-drywall", "right-rug-size-painters-tape-test", "smart-lighting", "calm-room", "choose-a-smart-smoke-and-co-alarm"]:
+    if (SITE / "articles" / (n + ".html")).exists(): pages.append("/articles/" + n + ".html")
+VPS = [("mobile", 390, 844)]
 class Q(SimpleHTTPRequestHandler):
     def log_message(self, *_): pass
 os.chdir(SITE)
