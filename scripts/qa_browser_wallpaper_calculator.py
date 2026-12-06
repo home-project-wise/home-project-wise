@@ -67,6 +67,7 @@ with sync_playwright() as p:
             pg.fill("#wp-rollwidth", "20.5"); pg.fill("#wp-price", "24.99"); pg.fill("#wp-currency", "us"); pg.click("#wp-form button[type=submit]"); check("bad currency alert", "three-letter" in pg.inner_text("#wp-error"))
             pg.fill("#wp-currency", "usd"); pg.click("#wp-form button[type=submit]"); tp = pg.inner_text("#wp-result")
             check("priced: USD 299.88", "USD 299.88" in tp, tp[:200])
+            check("priced wallpaper fills its budget currency", pg.input_value("#wp-budget-currency") == "USD")
             check("wallpaper budget contingency has no hidden default", pg.input_value("#wp-contingency") == "")
             check("wallpaper budget currency starts unset", pg.input_value("#wp-budget-currency") == "")
             pg.fill("#wp-budget-amount", ""); pg.click("#wp-budget-btn")
@@ -81,6 +82,8 @@ with sync_playwright() as p:
             check("budget currency resets when the wallpaper price is unknown", pg.input_value("#wp-budget-currency") == "")
             pg.fill("#wp-budget-currency", "USD"); pg.fill("#wp-budget-amount", "400"); pg.click("#wp-budget-btn")
             check("unknown price cannot assess", "cannot assess" in pg.inner_text("#wp-budget-out").lower(), pg.inner_text("#wp-budget-out"))
+            pg.select_option("#region-country", "CA")
+            check("market change clears the old wallpaper budget currency", pg.input_value("#wp-budget-currency") == "")
             # other tab untouched
             pg.click("#tab-measure"); pg.fill("#measure-length", "4"); pg.fill("#measure-width", "3"); pg.click("#measure-form button[type=submit]"); check("area tab still works", "12" in pg.inner_text("#measure-result"))
             # privacy
