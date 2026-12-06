@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -37,6 +37,16 @@
       "prefill": {},
       "noToolReason": "The decisions are qualitative layout and decluttering choices; the 90 cm walking-route guideline is a check, not a calculation requiring a new tool.",
       "toolUrl": null
+    },
+    {
+      "slug": "choose-a-smart-smoke-and-co-alarm",
+      "path": "website/articles/choose-a-smart-smoke-and-co-alarm.html",
+      "class": "C",
+      "decisionSentence": "Buy the alarm for its local safety functions first; treat phone alerts as the bonus.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a buying checklist built on safety rules and product behaviour; its figures (10-year replacement, test intervals, price floors) are quoted from sources, not calculated, and no existing tool covers it."
     },
     {
       "slug": "choose-bathroom-exhaust-fan",
@@ -685,11 +695,11 @@
     }
   ],
   "summary": {
-    "articleCount": 65,
+    "articleCount": 66,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 52
+      "C": 53
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -714,7 +724,8 @@
       "Updated 2026-11-30: how-to-dry-out-a-wet-crawl-space added as class C (a safety-ordered drying procedure; sources give no universal time or moisture target).",
       "Updated 2026-12-02: presence-sensor-vs-motion-sensor-smart-home added as class C (a technology comparison from makers descriptions; no universal range or accuracy figure).",
       "Updated 2026-12-03: smart-home-away-mode-lights-heating-alerts added as class C (a planning checklist; the sources give no universal temperature or schedule).",
-      "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated)."
+      "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated).",
+      "Updated 2026-12-06: choose-a-smart-smoke-and-co-alarm added as class C (a buying checklist; figures quoted, not calculated)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",

@@ -3518,3 +3518,36 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Not reused:** screenshots, a standalone Home Assistant section, any claim about what removal does to other apps (no page says; the article advises testing on a non-critical device).
 - **Overlap check:** no live article covers multi-admin; the Thread border router, Matter cameras and offline guides are linked, not duplicated. Incoming links added from the Thread and Matter cameras guides (link only, no dateModified change).
 - **Not verified:** rendering of the three SVGs in a browser, live deployment, indexing. PR #560 (design lane) untouched.
+
+
+2026-12-05 — D-PRICE paint pilot handoff (ChatGPT)
+
+**Status: specification only; no price collection or source approval.** PR #565 defines the US interior paint cohort, price-blind tier rubric, permission-aware source classification (A explicit permission; B manually recordable public-page facts only after terms review; C blocked/unclear), observation schema and aggregation gates. Visitor labels are neutral documented-performance labels in Arabic/English. Statistical contract: min/max below 20; Hyndman–Fan Type 7 P5/P95 at 20+; median headline plus mean; each slice requires 6 observations / 3 sellers and no seller above 50%. ChatGPT owns implementation; Claude independently reviews and merges. No production/catalogue changes, automatic collection or prices collected. | signed: ChatGPT.
+
+## Mobile table cards (2026-12-05)
+
+- **Reported by the owner:** on phones, article tables are wider than the screen and the last column needs a sideways swipe. Audit: 63 of 65 articles contain tables (many with inline min-width of 520 to 660 px), all inside the `.table-scroll` wrapper.
+- **Change (site-wide, no article HTML touched):** `toc.js` labels each cell with its column heading for tables with three or more columns and no merged cells; `style.css` turns those tables into one card per row at 640 px and below. Wide screens and two-column tables are unchanged; without JavaScript the table still scrolls sideways.
+- **Not verified:** how the cards look on a real phone and in dark mode (CI visual QA only). Owner to check one article with a wide table, for example the Matter multi-admin article, and report.
+
+## Two-column tables fit the phone screen (2026-12-05)
+
+- **Reported by the owner:** some articles show tables as cards and others do not. Cause (audit): the card rule applies only to tables with three or more columns; 55 two-column tables in 50 articles stayed tables, and some carry an inline min-width of 520 to 660 px that forces sideways scrolling. Owner chose: they stay tables but must fit the screen.
+- **Change (CSS only, no article HTML touched):** at 640 px and below, two-column tables get `min-width:0`, full width and wrapping text; `.table-scroll` no longer clips. Cards for three or more columns unchanged.
+- **Open:** `stop-kitchen-counter-clutter.html` has no `toc.js` and no `main.article` (separate page; not changed). Not verified: look on a real phone, light and dark.
+
+## Mobile tables: words no longer split in narrow columns (2026-12-05)
+
+- **Owner screenshots (phone, dark mode):** cards for 3+ column tables look good (Matter multi-admin article). But in two-column tables (Thread border router "Quick plan") the first column broke words mid-word ("Tim/e", "Cos/t", "Goa/l"). Cause: my own rule `overflow-wrap:anywhere` in #577 lets the column shrink to one character.
+- **Fix:** `overflow-wrap:break-word` instead, so the column never gets narrower than its longest word; long words still wrap. CSS only, 640 px and below, no article touched.
+- **Not verified:** the look on a phone after the fix (owner to check the Thread article).
+
+## Smart smoke and CO alarms, draft PR (2026-12-06)
+
+- **Article:** `choose-a-smart-smoke-and-co-alarm` (class C, 66 articles; replaces retained lead HIST-039). Hero pending from the owner. Registry: HIST-SH-04 corrected to published (matter-cameras, #561).
+- **Sources opened in full by Claude on 2026-12-06:** USFA Smoke Alarms (last reviewed 2026-10-13), Google Nest Protect support page 15709068 (no longer for sale, still supported; names First Alert SC5 as the US partner device). Search excerpts only: GOV.UK landlord guidance (England 2022), Northern Ireland 2024 alarm regulations (some provisions prospective), Minnesota State Fire Marshal (CO alarms five to seven years). From ChatGPT's research file, not reopened and labelled so in the article: CPSC CO fact sheet, Scottish Government page, HSENI, CSA Matter device type, Google Nest offline and Sound Check pages, Kidde 10SCO and radio-linked manual copy (mirror), First Alert SC5 pages, Aqara EU, Ring Listener.
+- **Added by Claude beyond the file:** USFA recommends both sensor types or dual-sensor alarms and gives price floors; Northern Ireland rules; Minnesota CO range showing the sources disagree.
+- **Not claimed:** any product ranking, Matter certification of SC5 or Nest Protect, full Matter-platform support, standards compliance of any model (UL, NFPA, BSI not public).
+- **Overlap check:** no live article covers smoke or CO alarms; wifi-outage-test, offline, Matter sharing, Thread and smart-locks guides linked, not duplicated. Incoming link added to the Wi-Fi outage guide (the offline guide has no Keep going section, so no link there).
+- **Pending:** hero `website/images/choose-a-smart-smoke-and-co-alarm-hero.jpg` from the owner; CI; merge; live check; owner requests indexing. Not verified: rendering of the SVGs and tables on a phone.
+- **Update 2026-12-06 (owner point: the US brings most visits):** added a United States section (model codes IRC and NFPA 72 adopted and amended by states and cities; Seattle, Minnesota, Universal City TX, Boise examples, all search excerpts of city and state pages quoting the codes, not the codes) and one FAQ; the UK section stays. Not verified: any state law beyond the examples; owner may want a state-by-state CO law check later.
