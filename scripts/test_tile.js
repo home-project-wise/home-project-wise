@@ -65,6 +65,16 @@ test("unit conversion round trip preserves equivalent floor area", () => {
   assert.ok(Math.abs(m.netAreaFt2-ft.netAreaFt2)<1e-8);
 });
 
+test("tiny positive area still requires at least one tile and one box", () => {
+  const r = Tile.calculate({lengthUnit:"m",sections:[{length:1e-6,width:1e-6}],openings:[],waste:"",tileLength:1000,tileWidth:1000,tileUnit:"cm",joint:0,jointUnit:"mm",boxCoverage:1,coverageUnit:"m2"});
+  assert.equal(r.tileCount,1);
+  assert.equal(r.boxes,1);
+});
+
+test("rejects finite dimensions whose derived area overflows", () => {
+  assert.throws(() => Tile.calculate({lengthUnit:"m",sections:[{length:1e200,width:1e200}],openings:[],waste:"",tileLength:"",tileWidth:"",joint:"",boxCoverage:"",coverageUnit:"m2"}), /outside the supported numeric range/);
+});
+
 test("keeps zero-opening input valid but rejects a zero net floor area", () => {
   const base={lengthUnit:"m",sections:[{length:2,width:2}],openings:[],waste:"",tileLength:"",tileWidth:"",joint:"",boxCoverage:"",coverageUnit:"m2"};
   assert.equal(Tile.calculate(base).openingAreaM2,0);
