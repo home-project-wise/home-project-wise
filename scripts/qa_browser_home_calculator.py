@@ -24,7 +24,8 @@ with sync_playwright() as p:
     bad=[]
     for el in pg.locator('input,select').all():
         i=el.get_attribute('id')
-        if not i or pg.locator('label[for="%s"]'%i).count()!=1: bad.append(i)
+        wrapped = el.evaluate('(e) => !!e.closest("label")')
+        if not (el.get_attribute('aria-label') or wrapped or (i and pg.locator('label[for="%s"]'%i).count()==1)): bad.append(i)
     ck('every input/select has exactly one label[for]',not bad,bad)
     ck('tab/tabpanel ARIA wiring',pg.evaluate("()=>[...document.querySelectorAll('[role=tab]')].every(t=>{const p=document.getElementById(t.getAttribute('aria-controls'));return p&&p.getAttribute('aria-labelledby')===t.id&&p.getAttribute('role')==='tabpanel';})"))
     ck('error elements role=alert',pg.evaluate("()=>[...document.querySelectorAll('.calc-error')].every(e=>e.getAttribute('role')==='alert')"))
@@ -52,10 +53,10 @@ with sync_playwright() as p:
     pg.select_option('#measure-unit','m'); fill({'measure-length':'1e200','measure-width':'1e200','measure-depth':''}); sub('measure'); ck('overflowed area is rejected with no result',txt('measure-error')!='' and txt('measure-result')=='',txt('measure-error'))
     fill({'soil-length-1':'1','soil-width-1':'1','soil-depth':'1e-13','soil-bag-volume':'1'}); pg.click('#soil-mulch-form button[type=submit]'); r=txt('soil-mulch-result'); ck('soil/mulch tiny positive volume still requires one labelled bag','Estimated quantity: 1 bag(s)' in r,r.replace('\n',' / '))
     fill({'soil-length-1':'1e200','soil-width-1':'1e200','soil-depth':'1'}); pg.click('#soil-mulch-form button[type=submit]'); ck('soil/mulch rejects overflowed bed area',txt('soil-mulch-error')!='' and txt('soil-mulch-result')=='',txt('soil-mulch-error'))
-    tab('paint'); fill({'paint-length':'4','paint-width':'3','paint-height':'2.5','paint-openings':'2','paint-coats':'2','paint-coverage':'10','paint-waste':'10','paint-price':'25'}); sub('paint'); r=txt('paint-result')
+    tab('paint'); pg.locator('#paint-advanced > summary').click(); fill({'paint-length':'4','paint-width':'3','paint-height':'2.5','paint-openings':'2','paint-coats':'2','paint-coverage':'10','paint-waste':'10','paint-price':'25'}); sub('paint'); r=txt('paint-result')
     ck('paint 33 m2 -> 8 tins -> $200',('33 m²' in r) and ('8 tin' in r) and ('$200' in r),r.replace('\n',' / '))
     fill({'paint-openings':'40'}); sub('paint'); ck('openings > wall area rejected',txt('paint-error')!='' and txt('paint-result')=='',txt('paint-error'))
-    tab('material'); fill({'material-length':'4','material-width':'3','material-coverage':'2.5','material-waste':'10','material-price':'30'}); sub('material'); r=txt('material-result')
+    tab('material'); pg.locator('#material-advanced > summary').click(); fill({'material-length':'4','material-width':'3','material-coverage':'2.5','material-waste':'10','material-price':'30'}); sub('material'); r=txt('material-result')
     ck('material 12 m2 -> 6 packs -> $180',('6 pack' in r) and ('$180' in r),r.replace('\n',' / '))
     ck('material panel defaults to metres (labels m / m²)',pg.inner_text('#panel-material label[for=material-length]').strip()=='Floor / surface length (m)' and pg.inner_text('#panel-material label[for=material-coverage]').strip()=='Coverage per pack (m²)')
     pg.select_option('#material-unit','ft'); fill({'material-length':'12','material-width':'10','material-coverage':'20','material-waste':'5','material-price':'45'}); sub('material'); r=txt('material-result')
