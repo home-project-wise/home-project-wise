@@ -518,21 +518,23 @@ const NON_SOURCE = /\.(md|png|jpe?g|gif|webp|avif|ico|pdf|woff2?|ttf|otf|eot|zip
 function scanForCoreUse(root, allowed) {
   const fs = require("fs"), path = require("path");
   const skipDirs = new Set(["node_modules", ".git"]);
-  const offenders = [], scanned = [];
+  const offenders = [], scanned = [], symlinks = [];
   (function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name), rel = path.relative(root, full).split(path.sep).join("/");
+      // A symbolic link (to a file or a directory) is never followed and never silently skipped: it is reported.
+      if (entry.isSymbolicLink()) { symlinks.push(rel); continue; }
       if (entry.isDirectory()) { if (!skipDirs.has(entry.name)) walk(full); continue; }
       if (!entry.isFile() || NON_SOURCE.test(entry.name) || allowed.has(rel)) continue;
       scanned.push(rel);
       if (/market_range_core|withMarketRuleRegistry|marketRuleRegistryHash/.test(fs.readFileSync(full, "utf8"))) offenders.push(rel);
     }
   })(root);
-  return { offenders, scanned };
+  return { offenders, scanned, symlinks };
 }
 const CORE_ALLOWED = new Set(["scripts/market_range_core.js", "scripts/market_range_stats.js", "scripts/d_price_sample_outputs.js", "scripts/test_market_range_stats.js"]);
 
-test("repository boundary scanner: only exact allowed paths are exempt; test_/qa_ names, odd extensions and dot folders are not", () => {
+test("repository boundary scanner: only exact allowed paths are exempt; test_/qa_ names, odd extensions and dot folders are not", (t) => {
   const fs = require("fs"), os = require("os"), path = require("path");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dprice-boundary-"));
   const put = (rel, text) => { const f = path.join(tmp, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
@@ -555,7 +557,14 @@ test("repository boundary scanner: only exact allowed paths are exempt; test_/qa
     put(".github/workflows/bad.yml", "run: node -e \"require('./scripts/market_range_core.js')\"\n");
     put("docs/readme.md", "documentation may mention market_range_core and withMarketRuleRegistry\n"); // docs are not source
     put("website/logo.png", "withMarketRuleRegistry");                                                  // binary asset is skipped
+    let linked = false;
+    try {
+      fs.symlinkSync(path.join(tmp, "website", "bad-core.js"), path.join(tmp, "website", "link-to-file.js"));
+      fs.symlinkSync(path.join(tmp, "scripts"), path.join(tmp, "website", "link-to-dir"), "dir");
+      linked = true;
+    } catch (err) { t.diagnostic("symbolic links cannot be created here: " + err.code); }
     const res = scanForCoreUse(tmp, CORE_ALLOWED);
+    if (linked) assert.deepEqual(res.symlinks.sort(), ["website/link-to-dir", "website/link-to-file.js"]);
     assert.deepEqual(res.offenders.sort(), [".github/workflows/bad.yml", "scripts/bad-hash.js", "scripts/qa_evil.py", "scripts/run.sh", "scripts/test_evil.js",
       "website/bad-core.js", "website/bad-hook.html", "website/deep/nested/bad.mjs", "website/evil.ts", "website/notes.txt", "website/w.svelte", "website/y.jsx", "website/z.vue"]);
     assert.equal(res.scanned.includes("website/clean.js"), true);
@@ -569,4 +578,5 @@ test("repository boundary: no production file imports the internal core or the r
   const res = scanForCoreUse(path.join(__dirname, ".."), CORE_ALLOWED);
   assert.ok(res.scanned.length > 0, "the scan must cover at least one non-test source file");
   assert.deepEqual(res.offenders, []);
+  assert.deepEqual(res.symlinks, [], "symbolic links are not allowed outside node_modules and .git: they could hide a file from this scan");
 });
