@@ -579,6 +579,16 @@
       "noToolReason": "The guide is a buying comparison. Its only arithmetic is cost per switched outlet from invented example prices, and the Smart Plug Load Check tool already covers the watt check for a single plug, which the article links to rather than repeats."
     },
     {
+      "slug": "smart-switch-three-way-lighting-circuit",
+      "path": "website/articles/smart-switch-three-way-lighting-circuit.html",
+      "class": "C",
+      "decisionSentence": "Before you buy a smart switch for a three-way circuit, find which box brings in the power and whether that box has a neutral wire, because that decides which products can work.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a wiring and compatibility check; its facts are manufacturer instructions and code excerpts, not values to calculate, and no existing tool covers it."
+    },
+    {
       "slug": "smart-thermostat-without-c-wire",
       "path": "website/articles/smart-thermostat-without-c-wire.html",
       "class": "C",
@@ -695,11 +705,11 @@
     }
   ],
   "summary": {
-    "articleCount": 66,
+    "articleCount": 67,
     "classCounts": {
       "A": 9,
       "B": 4,
-      "C": 53
+      "C": 54
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -725,7 +735,8 @@
       "Updated 2026-12-02: presence-sensor-vs-motion-sensor-smart-home added as class C (a technology comparison from makers descriptions; no universal range or accuracy figure).",
       "Updated 2026-12-03: smart-home-away-mode-lights-heating-alerts added as class C (a planning checklist; the sources give no universal temperature or schedule).",
       "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated).",
-      "Updated 2026-12-06: choose-a-smart-smoke-and-co-alarm added as class C (a buying checklist; figures quoted, not calculated)."
+      "Updated 2026-12-06: choose-a-smart-smoke-and-co-alarm added as class C (a buying checklist; figures quoted, not calculated).",
+      "Updated 2026-12-06: smart-switch-three-way-lighting-circuit added as class C (a wiring compatibility check; facts quoted, not calculated)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
