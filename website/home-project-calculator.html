@@ -171,12 +171,12 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 <div class="calc-field"><label for="project-quantity">Quantity</label><input id="project-quantity" type="number" min="0" step="any" required value="1"></div>
 <div class="calc-field"><label for="project-unit-price">Price per unit</label><input id="project-unit-price" type="number" min="0" step="any" required placeholder="Enter your price"></div>
 <div class="calc-field"><label for="project-extra">Labour / delivery / other costs</label><input id="project-extra" type="number" min="0" step="any" value="0"></div>
-<div class="calc-field"><label for="project-contingency">Contingency allowance (%)</label><input id="project-contingency" type="number" min="0" max="100" step="any" value="10"></div>
+<div class="calc-field"><label for="project-contingency">Contingency allowance (%) — optional</label><input id="project-contingency" type="number" min="0" max="100" step="any" placeholder="e.g. 10"><small>Leave blank to add none. Enter a percentage only if you want a contingency allowance.</small></div>
 <div class="calc-field"><label for="project-tax">Tax (%) (optional)</label><input id="project-tax" type="number" min="0" max="100" step="any" value="0"></div>
 <div class="calc-field"><label for="project-currency">Currency code (prefilled from country)</label><input id="project-currency" class="currency-display" type="text" maxlength="3" value="" placeholder="e.g. USD" aria-describedby="region-country-hint"></div>
 </div><p class="calc-error" id="project-error" role="alert"></p><button class="calc-btn" type="submit">Estimate project total</button>
 </form><div class="tool-result" id="project-result" aria-live="polite"></div>
-<p class="formula">Formula: materials subtotal = quantity × unit price; contingency = (materials + extras) × allowance; tax is applied to the subtotal plus contingency. Edit the inputs to match the way tax and fees are charged in your location.</p>
+<p class="formula">Formula: materials subtotal = quantity × unit price; contingency (if entered) = (materials + extras) × allowance; blank means none. Tax is applied to the subtotal plus contingency. Edit the inputs to match the way tax and fees are charged in your location.</p>
 </details>
 </section>
 <style>
@@ -468,11 +468,13 @@ byId('energy-form').addEventListener('submit',function(e){e.preventDefault();err
  if(energyWarnings.length)appendSanityWarning('energy-result',energyWarnings.join(' '));
 });
 byId('project-form').addEventListener('submit',function(e){e.preventDefault();error('project-error','');show('project-result','');
- if(['project-quantity','project-unit-price','project-extra','project-contingency'].some(function(id){return byId(id).value==='';})){error('project-error','Fill in quantity, price per unit, other costs and contingency (0 is allowed for the last three). Tax may stay empty.');return;}
- if(!validNonNegative(['project-quantity','project-unit-price','project-extra','project-contingency','project-tax'])||value('project-quantity')<=0||value('project-contingency')>100||value('project-tax')>100){error('project-error','Enter a positive quantity. Prices and extras must be non-negative; percentages must be 0–100.');return;}
+ if(['project-quantity','project-unit-price','project-extra'].some(function(id){return byId(id).value==='';})){error('project-error','Fill in quantity, price per unit and other costs. Contingency is optional (blank means none); tax may stay empty.');return;}
+ var contingencyRaw=byId('project-contingency').value,contingency=contingencyRaw===''?0:value('project-contingency');
+ if(!validNonNegative(['project-quantity','project-unit-price','project-extra','project-tax'])||(contingencyRaw!==''&&!validNonNegative(['project-contingency']))||value('project-quantity')<=0||contingency>100||value('project-tax')>100){error('project-error','Enter a positive quantity. Prices and extras must be non-negative; percentages must be 0–100.');return;}
  var c=normalizeCurrencyField('project-currency');if(!window.HPWCurrency.validCode(c)){error('project-error','Enter a valid ISO 4217 currency code for the project prices (for example TND or GBP).');return;}
- var base=value('project-quantity')*value('project-unit-price')+value('project-extra'),reserve=base*value('project-contingency')/100,tax=(base+reserve)*value('project-tax')/100,total=base+reserve+tax;
- show('project-result','Materials and extras: <strong>'+money(base,c)+'</strong><br>Contingency: '+money(reserve,c)+'<br>Estimated tax: '+money(tax,c)+'<br>Estimated project total: <strong>'+money(total,c)+'</strong>');
+ var base=value('project-quantity')*value('project-unit-price')+value('project-extra'),reserve=base*contingency/100,tax=(base+reserve)*value('project-tax')/100,total=base+reserve+tax;
+ var contingencyLine=contingencyRaw===''?'No contingency added.':'Contingency: '+money(reserve,c);
+ show('project-result','Materials and extras: <strong>'+money(base,c)+'</strong><br>'+contingencyLine+'<br>Estimated tax: '+money(tax,c)+'<br>Estimated project total: <strong>'+money(total,c)+'</strong>');
  if(value('project-unit-price')===0)appendSanityWarning('project-result','Price per unit is 0, so this item contributes no material cost. Check whether you meant to enter a price.');
 });
 })();
