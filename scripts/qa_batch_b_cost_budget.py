@@ -122,7 +122,7 @@ with sync_playwright() as p:
     page.locator("#project-contingency").fill("")
     page.locator("#project-tax").fill("20")
     page.locator("#project-form button[type='submit']").click()
-    result = page.locator("#project-result").inner_text()
+    result = " ".join(page.locator("#project-result").inner_text().split())
     check("Quick estimate blank contingency: 300 + 20% tax on 300 = 360",
           "No contingency added." in result and "Estimated tax: USD 60.00" in result and "Estimated project total: USD 360.00" in result,
           result[:700])
