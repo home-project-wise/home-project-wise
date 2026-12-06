@@ -234,6 +234,8 @@ test("paint-tab items remain allowed when the Room-to-Ready plan has no wall fin
 
 test("area-based wall-finish caveat is carried into the combined Project List text", () => {
   const plan = model.buildPlan({ market: "Germany", room, wallFinish: "wallpaper" }, engine);
+  assert.match(plan.wallFinishNote, /Paint and wallpaper amounts in this plan are area-based/);
+  assert.doesNotMatch(plan.wallFinishNote, /sample ranges/);
   assert.match(plan.wallFinishNote, /do not include waste, pattern matching or trim and are not a tin or roll count/);
   const state = projectList.createState();
   projectList.setRoomPlan(state, plan);
