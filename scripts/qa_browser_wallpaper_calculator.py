@@ -78,11 +78,11 @@ with sync_playwright() as p:
             check("half-drop and mural disabled", sum(1 for _, d in opts if d) == 2, opts)
             # invalid inputs
             pg.fill("#wp-rollwidth", ""); pg.click("#wp-form button[type=submit]"); check("invalid roll width alert", "Usable roll width" in pg.inner_text("#wp-error"))
-            pg.fill("#wp-rollwidth", "20.5"); pg.fill("#wp-price", "24.99"); pg.fill("#wp-currency", "us")
+            pg.fill("#wp-rollwidth", "20.5"); pg.fill("#wp-price", "24.99"); pg.fill("#wp-currency", "us"); pg.press("#wp-currency", "Tab")
             check("currency change clears the old wallpaper price", pg.input_value("#wp-price") == "")
             pg.fill("#wp-price", "24.99"); pg.click("#wp-form button[type=submit]")
             check("bad currency alert", "valid ISO 4217 currency code" in pg.inner_text("#wp-error"))
-            pg.fill("#wp-currency", "usd")
+            pg.fill("#wp-currency", "usd"); pg.press("#wp-currency", "Tab")
             check("second currency change clears the old wallpaper price", pg.input_value("#wp-price") == "")
             pg.fill("#wp-price", "24.99"); pg.click("#wp-form button[type=submit]"); tp = pg.inner_text("#wp-result")
             check("priced: USD 299.88", "USD 299.88" in tp, tp[:200])
@@ -99,7 +99,10 @@ with sync_playwright() as p:
             check("blank contingency means no contingency in wallpaper budget check", "Wallpaper estimate (no contingency added): USD 299.88" in bo, bo)
             pg.fill("#wp-contingency", "10"); pg.click("#wp-budget-btn"); bo = pg.inner_text("#wp-budget-out")
             check("explicit 10% wallpaper contingency is applied", "Wallpaper estimate with 10% contingency: USD 329.87" in bo, bo)
-            pg.fill("#wp-budget-currency", "EUR"); pg.click("#wp-budget-btn"); check("currency mismatch blocked", "never converted" in pg.inner_text("#wp-budget-out"))
+            pg.fill("#wp-budget-currency", "EUR"); pg.press("#wp-budget-currency", "Tab")
+            check("budget currency change clears the old amount", pg.input_value("#wp-budget-amount") == "")
+            pg.fill("#wp-budget-amount", "400"); pg.click("#wp-budget-btn")
+            check("currency mismatch blocked", "never converted" in pg.inner_text("#wp-budget-out"))
             # blank price keeps unknown: budget cannot assess
             pg.fill("#wp-price", ""); pg.click("#wp-form button[type=submit]")
             check("budget currency resets when the wallpaper price is unknown", pg.input_value("#wp-budget-currency") == "")
@@ -110,7 +113,7 @@ with sync_playwright() as p:
             # other tab untouched
             pg.click("#tab-measure"); pg.fill("#measure-length", "4"); pg.fill("#measure-width", "3"); pg.click("#measure-form button[type=submit]"); check("area tab still works", "12" in pg.inner_text("#measure-result"))
             # privacy
-            check("no storage keys", pg.evaluate("localStorage.length+sessionStorage.length") == 0 and pg.evaluate("document.cookie") == "")
+            check("no entered prices or measurements are stored", pg.evaluate("localStorage.length === 0 && sessionStorage.length === 1 && sessionStorage.getItem('hpw_market') === 'Canada'") and pg.evaluate("document.cookie") == "")
             check("URL has no entered values", not any(s in pg.url for s in SECRET) and not any(any(s in u for s in SECRET) for u in nav))
             check("no request carries values", not any(any(s in u for s in SECRET) for u in reqs), reqs)
             check("no console output with values", not any(any(s in c for s in SECRET) for c in cons), cons)
