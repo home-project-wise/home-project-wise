@@ -422,4 +422,5 @@ Format: date | what was done | what is next.
 - 2026-12-05 | Mobile two-column tables: fixed words splitting mid-word in the first column (overflow-wrap:anywhere to break-word), found from owner screenshots; CSS only. | signed: Claude.
 - 2026-12-06 | Smart smoke and CO alarms article choose-a-smart-smoke-and-co-alarm (draft PR, class C, 66 articles, hero pending): USFA and Google Nest status opened in full, GOV.UK and NI as excerpts, rest from ChatGPT file and labelled; incoming link from the Wi-Fi outage guide; index HIST-039 and HIST-SH-04 updated. | signed: Claude.
 - 2026-12-06 | Smart smoke and CO alarms article: added United States rules section (model codes, Seattle, Minnesota, examples as excerpts) and one FAQ after the owner pointed out the US brings most visits. | signed: Claude.
+- 2026-12-06 | Smart switch on a three-way circuit article smart-switch-three-way-lighting-circuit (draft PR, class C, 67 articles, hero pending): Lutron and Kasa pages opened in full, NEC via EC&M excerpts, rest from ChatGPT file and labelled; index HIST-027 draft and HIST-039 published. | signed: Claude.
 
