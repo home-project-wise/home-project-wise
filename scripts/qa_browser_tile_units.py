@@ -47,6 +47,7 @@ with sync_playwright() as p:
     out = pg.inner_text('#tile-result')
     ck('feet worked example: 118 tiles and 12 boxes', 'Estimated tiles: 118' in out and 'Estimated boxes: 12' in out, out)
     pg, errors = fresh(b)
+    pg.locator('details.calc-advanced > summary').click()
     pg.fill('#tile-length-1', '3.6576'); pg.fill('#tile-width-1', '3.048')
     pg.fill('#tile-length', '30.48'); pg.fill('#tile-width', '30.48'); pg.fill('#tile-joint', '3.175'); pg.fill('#tile-box-coverage', '0.9290304')
     pg.click('#tile-form button[type=submit]')
