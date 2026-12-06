@@ -21,7 +21,7 @@ def fill_p(pg, pre, unit=None, sale="double roll", rw="20.5", ln="396", match="f
     if match == "straight": pg.fill(f"#{pre}-repeat", rep)
     pg.fill(f"#{pre}-price", price); pg.fill(f"#{pre}-currency", cur)
 def fill_room(pg, idx, label, h, trim, walls):
-    room = pg.locator(".wp-room").nth(idx)
+    room = pg.locator("#wp-rooms .wp-room").nth(idx)
     room.locator(".wp-room-label").fill(label); room.locator(".wp-height").fill(h); room.locator(".wp-trim").fill(trim)
     while room.locator(".wp-wallw").count() < len(walls): room.locator(".wp-add-wall").click()
     for i, w in enumerate(walls): room.locator(".wp-wallw").nth(i).fill(str(w))
