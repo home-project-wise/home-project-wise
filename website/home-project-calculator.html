@@ -116,13 +116,13 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 
 
 </div><details id="paint-advanced"><summary>Advanced settings: coverage and price from your tin</summary><div class="calc-grid">
-<div class="calc-field"><label for="paint-coverage">Coverage per tin (<span class="paint-area-unit">m²</span>)</label><input id="paint-coverage" type="number" min="0" step="any" placeholder="From product label, optional"></div>
+<div class="calc-field"><label for="paint-coverage">Coverage per tin, for one coat (<span class="paint-area-unit">m²</span>)</label><input id="paint-coverage" type="number" min="0" step="any" placeholder="One-coat coverage from the label, optional"></div>
 <div class="calc-field"><label for="paint-price">Price per tin (optional)</label><input id="paint-price" type="number" min="0" step="any" placeholder="Your local price"></div>
 <div class="calc-field"><label for="paint-currency">Currency code (prefilled from country)</label><input id="paint-currency" type="text" maxlength="3" value="" placeholder="e.g. USD"></div>
 </div></details><p class="calc-error" id="paint-error" role="alert"></p><button class="calc-btn" type="submit">Estimate paint needed</button>
 </form><div class="tool-result" id="paint-result" aria-live="polite"></div>
 <p><button type="button" class="wp-btn" id="paint-add" hidden>Add to project list</button> <span class="wp-note" id="paint-add-note" role="status"></span></p>
-<p class="formula">Formula: (2 × (length + width) × wall height − openings) × coats × (1 + allowance) ÷ coverage per tin. The tin count rounds up to a whole tin. Ceilings, textured walls, primer and unusual room shapes are not included.</p>
+<p class="formula">Formula: (2 × (length + width) × wall height − openings) × coats × (1 + allowance) ÷ coverage per tin for one coat. Enter the coverage the label gives for a single coat; if the label states coverage for two coats, enter half of it. The tin count rounds up to a whole tin. Ceilings, textured walls, primer and unusual room shapes are not included.</p>
 </section>
 <section class="tool-panel" id="panel-material" role="tabpanel" aria-labelledby="tab-material">
 <h2>Flooring, tile and material packs</h2><p>Enter the size of the area. Choose your country and floor type to see a typical material cost range, or open Advanced settings to use a pack size and your own price.</p>
