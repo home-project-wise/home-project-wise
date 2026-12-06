@@ -108,6 +108,10 @@ insufficient_slice = {
 not_authorized_slice = {"status": "display_not_authorized", "observation_count": 0}
 market_range_fact = {
     "cohort_id": "us-interior-latex-eggshell-white-v1", "as_of": "2026-12-05T12:00:00Z",
+    "dataset_id": "synthetic-pilot", "dataset_version": "1",
+    "market": {"mode": "single_region", "rule_id": None, "national_average_claimed": False,
+               "regions_covered": [{"market_region": "TX", "observation_count": 12}],
+               "coverage_statement": "Single region (TX); not a national average."},
     "slices": {
         "all": copy.deepcopy(ok_slice), "economy": copy.deepcopy(insufficient_slice),
         "standard": copy.deepcopy(ok_slice), "premium": copy.deepcopy(not_authorized_slice)
@@ -142,6 +146,60 @@ bad = copy.deepcopy(market_range_fact); bad["slices"]["economy"]["reasons"] = []
 assert_invalid("d_price_market_range_fact", bad, "insufficient sample must explain its gate")
 bad = copy.deepcopy(market_range_fact); bad["slices"]["all"]["unreviewed_field"] = True
 assert_invalid("d_price_market_range_fact", bad, "market-range fact rejects unknown slice fields")
+
+# ---- market coverage, provenance and fail-closed results ----
+bad = copy.deepcopy(market_range_fact); bad["market"]["national_average_claimed"] = True
+assert_invalid("d_price_market_range_fact", bad, "a national average is never claimed")
+bad = copy.deepcopy(market_range_fact); del bad["market"]
+assert_invalid("d_price_market_range_fact", bad, "market coverage is required")
+bad = copy.deepcopy(market_range_fact); del bad["dataset_id"]
+assert_invalid("d_price_market_range_fact", bad, "dataset provenance is required")
+bad = copy.deepcopy(market_range_fact); bad["market"]["regions_covered"].append({"market_region": "CA", "observation_count": 6})
+assert_invalid("d_price_market_range_fact", bad, "single_region covers exactly one region")
+bad = copy.deepcopy(market_range_fact); bad["market"]["mode"] = "pooled_documented"
+assert_invalid("d_price_market_range_fact", bad, "pooling needs a documented rule id and at least two regions")
+bad = copy.deepcopy(market_range_fact); bad["market"]["mode"] = "unpooled"; bad["market"]["regions_covered"].append({"market_region": "CA", "observation_count": 6})
+assert_invalid("d_price_market_range_fact", bad, "an unpooled result cannot carry slices")
+pooled = copy.deepcopy(market_range_fact)
+pooled["market"] = {"mode": "pooled_documented", "rule_id": "synthetic-two-region-v1", "national_average_claimed": False,
+                    "regions_covered": [{"market_region": "CA", "observation_count": 6}, {"market_region": "TX", "observation_count": 12}],
+                    "coverage_statement": "Pooled across 2 regions under documented market rule synthetic-two-region-v1; not a national average."}
+assert_valid("d_price_market_range_fact", pooled, "pooled result under a documented rule")
+failed_market_rule = {
+    "cohort_id": "us-interior-latex-eggshell-white-v1", "as_of": "2026-12-05T12:00:00Z",
+    "dataset_id": "synthetic-pilot", "dataset_version": "1",
+    "market": {"mode": "unpooled", "rule_id": None, "national_average_claimed": False,
+               "regions_covered": [{"market_region": "CA", "observation_count": 6}, {"market_region": "TX", "observation_count": 12}],
+               "coverage_statement": "Observations span 2 regions and no documented market rule covers them."},
+    "status": "market_rule_required", "errors": ["synthetic: regions are not pooled without a documented rule"], "slices": {}}
+assert_valid("d_price_market_range_fact", failed_market_rule, "market_rule_required fail-closed result")
+bad = copy.deepcopy(failed_market_rule); bad["slices"] = copy.deepcopy(market_range_fact["slices"])
+assert_invalid("d_price_market_range_fact", bad, "a fail-closed result carries no slices")
+bad = copy.deepcopy(failed_market_rule); bad["errors"] = []
+assert_invalid("d_price_market_range_fact", bad, "a fail-closed result explains itself")
+bad = copy.deepcopy(failed_market_rule); bad["market"]["mode"] = "single_region"
+assert_invalid("d_price_market_range_fact", bad, "market_rule_required implies an unpooled market")
+failed_dataset = {
+    "cohort_id": "us-interior-latex-eggshell-white-v1", "as_of": "2026-12-05T12:00:00Z", "dataset_id": None, "dataset_version": None,
+    "market": {"mode": "none", "rule_id": None, "national_average_claimed": False, "regions_covered": [], "coverage_statement": "No valid observations."},
+    "status": "invalid_dataset", "errors": ["synthetic: one aggregation may use one immutable dataset version only"], "slices": {}}
+assert_valid("d_price_market_range_fact", failed_dataset, "invalid_dataset fail-closed result")
+bad = copy.deepcopy(failed_dataset); bad["status"] = "ok"
+assert_invalid("d_price_market_range_fact", bad, "only the two fail-closed statuses are allowed")
+
+# ---- contract check against the REAL validator and aggregator (synthetic data) ----
+import subprocess
+real = json.loads(subprocess.run(["node", str(ROOT / "scripts" / "d_price_sample_outputs.js")], check=True, capture_output=True, text=True).stdout)
+for i, observation_sample in enumerate(real["observations"]):
+    assert_valid("d_price_observation", observation_sample, "real validator-shaped observation %d" % i)
+seen = set()
+for name, aggregate in real["aggregates"].items():
+    assert_valid("d_price_market_range_fact", aggregate, "real aggregateDataset output: " + name)
+    seen.add(aggregate.get("status", aggregate["market"]["mode"]))
+    for slice_ in aggregate["slices"].values():
+        seen.add("slice:" + slice_["status"])
+assert {"invalid_dataset", "market_rule_required", "pooled_documented", "single_region", "none",
+        "slice:ok", "slice:insufficient_sample", "slice:display_not_authorized"} <= seen, seen
 
 
 print("Live Cost Draft 2020-12 JSON Schema tests passed: six schemas, local refs, format checks, empty/populated registers, source entry, fact record, snapshot, D-PRICE observation, market-range fact and negative mutations.")
