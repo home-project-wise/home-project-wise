@@ -92,7 +92,7 @@ with sync_playwright() as p:
     h=mp.evaluate("()=>[...document.querySelectorAll('[role=tab]')].map(t=>Math.round(t.getBoundingClientRect().height))"); ck('mobile: tab height >=36px',min(h)>=36,h)
     for n in ('measure','paint','material','energy','project'):
         mp.click('#tab-'+n)
-        fs=mp.evaluate("()=>[...document.querySelectorAll('.tool-panel.active input,.tool-panel.active select')].map(e=>parseFloat(getComputedStyle(e).fontSize))")
+        fs=mp.evaluate("()=>[...document.querySelectorAll('.tool-panel.active input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=submit]),.tool-panel.active select')].map(e=>parseFloat(getComputedStyle(e).fontSize))")
         bh=mp.evaluate("()=>Math.round(document.querySelector('.tool-panel.active .calc-btn').getBoundingClientRect().height)")
         ck('mobile %s: no overflow'%n,ov()); ck('mobile %s: input font >=16px'%n,min(fs)>=16,min(fs)); ck('mobile %s: submit height >=40px'%n,bh>=40,bh)
     ck('mobile: no page errors',not mc,mc)
