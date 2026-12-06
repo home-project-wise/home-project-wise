@@ -85,8 +85,8 @@ def rug_fill(pg, label, v):
 
 TOOLS = {
     'smart-plug-load-check': dict(
-        valid=lambda pg: (pg.fill('#val', '1500')),
-        invalid=lambda pg: (pg.fill('#val', '-5')),
+        valid=lambda pg: (pg.fill('#value-1', '1500')),
+        invalid=lambda pg: (pg.fill('#value-1', '-5')),
         keys=['1500']),
     'crawl-space-dehumidifier-calculator': dict(
         valid=lambda pg: (pg.fill('#len', '30'), pg.fill('#wid', '20'), pg.fill('#rh', '70')),
