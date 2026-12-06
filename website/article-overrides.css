@@ -398,3 +398,6 @@ fieldset.quiz-q.calc-checks{display:block;min-width:0;margin:14px 0 0;padding:16
 #tmpl,#budget,#rows input,#rows select,#region,#device-rows select,#device-rows input:not([type=checkbox]):not([type=radio]){min-height:48px}
 /* Designer pass, issue #415 P1 (2026-11-29): at 360 px and below the Smart Plug closed selects give their text 12 px more room (side padding 12 to 6 px); the plug-rating labels "US/Canada: 15 A, 120 V" and "UK/Europe: 10 A, 230 V" were 1 and 7 px too wide at 320 px. Font size stays 17 px and the height stays 48 px. */
 @media(max-width:360px){#region,#device-rows select{padding-left:6px;padding-right:6px}}
+
+/* Keep project-estimate controls readable on mobile and avoid browser auto-zoom. */
+main:has(.calc-tabs) .quick-estimate input,main:has(.calc-tabs) .quick-estimate select{font-size:16px}
