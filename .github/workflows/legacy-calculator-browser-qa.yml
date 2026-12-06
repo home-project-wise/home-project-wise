@@ -1,0 +1,46 @@
+name: Legacy calculator browser QA
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: legacy-calculator-browser-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  legacy-browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild generated guide, tool and search pages
+        run: python scripts/rebuild_site_indexes.py
+      - name: Append article overrides, as the Pages workflow does
+        run: cat website/article-overrides.css >> website/style.css
+      - name: Install Chromium and Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Accessibility targets browser suite
+        run: python scripts/qa_browser_accessibility_targets.py
+      - name: Bathroom fan browser suite
+        run: python scripts/qa_browser_bathroom_fan_calculator.py
+      - name: Budget Planner browser suite
+        run: python scripts/qa_browser_budget_planner.py
+      - name: Four-tools browser suite
+        run: python scripts/qa_browser_four_tools.py
+      - name: Home Project Calculator browser suite
+        run: python scripts/qa_browser_home_calculator.py
+      - name: Tile unit synchronization browser suite
+        run: python scripts/qa_browser_tile_units.py
+      - name: Tools finder browser suite
+        run: python scripts/qa_browser_tools_finder.py
+      - name: Wallpaper comparison browser suite
+        run: python scripts/qa_browser_wallpaper_compare.py
