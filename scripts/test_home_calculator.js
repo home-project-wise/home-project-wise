@@ -59,6 +59,7 @@ has('measure imperial 10x12 ft', submit('measure-form', { 'measure-unit': 'ft', 
 rejects('measure zero length', submit('measure-form', { ...M, 'measure-length': 0, 'measure-width': 3 }));
 has('measure depth 0 gives zero volume (not an error)', submit('measure-form', { ...M, 'measure-length': 4, 'measure-width': 3, 'measure-depth': 0 }), 'Volume: 0 m³');
 rejects('measure negative depth', submit('measure-form', { ...M, 'measure-length': 4, 'measure-width': 3, 'measure-depth': -1 }));
+rejects('measure rejects finite inputs whose derived area overflows', submit('measure-form', { ...M, 'measure-length': 1e200, 'measure-width': 1e200 }));
 // 2 Paint
 const P = { 'paint-unit': 'm', 'paint-length': 4, 'paint-width': 3, 'paint-height': 2.5, 'paint-openings': 3, 'paint-coats': 2, 'paint-waste': 10, 'paint-coverage': 10, 'paint-price': 20 };
 window.hpwPaint = (i) => '<br>STUB ' + i.coats + ' coats ' + Math.round(i.netM2) + ' m2 allow ' + i.allowPct;
@@ -72,6 +73,8 @@ ok('paint result is offered to the project list with quantity and price', window
 has('paint zero allowance: 6.4 -> 7 tins', submit('paint-form', { ...P, 'paint-waste': 0 }), 'Buy at least 7 tin(s)');
 has('paint exact boundary: 5 tins when 5.00 needed', submit('paint-form', { ...P, 'paint-openings': 0, 'paint-length': 5, 'paint-width': 5, 'paint-height': 2.5, 'paint-waste': 0, 'paint-coats': 1, 'paint-coverage': 10, 'paint-price': '' }), 'Buy at least 5 tin(s)');
 rejects('paint openings larger than walls', submit('paint-form', { ...P, 'paint-openings': 100 }));
+has('paint tiny positive demand still requires one tin', submit('paint-form', { ...P, 'paint-length': 1e-6, 'paint-width': 1e-6, 'paint-height': 1e-6, 'paint-openings': 0, 'paint-coats': 1, 'paint-waste': 0, 'paint-coverage': 1e12, 'paint-price': '' }), 'Buy at least 1 tin(s)');
+rejects('paint rejects derived area overflow', submit('paint-form', { ...P, 'paint-length': 1e200, 'paint-width': 1e200, 'paint-height': 1e200 }));
 // 3 Material packs
 const K = { 'material-length': 5, 'material-width': 4, 'material-coverage': 2.1, 'material-waste': 10, 'material-price': 30 };
 has('material 20 m2 +10% = 22 m2 / 2.1 -> 11 packs, cost 330', submit('material-form', K), 'Required: 11 pack(s) Estimated material cost: USD 330.00');
@@ -95,6 +98,8 @@ ok('area-only result has no pack line and goes to the list as an area item', !St
 has('flooring area-first: your own allowance still applies', submit('material-form', { ...KA, 'material-waste': 5 }), 'With 5% allowance: 126 ft²');
 has('flooring: a price per pack without a pack size is explained, not guessed', submit('material-form', { ...KA, 'material-price': 45 }), 'Enter the pack coverage under Advanced settings');
 rejects('flooring: a negative pack size is rejected', submit('material-form', { ...KA, 'material-coverage': -1 }));
+has('flooring tiny positive area still requires one pack', submit('material-form', { ...KA, 'material-unit': 'm', 'material-length': 1e-5, 'material-width': 1e-5, 'material-coverage': 1, 'material-waste': 0 }), 'Required: 1 pack(s)');
+rejects('flooring rejects derived area overflow', submit('material-form', { ...KA, 'material-unit': 'm', 'material-length': 1e200, 'material-width': 1e200, 'material-coverage': 1 }));
 els['material-unit'].value = 'm';
 // 4 Electricity
 const E = { 'energy-watts': 1000, 'energy-hours': 2, 'energy-days': 30, 'energy-rate': 0.2 };
@@ -105,6 +110,7 @@ rejects('energy blank days is an error, not silent zero', submit('energy-form', 
 has('energy fractional days 15.5 -> 31 kWh', submit('energy-form', { ...E, 'energy-days': 15.5 }), '31 kWh per month');
 rejects('energy 25 hours', submit('energy-form', { ...E, 'energy-hours': 25 }));
 rejects('energy 32 days', submit('energy-form', { ...E, 'energy-days': 32 }));
+rejects('electricity rejects a finite wattage whose derived energy overflows', submit('energy-form', { ...E, 'energy-watts': 1e308, 'energy-hours': 24, 'energy-days': 31, 'energy-rate': 1 }));
 rejects('energy zero watts', submit('energy-form', { ...E, 'energy-watts': 0 }));
 // 5 Project cost
 const J = { 'project-quantity': 10, 'project-unit-price': 25, 'project-extra': 50, 'project-contingency': 10, 'project-tax': 20 };
