@@ -509,7 +509,12 @@ test("the production module exports no registry hook and no registry hash helper
   assert.equal(M.aggregateDataset(twoRegions(), ctx({ marketRule: "us-multi-v1", marketRules: fake })).status, "market_rule_required");
 });
 
-/** Files (relative paths) outside the allowed set that mention the internal core or the registry hook. */
+/**
+ * Files (relative paths) outside the exact allowed set that mention the internal core or the registry hook.
+ * There is no pattern exemption: a file named scripts/test_*.js or scripts/qa_*.py is scanned like any other
+ * unless it is listed by exact path. Everything is scanned except documentation and binary assets.
+ */
+const NON_SOURCE = /\.(md|png|jpe?g|gif|webp|avif|ico|pdf|woff2?|ttf|otf|eot|zip|gz|tgz|mp3|mp4|webm|wav)$/i;
 function scanForCoreUse(root, allowed) {
   const fs = require("fs"), path = require("path");
   const skipDirs = new Set(["node_modules", ".git"]);
@@ -518,30 +523,44 @@ function scanForCoreUse(root, allowed) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name), rel = path.relative(root, full).split(path.sep).join("/");
       if (entry.isDirectory()) { if (!skipDirs.has(entry.name)) walk(full); continue; }
-      if (!/\.(js|mjs|cjs|html|py|yml|yaml)$/.test(entry.name)) continue;
-      if (allowed.has(rel) || /^scripts\/(test_|qa_)/.test(rel)) continue;
+      if (!entry.isFile() || NON_SOURCE.test(entry.name) || allowed.has(rel)) continue;
       scanned.push(rel);
       if (/market_range_core|withMarketRuleRegistry|marketRuleRegistryHash/.test(fs.readFileSync(full, "utf8"))) offenders.push(rel);
     }
   })(root);
   return { offenders, scanned };
 }
-const CORE_ALLOWED = new Set(["scripts/market_range_core.js", "scripts/market_range_stats.js", "scripts/d_price_sample_outputs.js"]);
+const CORE_ALLOWED = new Set(["scripts/market_range_core.js", "scripts/market_range_stats.js", "scripts/d_price_sample_outputs.js", "scripts/test_market_range_stats.js"]);
 
-test("repository boundary scanner detects a production file that imports the core or the registry hook", () => {
+test("repository boundary scanner: only exact allowed paths are exempt; test_/qa_ names, odd extensions and dot folders are not", () => {
   const fs = require("fs"), os = require("os"), path = require("path");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dprice-boundary-"));
+  const put = (rel, text) => { const f = path.join(tmp, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
   try {
-    fs.mkdirSync(path.join(tmp, "website")); fs.mkdirSync(path.join(tmp, "scripts"));
-    fs.writeFileSync(path.join(tmp, "website", "clean.js"), "const x = require('./market_range_stats.js');\n");
-    fs.writeFileSync(path.join(tmp, "website", "bad-core.js"), "const c = require('../scripts/market_range_core.js');\n");
-    fs.writeFileSync(path.join(tmp, "website", "bad-hook.html"), "<script>M.withMarketRuleRegistry(d, h)</script>\n");
-    fs.writeFileSync(path.join(tmp, "scripts", "bad-hash.js"), "marketRuleRegistryHash(doc)\n");
-    fs.writeFileSync(path.join(tmp, "scripts", "test_ok.js"), "require('./market_range_core.js')\n"); // tests may use the core
-    fs.writeFileSync(path.join(tmp, "scripts", "market_range_stats.js"), "require('./market_range_core.js')\n"); // the public wrapper may
+    put("website/clean.js", "const x = require('./market_range_stats.js');\n");
+    put("website/bad-core.js", "const c = require('../scripts/market_range_core.js');\n");
+    put("website/bad-hook.html", "<script>M.withMarketRuleRegistry(d, h)</script>\n");
+    put("website/evil.ts", "import c from './market_range_core';\n");
+    put("website/y.jsx", "withMarketRuleRegistry();\n");
+    put("website/z.vue", "<script>marketRuleRegistryHash(d)</script>\n");
+    put("website/w.svelte", "<script>import '../scripts/market_range_core.js'</script>\n");
+    put("website/notes.txt", "see market_range_core\n");
+    put("website/deep/nested/bad.mjs", "import '../../../scripts/market_range_core.js';\n");
+    put("scripts/bad-hash.js", "marketRuleRegistryHash(doc)\n");
+    put("scripts/run.sh", "node -e \"require('./market_range_core.js')\"\n");
+    put("scripts/test_evil.js", "require('./market_range_core.js')\n");      // looks like a test, is not allowed by exact path
+    put("scripts/qa_evil.py", "# market_range_core\n");                       // looks like QA, is not allowed by exact path
+    put("scripts/test_market_range_stats.js", "require('./market_range_core.js')\n"); // exact allowed path
+    put("scripts/market_range_stats.js", "require('./market_range_core.js')\n");      // exact allowed path
+    put(".github/workflows/bad.yml", "run: node -e \"require('./scripts/market_range_core.js')\"\n");
+    put("docs/readme.md", "documentation may mention market_range_core and withMarketRuleRegistry\n"); // docs are not source
+    put("website/logo.png", "withMarketRuleRegistry");                                                  // binary asset is skipped
     const res = scanForCoreUse(tmp, CORE_ALLOWED);
-    assert.deepEqual(res.offenders.sort(), ["scripts/bad-hash.js", "website/bad-core.js", "website/bad-hook.html"]);
+    assert.deepEqual(res.offenders.sort(), [".github/workflows/bad.yml", "scripts/bad-hash.js", "scripts/qa_evil.py", "scripts/run.sh", "scripts/test_evil.js",
+      "website/bad-core.js", "website/bad-hook.html", "website/deep/nested/bad.mjs", "website/evil.ts", "website/notes.txt", "website/w.svelte", "website/y.jsx", "website/z.vue"]);
     assert.equal(res.scanned.includes("website/clean.js"), true);
+    assert.equal(res.scanned.includes("docs/readme.md"), false);
+    assert.equal(res.scanned.includes("scripts/test_market_range_stats.js"), false);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
