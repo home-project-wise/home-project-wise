@@ -80,7 +80,7 @@
     var lineItems = [];
     var sourceDetails = [];
     var wallFinishNote = finish === "none" ? "" : "Paint and wallpaper lines use area-based sample ranges when no manual price is entered; your own entered price replaces the reference range. They do not include waste, pattern matching or trim and are not a tin or roll count.";
-    var flooringNote = input.flooring ? "The flooring line uses floor area only; it does not calculate pack counts or include cuts and waste. Use the Flooring tab's pack coverage and your chosen extra-material allowance to plan purchase quantities." : "";
+    var flooringNote = input.flooring ? "The flooring line uses floor area only; it does not calculate pack counts or include cuts and waste. Use the Flooring & materials tab's pack coverage and your chosen extra-material allowance to plan purchase quantities." : "";
     function keepSources(itemName, price) {
       if (!price || !price.source) return;
       var s = price.source;
