@@ -43,12 +43,13 @@ TABLE_JS = """() => {
     const r = t.getBoundingClientRect(); const need = Math.max(r.width, t.scrollWidth);
     const cw = wrap ? wrap.clientWidth : vw;
     const cols = Math.max(0, ...[...t.rows].map(x => x.cells.length));
-    const cells = [...t.querySelectorAll('th,td')]; let minw = 9999, chopped = 0, fs = 0;
+    const cells = [...t.querySelectorAll('th,td')]; let minw = 9999, chopped = 0, fs = 0; const ex = [];
     for (const c of cells) { const rc = c.getBoundingClientRect(); minw = Math.min(minw, Math.round(rc.width)); const cs = getComputedStyle(c); fs = parseFloat(cs.fontSize);
       const inner = rc.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
-      for (const w of new Set(c.textContent.split(/\s+/).filter(Boolean))) { const sp = document.createElement('span'); sp.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + cs.font; sp.textContent = w; document.body.appendChild(sp); if (sp.getBoundingClientRect().width > inner + 0.5) chopped++; sp.remove(); } }
+      const walker = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+      let tn; while ((tn = walker.nextNode())) { const re = /\S+/g; let m; while ((m = re.exec(tn.data))) { const rg = document.createRange(); rg.setStart(tn, m.index); rg.setEnd(tn, m.index + m[0].length); const tops = new Set([...rg.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top))); if (tops.size > 1) { chopped++; if (ex.length < 3) ex.push(m[0].slice(0, 22)); } } } }
     const ths = [...t.querySelectorAll('th')].slice(0, 6).map(x => x.textContent.trim().slice(0, 16)).join('|');
-    const card = getComputedStyle(t.rows[0] ? t.rows[0] : t).display === 'block' || getComputedStyle(t).display === 'block'; out.push({card, minw, chopped, fs, i, cols, rows: t.rows.length, need: Math.round(need), cw: Math.round(cw), wrap: wrap ? ((wrap.className || wrap.tagName) + '').slice(0, 40) : 'none', tcls: ((t.className || '') + '').slice(0, 30), scroll: need > cw + 1, ths});
+    const card = getComputedStyle(t.rows[0] ? t.rows[0] : t).display === 'block' || getComputedStyle(t).display === 'block'; out.push({ex, card, minw, chopped, fs, i, cols, rows: t.rows.length, need: Math.round(need), cw: Math.round(cw), wrap: wrap ? ((wrap.className || wrap.tagName) + '').slice(0, 40) : 'none', tcls: ((t.className || '') + '').slice(0, 30), scroll: need > cw + 1, ths});
   });
   return out; }"""
 try:
