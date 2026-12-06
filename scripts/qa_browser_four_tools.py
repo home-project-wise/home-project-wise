@@ -112,7 +112,7 @@ def answer_checkup(pg):
 
 
 def submit(pg):
-    pg.click('.calc-btn')
+    pg.click('#calc button[type="submit"].calc-btn')
     pg.wait_for_timeout(150)
     return pg.inner_text('#calc-out').strip(), pg.inner_text('#calc-err').strip()
 
