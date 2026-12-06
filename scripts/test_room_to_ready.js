@@ -248,6 +248,7 @@ test("flooring in Room-to-Ready is area-only, not a pack count, and its caveat r
   const plan = model.buildPlan({ market: "Germany", room, flooring: { price: ref(10, 12, "m²", "floor") } }, engine);
   assert.match(plan.flooringNote, /floor area only/);
   assert.match(plan.flooringNote, /does not calculate pack counts or include cuts and waste/);
+  assert.match(plan.flooringNote, /Flooring & materials tab's pack coverage/);
   const state = projectList.createState();
   projectList.setRoomPlan(state, plan);
   const result = projectList.summarize(state, engine);
