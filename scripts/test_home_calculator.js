@@ -114,7 +114,7 @@ rejects('project contingency over 100', submit('project-form', { ...J, 'project-
 rejects('project blank unit price is an error, not silent zero', submit('project-form', { ...J, 'project-unit-price': '' }));
 rejects('project blank quantity is an error', submit('project-form', { ...J, 'project-quantity': '' }));
 rejects('project blank other costs is an error', submit('project-form', { ...J, 'project-extra': '' }));
-rejects('project blank contingency is an error', submit('project-form', { ...J, 'project-contingency': '' }));
+has('project blank contingency means none -> 360', submit('project-form', { ...J, 'project-contingency': '' }), 'No contingency added. Estimated tax: USD 60.00 Estimated project total: USD 360.00');
 has('project blank tax is allowed (optional) -> 330', submit('project-form', { ...J, 'project-tax': '' }), 'Estimated tax: USD 0.00 Estimated project total: USD 330.00');
 has('project explicit 0 unit price stays valid after the blank check', submit('project-form', { ...J, 'project-unit-price': 0 }), 'Materials and extras: USD 50.00');
 window.hpwRegion = 'Germany';
