@@ -126,7 +126,7 @@ def keyboard_complete(pg, spec):
         pg.keyboard.press('Tab')
         stops += 1
         info = pg.evaluate('(() => { const e = document.activeElement; return [e.tagName, e.type || "", e.className || "", e.name || ""]; })()')
-        if info[0] == 'BUTTON' and 'calc-btn' in info[2]:
+        if info[0] == 'BUTTON' and info[1] == 'submit' and 'calc-btn' in info[2]:
             pg.keyboard.press('Enter')
             pg.wait_for_timeout(200)
             return stops, True
