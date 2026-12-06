@@ -46,7 +46,15 @@ with sync_playwright() as p:
             fill_room(pg, 1, "Hidden Label", "96", "6", [100])
             pg.click("#wp-form button[type=submit]"); t2 = pg.inner_text("#wp-result")
             check("two rooms rounded separately (12+2=14)", "Total to buy: 14" in t2, t2[:120])
-            check("results clear when inputs change", (pg.fill("#wp-rollwidth", "20.5"), pg.inner_text("#wp-result"))[1] == "")
+            # The beginner path must reject a partially entered extra room instead of pricing only completed rooms.
+            pg.click("#wp-add-room")
+            fill_room(pg, 2, "Incomplete room", "", "0", [10])
+            pg.fill("#wp-saleunit", ""); pg.fill("#wp-rollwidth", ""); pg.fill("#wp-length", "")
+            pg.click("#wp-form button[type=submit]")
+            check("beginner estimate rejects an incomplete room", "Enter the wall height for each room." in pg.inner_text("#wp-error"), pg.inner_text("#wp-error"))
+            pg.locator(".wp-remove-room").nth(2).click()
+            fill_product(pg)
+            check("results clear when inputs change", pg.inner_text("#wp-result") == "")
             pg.click("#wp-form button[type=submit]")
             # remove room returns focus
             pg.locator(".wp-remove-room").nth(1).click(); check("remove room focuses Add room", pg.evaluate("document.activeElement.id") == "wp-add-room")
