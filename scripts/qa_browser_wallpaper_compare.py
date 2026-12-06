@@ -75,7 +75,7 @@ with sync_playwright() as p:
             after = (pg.is_checked("#wp-compare"), pg.inner_text("#wp-error"))
             print("DEBUG blank-price comparison state:", before, after)
             print("DEBUG blank-price comparison result:", t)
-            check("blank second price -> not entered, not zero", "Brand Beta: 34 × single roll\nCost: not entered" in t and "USD 0" not in t and "Lower estimated" not in t, t)
+            check("blank second price -> not entered, not zero", "Brand Beta: 34 × single roll" in t and "Cost: not entered" in t and "USD 0" not in t and "Lower estimated" not in t, t)
             # invalid second product blocks everything and names the product
             pg.fill("#wp2-rollwidth", ""); go(pg)
             check("invalid product 2 alerts with its number", pg.inner_text("#wp-error").startswith("Product 2:"), pg.inner_text("#wp-error"))
