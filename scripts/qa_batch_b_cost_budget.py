@@ -4,9 +4,13 @@ No production calculator code is changed. Expected arithmetic is documented befo
 """
 import functools
 import http.server
+import subprocess
+import sys
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+REPO = Path(__file__).resolve().parents[1]
 
 ROOT = Path(__file__).resolve().parents[1] / "website"
 
@@ -158,4 +162,6 @@ with sync_playwright() as p:
 server.shutdown()
 if failures:
     raise SystemExit("Batch B rendered QA failed: " + ", ".join(failures))
-print("Batch B rendered QA passed: 3 Project List cases + 3 Budget Planner cases.")
+print("Batch B rendered QA passed: Project List, Quick single-item contingency and Budget Planner cases.")
+# Run the dedicated Wallpaper browser matrix as part of the always-on visual workflow.
+subprocess.run([sys.executable, str(REPO / "scripts" / "qa_browser_wallpaper_calculator.py")], check=True)
