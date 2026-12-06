@@ -232,7 +232,7 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 <h3>Check this wallpaper against a budget</h3>
 <div class="calc-grid">
 <div class="calc-field"><label for="wp-budget-amount">Budget for wallpaper</label><input id="wp-budget-amount" type="number" min="0" step="any" required></div>
-<div class="calc-field"><label for="wp-budget-currency">Budget currency code</label><input id="wp-budget-currency" type="text" maxlength="3" placeholder="e.g. USD or GBP" autocomplete="off" required></div>
+<div class="calc-field"><label for="wp-budget-currency">Budget currency code</label><input id="wp-budget-currency" type="text" maxlength="3" placeholder="e.g. USD or GBP" autocomplete="off" required><small>Filled from your product price when available; otherwise enter the currency you use for this budget.</small></div>
 <div class="calc-field"><label for="wp-contingency">Contingency allowance (%) — optional</label><input id="wp-contingency" type="number" min="0" max="100" step="any" placeholder="e.g. 10"><small>Leave blank to add none. Enter a percentage only if you want a contingency allowance.</small></div>
 </div>
 <button type="button" class="calc-btn" id="wp-budget-btn">Check against budget</button>
