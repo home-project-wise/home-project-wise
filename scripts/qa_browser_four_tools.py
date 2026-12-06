@@ -182,7 +182,7 @@ def main():
                 stops, ok = keyboard_complete(pg, spec)
                 ck(slug + ': keyboard-only reaches the button (%d stops)' % stops, ok)
                 out, err = pg.inner_text('#calc-out').strip(), pg.inner_text('#calc-err').strip()
-                ck(slug + ': keyboard-only with every question unanswered is rejected, not silently scored', out == '' or err == '' , (out[:60], err))
+                ck(slug + ': keyboard-only answers produce a valid result', out != '' and err == '', (out[:60], err))
             else:
                 spec['valid'](pg)
                 out, err = submit(pg)
