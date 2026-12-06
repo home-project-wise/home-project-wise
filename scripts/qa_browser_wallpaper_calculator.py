@@ -81,7 +81,7 @@ with sync_playwright() as p:
             pg.fill("#wp-rollwidth", "20.5"); pg.fill("#wp-price", "24.99"); pg.fill("#wp-currency", "us")
             check("currency change clears the old wallpaper price", pg.input_value("#wp-price") == "")
             pg.fill("#wp-price", "24.99"); pg.click("#wp-form button[type=submit]")
-            check("bad currency alert", "three-letter" in pg.inner_text("#wp-error"))
+            check("bad currency alert", "valid ISO 4217 currency code" in pg.inner_text("#wp-error"))
             pg.fill("#wp-currency", "usd")
             check("second currency change clears the old wallpaper price", pg.input_value("#wp-price") == "")
             pg.fill("#wp-price", "24.99"); pg.click("#wp-form button[type=submit]"); tp = pg.inner_text("#wp-result")
