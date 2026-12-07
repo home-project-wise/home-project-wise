@@ -26,8 +26,9 @@
   }
   function blank(v) { return v === "" || v === null || v === undefined; }
   function samePosition(a, b) {
-    return Number.isFinite(a) && Number.isFinite(b) &&
-      Math.abs(a - b) <= Number.EPSILON * 4 * Math.max(1, Math.abs(a), Math.abs(b));
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+    var scale = Math.max(Math.abs(a), Math.abs(b));
+    return a === b || (scale > 0 && Math.abs(a - b) <= Number.EPSILON * 4 * scale);
   }
   function calculate(input) {
     if (!input || typeof input !== "object") throw new Error("Enter at least one measured straight run.");
@@ -60,11 +61,15 @@
       }).sort(function (a,b) { return a.offset - b.offset; });
       var cursor = 0, positions = [], terminals = [], runNet = length;
       function addPosition(list, value) {
-        if (!list.some(function (v) { return samePosition(v, value); })) list.push(value);
+        // Segment and gate coordinates are appended in ascending order.
+        // Comparing only the tail keeps enumeration O(n), including at the cap.
+        if (!list.length || !samePosition(list[list.length - 1], value)) list.push(value);
       }
       function addSegment(start, end, segmentIndex) {
         var segmentLength = end - start;
-        if (segmentLength <= 0) return;
+        // Ignore only non-positive or floating-point-equivalent endpoints.
+        // Scale-relative comparison preserves genuinely tiny positive runs.
+        if (segmentLength <= 0 || samePosition(start, end)) return;
         var bayCount = utils.requiredCount(segmentLength / spacing);
         if (bayCount === null || spans + bayCount > 100000) throw new Error("This layout requires too many fence spans to calculate safely (maximum 100,000).");
         var actualSpacing = segmentLength / bayCount;
@@ -97,9 +102,9 @@
       gateCount += gates.length;
       rawPosts += positions.length;
       terminalPosts += terminals.length;
-      linePosts += positions.filter(function (p) {
-        return !terminals.some(function (t) { return samePosition(t, p); });
-      }).length;
+      // Every terminal is also in positions; their difference is the count
+      // of intermediate posts, without a nested scan.
+      linePosts += positions.length - terminals.length;
     });
     var sharedCorners = null;
     if (runs.length === 1 && blank(input.sharedCorners)) sharedCorners = 0;
