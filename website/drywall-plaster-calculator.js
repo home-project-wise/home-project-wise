@@ -90,7 +90,7 @@
         if (!Number.isFinite(boardAreaM2) || boardAreaM2 <= 0) throw new Error("The board area is outside the supported range.");
         result.boardRatio = boardAdjustedAreaM2 / boardAreaM2;
         if (!Number.isFinite(result.boardRatio) || result.boardRatio <= 0) throw new Error("The board quantity is outside the supported range.");
-        result.boardCount = utils.ceilCount(result.boardRatio);
+        result.boardCount = utils.requiredCount(result.boardRatio);
         if (result.boardCount === null) throw new Error("The board quantity exceeds the supported safe-integer range.");
       } else result.boardDetailsIncomplete = true;
     } else if (!bwBlank || !bhBlank) result.boardDetailsIncomplete = true;
@@ -115,7 +115,7 @@
         if (Math.abs(refMm - appMm) <= 1e-9) {
           result.plasterBagRatio = totalAreaM2 / coverageM2;
           if (!Number.isFinite(result.plasterBagRatio) || result.plasterBagRatio <= 0) throw new Error("The plaster bag quantity is outside the supported range.");
-          result.plasterBagCount = utils.ceilCount(result.plasterBagRatio);
+          result.plasterBagCount = utils.requiredCount(result.plasterBagRatio);
           if (result.plasterBagCount === null) throw new Error("The plaster bag quantity exceeds the supported safe-integer range.");
         } else {
           result.plasterDetailsIncomplete = true; result.plasterThicknessMismatch = true;
