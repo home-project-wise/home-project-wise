@@ -137,6 +137,15 @@ test("fence panel and repeated-piece totals reject unsafe integers", () => {
     pieceLength:1,runs:[{length:1}]}), /repeated rail or board quantity/);
 });
 
+test("adjacent decimal gates tolerate equivalent floating-point endpoints", () => {
+  const r = F.calculate({lengthUnit:"m",postSpacing:0.1,panelWidth:0.1,
+    runs:[{length:1,gates:[{offset:0.1,width:0.2},{offset:0.3,width:0.1}]}]});
+  assert.equal(r.gateCount,2);
+  assert.equal(r.spans,7);
+  assert.equal(r.panelCount,7);
+  assert.ok(Math.abs(r.netLength - 0.7) < 1e-15);
+});
+
 test("gate end within coordinate tolerance snaps to the measured run without negative net length", () => {
   const r = F.calculate({lengthUnit:"m",postSpacing:1,runs:[{
     length:0.07,gates:[{offset:0.01,width:0.06000000000000002}]
