@@ -56,7 +56,13 @@
       gates = gates.map(function (gate, gateIndex) {
         var offset = nonNegative(gate.offset, "Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " position");
         var width = positive(gate.width, "Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " opening width");
-        if (offset + width > length && !samePosition(offset + width, length)) throw new Error("Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " extends beyond the measured run.");
+        var gateEnd = offset + width;
+        if (offset >= length || (gateEnd > length && !samePosition(gateEnd, length))) {
+          throw new Error("Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " extends beyond the measured run.");
+        }
+        // If decimal input leaves the gate end a few ULPs past the run,
+        // snap the gate width to the measured remainder so net length stays >= 0.
+        if (gateEnd > length) width = length - offset;
         return { offset:offset, width:width };
       }).sort(function (a,b) { return a.offset - b.offset; });
       var cursor = 0, positions = [], terminals = [], runNet = length;
