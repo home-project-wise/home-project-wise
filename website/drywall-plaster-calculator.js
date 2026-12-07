@@ -114,9 +114,16 @@
         result.plasterReferenceThicknessMm = refMm; result.plasterApplicationThicknessMm = appMm;
         if (Math.abs(refMm - appMm) <= 1e-9) {
           result.plasterBagRatio = totalAreaM2 / coverageM2;
-          if (!Number.isFinite(result.plasterBagRatio) || result.plasterBagRatio <= 0) throw new Error("The plaster bag quantity is outside the supported range.");
-          result.plasterBagCount = utils.requiredCount(result.plasterBagRatio);
-          if (result.plasterBagCount === null) throw new Error("The plaster bag quantity exceeds the supported safe-integer range.");
+          if (!Number.isFinite(result.plasterBagRatio) || result.plasterBagRatio <= 0) {
+            result.plasterBagRatio = null;
+            result.plasterDetailsIncomplete = true;
+          } else {
+            result.plasterBagCount = utils.requiredCount(result.plasterBagRatio);
+            if (result.plasterBagCount === null) {
+              result.plasterBagRatio = null;
+              result.plasterDetailsIncomplete = true;
+            }
+          }
         } else {
           result.plasterDetailsIncomplete = true; result.plasterThicknessMismatch = true;
         }
