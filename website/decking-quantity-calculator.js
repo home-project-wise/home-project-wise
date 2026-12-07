@@ -38,8 +38,8 @@
       var acrossWidth = section.orientation === "along-length" ? width : length;
       var usableWidth = acrossWidth - 2 * edge;
       if (!Number.isFinite(usableWidth) || usableWidth <= 0) throw new Error(label + ": edge clearance leaves no usable board width.");
-      var rows = utils.ceilCount((usableWidth + gap) / (boardWidth + gap));
-      var boardsPerRow = utils.ceilCount(runLength / stockLength);
+      var rows = utils.requiredCount((usableWidth + gap) / (boardWidth + gap));
+      var boardsPerRow = utils.requiredCount(runLength / stockLength);
       if (rows === null || boardsPerRow === null) throw new Error(label + ": the board quantity is outside the supported safe-integer range.");
       var boards = rows * boardsPerRow;
       var sectionArea = length * width;
