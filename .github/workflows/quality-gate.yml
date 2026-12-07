@@ -51,6 +51,7 @@ jobs:
           node scripts/test_pavers_quantity.js
           node scripts/test_baseboard_skirting_trim.js
           node scripts/test_roof_covering_quantity.js
+          node scripts/test_siding_cladding_quantity.js
           node scripts/test_live_cost_validation.js
           python scripts/test_live_cost_json_schemas.py
           node scripts/test_tools_registry.js
