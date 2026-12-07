@@ -92,7 +92,7 @@
         var bagVolumeInUnit = volumeInUnit(result.adjustedVolumeM3, bagUnit);
         var ratio = bagVolumeInUnit / bagYield;
         if (!Number.isFinite(ratio) || ratio <= 0) throw new Error("The bag estimate is outside the supported range.");
-        result.bagCount = utils.ceilCount(ratio);
+        result.bagCount = utils.requiredCount(ratio);
         if (result.bagCount === null) throw new Error("The bag quantity is outside the supported safe-integer range.");
         result.bagRatio = ratio; result.bagVolumeInUnit = bagVolumeInUnit;
         result.productName = name; result.bagYield = bagYield; result.bagYieldUnit = bagUnit;
