@@ -69,7 +69,7 @@
         coverageM2 = coverage * (input.coverageUnit === "ft2" ? M2_PER_FT2 : 1);
         packRatio = totalM2 / coverageM2;
         if (!Number.isFinite(packRatio) || packRatio <= 0) throw new Error("The pack calculation is outside the supported number range.");
-        packCount = utils.ceilCount(packRatio);
+        packCount = utils.requiredCount(packRatio);
         if (packCount === null) throw new Error("The pack quantity exceeds the supported safe-integer range.");
       } catch (e) {
         productDetailsError = e && e.message ? e.message : "Check the product coverage and unit.";
