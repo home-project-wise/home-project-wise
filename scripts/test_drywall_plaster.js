@@ -149,3 +149,15 @@ test("Quick Estimate rejects an invalid waste allowance without changing the mea
   assert.throws(()=>DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],boardWastePercent:-1}),/zero or greater/);
   assert.throws(()=>DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],boardWastePercent:101}),/100/);
 });
+
+test("plaster ratio overflow withholds plaster estimate without discarding valid board count", () => {
+  const r = DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],openingsArea:0,
+    boardWidth:2,boardHeight:2,plasterProductName:"Tiny-coverage plaster",
+    plasterCoverage:1e-320,plasterCoverageUnit:"m2",
+    plasterReferenceThickness:10,plasterApplicationThickness:10,plasterThicknessUnit:"mm"});
+  assert.equal(r.totalAreaM2,4);
+  assert.equal(r.boardCount,1);
+  assert.equal(r.plasterBagCount,null);
+  assert.equal(r.plasterBagRatio,null);
+  assert.equal(r.plasterDetailsIncomplete,true);
+});
