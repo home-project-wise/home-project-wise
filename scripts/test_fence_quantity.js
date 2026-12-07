@@ -136,3 +136,14 @@ test("fence panel and repeated-piece totals reject unsafe integers", () => {
   assert.throws(() => F.calculate({lengthUnit:"m",postSpacing:0.5,piecesPerSpan:Number.MAX_SAFE_INTEGER,
     pieceLength:1,runs:[{length:1}]}), /repeated rail or board quantity/);
 });
+
+test("gate end within coordinate tolerance snaps to the measured run without negative net length", () => {
+  const r = F.calculate({lengthUnit:"m",postSpacing:1,runs:[{
+    length:0.07,gates:[{offset:0.01,width:0.06000000000000002}]
+  }]});
+  assert.equal(r.netLength,0);
+  assert.equal(r.spans,0);
+  assert.equal(r.posts,2);
+  assert.throws(() => F.calculate({lengthUnit:"m",postSpacing:1,
+    runs:[{length:0.07,gates:[{offset:0.07,width:1e-18}]}]}), /extends beyond/);
+});
