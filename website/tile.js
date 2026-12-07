@@ -6,6 +6,7 @@
   "use strict";
   var RP = typeof module === "object" && module.exports && typeof require === "function" ? require("./reference-prices.js") : root.HPWReferencePrices;
   var Currency = typeof module === "object" && module.exports && typeof require === "function" ? require("./currency.js") : root.HPWCurrency;
+  var Utils = typeof module === "object" && module.exports && typeof require === "function" ? require("./calculator-utils.js") : root.HPWCalculatorUtils;
   var M_PER_FT = 0.3048, FT2_PER_M2 = 10.7639104167;
   function positive(value, label) {
     var n = Number(value);
@@ -18,11 +19,8 @@
     return n;
   }
   function requiredCount(amount, label) {
-    if (!Number.isFinite(amount) || amount < 0 || amount > Number.MAX_SAFE_INTEGER) throw new Error(label + " is outside the supported numeric range.");
-    var nearest = Math.round(amount), tolerance = Number.EPSILON * Math.max(1, Math.abs(amount)) * 4;
-    var adjusted = Math.abs(amount - nearest) <= tolerance ? nearest : amount;
-    var count = Math.max(1, Math.ceil(adjusted));
-    if (!Number.isSafeInteger(count)) throw new Error(label + " is outside the supported numeric range.");
+    var count = Utils.requiredCount(amount);
+    if (count === null) throw new Error(label + " is outside the supported numeric range.");
     return count;
   }
   var UNIT_DEFAULTS = {
