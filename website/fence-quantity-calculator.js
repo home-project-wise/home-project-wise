@@ -25,6 +25,9 @@
     return n;
   }
   function blank(v) { return v === "" || v === null || v === undefined; }
+  function samePosition(a, b) {
+    return Math.abs(a - b) <= Number.EPSILON * 4 * Math.max(1, Math.abs(a), Math.abs(b));
+  }
   function calculate(input) {
     if (!input || typeof input !== "object") throw new Error("Enter at least one measured straight run.");
     var unit = input.lengthUnit === "m" || input.lengthUnit === "ft" ? input.lengthUnit : null;
@@ -51,16 +54,16 @@
       gates = gates.map(function (gate, gateIndex) {
         var offset = nonNegative(gate.offset, "Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " position");
         var width = positive(gate.width, "Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " opening width");
-        if (offset + width > length + 1e-10) throw new Error("Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " extends beyond the measured run.");
+        if (offset + width > length && !samePosition(offset + width, length)) throw new Error("Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " extends beyond the measured run.");
         return { offset:offset, width:width };
       }).sort(function (a,b) { return a.offset - b.offset; });
       var cursor = 0, positions = [], terminals = [], runNet = length;
       function addPosition(list, value) {
-        if (!list.some(function (v) { return Math.abs(v - value) <= 1e-9; })) list.push(value);
+        if (!list.some(function (v) { return samePosition(v, value); })) list.push(value);
       }
       function addSegment(start, end, segmentIndex) {
         var segmentLength = end - start;
-        if (segmentLength <= 1e-10) return;
+        if (segmentLength <= 0) return;
         var bayCount = utils.requiredCount(segmentLength / spacing);
         if (bayCount === null || spans + bayCount > 100000) throw new Error("This layout requires too many fence spans to calculate safely (maximum 100,000).");
         var actualSpacing = segmentLength / bayCount;
@@ -81,7 +84,7 @@
         });
       }
       gates.forEach(function (gate, gateIndex) {
-        if (gate.offset < cursor - 1e-10) throw new Error("Gate openings on run " + (runIndex + 1) + " overlap. Enter separate, non-overlapping positions.");
+        if (gate.offset < cursor && !samePosition(gate.offset, cursor)) throw new Error("Gate openings on run " + (runIndex + 1) + " overlap. Enter separate, non-overlapping positions.");
         addSegment(cursor, gate.offset, gateIndex + 1);
         addPosition(positions, gate.offset); addPosition(positions, gate.offset + gate.width);
         addPosition(terminals, gate.offset); addPosition(terminals, gate.offset + gate.width);
@@ -94,7 +97,7 @@
       rawPosts += positions.length;
       terminalPosts += terminals.length;
       linePosts += positions.filter(function (p) {
-        return !terminals.some(function (t) { return Math.abs(t-p) <= 1e-9; });
+        return !terminals.some(function (t) { return samePosition(t, p); });
       }).length;
     });
     var sharedCorners = null;
