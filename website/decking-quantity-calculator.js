@@ -37,7 +37,7 @@
       var runLength = section.orientation === "along-length" ? length : width;
       var acrossWidth = section.orientation === "along-length" ? width : length;
       var usableWidth = acrossWidth - 2 * edge;
-      if (usableWidth <= EPS) throw new Error(label + ": edge clearance leaves no usable board width.");
+      if (!Number.isFinite(usableWidth) || usableWidth <= 0) throw new Error(label + ": edge clearance leaves no usable board width.");
       var rows = utils.ceilCount((usableWidth + gap) / (boardWidth + gap));
       var boardsPerRow = utils.ceilCount(runLength / stockLength);
       if (rows === null || boardsPerRow === null) throw new Error(label + ": the board quantity is outside the supported safe-integer range.");
