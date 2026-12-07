@@ -27,10 +27,9 @@
     return Number(value);
   }
 
-  // Keep both historical positive-quantity strategies: pavers/baseboard use
-  // epsilon subtraction; roof/siding use an explicit nearest-integer snap.
   // Four relative ULPs absorb representation noise at exact boundaries without
-  // rounding a genuinely larger requirement down. All returned counts are safe integers.
+  // rounding a genuinely larger requirement down. Positive requirements never
+  // become zero, and every non-zero result is a safe integer.
   function ceilCount(value) {
     if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) return null;
     var nearest = Math.round(value);
