@@ -66,6 +66,12 @@ test("shared ceil matches the former roof/siding nearest-integer snap", () => {
   });
 });
 
+test("ceilCount preserves the minimum-one rule below the tolerance window", () => {
+  assert.equal(utils.ceilCount(Number.MIN_VALUE), 1);
+  assert.equal(utils.ceilCount(1e-320), 1);
+  assert.equal(utils.ceilCount(0), 0);
+});
+
 test("shared count helpers enforce four-ULP boundaries, minimum-one and safe integers", () => {
   assert.equal(utils.requiredCount(0), 1);
   assert.equal(utils.requiredCount(Number.MIN_VALUE), 1);
