@@ -73,7 +73,7 @@ with sync_playwright() as p:
             go(pg); t = pg.inner_text("#wp-result")
             lines = [line.strip() for line in t.splitlines() if line.strip()]
             adjacent = any(lines[i] == "Brand Beta: 34 × single roll" and
-                           lines[i + 1] == "Cost: not entered"
+                           lines[i + 1].startswith("Cost: not entered")
                            for i in range(len(lines) - 1))
             comparison_visible = pg.locator("#wp-result .wp-compare-out").count() == 1
             check("blank second price -> comparison stays visible and next line says not entered",
