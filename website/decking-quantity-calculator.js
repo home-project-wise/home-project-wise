@@ -1,11 +1,12 @@
 "use strict";
 (function (root, factory) {
-  var api = factory();
+  var utils = root && root.HPWCalculatorUtils;
+  if (!utils && typeof module === "object" && module.exports) utils = require("./calculator-utils.js");
+  var api = factory(utils);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.DeckingQuantity = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
-  var EPS = 1e-9;
   function blank(v) { return v === "" || v === null || v === undefined; }
   function positive(v, label) {
     if (blank(v) || !Number.isFinite(Number(v)) || Number(v) <= 0) throw new Error(label + " must be greater than zero.");
@@ -37,12 +38,15 @@
       var acrossWidth = section.orientation === "along-length" ? width : length;
       var usableWidth = acrossWidth - 2 * edge;
       if (usableWidth <= EPS) throw new Error(label + ": edge clearance leaves no usable board width.");
-      var rows = Math.ceil((usableWidth + gap - EPS) / (boardWidth + gap));
-      var boardsPerRow = Math.ceil((runLength - EPS) / stockLength);
-      if (rows < 1 || boardsPerRow < 1) throw new Error(label + ": check the entered dimensions and board details.");
+      var rows = utils.ceilCount((usableWidth + gap) / (boardWidth + gap));
+      var boardsPerRow = utils.ceilCount(runLength / stockLength);
+      if (rows === null || boardsPerRow === null) throw new Error(label + ": the board quantity is outside the supported safe-integer range.");
       var boards = rows * boardsPerRow;
-      totalArea += length * width;
+      var sectionArea = length * width;
+      if (!Number.isSafeInteger(boards) || !Number.isFinite(sectionArea)) throw new Error(label + ": the entered dimensions produce a quantity or area too large to calculate safely.");
+      totalArea += sectionArea;
       baseBoards += boards;
+      if (!Number.isFinite(totalArea) || !Number.isSafeInteger(baseBoards)) throw new Error("The combined deck dimensions produce totals too large to calculate safely.");
       details.push({
         section: index + 1, length: length, width: width, area: length * width,
         orientation: section.orientation, runLength: runLength, acrossWidth: acrossWidth,
@@ -50,11 +54,13 @@
         boardsPerRow: boardsPerRow, boards: boards
       });
     });
-    var extraBoards = waste > 0 ? Math.ceil(baseBoards * waste / 100 - EPS) : 0;
+    var extraBoards = utils.ceilCount(baseBoards * waste / 100);
+    var totalBoards = extraBoards === null ? null : baseBoards + extraBoards;
+    if (extraBoards === null || !Number.isSafeInteger(totalBoards)) throw new Error("The total board quantity is outside the supported safe-integer range.");
     return {
       unit: input.unit, boardWidth: boardWidth, boardGap: gap, stockLength: stockLength,
       wastePercent: waste, totalArea: totalArea, baseBoards: baseBoards,
-      extraBoards: extraBoards, totalBoards: baseBoards + extraBoards, sections: details
+      extraBoards: extraBoards, totalBoards: totalBoards, sections: details
     };
   }
   function format(value) {

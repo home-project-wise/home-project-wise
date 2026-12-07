@@ -256,7 +256,7 @@ main.article>p.lead{font-size:17px;line-height:1.55;max-width:720px;margin:0 0 4
 <script src="flooring-reference.js"></script>
 <script src="shared-room.js"></script>
 <script src="room-to-ready.js"></script>
-<script src="room-to-ready-ui.js"></script><script src="soil-mulch.js"></script><script src="tile.js"></script><script>
+<script src="room-to-ready-ui.js"></script><script src="calculator-utils.js"></script><script src="soil-mulch.js"></script><script src="tile.js"></script><script>
 (function(){
 'use strict';
 function byId(id){return document.getElementById(id);}
@@ -383,7 +383,7 @@ function clearCurrencyPrices(currencyId,priceIds,resultIds,lastKey,buttonIds){
 function value(id){return Number(byId(id).value);}
 function validPositive(ids){return ids.every(function(id){return Number.isFinite(value(id))&&value(id)>0;});}
 function validNonNegative(ids){return ids.every(function(id){return Number.isFinite(value(id))&&value(id)>=0;});}
-function requiredCount(amount){if(!Number.isFinite(amount)||amount<0||amount>Number.MAX_SAFE_INTEGER)return null;var nearest=Math.round(amount),tolerance=Number.EPSILON*Math.max(1,Math.abs(amount))*4;var adjusted=Math.abs(amount-nearest)<=tolerance?nearest:amount;var count=Math.max(1,Math.ceil(adjusted));return Number.isSafeInteger(count)?count:null;}
+function requiredCount(amount){return HPWCalculatorUtils.requiredCount(amount);}
 function finiteValues(values){return values.every(function(n){return Number.isFinite(n);});}
 function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
 function safe(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
