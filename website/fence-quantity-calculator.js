@@ -26,7 +26,8 @@
   }
   function blank(v) { return v === "" || v === null || v === undefined; }
   function samePosition(a, b) {
-    return Math.abs(a - b) <= Number.EPSILON * 4 * Math.max(1, Math.abs(a), Math.abs(b));
+    return Number.isFinite(a) && Number.isFinite(b) &&
+      Math.abs(a - b) <= Number.EPSILON * 4 * Math.max(1, Math.abs(a), Math.abs(b));
   }
   function calculate(input) {
     if (!input || typeof input !== "object") throw new Error("Enter at least one measured straight run.");
