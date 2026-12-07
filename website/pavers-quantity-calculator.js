@@ -10,7 +10,7 @@
   var blank = utils.blank;
   var positive = utils.positive;
   var nonNegative = function (value, label) { return utils.nonNegative(value, label, true); };
-  var ceilCount = utils.ceilCount;
+  var requiredCount = utils.requiredCount;
   function calculate(input) {
     input = input || {};
     if (input.unit !== "m" && input.unit !== "ft") {
@@ -49,10 +49,10 @@
       }
       var runLength = section.orientation === "along-length" ? innerLength : innerWidth;
       var acrossWidth = section.orientation === "along-length" ? innerWidth : innerLength;
-      var runPavers = ceilCount((runLength + joint) / (moduleLength));
-      var acrossPavers = ceilCount((acrossWidth + joint) / (moduleWidth));
+      var runPavers = requiredCount((runLength + joint) / (moduleLength));
+      var acrossPavers = requiredCount((acrossWidth + joint) / (moduleWidth));
       var sectionFieldPavers = runPavers * acrossPavers;
-      var sectionBorderPavers = sectionBorderArea > 0 ? ceilCount(sectionBorderArea / moduleArea) : 0;
+      var sectionBorderPavers = sectionBorderArea > 0 ? requiredCount(sectionBorderArea / moduleArea) : 0;
       if (!Number.isSafeInteger(sectionFieldPavers) || !Number.isSafeInteger(sectionBorderPavers)) {
         throw new Error(label + ": the entered dimensions produce a quantity too large to calculate safely.");
       }
