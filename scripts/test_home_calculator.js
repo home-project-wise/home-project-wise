@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const Currency = require('../website/currency.js');
+const CalculatorUtils = require('../website/calculator-utils.js');
 const file = process.argv[2] || path.join(__dirname, '..', 'website', 'home-project-calculator.html');
 const html = fs.readFileSync(file, 'utf8');
 const script = html.split('<script>').pop().split('</script>')[0];
@@ -34,6 +35,8 @@ global.document = {
   getElementById: mk,
   querySelectorAll: s => s === '.calc-tabs button' ? tabEls : []
 };
+// Match the page's script order: the shared quantity utility loads before the inline calculator.
+global.HPWCalculatorUtils = CalculatorUtils;
 const hashWrites = [];
 global.window = { location: { hash: process.env.HPW_TEST_HASH || '' }, history: { replaceState(s, title, url) { hashWrites.push(url); } }, hpwRegion: 'US', HPWCurrency: Currency, handlers: {}, addEventListener(t, f) { (this.handlers[t] = this.handlers[t] || []).push(f); }, dispatchEvent(e) { (this.handlers[e.type] || []).forEach(f => f(e)); } };
 Currency.init(global.document, global.window);

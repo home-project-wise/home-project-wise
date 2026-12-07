@@ -1,8 +1,8 @@
 /* Mulch and garden-soil quantity estimator. Quantity only: no prices, density assumptions or hidden allowance. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.HPWSoilMulch = factory();
-}(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./calculator-utils.js"));
+  else root.HPWSoilMulch = factory(root.HPWCalculatorUtils);
+}(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
   var M_PER_FT = 0.3048, L_PER_M3 = 1000, FT3_PER_M3 = 35.3146667215, YD3_PER_M3 = 1.3079506193;
   function positive(v, name) {
@@ -10,13 +10,7 @@
     if (!Number.isFinite(n) || n <= 0) throw new Error(name + " must be greater than zero.");
     return n;
   }
-  function requiredCount(amount) {
-    if (!Number.isFinite(amount) || amount < 0 || amount > Number.MAX_SAFE_INTEGER) return null;
-    var nearest = Math.round(amount), tolerance = Number.EPSILON * Math.max(1, Math.abs(amount)) * 4;
-    var adjusted = Math.abs(amount - nearest) <= tolerance ? nearest : amount;
-    var count = Math.max(1, Math.ceil(adjusted));
-    return Number.isSafeInteger(count) ? count : null;
-  }
+
   function calculate(input) {
     if (!input || !Array.isArray(input.sections) || !input.sections.length) throw new Error("Add at least one rectangular bed area.");
     var unit = input.lengthUnit === "ft" ? "ft" : input.lengthUnit === "m" ? "m" : null;
@@ -48,7 +42,7 @@
       var bagUnit = input.bagUnit;
       var bagM3 = bagUnit === "L" ? bag / L_PER_M3 : bagUnit === "ft3" ? bag / FT3_PER_M3 : bagUnit === "yd3" ? bag / YD3_PER_M3 : NaN;
       if (!Number.isFinite(bagM3) || bagM3 <= 0) throw new Error("Choose a valid bag-volume unit: litres, cubic feet or cubic yards.");
-      result.bags = requiredCount(volumeM3 / bagM3);
+      result.bags = utils.requiredCount(volumeM3 / bagM3);
       if (result.bags === null) throw new Error("The bag count is outside the supported numeric range.");
       result.bagVolumeM3 = bagM3;
     }

@@ -74,9 +74,12 @@ with sync_playwright() as p:
             pg.evaluate("document.getElementById('wp-form').addEventListener('submit',()=>{window.__compareCheckedAtSubmit=document.getElementById('wp-compare').checked},true)")
             go(pg); t = pg.inner_text("#wp-result")
             after = (pg.is_checked("#wp-compare"), pg.inner_text("#wp-error"), pg.locator("#wp-result .wp-compare-out").count(), pg.evaluate("window.__compareCheckedAtSubmit"))
-            print("DEBUG blank-price comparison state:", before, after)
-            print("DEBUG blank-price comparison HTML:", pg.locator("#wp-result").inner_html())
-            check("blank second price -> not entered, not zero", "Brand Beta: 34 × single roll" in t and "Cost: not entered" in t and "USD 0" not in t and "Lower estimated" not in t, t)
+            lines = [line.strip() for line in t.splitlines()]
+            adjacent = any(lines[i] == "Brand Beta: 34 × single roll" and
+                           lines[i + 1] == "Cost: not entered"
+                           for i in range(len(lines) - 1))
+            check("blank second price -> adjacent not-entered line, not zero",
+                  adjacent and "USD 0" not in t and "Lower estimated" not in t, t)
             # invalid second product blocks everything and names the product
             pg.fill("#wp2-rollwidth", ""); go(pg)
             check("invalid product 2 alerts with its number", pg.inner_text("#wp-error").startswith("Product 2:"), pg.inner_text("#wp-error"))

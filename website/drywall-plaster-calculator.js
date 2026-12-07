@@ -1,7 +1,10 @@
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.HPWDrywallPlaster = factory();
-}(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  var utils = root && root.HPWCalculatorUtils;
+  if (!utils && typeof module === "object" && module.exports) utils = require("./calculator-utils.js");
+  var api = factory(utils);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.HPWDrywallPlaster = api;
+}(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
   var M_PER_FT = 0.3048, M2_PER_FT2 = 0.09290304;
   function positive(value, label) {
@@ -15,9 +18,6 @@
     var n = Number(value);
     if (!Number.isFinite(n) || n < 0) throw new Error(label + " must be zero or greater, or leave it blank.");
     return n;
-  }
-  function ceilCount(value) {
-    return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
   }
   function getBoardPreset(market, lengthUnit) {
     var factor = lengthUnit === "ft" ? 1 / 0.3048 : 1;
@@ -71,6 +71,7 @@
     var wastePercent = nonNegativeOptional(input.boardWastePercent, "Board allowance");
     if (wastePercent > 100) throw new Error("Board allowance must be 100% or less.");
     var boardAdjustedAreaM2 = totalAreaM2 * (1 + wastePercent / 100);
+    if (!Number.isFinite(boardAdjustedAreaM2) || boardAdjustedAreaM2 <= 0) throw new Error("The adjusted board area is outside the supported range.");
     var result = {
       lengthUnit:unit, sectionCount:sections.length, grossWallAreaM2:grossM2, openingsAreaM2:openings,
       manualNetWallAreaM2:manualNet, sharedWallAreaM2:sharedArea, ceilingAreaM2:ceiling, totalAreaM2:totalAreaM2,
@@ -86,8 +87,11 @@
       var bw = Number(input.boardWidth), bh = Number(input.boardHeight);
       if (Number.isFinite(bw) && bw > 0 && Number.isFinite(bh) && bh > 0) {
         var boardAreaM2 = bw * factor * bh * factor;
+        if (!Number.isFinite(boardAreaM2) || boardAreaM2 <= 0) throw new Error("The board area is outside the supported range.");
         result.boardRatio = boardAdjustedAreaM2 / boardAreaM2;
-        result.boardCount = ceilCount(result.boardRatio);
+        if (!Number.isFinite(result.boardRatio) || result.boardRatio <= 0) throw new Error("The board quantity is outside the supported range.");
+        result.boardCount = utils.requiredCount(result.boardRatio);
+        if (result.boardCount === null) throw new Error("The board quantity exceeds the supported safe-integer range.");
       } else result.boardDetailsIncomplete = true;
     } else if (!bwBlank || !bhBlank) result.boardDetailsIncomplete = true;
     var product = String(input.plasterProductName || "").trim();
@@ -104,13 +108,15 @@
       if (Number.isFinite(coverage) && coverage > 0 && Number.isFinite(refThickness) && refThickness > 0 &&
           Number.isFinite(appThickness) && appThickness > 0 && Number.isFinite(coverageFactor) && Number.isFinite(thicknessFactor)) {
         var coverageM2 = coverage * coverageFactor;
+        if (!Number.isFinite(coverageM2) || coverageM2 <= 0) throw new Error("The plaster coverage is outside the supported range.");
         var refMm = refThickness * thicknessFactor, appMm = appThickness * thicknessFactor;
         result.plasterProductName = product; result.plasterCoverageM2 = coverageM2;
         result.plasterReferenceThicknessMm = refMm; result.plasterApplicationThicknessMm = appMm;
         if (Math.abs(refMm - appMm) <= 1e-9) {
           result.plasterBagRatio = totalAreaM2 / coverageM2;
-          if (Number.isFinite(result.plasterBagRatio) && result.plasterBagRatio > 0) result.plasterBagCount = ceilCount(result.plasterBagRatio);
-          else result.plasterDetailsIncomplete = true;
+          if (!Number.isFinite(result.plasterBagRatio) || result.plasterBagRatio <= 0) throw new Error("The plaster bag quantity is outside the supported range.");
+          result.plasterBagCount = utils.requiredCount(result.plasterBagRatio);
+          if (result.plasterBagCount === null) throw new Error("The plaster bag quantity exceeds the supported safe-integer range.");
         } else {
           result.plasterDetailsIncomplete = true; result.plasterThicknessMismatch = true;
         }
