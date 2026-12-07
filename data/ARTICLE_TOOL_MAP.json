@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -702,14 +702,24 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide is a diagnosis and repair procedure. Its figures are test waits, slack and water-level targets, and water-waste cases quoted from manufacturers and utilities; no existing tool computes them and a made-up estimator would add no accuracy."
+    },
+    {
+      "slug": "smart-home-devices-idle-power-use-cost",
+      "path": "website/articles/smart-home-devices-idle-power-use-cost.html",
+      "class": "C",
+      "decisionSentence": "Idle smart devices are cheap one at a time and worth counting in bulk.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide quotes maker idle figures and shows the arithmetic; the existing energy cost panel belongs to the calculator team and is not linked from here."
     }
   ],
   "summary": {
-    "articleCount": 67,
+    "articleCount": 68,
     "classCounts": {
+      "C": 55,
       "A": 9,
-      "B": 4,
-      "C": 54
+      "B": 4
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -736,7 +746,8 @@
       "Updated 2026-12-03: smart-home-away-mode-lights-heating-alerts added as class C (a planning checklist; the sources give no universal temperature or schedule).",
       "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated).",
       "Updated 2026-12-06: choose-a-smart-smoke-and-co-alarm added as class C (a buying checklist; figures quoted, not calculated).",
-      "Updated 2026-12-06: smart-switch-three-way-lighting-circuit added as class C (a wiring compatibility check; facts quoted, not calculated)."
+      "Updated 2026-12-06: smart-switch-three-way-lighting-circuit added as class C (a wiring compatibility check; facts quoted, not calculated).",
+      "Updated 2026-12-07: smart-home-devices-idle-power-use-cost added as class C (maker idle figures quoted with the arithmetic shown; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
