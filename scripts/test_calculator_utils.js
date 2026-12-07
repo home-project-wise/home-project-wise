@@ -114,6 +114,8 @@ test("fence keeps tiny positive spans distinct and refuses unbounded layouts", (
   assert.equal(tiny.posts, 11);
   assert.throws(() => Fence.calculate({lengthUnit:"m",postSpacing:1e-300,runs:[{length:1}]}),
     /too many fence spans|safe-integer range/);
+  assert.throws(() => Fence.calculate({lengthUnit:"m",postSpacing:1e308,
+    runs:[{length:1e308,gates:[{offset:1e308,width:1e308}]}]}), /extends beyond/);
 });
 
 test("insulation withholds an unsafe pack count and reports why", () => {
