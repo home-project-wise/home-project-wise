@@ -17,6 +17,14 @@
     if (!Number.isFinite(n) || n < 0) throw new Error(label + " must be zero or greater.");
     return n;
   }
+  function requiredCount(amount, label) {
+    if (!Number.isFinite(amount) || amount < 0 || amount > Number.MAX_SAFE_INTEGER) throw new Error(label + " is outside the supported numeric range.");
+    var nearest = Math.round(amount), tolerance = Number.EPSILON * Math.max(1, Math.abs(amount)) * 4;
+    var adjusted = Math.abs(amount - nearest) <= tolerance ? nearest : amount;
+    var count = Math.max(1, Math.ceil(adjusted));
+    if (!Number.isSafeInteger(count)) throw new Error(label + " is outside the supported numeric range.");
+    return count;
+  }
   var UNIT_DEFAULTS = {
     m: { tileUnit: "cm", jointUnit: "mm", coverageUnit: "m2" },
     ft: { tileUnit: "in", jointUnit: "in", coverageUnit: "ft2" }
@@ -39,12 +47,14 @@
     var openings = Array.isArray(input.openings) ? input.openings.reduce(function (sum, a, i) {
       return sum + positive(a, "Opening " + (i + 1) + " area") * factor * factor;
     }, 0) : 0;
+    if (!Number.isFinite(gross) || !Number.isFinite(openings)) throw new Error("The measured floor area is outside the supported numeric range.");
     if (openings > gross + 1e-10) throw new Error("Opening areas cannot exceed the measured floor area.");
     var net = Math.max(0, gross - openings);
     if (!(net > 0)) throw new Error("The net floor area must be greater than zero after openings are subtracted.");
     var waste = input.waste === "" || input.waste === null || input.waste === undefined ? 0 : nonNegative(input.waste, "Extra allowance");
     if (waste > 50) throw new Error("Extra allowance must be 0–50%, or leave it blank.");
     var adjusted = net * (1 + waste / 100);
+    if (!Number.isFinite(adjusted) || adjusted <= 0) throw new Error("The adjusted floor area is outside the supported numeric range.");
     var tileL = input.tileLength === "" || input.tileLength === null || input.tileLength === undefined ? null : positive(input.tileLength, "Tile length");
     var tileW = input.tileWidth === "" || input.tileWidth === null || input.tileWidth === undefined ? null : positive(input.tileWidth, "Tile width");
     var tileUnit = ["mm","cm","in","m","ft"].indexOf(input.tileUnit) >= 0 ? input.tileUnit : null;
@@ -60,18 +70,22 @@
       var tileLM = tileL * tileFactorM, tileWM = tileW * tileFactorM;
       tileAreaM2 = (tileLM + jointM) * (tileWM + jointM);
       if (!Number.isFinite(tileAreaM2) || tileAreaM2 <= 0) throw new Error("Tile dimensions are outside the supported range.");
-      tiles = Math.ceil(adjusted / tileAreaM2 - 1e-12);
+      tiles = requiredCount(adjusted / tileAreaM2, "Tile count");
     }
     var coverage = input.boxCoverage === "" || input.boxCoverage === null || input.boxCoverage === undefined ? null : positive(input.boxCoverage, "Box coverage");
     var coverageUnit = input.coverageUnit === "ft2" ? "ft2" : input.coverageUnit === "m2" ? "m2" : null;
     if (coverage !== null && !coverageUnit) throw new Error("Choose the unit printed with the box coverage.");
     var coverageM2 = coverage === null ? null : coverage * (coverageUnit === "ft2" ? 1 / FT2_PER_M2 : 1);
+    if (coverageM2 !== null && (!Number.isFinite(coverageM2) || coverageM2 <= 0)) throw new Error("Box coverage is outside the supported numeric range.");
+    var boxes = coverageM2 === null ? null : requiredCount(adjusted / coverageM2, "Box count");
+    var converted = [gross * FT2_PER_M2, openings * FT2_PER_M2, net * FT2_PER_M2, adjusted * FT2_PER_M2];
+    if (!converted.every(Number.isFinite)) throw new Error("The converted floor area is outside the supported numeric range.");
     return {
       lengthUnit: unit, grossAreaM2: gross, openingAreaM2: openings, netAreaM2: net,
       adjustedAreaM2: adjusted, grossAreaFt2: gross * FT2_PER_M2, openingAreaFt2: openings * FT2_PER_M2,
       netAreaFt2: net * FT2_PER_M2, adjustedAreaFt2: adjusted * FT2_PER_M2,
       wastePercent: waste, tileCount: tiles, tileFootprintM2: tileAreaM2,
-      boxCoverageM2: coverageM2, boxes: coverageM2 === null ? null : Math.ceil(adjusted / coverageM2 - 1e-12)
+      boxCoverageM2: coverageM2, boxes: boxes
     };
   }
   function formatArea(m2, preferredUnit) {
@@ -103,7 +117,9 @@
     if (!currency) {
       result.message = "Choose your country above to show material prices in the correct market currency. The quantity calculation still works.";
     } else if (manual !== null) {
-      var total = Number((manual * area).toFixed(2));
+      var rawTotal = manual * area;
+      if (!Number.isFinite(rawTotal)) throw new Error("The material cost is outside the supported numeric range.");
+      var total = Number(rawTotal.toFixed(2));
       result.ok = true; result.kind = "manual"; result.areaCost = { low: total, high: total, currency: currency, quantity: area, quantityUnit: areaUnit };
       result.message = "Your entered price replaces the reference range.";
     } else {
@@ -128,7 +144,9 @@
     if (pack !== null && currency) {
       if (Number.isInteger(input.boxes) && input.boxes > 0) {
         result.packCount = input.boxes;
-        result.packTotal = Number((pack * input.boxes).toFixed(2));
+        var rawPackTotal = pack * input.boxes;
+        if (!Number.isFinite(rawPackTotal)) throw new Error("The pack total is outside the supported numeric range.");
+        result.packTotal = Number(rawPackTotal.toFixed(2));
       } else result.packMessage = "Enter the box coverage from the product label to calculate the separate pack-price estimate.";
     }
     return result;

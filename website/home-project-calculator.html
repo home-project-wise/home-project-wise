@@ -383,6 +383,8 @@ function clearCurrencyPrices(currencyId,priceIds,resultIds,lastKey,buttonIds){
 function value(id){return Number(byId(id).value);}
 function validPositive(ids){return ids.every(function(id){return Number.isFinite(value(id))&&value(id)>0;});}
 function validNonNegative(ids){return ids.every(function(id){return Number.isFinite(value(id))&&value(id)>=0;});}
+function requiredCount(amount){if(!Number.isFinite(amount)||amount<0||amount>Number.MAX_SAFE_INTEGER)return null;var nearest=Math.round(amount),tolerance=Number.EPSILON*Math.max(1,Math.abs(amount))*4;var adjusted=Math.abs(amount-nearest)<=tolerance?nearest:amount;var count=Math.max(1,Math.ceil(adjusted));return Number.isSafeInteger(count)?count:null;}
+function finiteValues(values){return values.every(function(n){return Number.isFinite(n);});}
 function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
 function safe(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function money(n,c){return window.HPWCurrency.format(n,c);}
@@ -416,8 +418,9 @@ byId('measure-form').addEventListener('submit',function(e){e.preventDefault();er
  var u=byId('measure-unit').value,L=value('measure-length'),W=value('measure-width'),D=byId('measure-depth').value===''?null:value('measure-depth');
  if(D!==null&&(!Number.isFinite(D)||D<0)){error('measure-error','Depth or height cannot be negative. Leave it empty if you only need area and perimeter.');return;}
  var factor=u==='ft'?0.3048:1,area=L*W,per=2*(L+W),volume=D===null?null:area*D;
- var m2=area*factor*factor,ft2=m2*10.7639104167,perM=per*factor,volM3=volume===null?null:volume*factor*factor*factor;
- show('measure-result','<strong>Floor area: '+fmt(m2)+' m²</strong> ('+fmt(ft2)+' ft²)<br>Perimeter: '+fmt(perM)+' m ('+fmt(perM/0.3048)+' ft)'+(volM3===null?'':'<br>Volume: '+fmt(volM3)+' m³ ('+fmt(volM3*35.3146667)+' ft³)'));
+ var m2=area*factor*factor,ft2=m2*10.7639104167,perM=per*factor,volM3=volume===null?null:volume*factor*factor*factor,volFt3=volM3===null?null:volM3*35.3146667;
+ if(!finiteValues([area,per,m2,ft2,perM])||area<=0||(volM3!==null&&(!finiteValues([volume,volM3,volFt3])||(D>0&&volume===0)))){error('measure-error','These dimensions are outside the calculator’s supported numeric range. Check the values and units.');return;}
+ show('measure-result','<strong>Floor area: '+fmt(m2)+' m²</strong> ('+fmt(ft2)+' ft²)<br>Perimeter: '+fmt(perM)+' m ('+fmt(perM/0.3048)+' ft)'+(volM3===null?'':'<br>Volume: '+fmt(volM3)+' m³ ('+fmt(volFt3)+' ft³)'));
  if(D===0)appendSanityWarning('measure-result','Depth is 0, so the volume is 0. Check whether that was intentional.');
 });
 function updatePaintUnits(){var s=byId('paint-unit').value==='ft'?'ft²':'m²';document.querySelectorAll('.paint-area-unit').forEach(function(el){el.textContent=s;});}
@@ -429,10 +432,13 @@ byId('paint-form').addEventListener('submit',function(e){e.preventDefault();erro
  if(!validNonNegative(['paint-openings','paint-price','paint-waste'])||!Number.isInteger(value('paint-coats'))||value('paint-coats')<1||value('paint-coats')>10||value('paint-waste')>50){error('paint-error','Check openings, coats, allowance and price. Coats must be 1–10 and allowance 0–50%.');return;}
  var f=byId('paint-unit').value==='ft'?0.3048:1,L=value('paint-length')*f,W=value('paint-width')*f,H=value('paint-height')*f,open=value('paint-openings')*f*f;
  var gross=2*(L+W)*H,net=gross-open;
+ if(!finiteValues([gross,net,net/0.09290304])){error('paint-error','These room dimensions are outside the calculator’s supported numeric range. Check the values and units.');return;}
  if(net<=0){error('paint-error','The openings area must be smaller than the total wall area.');return;}
  var pc=normalizeCurrencyField('paint-currency');if(pc!==''&&!window.HPWCurrency.validCode(pc)){error('paint-error','Enter a valid ISO 4217 currency code (for example TND or GBP).');return;}
  if(!hasCov){var beginnerPrice=byId('paint-price').value;if(beginnerPrice!==''&&!window.HPWCurrency.validCode(pc)){error('paint-error','Enter a valid ISO 4217 currency code for the price (for example TND or GBP).');return;}var h0='Paintable wall area: <strong>'+fmt(net)+' m²</strong> ('+fmt(net/0.09290304)+' ft²)';if(window.hpwPaint){if(window.HPWCurrency.matchesMarket(pc,window.hpwRegion||''))h0+=window.hpwPaint({netM2:net,coats:value('paint-coats'),allowPct:value('paint-waste')});else if(window.hpwRegion)h0+='<br><span class="wp-note">Sourced rates are in '+window.HPWCurrency.codeForMarket(window.hpwRegion)+'; enter your own rate for '+(window.HPWCurrency.validCode(pc)?pc:'a valid ISO 4217 currency code')+'.</span>';}if(byId('paint-waste').value==='')h0+='<br><span class="wp-note">No extra allowance added.</span>';show('paint-result',h0);if(window.hpwLast)delete window.hpwLast.paint;byId('paint-add').hidden=true;return;}
- var coats=value('paint-coats'),allow=value('paint-waste')/100,coverage=value('paint-coverage')*f*f,litres=net*coats*(1+allow)/coverage,tins=Math.ceil(litres-1e-10),price=byId('paint-price').value===''?null:value('paint-price');
+ var coats=value('paint-coats'),allow=value('paint-waste')/100,coverage=value('paint-coverage')*f*f,litres=net*coats*(1+allow)/coverage,tins=requiredCount(litres),price=byId('paint-price').value===''?null:value('paint-price');
+ if(!finiteValues([coverage,litres])||coverage<=0||tins===null){error('paint-error','The required tin count is outside the calculator’s supported numeric range. Check the dimensions and coverage.');return;}
+ if(price!==null&&!Number.isFinite(tins*price)){error('paint-error','The estimated paint cost is outside the calculator’s supported numeric range.');return;}
  var html='Paintable wall area: <strong>'+fmt(net)+' m²</strong> ('+fmt(net/0.09290304)+' ft²)<br>Including '+coats+' coat(s) and '+fmt(allow*100,1)+'% allowance: <strong>'+fmt(litres)+' tin-equivalents</strong><br>Buy at least <strong>'+tins+' tin(s)</strong> of the entered coverage.';
  var cur=normalizeCurrencyField('paint-currency');
  if(price!==null){if(!Number.isFinite(price)||price<0){error('paint-error','Price must be zero or greater.');return;}if(!window.HPWCurrency.validCode(cur)){error('paint-error','Enter a valid ISO 4217 currency code for the price (for example TND or GBP).');return;}html+='<br>Estimated paint cost: <strong>'+money(tins*price,cur)+'</strong>';}
@@ -447,7 +453,12 @@ byId('material-form').addEventListener('submit',function(e){e.preventDefault();e
  var hasCov=byId('material-coverage').value!=='';
  if(hasCov&&!validPositive(['material-coverage'])){error('material-error','Pack coverage must be greater than zero, or leave it blank.');return;}
  if(!validNonNegative(['material-waste','material-price'])||value('material-waste')>50){error('material-error','Allowance must be 0–50%, and price cannot be negative.');return;}
- var area=value('material-length')*value('material-width'),allow=value('material-waste')/100,needed=area*(1+allow),packs=hasCov?Math.ceil(needed/value('material-coverage')-1e-10):null,price=byId('material-price').value===''?null:value('material-price'),materialCur=normalizeCurrencyField('material-currency');
+ var area=value('material-length')*value('material-width'),allow=value('material-waste')/100,needed=area*(1+allow),price=byId('material-price').value===''?null:value('material-price'),materialCur=normalizeCurrencyField('material-currency');
+ if(!finiteValues([area,needed,byId('material-unit').value==='ft'?area*0.09290304:area/0.09290304])||area<=0){error('material-error','These floor dimensions are outside the calculator’s supported numeric range. Check the values and units.');return;}
+ var packs=hasCov?requiredCount(needed/value('material-coverage')):null;
+ if(hasCov&&packs===null){error('material-error','The required pack count is outside the calculator’s supported numeric range. Check the area and pack coverage.');return;}
+ if(price!==null&&hasCov&&!Number.isFinite(packs*price)){error('material-error','The estimated material cost is outside the calculator’s supported numeric range.');return;}
+ if(!hasCov&&needed*100>Number.MAX_SAFE_INTEGER){error('material-error','The area quantity is outside the supported range for the project list.');return;}
  if(materialCur!==''&&!window.HPWCurrency.validCode(materialCur)){error('material-error','Enter a valid ISO 4217 currency code (for example TND or GBP).');return;}
  if(price!==null&&!window.HPWCurrency.validCode(materialCur)){error('material-error','Enter a valid ISO 4217 currency code for the price (for example TND or GBP).');return;}
  var ft=byId('material-unit').value==='ft',au=ft?'ft²':'m²',ou=ft?'m²':'ft²',other=ft?area*0.09290304:area/0.09290304;
@@ -467,8 +478,9 @@ byId('energy-form').addEventListener('submit',function(e){e.preventDefault();err
  if(['energy-hours','energy-days','energy-rate'].some(function(id){return byId(id).value==='';})){error('energy-error','Fill in hours per day, days per month and your electricity price per kWh (0 is allowed).');return;}
  if(!validNonNegative(['energy-hours','energy-days','energy-rate'])||value('energy-hours')>24||value('energy-days')>31){error('energy-error','Hours must be 0–24, days 0–31, and the electricity price cannot be negative.');return;}
  var c=normalizeCurrencyField('energy-currency');if(!window.HPWCurrency.validCode(c)){error('energy-error','Enter a valid ISO 4217 currency code for the electricity price (for example TND or GBP).');return;}
- var kwh=value('energy-watts')/1000*value('energy-hours')*value('energy-days'),daily=value('energy-watts')/1000*value('energy-hours'),rate=value('energy-rate');
- show('energy-result','Estimated energy: <strong>'+fmt(kwh)+' kWh per month</strong><br>Daily use: '+fmt(daily)+' kWh<br>Estimated monthly cost: <strong>'+money(kwh*rate,c)+'</strong><br>Estimated 30-day cost at the same use: '+money(value('energy-watts')/1000*value('energy-hours')*30*rate,c));
+ var kwh=value('energy-watts')/1000*value('energy-hours')*value('energy-days'),daily=value('energy-watts')/1000*value('energy-hours'),rate=value('energy-rate'),monthlyCost=kwh*rate,thirtyDayCost=value('energy-watts')/1000*value('energy-hours')*30*rate;
+ if(!finiteValues([kwh,daily,monthlyCost,thirtyDayCost])){error('energy-error','The energy or cost result is outside the calculator’s supported numeric range. Check the wattage, hours and tariff.');return;}
+ show('energy-result','Estimated energy: <strong>'+fmt(kwh)+' kWh per month</strong><br>Daily use: '+fmt(daily)+' kWh<br>Estimated monthly cost: <strong>'+money(monthlyCost,c)+'</strong><br>Estimated 30-day cost at the same use: '+money(thirtyDayCost,c));
  var energyWarnings=[];
  if(value('energy-hours')===0)energyWarnings.push('Hours used per day is 0, so estimated energy use and cost are 0. Check whether that was intentional.');
  if(value('energy-days')===0)energyWarnings.push('Days used per month is 0, so estimated monthly energy use and cost are 0. Check whether that was intentional.');

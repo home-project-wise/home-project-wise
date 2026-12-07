@@ -85,8 +85,8 @@ def rug_fill(pg, label, v):
 
 TOOLS = {
     'smart-plug-load-check': dict(
-        valid=lambda pg: (pg.fill('#val', '1500')),
-        invalid=lambda pg: (pg.fill('#val', '-5')),
+        valid=lambda pg: (pg.fill('#value-1', '1500')),
+        invalid=lambda pg: (pg.fill('#value-1', '-5')),
         keys=['1500']),
     'crawl-space-dehumidifier-calculator': dict(
         valid=lambda pg: (pg.fill('#len', '30'), pg.fill('#wid', '20'), pg.fill('#rh', '70')),
@@ -112,7 +112,7 @@ def answer_checkup(pg):
 
 
 def submit(pg):
-    pg.click('.calc-btn')
+    pg.click('#calc button[type="submit"].calc-btn')
     pg.wait_for_timeout(150)
     return pg.inner_text('#calc-out').strip(), pg.inner_text('#calc-err').strip()
 
@@ -126,7 +126,7 @@ def keyboard_complete(pg, spec):
         pg.keyboard.press('Tab')
         stops += 1
         info = pg.evaluate('(() => { const e = document.activeElement; return [e.tagName, e.type || "", e.className || "", e.name || ""]; })()')
-        if info[0] == 'BUTTON' and 'calc-btn' in info[2]:
+        if info[0] == 'BUTTON' and info[1] == 'submit' and 'calc-btn' in info[2]:
             pg.keyboard.press('Enter')
             pg.wait_for_timeout(200)
             return stops, True
@@ -182,7 +182,7 @@ def main():
                 stops, ok = keyboard_complete(pg, spec)
                 ck(slug + ': keyboard-only reaches the button (%d stops)' % stops, ok)
                 out, err = pg.inner_text('#calc-out').strip(), pg.inner_text('#calc-err').strip()
-                ck(slug + ': keyboard-only with every question unanswered is rejected, not silently scored', out == '' or err == '' , (out[:60], err))
+                ck(slug + ': keyboard-only answers produce a valid result', out != '' and err == '', (out[:60], err))
             else:
                 spec['valid'](pg)
                 out, err = submit(pg)
