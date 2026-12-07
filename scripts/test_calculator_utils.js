@@ -108,7 +108,10 @@ test("drywall rejects a board count beyond the safe-integer range", () => {
     boardWidth:1e-200,boardHeight:1}), /safe-integer range/);
 });
 
-test("fence refuses layouts that would enumerate an unsafe number of spans", () => {
+test("fence keeps tiny positive spans distinct and refuses unbounded layouts", () => {
+  const tiny = Fence.calculate({lengthUnit:"m",postSpacing:1e-13,runs:[{length:1e-12}]});
+  assert.equal(tiny.spans, 10);
+  assert.equal(tiny.posts, 11);
   assert.throws(() => Fence.calculate({lengthUnit:"m",postSpacing:1e-300,runs:[{length:1}]}),
     /too many fence spans|safe-integer range/);
 });
