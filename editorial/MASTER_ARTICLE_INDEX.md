@@ -78,7 +78,8 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-034 | Where to Store Small Kitchen Appliances in a Small Kitchen | `where-to-store-small-kitchen-appliances` | Source file confirmed on main; deployment/indexing not independently verified |
 | PUB-035 | Share a Matter Device Across Apple Home, Google Home and Alexa (HIST-SH-03) | `share-matter-device-apple-home-google-home-alexa` | PUBLISHED: owner confirmed the page is live and works (2026-12-05); indexing requested by owner |
 | PUB-036 | Smart Smoke and CO Alarms: What to Check Before You Buy (HIST-039) | `choose-a-smart-smoke-and-co-alarm` | PR #580 merged 2026-12-06; article, hero, 3 SVG and sitemap verified live (HTTP 200); indexing not independently verified |
-| PUB-037 | Smart Switch on a Three-Way Circuit: Check These Before You Buy (HIST-027) | `smart-switch-three-way-lighting-circuit` | DRAFT PR, hero image pending; not yet merged or live |
+| PUB-037 | Smart Switch on a Three-Way Circuit: Check These Before You Buy (HIST-027) | `smart-switch-three-way-lighting-circuit` | PR #585 merged 2026-12-06; article and sitemap verified live (HTTP 200); indexing requested by owner |
+| PUB-038 | How Much Electricity Do Smart Home Devices Use When Idle? (HIST-038) | `smart-home-devices-idle-power-use-cost` | DRAFT PR, hero image pending; not yet merged or live |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -252,7 +253,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-020 | Home Maintenance Problems You Should Fix Before They Become Expensive | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-023 | Matter vs. Zigbee vs. Thread vs. Wi-Fi: Which Smart Home Standard Should You Choose? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-027 | Can You Use Smart Switches With Three-Way Lighting? | DRAFT PR 2026-12-06 as `smart-switch-three-way-lighting-circuit`; becomes PUBLISHED after merge and live check |
-| HIST-038 | How Much Electricity Do Smart Home Devices Use on Standby? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-038 | How Much Electricity Do Smart Home Devices Use on Standby? | DRAFT as `smart-home-devices-idle-power-use-cost` (2026-12-07); Google test summaries, EIA and Ofgem opened by Claude; plug brands other than TP-Link UK still not found |
 | HIST-039 | How to Choose a Smart Smoke and Carbon Monoxide Alarm | PUBLISHED 2026-12-06 as `choose-a-smart-smoke-and-co-alarm`; verified live |
 | HIST-043 | How to Find Air Leaks Around Windows, Doors, and Outlets | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-044 | Attic Insulation vs. Air Sealing: What Should You Do First? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
@@ -376,3 +377,4 @@ These entries are retained here only to document why they were removed. Do not r
 - **2026-12-05 (Matter multi-admin):** HIST-SH-03 moved from research lead to article `share-matter-device-apple-home-google-home-alexa` (PR #563) after sources were opened in full; verify deployment before relying on it.
 - **2026-12-06 (smart smoke and CO alarms):** HIST-039 moved from research lead to draft article `choose-a-smart-smoke-and-co-alarm`; HIST-SH-04 corrected to published (matter-cameras). Verify merge and deployment before marking PUBLISHED.
 - **2026-12-06 (smart switch three-way):** HIST-027 moved from research lead to draft article `smart-switch-three-way-lighting-circuit`; HIST-039 and its PUB row marked published and live-verified. Verify merge and deployment before marking the new article PUBLISHED.
+- **2026-12-07 (idle power):** HIST-038 moved from research lead to draft article `smart-home-devices-idle-power-use-cost`; PUB-037 corrected to merged (#585). Verify merge and deployment before marking PUBLISHED.
