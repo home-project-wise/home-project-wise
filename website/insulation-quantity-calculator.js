@@ -1,9 +1,11 @@
 "use strict";
 (function (root, factory) {
-  var api = factory();
+  var utils = root && root.HPWCalculatorUtils;
+  if (!utils && typeof module === "object" && module.exports) utils = require("./calculator-utils.js");
+  var api = factory(utils);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.InsulationQuantity = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
   var M_PER_FT = 0.3048, M2_PER_FT2 = 0.09290304;
   function roundArea(value) {
@@ -30,9 +32,6 @@
     if (!Number.isFinite(n) || n < 0) throw new Error(label + " must be zero or greater.");
     return n;
   }
-  function ceilCount(value) {
-    return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
-  }
   function calculate(input) {
     input = input || {};
     var unit = input.unit === "m" || input.unit === "ft" ? input.unit : null;
@@ -56,6 +55,8 @@
     var manualNet = Math.max(0, gross - openings);
     var totalM2 = manualNet + sharedArea;
     if (!Number.isFinite(totalM2) || totalM2 <= 0) throw new Error("Enter a positive measured area to cover.");
+    var totalFt2 = totalM2 / M2_PER_FT2;
+    if (!Number.isFinite(totalFt2)) throw new Error("The converted insulation area is outside the supported range.");
     var productName = String(input.productName || "").trim();
     var coverageBlank = blank(input.packCoverage), unitBlank = blank(input.coverageUnit);
     var anyProduct = productName !== "" || !coverageBlank || !unitBlank;
@@ -68,7 +69,8 @@
         coverageM2 = coverage * (input.coverageUnit === "ft2" ? M2_PER_FT2 : 1);
         packRatio = totalM2 / coverageM2;
         if (!Number.isFinite(packRatio) || packRatio <= 0) throw new Error("The pack calculation is outside the supported number range.");
-        packCount = ceilCount(packRatio);
+        packCount = utils.ceilCount(packRatio);
+        if (packCount === null) throw new Error("The pack quantity exceeds the supported safe-integer range.");
       } catch (e) {
         productDetailsError = e && e.message ? e.message : "Check the product coverage and unit.";
         packRatio = null; coverageM2 = null; packCount = null;
@@ -77,7 +79,7 @@
     return {
       unit: unit, sectionCount: sectionCount, grossManualAreaM2: gross, openingsAreaM2: openings,
       manualNetAreaM2: manualNet, sharedWallAreaM2: sharedArea, totalAreaM2: totalM2,
-      totalAreaFt2: totalM2 / M2_PER_FT2, productName: productName || null,
+      totalAreaFt2: totalFt2, productName: productName || null,
       coverageUnit: input.coverageUnit || null, coverageM2: coverageM2,
       packRatio: packRatio, packCount: packCount, productDetailsIncomplete: productDetailsIncomplete, productDetailsError: productDetailsError
     };

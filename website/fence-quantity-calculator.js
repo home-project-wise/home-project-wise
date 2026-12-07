@@ -1,7 +1,10 @@
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.HPWFenceQuantity = factory();
-}(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  var utils = root && root.HPWCalculatorUtils;
+  if (!utils && typeof module === "object" && module.exports) utils = require("./calculator-utils.js");
+  var api = factory(utils);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.HPWFenceQuantity = api;
+}(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
   var M_PER_FT = 0.3048;
   function positive(value, label) {
@@ -20,9 +23,6 @@
     var n = Number(value);
     if (!Number.isSafeInteger(n) || n < min) throw new Error(label + " must be a whole number of " + min + " or more.");
     return n;
-  }
-  function ceilCount(value) {
-    return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
   }
   function blank(v) { return v === "" || v === null || v === undefined; }
   function calculate(input) {
@@ -61,10 +61,15 @@
       function addSegment(start, end, segmentIndex) {
         var segmentLength = end - start;
         if (segmentLength <= 1e-10) return;
-        var bayCount = ceilCount(segmentLength / spacing);
+        var bayCount = utils.ceilCount(segmentLength / spacing);
+        if (bayCount === null || spans + bayCount > 100000) throw new Error("This layout requires too many fence spans to calculate safely (maximum 100,000).");
         var actualSpacing = segmentLength / bayCount;
         spans += bayCount;
-        if (panelWidth !== null) panelCount += ceilCount(segmentLength / panelWidth);
+        if (panelWidth !== null) {
+          var segmentPanels = utils.ceilCount(segmentLength / panelWidth);
+          if (segmentPanels === null || !Number.isSafeInteger(panelCount + segmentPanels)) throw new Error("The panel quantity is outside the supported safe-integer range.");
+          panelCount += segmentPanels;
+        }
         for (var i = 0; i <= bayCount; i++) {
           var position = start + segmentLength * i / bayCount;
           addPosition(positions, position);
@@ -105,15 +110,23 @@
       throw new Error("The shared-corner count exceeds the available run-end and gate-edge post positions.");
     }
     var posts = sharedCorners === null ? null : rawPosts - sharedCorners;
-    if (posts !== null && posts < 1) throw new Error("The shared-corner deduction leaves no posts. Check the layout.");
+    if (posts !== null && (!Number.isSafeInteger(posts) || posts < 1)) throw new Error("The shared-corner deduction leaves an unsupported post quantity. Check the layout.");
+    if (![grossLength, gateWidthTotal, netLength].every(Number.isFinite) ||
+        ![spans, rawPosts, terminalPosts, linePosts, panelCount].every(Number.isSafeInteger)) {
+      throw new Error("The combined fence layout is outside the supported numeric range.");
+    }
     var pieces = piecesPerSpan === null || piecesIncomplete ? null : spans * piecesPerSpan;
+    var repeatedPiecesLength = pieces === null ? null : pieces * pieceLength;
+    if (pieces !== null && (!Number.isSafeInteger(pieces) || !Number.isFinite(repeatedPiecesLength))) {
+      throw new Error("The repeated rail or board quantity is outside the supported numeric range.");
+    }
     return {
       unit:unit, postSpacing:spacing, runCount:runs.length, gateCount:gateCount,
       grossLength:grossLength, gateWidthTotal:gateWidthTotal, netLength:netLength, spans:spans, rawPosts:rawPosts, terminalPosts:terminalPosts,
       linePosts:linePosts, sharedCorners:sharedCorners, posts:posts,
       panelWidth:panelWidth, panelCount:panelWidth === null ? null : panelCount,
       piecesPerSpan:piecesPerSpan, pieceLength:pieceLength, piecesIncomplete:piecesIncomplete,
-      repeatedPieces:pieces, repeatedPiecesLength:pieces === null ? null : pieces * pieceLength,
+      repeatedPieces:pieces, repeatedPiecesLength:repeatedPiecesLength,
       segments:details
     };
   }
