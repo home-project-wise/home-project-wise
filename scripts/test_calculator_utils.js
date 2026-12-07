@@ -1,6 +1,13 @@
 "use strict";
 const assert = require("node:assert/strict");
 const utils = require("../website/calculator-utils.js");
+const Tile = require("../website/tile.js");
+const Soil = require("../website/soil-mulch.js");
+const Slab = require("../website/concrete-slab-calculator.js");
+const Decking = require("../website/decking-quantity-calculator.js");
+const Drywall = require("../website/drywall-plaster-calculator.js");
+const Fence = require("../website/fence-quantity-calculator.js");
+const Insulation = require("../website/insulation-quantity-calculator.js");
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed += 1; console.log("PASS " + name); }
@@ -57,6 +64,60 @@ test("shared ceil matches the former roof/siding nearest-integer snap", () => {
   [0.25, 1.000001, 2.5, 9.999999, 100.00001].forEach((value) => {
     assert.equal(utils.ceilCountNearest(value), previous(value), String(value));
   });
+});
+
+test("shared count helpers enforce four-ULP boundaries, minimum-one and safe integers", () => {
+  assert.equal(utils.requiredCount(0), 1);
+  assert.equal(utils.requiredCount(Number.MIN_VALUE), 1);
+  assert.equal(utils.requiredCount(1), 1);
+  assert.equal(utils.requiredCount(1 + Number.EPSILON * 4), 1);
+  assert.equal(utils.requiredCount(1 + Number.EPSILON * 8), 2);
+  assert.equal(utils.requiredCount(2.5), 3);
+  assert.equal(utils.requiredCount(Number.MAX_SAFE_INTEGER), Number.MAX_SAFE_INTEGER);
+  for (const value of [-1, NaN, Infinity, Number.MAX_SAFE_INTEGER + 2]) {
+    assert.equal(utils.requiredCount(value), null, String(value));
+    assert.equal(utils.ceilCount(value), null, String(value));
+  }
+  assert.equal(utils.ceilCount(0), 0);
+});
+
+test("tile and soil package estimates use the same positive-quantity rule", () => {
+  const tile = Tile.calculate({lengthUnit:"m",sections:[{length:1,width:1}],openings:[],waste:"",
+    tileLength:"",tileWidth:"",joint:"",boxCoverage:2,coverageUnit:"m2"});
+  assert.equal(tile.boxes, 1);
+  const soil = Soil.calculate({material:"mulch",lengthUnit:"m",sections:[{length:1,width:1}],
+    depth:1,depthUnit:"cm",bagVolume:20,bagUnit:"L"});
+  assert.equal(soil.bags, 1);
+});
+
+test("concrete rejects a bag count beyond the safe-integer range", () => {
+  assert.throws(() => Slab.calculate({length:3,width:2,lengthUnit:"m",thickness:10,thicknessUnit:"cm",
+    productName:"Named mix",bagYield:1e-300,bagYieldUnit:"m3"}), /safe-integer range/);
+});
+
+test("decking keeps tiny positive dimensions and rejects unsafe board totals", () => {
+  const tiny = Decking.calculate({unit:"m",boardWidth:1e-13,boardGap:0,stockLength:1e-13,wastePercent:"",
+    sections:[{length:1e-12,width:1e-12,orientation:"along-length",edgeClearance:0}]});
+  assert.equal(tiny.totalBoards, 100);
+  assert.throws(() => Decking.calculate({unit:"m",boardWidth:0.1,boardGap:0,stockLength:1,wastePercent:"",
+    sections:[{length:1e200,width:1,orientation:"along-length",edgeClearance:0}]}), /safe-integer range/);
+});
+
+test("drywall rejects a board count beyond the safe-integer range", () => {
+  assert.throws(() => Drywall.calculate({lengthUnit:"m",sections:[{length:1,height:1}],openingsArea:0,
+    boardWidth:1e-200,boardHeight:1}), /safe-integer range/);
+});
+
+test("fence refuses layouts that would enumerate an unsafe number of spans", () => {
+  assert.throws(() => Fence.calculate({lengthUnit:"m",postSpacing:1e-300,runs:[{length:1}]}),
+    /too many fence spans|safe-integer range/);
+});
+
+test("insulation withholds an unsafe pack count and reports why", () => {
+  const r = Insulation.calculate({unit:"m",sections:[{length:1,width:1}],openingsArea:"",
+    sharedWallAreaM2:0,productName:"Named pack",packCoverage:1e-300,coverageUnit:"m2"});
+  assert.equal(r.packCount, null);
+  assert.match(r.productDetailsError, /safe-integer range/);
 });
 
 test("format preserves en-US grouping and three-decimal display", () => {
