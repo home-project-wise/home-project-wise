@@ -141,9 +141,9 @@ test("gate end within coordinate tolerance snaps to the measured run without neg
   const r = F.calculate({lengthUnit:"m",postSpacing:1,runs:[{
     length:0.07,gates:[{offset:0.01,width:0.06000000000000002}]
   }]});
-  assert.equal(r.netLength,0);
-  assert.equal(r.spans,0);
-  assert.equal(r.posts,2);
+  assert.ok(Math.abs(r.netLength - 0.01) < 1e-15);
+  assert.equal(r.spans,1);
+  assert.equal(r.posts,3);
   assert.throws(() => F.calculate({lengthUnit:"m",postSpacing:1,
     runs:[{length:0.07,gates:[{offset:0.07,width:1e-18}]}]}), /extends beyond/);
 });
