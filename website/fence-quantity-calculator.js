@@ -61,12 +61,12 @@
       function addSegment(start, end, segmentIndex) {
         var segmentLength = end - start;
         if (segmentLength <= 1e-10) return;
-        var bayCount = utils.ceilCount(segmentLength / spacing);
+        var bayCount = utils.requiredCount(segmentLength / spacing);
         if (bayCount === null || spans + bayCount > 100000) throw new Error("This layout requires too many fence spans to calculate safely (maximum 100,000).");
         var actualSpacing = segmentLength / bayCount;
         spans += bayCount;
         if (panelWidth !== null) {
-          var segmentPanels = utils.ceilCount(segmentLength / panelWidth);
+          var segmentPanels = utils.requiredCount(segmentLength / panelWidth);
           if (segmentPanels === null || !Number.isSafeInteger(panelCount + segmentPanels)) throw new Error("The panel quantity is outside the supported safe-integer range.");
           panelCount += segmentPanels;
         }
