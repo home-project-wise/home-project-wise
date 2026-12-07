@@ -167,7 +167,13 @@ def main():
             ck(slug + ': empty submit shows an error and no result', err != '' and out == '', (out[:60], err))
 
             if slug == 'home-checkup':
-                ck(slug + ': unanswered submission is rejected and never scored', err != '' and out == '', (out[:80], err))
+                # Repeat the negative case after a fresh page load so this is an
+                # independent unanswered submission, not a renamed assertion.
+                pg.reload(wait_until='load')
+                pg.wait_for_timeout(200)
+                out, err = submit(pg)
+                ck(slug + ': independent unanswered submission is rejected and never scored',
+                   err != '' and out == '', (out[:80], err))
                 n = answer_checkup(pg)
                 out, err = submit(pg)
                 ck(slug + ': all %d questions answered gives a result and no error' % n, n >= 3 and out != '' and err == '', (n, out[:80], err))
