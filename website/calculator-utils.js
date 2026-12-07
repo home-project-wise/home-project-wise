@@ -27,9 +27,11 @@
     return Number(value);
   }
 
-  // Four relative ULPs absorb representation noise at exact boundaries without
-  // rounding a genuinely larger requirement down. Positive requirements never
-  // become zero, and every non-zero result is a safe integer.
+  // The scale-based tolerance absorbs small binary representation noise near
+  // integer boundaries. Because Number.EPSILON is relative to 1, the effective
+  // window is roughly 4–8 ULPs depending on magnitude/binade; a real fraction
+  // inside that window is intentionally treated as boundary noise. Positive
+  // requirements never become zero, and every non-zero result is a safe integer.
   function ceilCount(value) {
     if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) return null;
     var nearest = Math.round(value);
