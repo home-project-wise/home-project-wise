@@ -3594,3 +3594,12 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Corrections to the plan:** Matter Cameras (PR #561) and the small kitchen without pantry guide already exist; the plan listed them as new. Drywall: the guide already has the backing-strip and cut-to-stud methods; California patch and clips are not covered and would need sources.
 - **Next:** research brief for wired vs battery video doorbells, then security update end dates (UK PSTI rules), both checked against the slug list first.
 - **Not verified:** deployment of this change until the PR merges and the live pages are checked.
+
+## Wired or battery video doorbell, draft PR (2026-12-08)
+
+- **Article:** `wired-vs-battery-video-doorbell` (class C, 70 articles). Source: ChatGPT dossier on wired vs battery video doorbells, checked by Claude. No existing guide covered doorbells (slug list checked). Hero pending from the owner.
+- **Checked by Claude (search excerpts of maker pages):** Google Store specs and the Nest Doorbell wired 3rd gen sheet (October 2025); Blink Video Doorbell, Battery 2K+ and Wired 2K+ support pages; Ring hardwiring guidelines, UK installation and wiring compatibility pages.
+- **Corrections to the dossier:** Google's current wired model is the 3rd generation (16-24 VAC, 10-40 VA, local fallback); the dossier missed that the bypass cable on Ring Wired and Blink Wired 2K+ disables the existing chime; Ring's UK page says high-voltage doorbell systems are unlikely while its general page says they are common in Europe; tracking parameters were left on its URLs.
+- **Labelled as not reopened:** eufy E340, Arlo, Aqara G4, Yale, independent tests, tenancy law, UK building regulations, Google's per-activity battery-life table (not used).
+- **Not claimed:** any battery-life figure beyond Blink's up-to-two-years statement, subscription terms, landlord rules.
+- **Pending:** hero `website/images/wired-vs-battery-video-doorbell-hero.jpg`; CI; merge; live check; owner requests indexing.
