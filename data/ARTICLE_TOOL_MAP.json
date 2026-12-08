@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -712,12 +712,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide quotes maker idle figures and shows the arithmetic; the existing energy cost panel belongs to the calculator team and is not linked from here."
+    },
+    {
+      "slug": "smart-home-time-of-use-rates-what-to-shift",
+      "path": "website/articles/smart-home-time-of-use-rates-what-to-shift.html",
+      "class": "C",
+      "decisionSentence": "A smart device saves money on a time-of-use tariff only when it moves a real load across a real price gap.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide prices a shift from two named tariffs with the arithmetic shown; a cost panel for tariffs would belong to the calculator team and is not linked from here."
     }
   ],
   "summary": {
-    "articleCount": 68,
+    "articleCount": 69,
     "classCounts": {
-      "C": 55,
+      "C": 56,
       "A": 9,
       "B": 4
     },
@@ -747,7 +757,8 @@
       "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated).",
       "Updated 2026-12-06: choose-a-smart-smoke-and-co-alarm added as class C (a buying checklist; figures quoted, not calculated).",
       "Updated 2026-12-06: smart-switch-three-way-lighting-circuit added as class C (a wiring compatibility check; facts quoted, not calculated).",
-      "Updated 2026-12-07: smart-home-devices-idle-power-use-cost added as class C (maker idle figures quoted with the arithmetic shown; no calculation tool is justified)."
+      "Updated 2026-12-07: smart-home-devices-idle-power-use-cost added as class C (maker idle figures quoted with the arithmetic shown; no calculation tool is justified).",
+      "Updated 2026-12-08: smart-home-time-of-use-rates-what-to-shift added as class C (two named tariffs priced with the arithmetic shown; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
