@@ -22,23 +22,28 @@ Non-negotiable rules:
 
 ## 2. Evidence model
 
-The method has two independently sourced inputs and one derived output:
+The method has **three immutable input records from two independently reviewed source families**, plus one derived output:
 
 1. **Anchor-price observation:** a dated price or published low–high range for an exact material/product family in one launch market. Capture source, observed/effective date, currency, unit, sale basis, tax treatment, included/excluded components and exact specification.
-2. **Index observation:** a published observation from one approved official series for the same market and a defensibly matching product/cost family. Capture series ID, index level, reference period, base period, seasonal-adjustment status, provisional/final status, release date and publisher version.
-3. **Derived price fact:** the anchor range adjusted by the index ratio. This is Tier B because the displayed price is transformed, even though the underlying published anchor and index observations are direct source facts.
+2. **Anchor-period index observation (I₀):** the published value from one approved official series for the period applicable to the anchor date, using an explicitly approved nearest-prior rule where the exact period is not yet published. Capture series ID, index level, reference period, base period, seasonal-adjustment status, provisional/final status, release date and publisher version.
+3. **Current-period index observation (Iₜ):** a second published value from the **same exact series and methodology** for the later period used to update the anchor. It must match the anchor-period index on series ID, base period, geography, product family, price stage and seasonal-adjustment status.
+4. **Derived price fact:** the anchor range adjusted by the ratio Iₜ/I₀. This is Tier B because the displayed price is transformed, even though the underlying published anchor and both index observations are direct source facts.
+
+The source register therefore contains two source families (the anchor publisher and index publisher), while the snapshot contains three referenced input records. If both index observations are published in one dataset, they still remain separate dated fact records so each period, version and freshness check is independently traceable.
 
 The direct observations must remain independently traceable. A directly published index observation should not be mislabelled as a derived price merely because it is an index; the **index-adjusted material price** is the Tier B result.
 
 ## 3. Adjustment formula
 
-For an anchor price observed at period (0), and a later approved index observation at period (t):
+For an anchor price observed at period (0), and two approved observations from the same index series:
 
 `R = I_t / I_0`
 
 `P_t,low = P_0,low × R`
 
 `P_t,high = P_0,high × R`
+
+`I_0` is the anchor-period index record and `I_t` is the current-period index record. Both must be present; a single index level cannot produce an index ratio. The current period must be later than the anchor period. Never infer `I_0` from the index base value unless the publisher's series definition explicitly establishes that exact value and the rule is separately approved.
 
 - Apply the same ratio to both endpoints of an actual, sourced anchor range.
 - If the anchor is a single observation, retain a single value unless a separate, sourced range exists. Do not manufacture a range or uncertainty margin.
@@ -73,24 +78,24 @@ The current fact model is not yet sufficient to safely represent a two-source de
 
 - `fact_type` has no `price_index` value, so a raw index observation cannot be represented as a first-class eligible fact without misusing `other` (which is explicitly blocked from auto-eligibility).
 - `evidence.source_id` and `licence_ref.source_id` each identify only one source.
-- Tier B `method` contains free-text `input_dataset` and `input_version`, but no structured references to the anchor and index input records.
-- The snapshot validator checks approval, permissions and freshness through one `source_id` and one effective date. It cannot prove that both the anchor and index inputs are approved, in scope, licensed for commercial derived use, and individually fresh.
-- The snapshot requires every record to be approved and auto-eligible, so an index input cannot simply be added as an unapproved or non-eligible side record.
+- Tier B `method` contains free-text `input_dataset` and `input_version`, but no structured references to the three input records.
+- The snapshot validator checks approval, permissions and freshness through one `source_id` and one effective date. It cannot prove that the anchor and both index-period inputs are approved, in scope, licensed for commercial derived use, and individually fresh.
+- The snapshot requires every record to be approved and auto-eligible, so the two index-period records cannot be added as unapproved or non-eligible side records.
 
 **Required technical design before a production pilot (Claude to validate):**
 
 1. Add a first-class `price_index` fact type. It is non-monetary (no ISO currency); use a scalar index-point value, with series ID, base period, reference period, seasonal adjustment, price stage and product family stored as structured specification/comparability dimensions.
-2. Add structured Tier B input references under `evidence.method`, e.g. `inputs: [{ role: "anchor_price", record_id: "..." }, { role: "price_index", record_id: "..." }]`. Keep the existing method description/transformation/input-dataset/input-version/method-version fields.
-3. Extend the validator to resolve every input record ID within the same immutable snapshot; require the exact roles, unique IDs, correct fact types, matching country/currency/unit/specification and no cycles/self-reference.
-4. For every input record, validate its own source-register entry, current review, explicit approval scope, required permissions, attribution and source-specific freshness. A derived record must fail closed if either input fails.
-5. Keep the derived record's licence/provenance explicit. The validator must establish that both source licences permit the required storage, derived use, display, redistribution and commercial use; one approved index source must not mask an unlicensed anchor.
-6. Add boundary tests for one input missing, wrong role, wrong country, wrong currency/unit, stale anchor with fresh index, fresh anchor with stale index, provisional index, rebased series, expired review, denied/unknown permission, duplicate/cyclic input references and a valid exact-match pair.
+2. Add structured Tier B input references under `evidence.method`, e.g. `inputs: [{ role: "anchor_price", record_id: "..." }, { role: "anchor_period_index", record_id: "..." }, { role: "current_period_index", record_id: "..." }]`. Require exactly one of each role and three distinct record IDs. Keep the existing method description/transformation/input-dataset/input-version/method-version fields.
+3. Extend the validator to resolve all three input record IDs within the same immutable snapshot; require the exact roles, unique IDs, correct fact types, matching country/currency/unit/specification, a strictly later current index period, identical index-series metadata across both index inputs, and no cycles/self-reference. Inputs must be direct Tier A records; do not allow a derived record to depend on another derived record.
+4. For every input record, validate its own source-register entry, current review, explicit approval scope, required permissions, attribution and source-specific freshness. The derived record must fail closed if any of the three input records fails.
+5. Keep the derived record's licence/provenance explicit. The validator must establish that the anchor source permits the required storage, derived use, display, redistribution and commercial use, and that the index source permits storage of both period observations plus derived use, display, redistribution and commercial use. One approved source must not mask an unlicensed or stale input.
+6. Add boundary tests for each of the three inputs missing, wrong/duplicate role, duplicate record ID, unknown ID, self-reference/cycle, wrong fact type, wrong country/jurisdiction, wrong currency/unit, specification mismatch, anchor-period index later than the anchor date, current index not later than anchor-period index, differing series/base period/seasonal-adjustment/price-stage/product-family metadata, stale anchor with fresh indexes, fresh anchor with one stale index, provisional index, rebased series, expired review, denied/unknown permission, and one valid exact-match three-record input set.
 
 A composite source-register entry could be used only if it explicitly records and audits every component licence and the validator treats that composite as the intersection of all component permissions. It must not become a shortcut around the multi-source checks above. The preferred design is structured input records plus per-input validation.
 
 ## 6. Source-register and snapshot gates
 
-For each component source, the source register must independently record:
+For each of the two source families, the source register must independently record. The index publisher's one source entry applies to both index-period observations, but each observation remains a separately versioned record:
 
 - exact publisher, dataset/series and HTTPS source/terms URLs;
 - geography and product/series coverage;
@@ -136,9 +141,10 @@ One pilot must cover exactly one launch market, one material family/subtype, one
 
 Before enabling it:
 
-- both sources are approved, unexpired and within explicit scope;
+- both source entries are approved, unexpired and within explicit scope;
 - both licences allow every intended action;
-- anchor and index observations are individually dated and fresh;
+- the anchor and both index-period observations are individually dated and fresh;
+- the index observations use the same exact series and method metadata, and the current period is later than the anchor period;
 - product, geography, currency, unit, tax and price-stage comparisons are documented;
 - the index ratio is hand-calculated independently from the stored values;
 - the Tier B output is reproducible from the two pinned input records and method version;
