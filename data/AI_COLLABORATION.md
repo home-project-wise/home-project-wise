@@ -3577,3 +3577,11 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Done (editorial lane):** IMP-003 and IMP-004 as small link changes (no new URL, no dateModified change, text of both guides otherwise untouched); PUB-038 marked published; PR #591 had already added the Amazon Smart Plug figures to the idle power guide.
 - **Next for ChatGPT:** a research brief for one Smart Home candidate that can qualify (see the owner's chat); Claude will challenge the brief, reopen the risky sources and write.
 - **Not verified:** deployment of this change until the PR merges and the live pages are checked.
+
+## Smart home on time-of-use rates, draft PR (2026-12-08)
+
+- **Article:** `smart-home-time-of-use-rates-what-to-shift` (class C, 69 articles). Source: ChatGPT dossier on time-of-use energy management (HIST-SH-06), checked by Claude. Hero pending from the owner.
+- **Opened in full:** Good Energy 18m Fix Dec26 tariff information label (London Economy 7 32.06p day, 22.03p night, standard 29.35p; 0% VAT on electricity; effective 25 November 2026); Fu, Novan and Smith working paper (287 Ecobee households, 132 inside SMUD and 155 outside; 1.04 F, 3.2 minutes per hour, 14%; 4.5 minutes and 15% on days of 75 F or more). Search excerpts only: APS plan pages (34.396 and 12.345 cents summer, 32.543 and 12.351 winter, 3.495 super off-peak; before adjustors), Citizens Advice and Devon and Somerset Fire, Georgia Tech summary of the RFF study.
+- **Corrections to the dossier:** the UC Davis result is relative to comparison homes (peak runtime stayed flat while the summer was warmer), not an absolute fall; its Arizona example moved load only to ordinary off-peak and ignored the winter super off-peak window; its Octopus Economy 7 example (35.48p and 14.99p, 40.96p) could not be matched to an openable page and was not used; the file's source status column was empty again and its URLs carried utm_source tracking.
+- **Not claimed:** any measured saving from generic smart plugs, current Octopus Go or Agile rates, a US source for overnight appliance safety, APS tariff PDF (not available), medical or router guidance.
+- **Pending:** hero `website/images/smart-home-time-of-use-hero.jpg`; CI; merge; live check; owner requests indexing.
