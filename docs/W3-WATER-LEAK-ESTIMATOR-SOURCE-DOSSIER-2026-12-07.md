@@ -41,7 +41,7 @@ The measurement should be taken only where collection is safe and practical. Do 
 
 ### Optional cost inputs
 
-- Visitor-entered variable water charge, expressed per m³ or per 1,000 units of the selected volume basis.
+- Visitor-entered variable water charge, expressed per m³, per 1,000 L, or per CCF (100 ft³). Convert the entered billing unit explicitly before calculating; never assume a US or Imperial gallon basis.
 - Optional separate variable sewer/wastewater charge.
 - Visitor-entered currency code/label, not an FX conversion.
 - If the rate is blank, show volume only and state that cost was not calculated.
@@ -60,17 +60,20 @@ The input must be the **marginal variable charge** for the additional consumptio
 ## Formula and worked fixture
 
 Let:
-- (V_m) = measured collected volume, converted to litres
-- (t_m) = measurement time, converted to minutes
-- (q = V_m / t_m) = measured flow in L/min
-- (T) = assumed leak duration in minutes
-- (V_{loss} = q 	imes T) = estimated water loss in litres
-- (V_{m3} = V_{loss} / 1000)
+- $V_m$ = measured collected volume, converted to litres
+- $t_m$ = measurement time, converted to minutes
+- $q = V_m / t_m$ = measured flow in L/min
+- $T$ = assumed leak duration in minutes
+- $V_{loss} = q \times T$ = estimated water loss in litres
+- $V_{m3} = V_{loss} / 1000$
 
 Optional variable cost:
-- (C_w = V_{m3} 	imes R_w), where (R_w) is the visitor's entered marginal water charge per m³
-- (C_s = V_{m3} 	imes R_s), only when a separate sewer rate is entered
-- (C_{variable} = C_w + C_s), only when all displayed components have valid inputs
+- $C_w = V_{m3} \times R_w$, where $R_w$ is the visitor's entered marginal water charge per m³
+- $C_s = V_{m3} \times R_s$, only when a separate sewer rate is entered
+- $C_{variable} = C_w + C_s$, only when all displayed components have valid inputs
+### Billing-unit support
+
+The cost input should accept **CCF** because it is a common US utility billing unit: 1 CCF = 100 ft³ = 2.8316846592 m³ = 2,831.6846592 L. The implementation must label CCF as a US billing unit and must not confuse it with an Imperial unit. If CCF is deferred, state explicitly that it is out of scope and do not ask US visitors to enter an unlabelled equivalent.
 
 ### Metric worked example
 
