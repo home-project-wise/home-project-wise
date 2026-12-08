@@ -40,7 +40,7 @@
         "display_values": "allowed",
         "display_excerpts": "allowed",
         "attribution_required": "yes",
-        "attribution_text": "Source: Statistics Canada, Industrial product price index, by product, monthly, [reference date]; label adaptations and do not imply endorsement.",
+        "attribution_text": "Source: Statistics Canada, Industrial product price index, by product, monthly, [reference date]. Reproduced and distributed on an 'as is' basis with the permission of Statistics Canada.",
         "redistribution": "allowed",
         "commercial_use": "allowed",
         "retention_or_deletion_terms": "No fixed retention term; rights continue subject to licence. Third-party-owned material excluded.",
@@ -320,16 +320,16 @@
       },
       "permissions": {
         "terms_version_or_date": "ONS Terms and Conditions last updated 2026-05-08; OGL v3 framework; inspected 2026-12-07.",
-        "fetch_permission": "allowed",
-        "store_raw_content": "allowed",
-        "store_derived_facts": "allowed",
-        "cache_content_or_facts": "allowed",
-        "display_values": "allowed",
-        "display_excerpts": "allowed",
+        "fetch_permission": "unknown",
+        "store_raw_content": "unknown",
+        "store_derived_facts": "unknown",
+        "cache_content_or_facts": "unknown",
+        "display_values": "unknown",
+        "display_excerpts": "unknown",
         "attribution_required": "yes",
         "attribution_text": "Source: Office for National Statistics, Producer price inflation time series (PPI), [series and reference month], accessed [date]. Adapted from data from the ONS licensed under the Open Government Licence v3.0.",
-        "redistribution": "allowed",
-        "commercial_use": "allowed",
+        "redistribution": "unknown",
+        "commercial_use": "unknown",
         "retention_or_deletion_terms": "OGL v3 is worldwide, royalty-free and perpetual for licensed Crown material; third-party material is excluded. Recheck the dataset-specific copyright notice and current ONS terms at each review.",
         "rate_limits_or_access_conditions": "Manual only in this phase. ONS fair-use policy requires an identifying user agent and technical guidance for any bot/crawler; no automated acquisition approved.",
         "restrictions": "ONS terms state most content is under OGL but some content is exempt. Confirm the exact downloaded dataset edition has no third-party restriction. Producer input PPI is not retail/merchant price; latest two months provisional and latest 12 months revisable. Use only an exact series that matches the anchor's product scope."
@@ -509,5 +509,5 @@
       }
     }
   ],
-  "content_sha256": "3306f6beda8705536d6034e4177a1827bf32a4692500eb465a25aadb84ee982b"
+  "content_sha256": "89558ef02580465387a0178cbf07fb44d7ffb581e6f241f89c95a2c415ae0d71"
 }
