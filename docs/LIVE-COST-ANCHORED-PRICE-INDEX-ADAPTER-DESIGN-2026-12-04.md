@@ -147,7 +147,7 @@ Before enabling it:
 - the index observations use the same exact series and method metadata, and the current period is later than the anchor period;
 - product, geography, currency, unit, tax and price-stage comparisons are documented;
 - the index ratio is hand-calculated independently from the stored values;
-- the Tier B output is reproducible from the two pinned input records and method version;
+- the Tier B output is reproducible from the three pinned input records and method version;
 - schema, validator, source-hash and snapshot tests pass;
 - the UI visibly labels the output as index-adjusted, not live retail pricing;
 - manual price/two-quote override wins unchanged;
