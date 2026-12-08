@@ -3603,3 +3603,10 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Labelled as not reopened:** eufy E340, Arlo, Aqara G4, Yale, independent tests, tenancy law, UK building regulations, Google's per-activity battery-life table (not used).
 - **Not claimed:** any battery-life figure beyond Blink's up-to-two-years statement, subscription terms, landlord rules.
 - **Pending:** hero `website/images/wired-vs-battery-video-doorbell-hero.jpg`; CI; merge; live check; owner requests indexing.
+
+## Large drywall hole guide: California patch and clips (2026-12-08)
+
+- **Why:** the weekly Search Console read showed the guide at position 12.5 overall but about 49 for "how to patch a large hole in drywall"; the guide already had backing strips and cut-to-stud, but no California patch.
+- **Done (editorial lane):** one new section before "Tape and finish in thin coats" plus sources; This Old House opened in full, four others as search excerpts. Findings written as they are: the size limit for the California patch is disputed (over 6 inches at This Old House, up to 6 inches at Lowe's, not enough at 6 inches or more at Mr. Handyman) and This Old House's own page contradicts itself on backing.
+- **Not claimed:** any strength or load figure, any ranking of methods; clips were already mentioned in Method 2 from the 2004 USG sheet.
+- **Not verified:** whether the section moves the ranking (measure after the 21 December Search Console read); deployment until merge.
