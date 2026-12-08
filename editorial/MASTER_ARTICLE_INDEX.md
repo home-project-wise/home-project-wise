@@ -80,6 +80,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-036 | Smart Smoke and CO Alarms: What to Check Before You Buy (HIST-039) | `choose-a-smart-smoke-and-co-alarm` | PR #580 merged 2026-12-06; article, hero, 3 SVG and sitemap verified live (HTTP 200); indexing not independently verified |
 | PUB-037 | Smart Switch on a Three-Way Circuit: Check These Before You Buy (HIST-027) | `smart-switch-three-way-lighting-circuit` | PR #585 merged 2026-12-06; article and sitemap verified live (HTTP 200); indexing requested by owner |
 | PUB-038 | How Much Electricity Do Smart Home Devices Use When Idle? (HIST-038) | `smart-home-devices-idle-power-use-cost` | PUBLISHED 2026-12-07 (PR #588, extended by #591); article, hero, 3 SVG and sitemap verified live (HTTP 200); owner to request indexing |
+| PUB-039 | Do Smart Plugs and Thermostats Save Money on Time-of-Use Rates? (HIST-SH-06) | `smart-home-time-of-use-rates-what-to-shift` | DRAFT PR, hero image pending; not yet merged or live |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -305,7 +306,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-SH-03 | Matter Multi-Admin: Share One Smart Home Across Apple, Google and Alexa. | PUBLISHED 2026-12-05 as `share-matter-device-apple-home-google-home-alexa` |
 | HIST-SH-04 | Matter Cameras: What Works Across Platforms, and What Still Depends on the Brand App? | PUBLISHED as `matter-cameras-which-platforms-support-them` (PR #561) |
 | HIST-SH-05 | Smart Blinds and Garage Doors: Compatibility, Controls and Safety Checks. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-SH-06 | Smart Home Energy Management: Coordinate EV Charging, Solar, Batteries and Time-of-Use Rates. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-SH-06 | Smart Home Energy Management: Coordinate EV Charging, Solar, Batteries and Time-of-Use Rates. | PARTLY COVERED by draft `smart-home-time-of-use-rates-what-to-shift` (2026-12-08: time-of-use tariffs, thermostats, plugs); solar, batteries and EV charger specifics remain RETAINED — NOT QUALIFIED |
 | HIST-SH-09 | Smart Irrigation and Soil Sensors: Automate Watering Without Overwatering. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-10 | Smart Home Security Sensor History: What Event Logs Can and Cannot Tell You. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-12 | A Practical Smart Home Retrofit Plan for Renters and Older Houses. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
@@ -379,3 +380,4 @@ These entries are retained here only to document why they were removed. Do not r
 - **2026-12-06 (smart switch three-way):** HIST-027 moved from research lead to draft article `smart-switch-three-way-lighting-circuit`; HIST-039 and its PUB row marked published and live-verified. Verify merge and deployment before marking the new article PUBLISHED.
 - **2026-12-07 (idle power):** HIST-038 moved from research lead to draft article `smart-home-devices-idle-power-use-cost`; PUB-037 corrected to merged (#585). Verify merge and deployment before marking PUBLISHED.
 - **2026-12-07 (IMP-003, IMP-004):** two links added between the Wi-Fi outage test, the offline fix order and the smart lock guide; PUB-038 marked published after live verification. No new URL; queue holds no READY FOR CLAUDE brief, so no new article was started.
+- **2026-12-08 (time-of-use):** HIST-SH-06 partly covered by draft article `smart-home-time-of-use-rates-what-to-shift` after ChatGPT's dossier was checked (APS, Good Energy, UC Davis paper opened). IMP-003 and IMP-004 implemented (PR #592). Verify merge and deployment before marking PUB-039 PUBLISHED.
