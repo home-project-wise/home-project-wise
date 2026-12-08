@@ -10,8 +10,10 @@ HomeProjectWise already has a meaningful base: 20 calculation engines represente
 
 Recommended order for research and product design:
 
-1. **Water use and variable water cost** — start with a narrow, low-risk measured-use tool (leak volume or shower use), not a general plumbing design calculator.
-2. **Two-appliance running-cost comparison** — a clear extension of the existing electricity calculator; compare two sets of visitor-entered watts/runtime using the same tariff and period.
+> **Demand-evidence qualification:** Water is ranked first as a gap-driven, formula-defensible research hypothesis, not because Search Console demonstrates water demand. The available Search Console snapshot supports continued attention to electricity and smart-plug discovery; it does not establish water demand. The two-appliance comparison is the more directly supported discovery enhancement, while the measured-water candidate is the clearest uncovered calculation gap.
+
+1. **Water use and variable water cost** — start with a narrow, low-risk measured-use tool (leak volume or shower use), not a general plumbing design calculator. This is a gap-led hypothesis pending query-level demand evidence.
+2. **Two-appliance running-cost comparison** — a clear extension of the existing electricity calculator; compare two sets of visitor-entered watts/runtime using the same tariff and period. This is the candidate most directly aligned with the current Search Console signal.
 3. **Project budget completeness / quote comparison** — strengthen the existing Budget Planner and Project Cost workflow before adding another renovation-cost page.
 4. **Finishing accessories and secondary quantities** — grout, adhesive, underlay, primer, caulk/sealant and trim only where existing tools do not already calculate them and product-specific yield data is available.
 5. **Windows and doors material takeoff** — dimensions and user-entered product coverage/price; avoid replacement-cost claims without quotes.
@@ -134,9 +136,9 @@ HomeProjectWise should win on **trustworthy decisions across a project**, not ra
 
 ## 7. Next actions
 
-1. Claude completes the final exact-head review of PR #590's two test-only N1/N2 additions; the three CI checks are green, but the PR is still open and unmerged.
-2. ChatGPT researches and writes the first water-use/leak source dossier, including tariff units and a worked arithmetic fixture, without approving or importing any prices.
-3. ChatGPT completes the four-market W2(a) source dossiers (US, Canada, UK and EU) as separate evidence packages; sources remain `pending` until licence rights and dual review are established.
+1. The final exact-head review of PR #590's N1/N2 test additions is complete; check its current merge state before relying on it as delivered.
+2. The measured-water source dossier is drafted; no implementation or price import is authorised.
+3. The four-market W2(a) source dossiers (US, Canada, UK and EU) are drafted; sources remain `pending` until licence rights and dual review are established.
 4. Claude reviews this coverage map and selects the smallest implementation candidate only after the source/need gate is met.
 5. Re-rank after query-level Search Console and user feedback are available. Do not create a page solely to match a competitor's directory count.
 
