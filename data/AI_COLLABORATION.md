@@ -3585,3 +3585,12 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Corrections to the dossier:** the UC Davis result is relative to comparison homes (peak runtime stayed flat while the summer was warmer), not an absolute fall; its Arizona example moved load only to ordinary off-peak and ignored the winter super off-peak window; its Octopus Economy 7 example (35.48p and 14.99p, 40.96p) could not be matched to an openable page and was not used; the file's source status column was empty again and its URLs carried utm_source tracking.
 - **Not claimed:** any measured saving from generic smart plugs, current Octopus Go or Agile rates, a US source for overnight appliance safety, APS tariff PDF (not available), medical or router guidance.
 - **Pending:** hero `website/images/smart-home-time-of-use-hero.jpg`; CI; merge; live check; owner requests indexing.
+
+## Snippet title fixes after the 8 December Search Console read (2026-12-08)
+
+- **Input:** ChatGPT's weekly plan with Search Console figures (28 days to 5 December: 32 clicks, 5,164 impressions, position 17.3). Claude checked each proposed change against the live pages before touching anything.
+- **Done (editorial lane):** title tag of the offline fix-order guide shortened from 81 to 63 characters; title tag of the large drywall hole guide from 84 to 54. Nothing else in either page changed.
+- **Not done, on purpose:** the smart plug guide and the large wall art guide already carry a verdict-style description and a 54-character title (changed 25 and 30 November); with 6 and 4 clicks there is nothing to measure yet, and another change before the 16 December check would blur it.
+- **Corrections to the plan:** Matter Cameras (PR #561) and the small kitchen without pantry guide already exist; the plan listed them as new. Drywall: the guide already has the backing-strip and cut-to-stud methods; California patch and clips are not covered and would need sources.
+- **Next:** research brief for wired vs battery video doorbells, then security update end dates (UK PSTI rules), both checked against the slug list first.
+- **Not verified:** deployment of this change until the PR merges and the live pages are checked.
