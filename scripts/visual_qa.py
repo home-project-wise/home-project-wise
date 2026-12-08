@@ -27,7 +27,7 @@ with sync_playwright() as pw:
             pg.on("console", lambda m: cons.append(m.text) if m.type == "error" else None)
             def route(rt):
                 host = (urlparse(rt.request.url).hostname or "").lower()
-                if host == "gc.zgo.at" or "goatcounter" in host: rt.abort()
+                if host == "gc.zgo.at" or "goatcounter" in host: rt.fulfill(status=200, content_type="application/javascript", body="")
                 else: rt.continue_()
             pg.route("**/*", route)
             try:
@@ -50,9 +50,10 @@ with sync_playwright() as pw:
                     res = pg.inner_text("#material-result").strip()
                     check(label + ": flooring estimate gives a result without NaN", bool(res) and "NaN" not in res and "undefined" not in res, res[:120])
                     pg.click("#tab-wallpaper"); pg.wait_for_timeout(400)
-                    trim = pg.evaluate("[...document.querySelectorAll('[id*=trim]')].filter(e=>e.tagName==='INPUT').map(e=>e.value)")
+                    trim = pg.evaluate("""() => [...document.querySelectorAll('#panel-wallpaper input, #panel-wallpaper select')].filter(i => /trim/i.test((i.id||'')+' '+(i.name||'')+' '+(i.getAttribute('aria-label')||'')+' '+((document.querySelector('label[for="'+i.id+'"]')||{}).textContent||'')+' '+((i.closest('label')||{}).textContent||''))).map(i => i.tagName + '#' + i.id + '=' + JSON.stringify(i.value))""")
+                    print("INFO trim controls:", trim)
                     cur = pg.evaluate("(document.querySelector('#wp-budget-currency')||{}).value")
-                    check(label + ": wallpaper trim allowance starts blank", len(trim) > 0 and all(v == "" for v in trim), trim)
+                    check(label + ": wallpaper trim allowance starts blank", len(trim) > 0 and all(t.endswith('=""') for t in trim), trim)
                     check(label + ": wallpaper budget currency starts blank", cur == "", cur)
                 app = [c for c in cons if "gc.zgo.at" not in c and "goatcounter" not in c.lower()]
                 check(label + ": no page or console errors", not errs and not app, (errs + app)[:3])
