@@ -3570,3 +3570,10 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Not claimed:** any ranking, any figure for smart plugs other than the TP-Link UK listing, US-voltage figures for Google devices, camera power while recording, thermostats, robot vacuums (iRobot declarations, the 2000 laboratory study and DOE measurement notes come from ChatGPT's file and were not reopened).
 - **Overlap check:** no live article covers idle or standby power; the power meter, smart plug, energy audit, Wi-Fi outage and smoke alarm guides are linked, not repeated. Incoming links added to the energy audit and smart plug vs power strip guides.
 - **Pending:** hero `website/images/smart-home-idle-power-hero.jpg` from the owner; CI; merge; live check; owner requests indexing. Not verified: rendering of the SVGs and tables on a phone; the Google page is a stored copy dated 2026-10-24.
+
+## Production queue read, links between offline guides (2026-12-07)
+
+- **Read first:** docs/ARTICLE-PRODUCTION-QUEUE.md and editorial/MASTER_ARTICLE_INDEX.md. Section B says no candidate is confirmed QUALIFIED, so no new article was started (queue rule: only READY FOR CLAUDE briefs authorize writing). Open PRs #566 to #590 belong to the other lanes and were not touched.
+- **Done (editorial lane):** IMP-003 and IMP-004 as small link changes (no new URL, no dateModified change, text of both guides otherwise untouched); PUB-038 marked published; PR #591 had already added the Amazon Smart Plug figures to the idle power guide.
+- **Next for ChatGPT:** a research brief for one Smart Home candidate that can qualify (see the owner's chat); Claude will challenge the brief, reopen the risky sources and write.
+- **Not verified:** deployment of this change until the PR merges and the live pages are checked.

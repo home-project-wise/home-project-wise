@@ -79,7 +79,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-035 | Share a Matter Device Across Apple Home, Google Home and Alexa (HIST-SH-03) | `share-matter-device-apple-home-google-home-alexa` | PUBLISHED: owner confirmed the page is live and works (2026-12-05); indexing requested by owner |
 | PUB-036 | Smart Smoke and CO Alarms: What to Check Before You Buy (HIST-039) | `choose-a-smart-smoke-and-co-alarm` | PR #580 merged 2026-12-06; article, hero, 3 SVG and sitemap verified live (HTTP 200); indexing not independently verified |
 | PUB-037 | Smart Switch on a Three-Way Circuit: Check These Before You Buy (HIST-027) | `smart-switch-three-way-lighting-circuit` | PR #585 merged 2026-12-06; article and sitemap verified live (HTTP 200); indexing requested by owner |
-| PUB-038 | How Much Electricity Do Smart Home Devices Use When Idle? (HIST-038) | `smart-home-devices-idle-power-use-cost` | DRAFT PR, hero image pending; not yet merged or live |
+| PUB-038 | How Much Electricity Do Smart Home Devices Use When Idle? (HIST-038) | `smart-home-devices-idle-power-use-cost` | PUBLISHED 2026-12-07 (PR #588, extended by #591); article, hero, 3 SVG and sitemap verified live (HTTP 200); owner to request indexing |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -141,8 +141,8 @@ These files were found directly in the current main-branch tree and are not part
 |---|---|---|---|
 | IMP-001 | PUB-011 Smart Plug | Verify exact model/market load claims and correct power-strip wording with fully opened manufacturer/fire-safety sources | IMPROVE EXISTING |
 | IMP-002 | PUB-030 Leak Sensors | Add automatic shutoff valve vs sensor decision section; PR #537 | Implemented; verify deployment |
-| IMP-003 | PUB-012 Wi-Fi Outage Test | Link contextually to recurring-disconnection guide; preserve distinct offline-vs-dropout intent | IMPROVE EXISTING |
-| IMP-004 | PUB-028 Devices Going Offline | Link to offline fallback guide and explain device/network/hub/cloud diagnosis | IMPROVE EXISTING |
+| IMP-003 | PUB-012 Wi-Fi Outage Test | Link contextually to recurring-disconnection guide; preserve distinct offline-vs-dropout intent | Implemented 2026-12-07 (Keep going link); verify deployment |
+| IMP-004 | PUB-028 Devices Going Offline | Link to offline fallback guide and explain device/network/hub/cloud diagnosis | Already had the diagnosis table and the outage-test link; lock guide link added 2026-12-07; verify deployment |
 | IMP-005 | PUB-002 / PUB-003 | Preserve diagnosis vs sizing/buying distinction; cross-link | IMPROVE EXISTING |
 | IMP-006 | PUB-001 / PUB-007 | Cross-link condensation and musty towels; preserve separate intent | IMPROVE EXISTING |
 | IMP-007 | PUB-009 / PUB-010 / PUB-014 | Build a useful lighting reader journey without repeating advice | IMPROVE EXISTING |
@@ -378,3 +378,4 @@ These entries are retained here only to document why they were removed. Do not r
 - **2026-12-06 (smart smoke and CO alarms):** HIST-039 moved from research lead to draft article `choose-a-smart-smoke-and-co-alarm`; HIST-SH-04 corrected to published (matter-cameras). Verify merge and deployment before marking PUBLISHED.
 - **2026-12-06 (smart switch three-way):** HIST-027 moved from research lead to draft article `smart-switch-three-way-lighting-circuit`; HIST-039 and its PUB row marked published and live-verified. Verify merge and deployment before marking the new article PUBLISHED.
 - **2026-12-07 (idle power):** HIST-038 moved from research lead to draft article `smart-home-devices-idle-power-use-cost`; PUB-037 corrected to merged (#585). Verify merge and deployment before marking PUBLISHED.
+- **2026-12-07 (IMP-003, IMP-004):** two links added between the Wi-Fi outage test, the offline fix order and the smart lock guide; PUB-038 marked published after live verification. No new URL; queue holds no READY FOR CLAUDE brief, so no new article was started.
