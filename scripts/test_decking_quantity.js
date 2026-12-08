@@ -112,3 +112,11 @@ test("row, per-row, section-total and allowance overflow paths fail closed", fun
   assert.throws(() => calculate(base({boardWidth:1,boardGap:0,stockLength:1,wastePercent:100,
     sections:[{length:5e15,width:1,orientation:"along-length",edgeClearance:0}]})), /safe-integer range/);
 });
+
+test("sub-tolerance positive decking waste still adds one board", function () {
+  const r = calculate(base({boardWidth:1,boardGap:0,stockLength:1,wastePercent:1e-15,
+    sections:[{length:1,width:1,orientation:"along-length",edgeClearance:0}]}));
+  assert.equal(r.baseBoards,1);
+  assert.equal(r.extraBoards,1);
+  assert.equal(r.totalBoards,2);
+});
