@@ -70,13 +70,14 @@ with sync_playwright() as p:
             check("mismatched currencies: no cost winner", "Lower estimated material cost" not in t and "same currency" in t, t)
             # blank second price stays unknown (not zero)
             pg.fill("#wp2-currency", "USD"); pg.fill("#wp2-price", ""); pg.check("#wp-compare");
-            before = (pg.is_checked("#wp-compare"), pg.is_visible("#wp-compare-fields"), pg.input_value("#wp2-price"), pg.input_value("#wp2-currency"))
-            pg.evaluate("document.getElementById('wp-form').addEventListener('submit',()=>{window.__compareCheckedAtSubmit=document.getElementById('wp-compare').checked},true)")
             go(pg); t = pg.inner_text("#wp-result")
-            after = (pg.is_checked("#wp-compare"), pg.inner_text("#wp-error"), pg.locator("#wp-result .wp-compare-out").count(), pg.evaluate("window.__compareCheckedAtSubmit"))
-            print("DEBUG blank-price comparison state:", before, after)
-            print("DEBUG blank-price comparison HTML:", pg.locator("#wp-result").inner_html())
-            check("blank second price -> not entered, not zero", "Brand Beta: 34 × single roll" in t and "Cost: not entered" in t and "USD 0" not in t and "Lower estimated" not in t, t)
+            lines = [line.strip() for line in t.splitlines() if line.strip()]
+            adjacent = any(lines[i] == "Brand Beta: 34 × single roll" and
+                           lines[i + 1].startswith("Cost: not entered")
+                           for i in range(len(lines) - 1))
+            comparison_visible = pg.locator("#wp-result .wp-compare-out").count() == 1
+            check("blank second price -> comparison stays visible and next line says not entered",
+                  comparison_visible and adjacent and "USD 0" not in t and "Lower estimated" not in t, t[-500:])
             # invalid second product blocks everything and names the product
             pg.fill("#wp2-rollwidth", ""); go(pg)
             check("invalid product 2 alerts with its number", pg.inner_text("#wp-error").startswith("Product 2:"), pg.inner_text("#wp-error"))

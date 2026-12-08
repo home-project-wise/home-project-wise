@@ -19,3 +19,4 @@ test("combined roof area overflow is rejected",()=>{assert.throws(()=>calculate(
 test("unsafe covering pack totals are rejected",()=>{assert.throws(()=>calculate(base({planes:[{area:1e308}],coveragePerPack:1e-300})),/too large/);});
 test("unsafe accessory pack totals are rejected",()=>{assert.throws(()=>calculate(base({accessories:[{name:"clips",requiredQuantity:1e308,unitsPerPack:1e-300}]})),/too large/);});
 console.log(passed+" roof covering quantity fixtures passed");
+test("covering-pack boundary absorbs decimal division noise",()=>{const r=calculate(base({planes:[{area:2.1}],coveragePerPack:0.7}));assert.equal(r.exactCoveringPacks,2.1/0.7);assert.equal(r.coveringPacks,3);});

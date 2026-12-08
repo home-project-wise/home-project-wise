@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const Currency = require('../website/currency.js');
+const CalculatorUtils = require('../website/calculator-utils.js');
 const file = process.argv[2] || path.join(__dirname, '..', 'website', 'home-project-calculator.html');
 const html = fs.readFileSync(file, 'utf8');
 const script = html.split('<script>').pop().split('</script>')[0];
@@ -34,6 +35,8 @@ global.document = {
   getElementById: mk,
   querySelectorAll: s => s === '.calc-tabs button' ? tabEls : []
 };
+// Match the page's script order: the shared quantity utility loads before the inline calculator.
+global.HPWCalculatorUtils = CalculatorUtils;
 const hashWrites = [];
 global.window = { location: { hash: process.env.HPW_TEST_HASH || '' }, history: { replaceState(s, title, url) { hashWrites.push(url); } }, hpwRegion: 'US', HPWCurrency: Currency, handlers: {}, addEventListener(t, f) { (this.handlers[t] = this.handlers[t] || []).push(f); }, dispatchEvent(e) { (this.handlers[e.type] || []).forEach(f => f(e)); } };
 Currency.init(global.document, global.window);
@@ -81,6 +84,7 @@ has('material 20 m2 +10% = 22 m2 / 2.1 -> 11 packs, cost 330', submit('material-
 ok('flooring result is offered to the project list with quantity and price', window.hpwLast.material.quantity === 11 && window.hpwLast.material.category === 'flooring' && window.hpwLast.material.coverage === 2.1 && window.hpwLast.material.coverageUnit === 'm²' && window.hpwLast.material.unit === 'pack' && window.hpwLast.material.price === 30 && els['material-add'].hidden === false, JSON.stringify(window.hpwLast));
 has('material exact pack boundary 21 / 2.1 = 10', submit('material-form', { ...K, 'material-length': 7, 'material-width': 3, 'material-waste': 0, 'material-price': '' }), 'Required: 10 pack(s)');
 has('material zero price is a valid price', submit('material-form', { ...K, 'material-price': 0 }), 'Estimated material cost: USD 0.00');
+has('material shared-count helper absorbs decimal division noise at an exact boundary', submit('material-form', { ...K, 'material-length': 2.1, 'material-width': 1, 'material-coverage': 0.7, 'material-waste': 0, 'material-price': '' }), 'Required: 3 pack(s)');
 // 3b Material packs, imperial (feet / ft²): same arithmetic in either unit, no conversion step in the pack count
 const KI = { 'material-unit': 'ft', 'material-length': 12, 'material-width': 10, 'material-coverage': 20, 'material-waste': 5, 'material-price': '' };
 has('material imperial 12x10 ft +5% = 126 ft2 / 20 -> 7 packs', submit('material-form', KI), 'Surface area: 120 ft² (11.15 m²) With 5% allowance: 126 ft² Required: 7 pack(s)');

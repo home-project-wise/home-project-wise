@@ -119,3 +119,8 @@ test("missing bag-yield unit keeps the volume result and marks bag details incom
   assert.equal(r.bagCount,null);
   assert.equal(r.bagDetailsIncomplete,true);
 });
+
+test("converted cubic feet and yards overflow is rejected even when cubic metres are finite", () => {
+  assert.throws(() => Slab.calculate({length:1e308,width:1,lengthUnit:"m",
+    thickness:20,thicknessUnit:"cm"}), /converted volume is outside the supported range/);
+});

@@ -17,3 +17,5 @@ test("area-independent perimeter overflow is rejected",()=>{assert.throws(()=>ca
 test("unsafe stock-piece totals are rejected",()=>{assert.throws(()=>calculate(base({stockLength:1e-300,cuttingAllowance:0,rooms:[{length:4,width:3,openingWidth:0}]})),/too large/);});
 test("empty rooms are rejected",()=>{assert.throws(()=>calculate(base({rooms:[]})),/at least one measured room/);});
 console.log(passed+" baseboard/skirting quantity fixtures passed");
+
+test("stock-piece boundary absorbs decimal perimeter division noise",()=>{const r=calculate(base({unit:"m",stockLength:0.7,cuttingAllowance:0,rooms:[{length:0.525,width:0.525,openingWidth:0}]}));assert.equal(r.requiredLength,2.1);assert.equal(r.exactStockPieces,2.1/0.7);assert.equal(r.stockPieces,3);});
