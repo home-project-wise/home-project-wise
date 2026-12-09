@@ -138,14 +138,22 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
  }
  return {valid:errors.length===0,errors,referencedInputIds:referenced};
 }
+function hasValidAnchoredInputs(record,byId){
+ const inputs=record?.evidence?.method?.inputs,roles=['anchor_price','anchor_period_index','current_period_index'];
+ if(!Array.isArray(inputs)||inputs.length!==3||inputs.some(x=>!isObject(x)||Object.keys(x).length!==2||!roles.includes(x.role)||!nonEmpty(x.record_id)))return false;
+ const map=new Map(inputs.map(x=>[x.role,x.record_id])),ids=roles.map(role=>map.get(role));
+ if(ids.some(id=>!id)||new Set(ids).size!==3)return false;
+ const [anchor,i0,it]=ids.map(id=>byId.get(id));
+ return !!anchor&&anchor.fact_type==='material_price'&&anchor.evidence?.tier==='A'&&anchor.extensions?.snapshot_role==='input_only'&&!!i0&&i0.fact_type==='price_index'&&i0.evidence?.tier==='A'&&i0.extensions?.snapshot_role==='input_only'&&!!it&&it.fact_type==='price_index'&&it.evidence?.tier==='A'&&it.extensions?.snapshot_role==='input_only';
+}
 function selectEligibleMaterialPrices(snapshot){
- const records=Array.isArray(snapshot?.records)?snapshot.records:[],inputIds=new Set();
+ const records=Array.isArray(snapshot?.records)?snapshot.records:[],byId=new Map(records.filter(r=>nonEmpty(r?.record_id)).map(r=>[r.record_id,r])),inputIds=new Set();
  for(const r of records)if(Array.isArray(r?.evidence?.method?.inputs))for(const input of r.evidence.method.inputs)if(nonEmpty(input?.record_id))inputIds.add(input.record_id);
  return records.filter(r=>{
   const role=r?.extensions?.snapshot_role;
   if(r?.fact_type!=='material_price'||r?.auto_eligible!==true||r?.lifecycle!=='approved'||inputIds.has(r.record_id)||role==='input_only')return false;
   if(role!==undefined&&!['input_only','derived_output'].includes(role))return false;
-  if(r?.evidence?.tier==='B')return r.evidence.method?.transformation==='anchored_index_ratio'&&r.evidence.method?.method_version==='anchored-index-ratio/v1'&&role==='derived_output';
+  if(r?.evidence?.tier==='B')return r.evidence.method?.transformation==='anchored_index_ratio'&&r.evidence.method?.method_version==='anchored-index-ratio/v1'&&role==='derived_output'&&hasValidAnchoredInputs(r,byId);
   return r?.evidence?.tier==='A'&&role===undefined;
  });
 }
