@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const {validateAnchoredIndexContract,selectEligibleMaterialPrices}=require('./live_cost_anchored_index');
+const {validateSnapshot,sourceRegisterContentHash}=require('./live_cost_validation');
 const fixtureSource=require('./fixtures/live-cost-source-entry.fixture.json');
 const fixtureSnapshot=require('./fixtures/live-cost-snapshot.fixture.json');
 function makeValid(){
@@ -13,6 +14,7 @@ function makeValid(){
  const anchor=snapshot.records[0];
  anchor.record_id='anchor-price';anchor.evidence.observed_at='2026-10-15';anchor.evidence.retrieved_at='2026-10-16T10:00:00Z';anchor.extensions={snapshot_role:'input_only'};
  anchor.subject.specification.product_family='synthetic-concrete';anchor.subject.specification.price_stage='producer';
+ anchor.licence_ref.approval_scope=source.review.approval_scope;
  anchor.comparability.dimensions={product_family:'synthetic-concrete',price_stage:'producer',grade:'fixture-grade'};
  function index(id,period,amount,release,observed){
   return {record_id:id,fact_type:'price_index',subject:{category:'price_index',description:'Synthetic monthly index',specification:{series_id:'FIXTURE-SERIES-1',series_frequency:'monthly',index_definition:'Synthetic price index',base_period:'2020=100',reference_period:period,seasonal_adjustment:'not-seasonally-adjusted',observation_status:'final',release_date:release,price_stage:'producer',product_family:'synthetic-concrete'}},value:{kind:'scalar',amount,unit:'index_points'},basis:{quantity:1,unit:'index_points',pricing_basis:'Published index-point level',tax_treatment:'not_applicable',included_components:[],excluded_components:[]},geography:clone(anchor.geography),evidence:{tier:'A',source_id:source.source_id,source_location:'https://example.invalid/index/'+period,observed_at:observed,retrieved_at:'2026-12-03T09:00:00Z',effective_period:null,method:null},comparability:{comparable_group_key:'fixture-index-series',dimensions:{product_family:'synthetic-concrete',price_stage:'producer'},sale_basis:'index_level'},licence_ref:{source_id:source.source_id,terms_version_or_date:'fixture-v1',approval_scope:source.review.approval_scope},quality:clone(anchor.quality),lifecycle:'approved',auto_eligible:true,created_at:'2026-12-02T09:00:00Z',updated_at:'2026-12-02T09:00:00Z',extensions:{snapshot_role:'input_only'}};
@@ -24,13 +26,16 @@ function makeValid(){
  output.value={kind:'range',low:10.125*1.1,high:12.375*1.1,unit:'unit',currency:'USD'};
  output.created_at='2026-12-03T09:30:00Z';output.updated_at='2026-12-03T09:30:00Z';
  snapshot.records=[anchor,i0,it,output];
+ snapshot.coverage_assessments=[];
  snapshot.coverage_assessments.push({coverage_id:'derived-coverage',state:'strong',geography:clone(anchor.geography),fact_type:'material_price',evidence_tier:'B',as_of:'2026-12-03',record_ids:['derived-price'],freshness_result:'pass',comparability_result:'pass',licence_result:'pass',missing_dimensions_or_components:[],reason:'Synthetic derived record coverage'});
+ register.schema_version='0.1.0';register.template_status='POPULATED_REGISTER';register.generated_at=null;register.instructions='Synthetic test register only';register.content_sha256=sourceRegisterContentHash(register);snapshot.source_register_sha256=register.content_sha256;
  return {snapshot,register,anchor,i0,it,output,source};
 }
 const now='2026-12-03T12:00:00Z';
 let f=makeValid();
 assert.deepEqual(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors,[],'valid exact three-input anchored-index contract');
 assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'selector excludes referenced input records and returns derived output only');
+assert.equal(validateSnapshot(f.snapshot,f.register,{now}).valid,true,'full snapshot validator accepts the valid three-input contract');
 for(const role of ['anchor_price','anchor_period_index','current_period_index']){f=makeValid();f.output.evidence.method.inputs=f.output.evidence.method.inputs.filter(x=>x.role!==role);assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'missing '+role+' rejected');}
 f=makeValid();f.output.evidence.method.inputs[2].role='anchor_period_index';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'duplicate role rejected');
 f=makeValid();f.output.evidence.method.inputs[2].record_id='index-anchor';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'duplicate record ID rejected');
@@ -66,5 +71,14 @@ f=makeValid();f.i0.subject.specification.release_date='2026-12-04';assert.ok(val
 f=makeValid();f.i0.subject.specification.reference_period='2026-13';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'invalid YYYY-MM rejected');
 f=makeValid();f.i0.extensions.snapshot_role='derived_output';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'index input role mismatch rejected');
 f=makeValid();f.output.evidence.method.inputs[1].record_id='derived-price';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'self reference rejected');
-f=makeValid();f.output.value.low=10.125*1.1+Number.EPSILON;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'out-of-tolerance value rejected');
+function nextUp(x){const b=new ArrayBuffer(8),v=new DataView(b);v.setFloat64(0,x);v.setBigUint64(0,v.getBigUint64(0)+1n);return v.getFloat64(0);}
+f=makeValid();f.output.value.low=nextUp(10.125*1.1);assert.equal(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,0,'one-ULP representation difference accepted');
+f=makeValid();f.output.value.low=10.125*1.1+(10.125*1.1)*1e-9;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'1e-9 relative difference rejected');
+f=makeValid();f.anchor.value={kind:'scalar',amount:0,unit:'unit',currency:'USD'};f.output.value={kind:'scalar',amount:0,unit:'unit',currency:'USD'};assert.equal(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,0,'genuine zero scalar anchor remains representable');
+f=makeValid();f.output.value.high=f.output.value.low-1;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'reversed output range rejected');
+f=makeValid();f.it.geography.country_code='CA';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'geographic mismatch rejected');
+f=makeValid();f.it.subject.specification.price_stage='retail';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'price-stage mismatch rejected');
+f=makeValid();f.it.subject.specification.series_id='OTHER';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'series mismatch rejected');
+f=makeValid();f.source.permissions.store_raw_content='unknown';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unknown raw-storage permission rejected');
+f=makeValid();f.anchor.evidence.observed_at='2026-01-15';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'stale anchor blocks derived output');
 console.log('W2(b) anchored-index synthetic contract tests passed: three inputs, input-only selection, monthly periods, source approvals, duplicate/supersession, UTC boundaries, coverage propagation and numeric parity.');
