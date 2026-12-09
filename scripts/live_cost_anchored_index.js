@@ -109,8 +109,13 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(outputAssessments.length!==1)errors.push(at+' requires exactly one matching Tier B material_price coverage assessment');
   const allInputFresh=[anchor,i0,it].every(r=>isFresh(r,sources.get(r.evidence?.source_id),now));
   const allInputLicensed=[anchor,i0,it].every(r=>{const s=sources.get(r.evidence?.source_id);return sourcePermitsRequiredUse(s,now)&&sourceIsApprovedFor(s,r.fact_type,anchor.geography)&&(r.fact_type!=='price_index'||sourceIsApprovedFor(s,'material_price',anchor.geography));});
+  if(!allInputFresh)errors.push(at+' cannot be auto-eligible because at least one of its three inputs is stale or future-dated');
+  if(!allInputLicensed)errors.push(at+' cannot be auto-eligible because at least one of its three inputs lacks current independent permission, attribution or market approval');
+  if(output.auto_eligible===true&&(!allInputFresh||!allInputLicensed))errors.push(at+' must not be auto_eligible when any input fails freshness or licensing');
   for(const c of (snapshot?.coverage_assessments||[]))if(c?.fact_type==='price_index'&&Array.isArray(c.record_ids)&&c.record_ids.length!==1)errors.push('price_index coverage assessment '+c.coverage_id+' must remain period-specific and cite exactly one index observation');
-  for(const c of (snapshot?.coverage_assessments||[]))if(Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id)){
+  const derivedAssessments=(snapshot?.coverage_assessments||[]).filter(c=>Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id));
+  if(derivedAssessments.length===0)errors.push(at+' requires a dedicated coverage_assessment before it can be included in a snapshot');
+  for(const c of derivedAssessments){
    if(c.freshness_result!==(allInputFresh?'pass':'fail'))errors.push('coverage assessment '+c.coverage_id+' must include freshness of all three derived inputs');
    if(c.licence_result!==(allInputLicensed?'pass':'fail'))errors.push('coverage assessment '+c.coverage_id+' must include licence/approval checks for all three derived inputs');
    if(c.state==='strong'&&(!allInputFresh||!allInputLicensed))errors.push('coverage assessment '+c.coverage_id+' cannot be strong when any derived input is stale or unlicensed');
