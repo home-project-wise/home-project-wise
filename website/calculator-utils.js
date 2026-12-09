@@ -27,19 +27,28 @@
     return Number(value);
   }
 
-  // Keep both historical positive-quantity strategies: pavers/baseboard use
-  // epsilon subtraction; roof/siding use an explicit nearest-integer snap.
+  // The scale-based tolerance absorbs small binary representation noise near
+  // integer boundaries. Because Number.EPSILON is relative to 1, the effective
+  // window is roughly 4–8 ULPs depending on magnitude/binade; a real fraction
+  // inside that window is intentionally treated as boundary noise. Positive
+  // requirements never become zero, and every non-zero result is a safe integer.
   function ceilCount(value) {
-    if (value === 0) return 0;
-    return Math.ceil(value - ROUND_EPSILON * Math.max(1, Math.abs(value)));
+    if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) return null;
+    var nearest = Math.round(value);
+    var tolerance = ROUND_EPSILON * Math.max(1, Math.abs(value));
+    var adjusted = Math.abs(value - nearest) <= tolerance ? nearest : value;
+    var count = value > 0 ? Math.max(1, Math.ceil(adjusted)) : 0;
+    return Number.isSafeInteger(count) ? count : null;
   }
 
   function ceilCountNearest(value) {
-    if (value === 0) return 0;
-    var nearest = Math.round(value);
-    return Math.abs(value - nearest) <= ROUND_EPSILON * Math.max(1, Math.abs(value))
-      ? nearest
-      : Math.ceil(value);
+    return ceilCount(value);
+  }
+
+  // Material packages/units must never become zero for a positive requirement.
+  function requiredCount(value) {
+    var count = ceilCount(value);
+    return count === null ? null : Math.max(1, count);
   }
 
   function format(value, digits) {
@@ -60,6 +69,7 @@
     nonNegative: nonNegative,
     ceilCount: ceilCount,
     ceilCountNearest: ceilCountNearest,
+    requiredCount: requiredCount,
     format: format,
     element: element
   };

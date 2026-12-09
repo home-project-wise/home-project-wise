@@ -12,12 +12,30 @@
   function area(rooms, unit, shared) {
     var lin = LIN[unit];
     if (!lin) return { ok: false, error: "Choose a unit of measurement." };
-    var total = 0, n = 0, noHeight = false;
-    (rooms || []).forEach(function (r) {
-      var w = 0;
-      ((r && r.walls) || []).forEach(function (x) { if (x && pos(x.width)) w += x.width; });
-      if (w > 0 && pos(r.wallHeight)) { total += w * r.wallHeight; n++; } else if (w > 0) { noHeight = true; }
+    var total = 0, n = 0, roomError = "";
+    (Array.isArray(rooms) ? rooms : []).forEach(function (r) {
+      if (!r || typeof r !== "object") { roomError = "Check each room's wall measurements."; return; }
+      var w = 0, hasWidth = false;
+      (Array.isArray(r.walls) ? r.walls : []).forEach(function (x) {
+        if (!x || x.width === null || x.width === undefined || x.width === "" || Number.isNaN(x.width)) return;
+        hasWidth = true;
+        var width = Number(x.width);
+        if (!Number.isFinite(width) || width <= 0) roomError = "Every entered wall width must be greater than zero.";
+        else w += width;
+      });
+      var rawHeight = r.wallHeight;
+      var hasHeight = !(rawHeight === null || rawHeight === undefined || rawHeight === "" || Number.isNaN(rawHeight));
+      var hasLabel = typeof r.label === "string" && r.label.trim() !== "";
+      // A completely untouched extra room is allowed; a partly completed room is never silently omitted.
+      if (!hasWidth && !hasHeight && !hasLabel) return;
+      if (!hasWidth || !(w > 0)) { roomError = roomError || "Enter at least one wall width for each room with measurements."; return; }
+      if (!hasHeight) { roomError = roomError || "Enter the wall height for each room."; return; }
+      var height = Number(rawHeight);
+      if (!Number.isFinite(height) || height <= 0) { roomError = roomError || "Wall height must be greater than zero."; return; }
+      total += w * height;
+      n++;
     });
+    if (roomError) return { ok: false, error: roomError };
     if (n > 0) {
       var m2 = total * lin * lin;
       return { ok: true, source: "walls", rooms: n, m2: m2, ft2: m2 / M2_PER_FT2, deductsOpenings: false };
@@ -28,7 +46,6 @@
       if (net > 0) { var m2s = net * sl * sl; return { ok: true, source: "shared", rooms: 1, m2: m2s, ft2: m2s / M2_PER_FT2, deductsOpenings: open > 0 }; }
       return { ok: false, error: "The area of doors and windows must be smaller than the total wall area." };
     }
-    if (noHeight) return { ok: false, error: "Enter the wall height for each room." };
     return { ok: false, error: "Add at least one wall width and the wall height, or use “Enter your room once” above." };
   }
   function num(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 }); }

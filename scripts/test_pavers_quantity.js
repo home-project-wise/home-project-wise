@@ -103,3 +103,16 @@ test("empty section list is rejected", function () {
   assert.throws(()=>calculate(base({sections:[]})),/at least one measured/);
 });
 console.log(passed + " paver quantity fixtures passed");
+
+test("field run and across boundaries absorb decimal division noise", function () {
+  const alongRun = calculate(base({paverLength:0.7,paverWidth:0.7,jointWidth:0,
+    sections:[{length:2.1,width:0.7,borderWidth:0,orientation:"along-length"}]}));
+  assert.equal(alongRun.sections[0].runPavers,3);
+  assert.equal(alongRun.sections[0].acrossPavers,1);
+  assert.equal(alongRun.totalPavers,3);
+  const across = calculate(base({paverLength:0.7,paverWidth:0.7,jointWidth:0,
+    sections:[{length:0.7,width:2.1,borderWidth:0,orientation:"along-length"}]}));
+  assert.equal(across.sections[0].runPavers,1);
+  assert.equal(across.sections[0].acrossPavers,3);
+  assert.equal(across.totalPavers,3);
+});

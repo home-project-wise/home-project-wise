@@ -21,7 +21,7 @@ def fill_p(pg, pre, unit=None, sale="double roll", rw="20.5", ln="396", match="f
     if match == "straight": pg.fill(f"#{pre}-repeat", rep)
     pg.fill(f"#{pre}-price", price); pg.fill(f"#{pre}-currency", cur)
 def fill_room(pg, idx, label, h, trim, walls):
-    room = pg.locator(".wp-room").nth(idx)
+    room = pg.locator("#wp-rooms .wp-room").nth(idx)
     room.locator(".wp-room-label").fill(label); room.locator(".wp-height").fill(h); room.locator(".wp-trim").fill(trim)
     while room.locator(".wp-wallw").count() < len(walls): room.locator(".wp-add-wall").click()
     for i, w in enumerate(walls): room.locator(".wp-wallw").nth(i).fill(str(w))
@@ -69,8 +69,15 @@ with sync_playwright() as p:
             pg.fill("#wp2-currency", "EUR"); go(pg); t = pg.inner_text("#wp-result")
             check("mismatched currencies: no cost winner", "Lower estimated material cost" not in t and "same currency" in t, t)
             # blank second price stays unknown (not zero)
-            pg.fill("#wp2-price", ""); go(pg); t = pg.inner_text("#wp-result")
-            check("blank second price -> not entered, not zero", "Brand Beta: 34 × single roll\nCost: not entered" in t and "USD 0" not in t and "Lower estimated" not in t, t)
+            pg.fill("#wp2-currency", "USD"); pg.fill("#wp2-price", ""); pg.check("#wp-compare");
+            go(pg); t = pg.inner_text("#wp-result")
+            lines = [line.strip() for line in t.splitlines() if line.strip()]
+            adjacent = any(lines[i] == "Brand Beta: 34 × single roll" and
+                           lines[i + 1].startswith("Cost: not entered")
+                           for i in range(len(lines) - 1))
+            comparison_visible = pg.locator("#wp-result .wp-compare-out").count() == 1
+            check("blank second price -> comparison stays visible and next line says not entered",
+                  comparison_visible and adjacent and "USD 0" not in t and "Lower estimated" not in t, t[-500:])
             # invalid second product blocks everything and names the product
             pg.fill("#wp2-rollwidth", ""); go(pg)
             check("invalid product 2 alerts with its number", pg.inner_text("#wp-error").startswith("Product 2:"), pg.inner_text("#wp-error"))

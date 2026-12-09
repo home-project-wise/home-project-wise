@@ -291,6 +291,7 @@
     var roomPlanSources = state.roomPlan && Array.isArray(state.roomPlan.sources) ? state.roomPlan.sources : [];
     roomPlanSources.forEach(function (s) { notes.push("Room plan source for " + s.item + ": " + s.name + ", " + s.geography + ", observed " + s.observedAt + ". " + (s.urls || []).join(" ; ")); });
     if (state.roomPlan && state.roomPlan.wallFinishNote) notes.push(state.roomPlan.wallFinishNote);
+    if (state.roomPlan && state.roomPlan.flooringNote) notes.push(state.roomPlan.flooringNote);
     if (refsInfo.length || roomPlanSources.length) {
       if (previousCurrency !== cur) notes.unshift("The list currency is now " + cur + ". Visitor-entered prices are interpreted in " + cur + ".");
       if (state.rp && state.rp.DISCLAIMER) notes.push(state.rp.DISCLAIMER);
@@ -298,6 +299,7 @@
     var text = ["HomeProjectWise project list (planning estimate, not a quote)"].concat(lines, [""], totals, budgetLine ? [budgetLine] : [], notes.length ? [""].concat(notes) : []).join("\n");
     var disclaimer = refsInfo.length && state.rp ? state.rp.DISCLAIMER : (state.roomPlan ? state.roomPlan.disclaimer : "");
     if (state.roomPlan && state.roomPlan.wallFinishNote) disclaimer = (disclaimer ? disclaimer + " " : "") + state.roomPlan.wallFinishNote;
+    if (state.roomPlan && state.roomPlan.flooringNote) disclaimer = (disclaimer ? disclaimer + " " : "") + state.roomPlan.flooringNote;
     if (state.currencyNotice) { notes.push(state.currencyNotice); text = [text, "", state.currencyNotice].join("\n"); }
     return { ok: true, estimate: est, lines: lines, totals: totals, budgetLine: budgetLine, refsInfo: refsInfo, roomPlanSources: roomPlanSources, currencyChanged: (refsInfo.length > 0 || !!state.roomPlan) && previousCurrency !== cur, currencyNotice: state.currencyNotice, disclaimer: disclaimer, text: text };
   }

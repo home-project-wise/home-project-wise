@@ -3551,3 +3551,73 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Overlap check:** no live article covers smoke or CO alarms; wifi-outage-test, offline, Matter sharing, Thread and smart-locks guides linked, not duplicated. Incoming link added to the Wi-Fi outage guide (the offline guide has no Keep going section, so no link there).
 - **Pending:** hero `website/images/choose-a-smart-smoke-and-co-alarm-hero.jpg` from the owner; CI; merge; live check; owner requests indexing. Not verified: rendering of the SVGs and tables on a phone.
 - **Update 2026-12-06 (owner point: the US brings most visits):** added a United States section (model codes IRC and NFPA 72 adopted and amended by states and cities; Seattle, Minnesota, Universal City TX, Boise examples, all search excerpts of city and state pages quoting the codes, not the codes) and one FAQ; the UK section stays. Not verified: any state law beyond the examples; owner may want a state-by-state CO law check later.
+
+## Smart switch on a three-way circuit, draft PR (2026-12-06)
+
+- **Article:** `smart-switch-three-way-lighting-circuit` (class C, 67 articles; replaces retained lead HIST-027). US first, UK two-way second (owner rule). Hero pending from the owner. Registry: HIST-039 and its PUB row marked published and live-verified (PR #580).
+- **Opened in full by Claude on 2026-12-06:** Lutron Caséta three-way install page (three second-location options, blue wire, white wire only on some models, Pico works without the hub for basic control); TP-Link Kasa KS230 install page (last updated 2022-04-05: neutral required on the line side, label the travelers, breaker and tester). Search excerpts only: EC&M code Q&A (neutral at switch, only one of the three-way or four-way boxes needs it, replacement exception), EC&M April 2011 explainer, JLC (never use ground as neutral).
+- **From ChatGPT's file, not reopened and labelled "notes" in the article:** Leviton D215S and companions, Zooz ZEN76/77, Inovelli VTM31-SN, Hue in-wall module, Shelly 1L and 1 Mini Gen3, TP-Link KS230 datasheet and V1, GOV.UK Part P pages, Lutron dimmer quick-start (flicker).
+- **Disagreement flagged in the article:** the ChatGPT file said KS230 V2 needs no traveler labelling; TP-Link's own install page (3226) tells you to label travelers; the datasheet claim was not reopened.
+- **Not claimed:** any ranking, four-way support, Matter certification beyond the maker's own statement for Inovelli VTM31-SN, load ratings, BS 7671 or NEC text.
+- **Overlap check:** no live article covers three-way or smart switches; the Thread, Matter, offline and Wi-Fi outage guides are linked, not repeated. Incoming links added where a Keep going list exists: do-you-need-a-thread-border-router, smart-plug-vs-smart-power-strip.
+- **Pending:** hero `website/images/smart-switch-three-way-lighting-circuit-hero.jpg` from the owner; CI; merge; live check; owner requests indexing. Not verified: rendering on a phone.
+
+## Smart home idle power, draft PR (2026-12-07)
+
+- **Article:** `smart-home-devices-idle-power-use-cost` (class C, 68 articles; replaces retained lead HIST-038). US first, UK second (owner rule). Hero pending from the owner. Registry: PUB-037 corrected to merged (#585); PUB-038 added.
+- **Opened in full by Claude on 2026-12-07:** Google EU test summaries page (answer 9851803, stored copy dated 2026-10-24: Nest Mini 1.6 W, Nest Audio 1.3 W, Nest Hub 1.9 W, Nest Hub Max 3.4 W, Nest Protect Wired 0.6 W, Nest Cam figures with the camera off, Nest Wifi Pro 5.8 W; all tested at 230 V, mic muted), Google Nest regulation page (original Google Home 2.4 W), Google speakers and displays regulatory guide (Nest Mini adapter 15.4 W). Search excerpts only: Philips Hue Bridge spec pages (0.1 W maximum standby, 250 mA maximum, 5 V 600 mA adapter), EIA Electricity Monthly Update (18.17 cents, September 2026) and Table 5.6.A (New England 29.56), Ofgem cap pages (26.32p then 32.69p, 0% VAT on electricity to 31 March 2027). Reused from our plug guide, not reopened: TP-Link UK Tapo P110 (1.64 W relay on, 0.64 W off) and the Kill A Watt EZ manual.
+- **Corrections to ChatGPT's file:** it called the Ofgem rates ex-VAT (electricity currently carries no VAT); it left Nest Hub Max, Nest Protect and the Nest cameras without watt figures although Google publishes them; its source-status column was empty, so none of its "opened" claims could be relied on. The Hue 0.1 W figure is a standby specification, and the article says so.
+- **Not claimed:** any ranking, any figure for smart plugs other than the TP-Link UK listing, US-voltage figures for Google devices, camera power while recording, thermostats, robot vacuums (iRobot declarations, the 2000 laboratory study and DOE measurement notes come from ChatGPT's file and were not reopened).
+- **Overlap check:** no live article covers idle or standby power; the power meter, smart plug, energy audit, Wi-Fi outage and smoke alarm guides are linked, not repeated. Incoming links added to the energy audit and smart plug vs power strip guides.
+- **Pending:** hero `website/images/smart-home-idle-power-hero.jpg` from the owner; CI; merge; live check; owner requests indexing. Not verified: rendering of the SVGs and tables on a phone; the Google page is a stored copy dated 2026-10-24.
+
+## Production queue read, links between offline guides (2026-12-07)
+
+- **Read first:** docs/ARTICLE-PRODUCTION-QUEUE.md and editorial/MASTER_ARTICLE_INDEX.md. Section B says no candidate is confirmed QUALIFIED, so no new article was started (queue rule: only READY FOR CLAUDE briefs authorize writing). Open PRs #566 to #590 belong to the other lanes and were not touched.
+- **Done (editorial lane):** IMP-003 and IMP-004 as small link changes (no new URL, no dateModified change, text of both guides otherwise untouched); PUB-038 marked published; PR #591 had already added the Amazon Smart Plug figures to the idle power guide.
+- **Next for ChatGPT:** a research brief for one Smart Home candidate that can qualify (see the owner's chat); Claude will challenge the brief, reopen the risky sources and write.
+- **Not verified:** deployment of this change until the PR merges and the live pages are checked.
+
+## Smart home on time-of-use rates, draft PR (2026-12-08)
+
+- **Article:** `smart-home-time-of-use-rates-what-to-shift` (class C, 69 articles). Source: ChatGPT dossier on time-of-use energy management (HIST-SH-06), checked by Claude. Hero pending from the owner.
+- **Opened in full:** Good Energy 18m Fix Dec26 tariff information label (London Economy 7 32.06p day, 22.03p night, standard 29.35p; 0% VAT on electricity; effective 25 November 2026); Fu, Novan and Smith working paper (287 Ecobee households, 132 inside SMUD and 155 outside; 1.04 F, 3.2 minutes per hour, 14%; 4.5 minutes and 15% on days of 75 F or more). Search excerpts only: APS plan pages (34.396 and 12.345 cents summer, 32.543 and 12.351 winter, 3.495 super off-peak; before adjustors), Citizens Advice and Devon and Somerset Fire, Georgia Tech summary of the RFF study.
+- **Corrections to the dossier:** the UC Davis result is relative to comparison homes (peak runtime stayed flat while the summer was warmer), not an absolute fall; its Arizona example moved load only to ordinary off-peak and ignored the winter super off-peak window; its Octopus Economy 7 example (35.48p and 14.99p, 40.96p) could not be matched to an openable page and was not used; the file's source status column was empty again and its URLs carried utm_source tracking.
+- **Not claimed:** any measured saving from generic smart plugs, current Octopus Go or Agile rates, a US source for overnight appliance safety, APS tariff PDF (not available), medical or router guidance.
+- **Pending:** hero `website/images/smart-home-time-of-use-hero.jpg`; CI; merge; live check; owner requests indexing.
+
+## Snippet title fixes after the 8 December Search Console read (2026-12-08)
+
+- **Input:** ChatGPT's weekly plan with Search Console figures (28 days to 5 December: 32 clicks, 5,164 impressions, position 17.3). Claude checked each proposed change against the live pages before touching anything.
+- **Done (editorial lane):** title tag of the offline fix-order guide shortened from 81 to 65 characters; title tag of the large drywall hole guide from 84 to 54. Nothing else in either page changed.
+- **Not done, on purpose:** the smart plug guide and the large wall art guide already carry a verdict-style description and a 54-character title (changed 25 and 30 November); with 6 and 4 clicks there is nothing to measure yet, and another change before the 16 December check would blur it.
+- **Corrections to the plan:** Matter Cameras (PR #561) and the small kitchen without pantry guide already exist; the plan listed them as new. Drywall: the guide already has the backing-strip and cut-to-stud methods; California patch and clips are not covered and would need sources.
+- **Next:** research brief for wired vs battery video doorbells, then security update end dates (UK PSTI rules), both checked against the slug list first.
+- **Not verified:** deployment of this change until the PR merges and the live pages are checked.
+
+## Wired or battery video doorbell, draft PR (2026-12-08)
+
+- **Article:** `wired-vs-battery-video-doorbell` (class C, 70 articles). Source: ChatGPT dossier on wired vs battery video doorbells, checked by Claude. No existing guide covered doorbells (slug list checked). Hero pending from the owner.
+- **Checked by Claude (search excerpts of maker pages):** Google Store specs and the Nest Doorbell wired 3rd gen sheet (October 2025); Blink Video Doorbell, Battery 2K+ and Wired 2K+ support pages; Ring hardwiring guidelines, UK installation and wiring compatibility pages.
+- **Corrections to the dossier:** Google's current wired model is the 3rd generation (16-24 VAC, 10-40 VA, local fallback); the dossier missed that the bypass cable on Ring Wired and Blink Wired 2K+ disables the existing chime; Ring's UK page says high-voltage doorbell systems are unlikely while its general page says they are common in Europe; tracking parameters were left on its URLs.
+- **Labelled as not reopened:** eufy E340, Arlo, Aqara G4, Yale, independent tests, tenancy law, UK building regulations, Google's per-activity battery-life table (not used).
+- **Not claimed:** any battery-life figure beyond Blink's up-to-two-years statement, subscription terms, landlord rules.
+- **Pending:** hero `website/images/wired-vs-battery-video-doorbell-hero.jpg`; CI; merge; live check; owner requests indexing.
+
+## Large drywall hole guide: California patch and clips (2026-12-08)
+
+- **Why:** the weekly Search Console read showed the guide at position 12.5 overall but about 49 for "how to patch a large hole in drywall"; the guide already had backing strips and cut-to-stud, but no California patch.
+- **Done (editorial lane):** one new section before "Tape and finish in thin coats" plus sources; This Old House opened in full, four others as search excerpts. Findings written as they are: the size limit for the California patch is disputed (over 6 inches at This Old House, up to 6 inches at Lowe's, not enough at 6 inches or more at Mr. Handyman) and This Old House's own page contradicts itself on backing.
+- **Not claimed:** any strength or load figure, any ranking of methods; clips were already mentioned in Method 2 from the 2004 USG sheet.
+- **Not verified:** whether the section moves the ranking (measure after the 21 December Search Console read); deployment until merge.
+
+## Security update end dates, draft PR (2026-12-09)
+
+- **Article:** `how-to-check-smart-device-security-update-end-date` (class C, 71 articles). Source: ChatGPT dossier on security-update commitments, checked by Claude. No existing guide covered end dates (the privacy check has 0 mentions of end of support or PSTI). Hero pending from the owner.
+- **Checked by Claude (search excerpts of official pages):** PSTI regulations 2023 (definition, publication, no shortening, 29 April 2024); Federal Register 91 FR 75463 (23 November 2026, comments 23 December, replies 7 January 2027); Google's security updates table and Nest commitment; Ring's software security updates pages (US, UK, DE, NL).
+- **Additions to the dossier:** UL withdrew as Cyber Trust Mark lead administrator in December 2025 and ioXt was named in April 2026 (law-firm summaries); Ring Video Doorbell 4 (2021) is 2029 on the US page and 2027 on the UK page; an older Ring page used a different formula; Google's table lists Nest Secure as receiving updates, so it cannot be read as live.
+- **Labelled as not reopened:** Amazon Echo, Philips Hue (its two time references), Aqara, TP-Link, Apple, Samsung, Eufy, NCSC advice, Nest Secure notice, Hue Bridge V1.
+- **Not claimed:** any US rule requiring end dates, any independent exposure study, any statement that a passed date ends security fixes.
+- **Pending:** hero `website/images/smart-device-security-update-end-date-hero.jpg`; CI; merge; live check; owner requests indexing.
+- **Update 2026-12-09 (same PR):** Amazon Echo (US page: four years from purchase or table date, Echo Dot 31 Dec 2029, Echo Pop 31 Dec 2030, Echo (4th gen) 31 Dec 2030, Echo Link 31 Dec 2025; UK copy uses older wording) and Philips Hue (Bridge three years, lights and accessories five years; its summary table counts from the end of sale; Bridge v1 ended 30 April 2020, local control only) checked as search excerpts and added with two search-style FAQs; Aqara, TP-Link, Apple, Samsung, Eufy and NCSC still not reopened. Reason: the first draft left the two most searched brands as gaps.
+- **Standards:** the owner's quality standards are now written in `editorial/OWNER_QUALITY_STANDARDS.md` and must be read before drafting or merging any article. Roles unchanged: ChatGPT collects sources, Claude verifies, writes and publishes.
