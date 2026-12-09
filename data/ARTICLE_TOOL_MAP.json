@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -732,12 +732,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
+    },
+    {
+      "slug": "how-to-check-smart-device-security-update-end-date",
+      "path": "website/articles/how-to-check-smart-device-security-update-end-date.html",
+      "class": "C",
+      "decisionSentence": "Check the end date of security updates for your exact model before you buy, and treat it as a minimum, not a shutdown date.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide explains where to find published dates and what the law requires; there is no calculation that a tool would improve."
     }
   ],
   "summary": {
-    "articleCount": 70,
+    "articleCount": 71,
     "classCounts": {
-      "C": 57,
+      "C": 58,
       "A": 9,
       "B": 4
     },
@@ -769,7 +779,8 @@
       "Updated 2026-12-06: smart-switch-three-way-lighting-circuit added as class C (a wiring compatibility check; facts quoted, not calculated).",
       "Updated 2026-12-07: smart-home-devices-idle-power-use-cost added as class C (maker idle figures quoted with the arithmetic shown; no calculation tool is justified).",
       "Updated 2026-12-08: smart-home-time-of-use-rates-what-to-shift added as class C (two named tariffs priced with the arithmetic shown; no calculation tool is justified).",
-      "Updated 2026-12-08: wired-vs-battery-video-doorbell added as class C (maker specs compared by model; no calculation tool is justified)."
+      "Updated 2026-12-08: wired-vs-battery-video-doorbell added as class C (maker specs compared by model; no calculation tool is justified).",
+      "Updated 2026-12-09: how-to-check-smart-device-security-update-end-date added as class C (published support dates and legal text explained; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
