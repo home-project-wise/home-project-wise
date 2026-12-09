@@ -35,7 +35,7 @@ const now='2026-12-03T12:00:00Z';
 let f=makeValid();
 assert.deepEqual(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors,[],'valid exact three-input anchored-index contract');
 assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'selector excludes referenced input records and returns derived output only');
-assert.equal(validateSnapshot(f.snapshot,f.register,{now}).valid,true,'full snapshot validator accepts the valid three-input contract');
+const fullResult=validateSnapshot(f.snapshot,f.register,{now});assert.equal(fullResult.valid,true,'full snapshot validator accepts the valid three-input contract: '+fullResult.errors.join('; '));
 for(const role of ['anchor_price','anchor_period_index','current_period_index']){f=makeValid();f.output.evidence.method.inputs=f.output.evidence.method.inputs.filter(x=>x.role!==role);assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'missing '+role+' rejected');}
 f=makeValid();f.output.evidence.method.inputs[2].role='anchor_period_index';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'duplicate role rejected');
 f=makeValid();f.output.evidence.method.inputs[2].record_id='index-anchor';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'duplicate record ID rejected');
