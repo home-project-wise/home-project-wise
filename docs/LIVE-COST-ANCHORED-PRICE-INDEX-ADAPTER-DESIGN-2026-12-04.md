@@ -57,14 +57,14 @@ Before calculating, require an exact match or a documented, separately approved 
 
 - launch market and geography;
 - material category and exact subtype/product family;
-
-For the first W2(b) implementation, these are strict gates, not proxy suggestions: all records must match the structured dimensions exactly. Any proxy, stage bridge or geographic inference requires a separate reviewed rule and is not enabled in this slice.
 - grade, thickness, dimensions, finish and other price-determining specification;
 - sale unit (per m², per linear metre, per pack, per bag, etc.);
 - currency and tax treatment;
 - price stage (producer, wholesale, retail or contractor input);
 - index series definition, base period and seasonal-adjustment status;
 - effective period and provisional/final status.
+
+For the first W2(b) implementation, these are strict gates, not proxy suggestions: all records must match the structured dimensions exactly. Any proxy, stage bridge or geographic inference requires a separate reviewed rule and is not enabled in this slice.
 
 A producer-price index applied to a retailer price can be useful as a planning proxy, but producer and retail price movements are not identical: retailer margin, freight, inventory, discounts and tax can move differently. Do not hide that stage mismatch. Prefer an anchor and index from the same price stage; otherwise require explicit approval and display the limitation.
 
@@ -241,10 +241,11 @@ At minimum, synthetic-only tests must cover:
 - A derived coverage assessment that cites only the Tier B output while one index input is stale, unlicensed, unapproved or out of scope; it must not report `strong` or permit auto-eligibility.
 - Only one index observation supplied; the validator must reject it because `I_0` and `I_t` are both required.
 - Wrong country, jurisdiction or geographic resolution; wrong product family; wrong price stage; mismatched index series ID, base period, seasonal adjustment, definition or publisher/source; mismatched index `comparability.dimensions`; `reference_period` incorrectly included in those dimensions.
+- Invalid `reference_period` format; `observed_at` not equal to that month's final calendar day; `release_date` before `observed_at` or after the retrieval date; `retrieved_at` later than `snapshot.generated_at`.
 - Annual/multi-month anchor, non-monthly series, missing/invalid `series_frequency`, anchor month mismatch, or a current index month whose final day is after `snapshot.generated_at`.
 - Anchor or index record marked `input_only` accidentally returned by the reference selector or rendered as a visitor price; the selector must return only the eligible derived output for that triple.
 - Anchor-period index does not match the anchor month; current period is not later; future period; missing exact anchor-period index; provisional index; rebased series; zero/negative/non-finite index level.
-- Currency/unit/tax/sale-basis mismatch between anchor and derived output; index fact incorrectly carrying a currency or a monetary unit.
+- Currency/unit/tax/sale-basis mismatch between anchor and derived output; index fact incorrectly carrying a currency or a monetary unit; `price_index` with `basis.quantity` other than `1`, `comparability.sale_basis` other than `index_level`, or missing/wrong `subject.category`.
 - Missing, pending, expired or out-of-scope approval for either source; unknown/denied derived storage, display, redistribution or commercial permission on either source; missing required attribution.
 - Fresh anchor with stale anchor-period index; fresh anchor-period index with stale current index; stale anchor; current index newer than the snapshot; each input's freshness is evaluated independently.
 - Tampered derived scalar/range, reversed endpoints, one-ULP accepted difference, `1e-9` relative difference rejected, two-decimal rounding rejected, and method-version mismatch.
