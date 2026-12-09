@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const clone=x=>JSON.parse(JSON.stringify(x));
-const {validateAnchoredIndexContract,selectEligibleMaterialPrices}=require('./live_cost_anchored_index');
-const {validateSnapshot,sourceRegisterContentHash}=require('./live_cost_validation');
+const {validateAnchoredIndexContract}=require('./live_cost_anchored_index');
+const {validateSnapshot,sourceRegisterContentHash,selectEligibleMaterialPrices}=require('./live_cost_validation');
 const fixtureSource=require('./fixtures/live-cost-source-entry.fixture.json');
 const fixtureSnapshot=require('./fixtures/live-cost-snapshot.fixture.json');
 function makeValid(){
@@ -48,6 +48,8 @@ assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['
 f=makeValid();f.anchor.extensions.snapshot_role='derived_output';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'input cannot be marked derived_output');
 assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'selector derives input-only exclusion from actual references despite a misleading extension flag');
 f=makeValid();f.output.extensions.snapshot_role='input_only';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived output cannot be marked input_only');
+f=makeValid();delete f.output.extensions.snapshot_role;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed on a Tier B output missing its derived_output role');
+f=makeValid();f.output.evidence.method.transformation='unknown';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed on an unrecognised Tier B transformation');
 f=makeValid();f.i0.subject.specification.reference_period='2026-09';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'anchor index period must match anchor month');
 f=makeValid();f.it.subject.specification.reference_period='2026-10';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'current period must be later');
 f=makeValid();f.it.evidence.observed_at='2026-11-29';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'index observed_at must be month-end');
