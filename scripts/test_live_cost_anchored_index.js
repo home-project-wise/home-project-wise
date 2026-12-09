@@ -40,10 +40,12 @@ for(const role of ['anchor_price','anchor_period_index','current_period_index'])
 f=makeValid();f.output.evidence.method.inputs[2].role='anchor_period_index';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'duplicate role rejected');
 f=makeValid();f.output.evidence.method.inputs[2].record_id='index-anchor';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'duplicate record ID rejected');
 f=makeValid();f.output.evidence.method.inputs[2].record_id='absent';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unresolved ID rejected');
+f=makeValid();delete f.output.evidence.method.inputs;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'missing inputs rejected');
 f=makeValid();f.output.evidence.method.transformation='unknown';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unknown transformation rejected');
 f=makeValid();f.output.evidence.method.method_version='v2';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unsupported method version rejected');
 f=makeValid();delete f.anchor.extensions;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('anchor_price must be marked')),'input_only flag required');
 f=makeValid();f.anchor.extensions.snapshot_role='derived_output';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'input cannot be marked derived_output');
+assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'selector derives input-only exclusion from actual references despite a misleading extension flag');
 f=makeValid();f.output.extensions.snapshot_role='input_only';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived output cannot be marked input_only');
 f=makeValid();f.i0.subject.specification.reference_period='2026-09';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'anchor index period must match anchor month');
 f=makeValid();f.it.subject.specification.reference_period='2026-10';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'current period must be later');
@@ -63,8 +65,8 @@ f=makeValid();f.it.supersedes_record_id='prior-index';assert.ok(validateAnchored
 f=makeValid();f.it.supersedes_record_id='prior-index';assert.equal(validateAnchoredIndexContract(f.snapshot,f.register,{now,knownRecordIds:['prior-index']}).errors.length,0,'prior revision may be omitted and resolved through knownRecordIds');
 f=makeValid();f.it.supersedes_record_id='index-anchor';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('must be omitted')),'both superseded versions cannot remain active');
 f=makeValid();f.snapshot.records.push(clone(f.it));f.snapshot.records[4].record_id='duplicate-current-index';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('duplicates active')),'duplicate active index tuple rejected');
-f=makeValid();f.snapshot.coverage_assessments[1].freshness_result='fail';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived coverage uses all input freshness');
-f=makeValid();f.snapshot.coverage_assessments[1].licence_result='fail';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived coverage uses all input licences');
+f=makeValid();f.snapshot.coverage_assessments[0].freshness_result='fail';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived coverage uses all input freshness');
+f=makeValid();f.snapshot.coverage_assessments[0].licence_result='fail';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived coverage uses all input licences');
 f=makeValid();f.it.evidence.observed_at='2026-01-31';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived-only coverage cannot mask stale index input');
 f=makeValid();f.i0.subject.specification.release_date='2026-10-01';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'release date cannot precede reference month end');
 f=makeValid();f.i0.subject.specification.release_date='2026-12-04';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'release date cannot follow retrieval date');
