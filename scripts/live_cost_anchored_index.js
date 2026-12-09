@@ -34,7 +34,8 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(r.value?.kind!=='scalar'||!Number.isFinite(r.value?.amount)||r.value.amount<=0)errors.push(at+' requires a positive finite scalar index level');
   if(r.value?.unit!=='index_points'||r.basis?.unit!=='index_points'||r.value?.currency!==undefined)errors.push(at+' must use index_points and must not carry a currency');
   if(r.basis?.quantity!==1||r.basis?.tax_treatment!=='not_applicable'||r.comparability?.sale_basis!=='index_level')errors.push(at+' requires quantity=1, tax_treatment=not_applicable and sale_basis=index_level');
-  if(!nonEmpty(r.basis?.pricing_basis))errors.push(at+' must identify a published index-point level in basis.pricing_basis');
+  if(!nonEmpty(r.basis?.pricing_basis)||!/index/i.test(r.basis.pricing_basis))errors.push(at+' basis.pricing_basis must explicitly identify a published index-point level, not a currency price');
+  for(const key of ['reference_period','release_date','observation_status'])if(Object.prototype.hasOwnProperty.call(r.comparability?.dimensions||{},key))errors.push(at+' comparability.dimensions must not contain '+key+'; keep period and release metadata in subject.specification');
   if(r.comparability?.dimensions?.product_family!==spec.product_family||r.comparability?.dimensions?.price_stage!==spec.price_stage)errors.push(at+' comparability.dimensions must expose matching product_family and price_stage');
   if(dateOnly(r.evidence?.observed_at)&&monthParts(spec.reference_period)){
    if(r.evidence.observed_at!==monthEnd(spec.reference_period))errors.push(at+' observed_at must equal the final day of reference_period');
