@@ -2,7 +2,7 @@
 function isObject(v){return v!==null&&typeof v==='object'&&!Array.isArray(v);}
 function nonEmpty(v){return typeof v==='string'&&v.trim().length>0;}
 function dateOnly(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00.000Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
-function monthParts(period){if(typeof period!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))return null;const [y,m]=period.split('-').map(Number);return {year:y,month:m};}
+function monthParts(period){if(typeof period!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))return null;const [y,m]=period.split('-').map(Number);return y<1000?null:{year:y,month:m};}
 function monthStart(period){return monthParts(period)?period+'-01':null;}
 function monthEnd(period){const p=monthParts(period);return p?new Date(Date.UTC(p.year,p.month,0)).toISOString().slice(0,10):null;}
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
