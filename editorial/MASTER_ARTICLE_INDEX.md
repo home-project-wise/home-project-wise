@@ -82,7 +82,8 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-038 | How Much Electricity Do Smart Home Devices Use When Idle? (HIST-038) | `smart-home-devices-idle-power-use-cost` | PUBLISHED 2026-12-07 (PR #588, extended by #591); article, hero, 3 SVG and sitemap verified live (HTTP 200); owner to request indexing |
 | PUB-039 | Do Smart Plugs and Thermostats Save Money on Time-of-Use Rates? (HIST-SH-06) | `smart-home-time-of-use-rates-what-to-shift` | PUBLISHED 2026-12-08 (PR #596); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
 | PUB-040 | Wired or Battery Video Doorbell? What the Maker Specs Really Say | `wired-vs-battery-video-doorbell` | PUBLISHED 2026-12-08 (PR #599); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
-| PUB-041 | When Does Your Smart Device Stop Getting Security Updates? | `how-to-check-smart-device-security-update-end-date` | DRAFT PR, hero image pending; not yet merged or live |
+| PUB-041 | When Does Your Smart Device Stop Getting Security Updates? | `how-to-check-smart-device-security-update-end-date` | PUBLISHED 2026-12-09 (PR #602); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
+| PUB-042 | Do Security Cameras Need a Subscription? What You Get Without Paying | `security-camera-subscription-vs-local-storage` | DRAFT PR 2026-12-09, hero image pending; not yet merged or live. Overlap checked: matter-cameras (platform support) and wired-vs-battery-video-doorbell (power) cover different decisions |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
