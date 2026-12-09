@@ -89,6 +89,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   }
   if(anchor.evidence?.tier!=='A'||i0.evidence?.tier!=='A'||it.evidence?.tier!=='A')continue;
   const as=anchor.subject?.specification||{},s0=i0.subject?.specification||{},st=it.subject?.specification||{};
+  if(as.price_observation_period!=='single_date')errors.push(at+' anchor price must declare subject.specification.price_observation_period=single_date; monthly or annual averages require a separate reviewed contract');
   for(const k of ['product_family','price_stage'])if(!nonEmpty(as[k])||as[k]!==s0[k]||as[k]!==st[k])errors.push(at+' '+k+' must match exactly across anchor and both index inputs');
   const sameGeo=(a,b)=>a?.country_code===b?.country_code&&a?.jurisdiction===b?.jurisdiction&&a?.geographic_resolution===b?.geographic_resolution;
   if(!sameGeo(anchor.geography,i0.geography)||!sameGeo(anchor.geography,it.geography))errors.push(at+' all three inputs must have identical country, jurisdiction and geographic resolution');
