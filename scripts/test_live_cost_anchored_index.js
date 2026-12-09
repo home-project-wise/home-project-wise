@@ -27,7 +27,7 @@ function makeValid(){
  output.created_at='2026-12-03T09:30:00Z';output.updated_at='2026-12-03T09:30:00Z';
  snapshot.records=[anchor,i0,it,output];
  snapshot.coverage_assessments=[];
- snapshot.coverage_assessments.push({coverage_id:'derived-coverage',state:'strong',geography:clone(anchor.geography),fact_type:'material_price',evidence_tier:'B',as_of:'2026-12-03',record_ids:['derived-price'],freshness_result:'pass',comparability_result:'pass',licence_result:'pass',missing_dimensions_or_components:[],reason:'Synthetic derived record coverage'});
+ snapshot.coverage_assessments.push({coverage_id:'derived-coverage',state:'strong',geography:{country_code:anchor.geography.country_code,jurisdiction:anchor.geography.jurisdiction,geographic_resolution:anchor.geography.geographic_resolution},fact_type:'material_price',evidence_tier:'B',as_of:'2026-12-03',record_ids:['derived-price'],freshness_result:'pass',comparability_result:'pass',licence_result:'pass',missing_dimensions_or_components:[],reason:'Synthetic derived record coverage'});
  register.schema_version='0.1.0';register.template_status='POPULATED_REGISTER';register.generated_at=null;register.instructions='Synthetic test register only';register.content_sha256=sourceRegisterContentHash(register);snapshot.source_register_sha256=register.content_sha256;
  return {snapshot,register,anchor,i0,it,output,source};
 }
