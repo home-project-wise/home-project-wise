@@ -37,7 +37,8 @@
         "tax_or_fee",
         "energy_tariff",
         "service_rate",
-        "other"
+        "other",
+        "price_index"
       ]
     },
     "subject": {
@@ -334,6 +335,32 @@
             "method_version": {
               "type": "string",
               "minLength": 1
+            },
+            "inputs": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "record_id"
+                ],
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "anchor_price",
+                      "anchor_period_index",
+                      "current_period_index"
+                    ]
+                  },
+                  "record_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
             }
           }
         }
