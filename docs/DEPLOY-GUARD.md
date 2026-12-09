@@ -43,6 +43,8 @@ Other files under `data/` (the operations room, metrics, logs) are not published
 `scripts/test_deploy_guard.py` reads the build script and fails if it starts reading any repository path outside `website/`
 that is not covered, so the list cannot silently fall behind the build again.
 
+The trigger uses `static/**` because GitHub path filters cannot express the 32-hex file-name rule the build applies. Any change under `static/` can therefore start an extra deployment even when the changed file is not published. That deployment publishes the current tip of `main` exactly as any other; it costs a run, it never blocks article publication.
+
 **Behaviour change to know about:** before this change a commit touching only `data/reference_prices.json`,
 `data/reference_assumptions.json` or `static/` did not trigger a deployment (such a change reached the live site only with the next
 site change). It now does.
@@ -81,6 +83,9 @@ complements the guard and cannot replace it. `cancel-in-progress: true` was reje
 - Real GitHub runs in dry-run mode on throw-away branches (see the pull request).
 
 ## Operating notes
+
+- **If the guard reports UNCONFIRMED** (GitHub API outage or rate limit): nothing was published and the site keeps serving its previous version, so a publication may be delayed. When the service is back, re-run the run that belongs to the **current tip of `main`** (or push or dispatch on `main`). Never re-run an older run: that is the mistake that caused the 2026-12-07 incident, and runs created before this guard existed are not protected.
+- **If the guard reports STALE** on a re-run: nothing to do; a newer commit is, or will be, deployed by its own run.
 
 - Check a decision: open the run's *Stale-commit guard* job summary.
 - Rehearse without deploying: Actions, *Manual HomeProjectWise Pages Deployment*, Run workflow, tick `dry_run`.
