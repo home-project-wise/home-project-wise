@@ -3610,3 +3610,12 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **Done (editorial lane):** one new section before "Tape and finish in thin coats" plus sources; This Old House opened in full, four others as search excerpts. Findings written as they are: the size limit for the California patch is disputed (over 6 inches at This Old House, up to 6 inches at Lowe's, not enough at 6 inches or more at Mr. Handyman) and This Old House's own page contradicts itself on backing.
 - **Not claimed:** any strength or load figure, any ranking of methods; clips were already mentioned in Method 2 from the 2004 USG sheet.
 - **Not verified:** whether the section moves the ranking (measure after the 21 December Search Console read); deployment until merge.
+
+## Security update end dates, draft PR (2026-12-09)
+
+- **Article:** `how-to-check-smart-device-security-update-end-date` (class C, 71 articles). Source: ChatGPT dossier on security-update commitments, checked by Claude. No existing guide covered end dates (the privacy check has 0 mentions of end of support or PSTI). Hero pending from the owner.
+- **Checked by Claude (search excerpts of official pages):** PSTI regulations 2023 (definition, publication, no shortening, 29 April 2024); Federal Register 91 FR 75463 (23 November 2026, comments 23 December, replies 7 January 2027); Google's security updates table and Nest commitment; Ring's software security updates pages (US, UK, DE, NL).
+- **Additions to the dossier:** UL withdrew as Cyber Trust Mark lead administrator in December 2025 and ioXt was named in April 2026 (law-firm summaries); Ring Video Doorbell 4 (2021) is 2029 on the US page and 2027 on the UK page; an older Ring page used a different formula; Google's table lists Nest Secure as receiving updates, so it cannot be read as live.
+- **Labelled as not reopened:** Amazon Echo, Philips Hue (its two time references), Aqara, TP-Link, Apple, Samsung, Eufy, NCSC advice, Nest Secure notice, Hue Bridge V1.
+- **Not claimed:** any US rule requiring end dates, any independent exposure study, any statement that a passed date ends security fixes.
+- **Pending:** hero `website/images/smart-device-security-update-end-date-hero.jpg`; CI; merge; live check; owner requests indexing.
