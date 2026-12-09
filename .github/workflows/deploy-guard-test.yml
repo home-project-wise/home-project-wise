@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'scripts/deploy_guard.py'
+      - 'scripts/rebuild_site_indexes.py'
       - 'scripts/test_deploy_guard.py'
       - '.github/workflows/pages.yml'
       - '.github/workflows/deploy-guard-test.yml'
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/deploy_guard.py'
+      - 'scripts/rebuild_site_indexes.py'
       - 'scripts/test_deploy_guard.py'
       - '.github/workflows/pages.yml'
       - '.github/workflows/deploy-guard-test.yml'

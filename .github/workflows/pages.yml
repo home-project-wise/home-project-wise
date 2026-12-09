@@ -6,7 +6,11 @@ on:
   push:
     branches: [main]
     paths:
+      # Everything the build publishes. Keep equal to DEPLOY_PATHS in scripts/deploy_guard.py (the tests enforce it).
       - 'website/**'
+      - 'data/reference_prices.json'
+      - 'data/reference_assumptions.json'
+      - 'static/**'
       - 'scripts/rebuild_site_indexes.py'
       - 'scripts/verify_live_images.py'
       - 'automation/publish.py'

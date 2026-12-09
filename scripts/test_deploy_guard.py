@@ -70,7 +70,7 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(self.run_decide(OLD, FakeApi([NEW], {"status": "identical"}))[0], "fresh")
 
     def test_newer_commits_that_change_nothing_deployed_are_fresh(self):
-        api = FakeApi([NEW], ahead("data/AI_COLLABORATION.md", "docs/NOTES.md", "scripts/test_x.py", "website-notes/a.md"))
+        api = FakeApi([NEW], ahead("data/AI_COLLABORATION.md", "data/other.json", "data/reference_prices.json.bak", "docs/NOTES.md", "scripts/test_x.py", "website-notes/a.md", "statics/x.txt"))
         decision, reason, _ = self.run_decide(OLD, api)
         self.assertEqual(decision, "fresh", reason)
 
@@ -80,6 +80,8 @@ class DecisionTests(unittest.TestCase):
 
     def test_newer_site_content_makes_an_older_commit_stale(self):
         for changed in ("website/articles/new-guide.html", "website/style.css", "website/article-overrides.css",
+                        "data/reference_prices.json", "data/reference_assumptions.json",
+                        "static/0123456789abcdef0123456789abcdef.txt", "static/readme.txt",
                         "scripts/rebuild_site_indexes.py", "scripts/verify_live_images.py", "automation/publish.py",
                         ".github/workflows/pages.yml"):
             with self.subTest(changed=changed):
@@ -141,6 +143,40 @@ class DecisionTests(unittest.TestCase):
             self.assertIn("decision=stale", out.read_text())
             self.assertNotIn("decision=fresh", out.read_text())
             self.assertIn("run attempt 3", Path(tmp, "summary").read_text())
+
+
+class PublishedSourceTests(unittest.TestCase):
+    """The build publishes more than website/: the reference registries and the search-engine key files.
+    An older commit must never republish an older copy of them."""
+
+    def test_older_run_cannot_replace_newer_reference_prices_assumptions_or_key_files(self):
+        for changed in ("data/reference_prices.json", "data/reference_assumptions.json", "static/0123456789abcdef0123456789abcdef.txt"):
+            with self.subTest(changed=changed):
+                api = FakeApi([NEW], ahead("data/AI_COLLABORATION.md", changed))
+                with tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp, "out")
+                    env = {"GITHUB_REPOSITORY": REPO, "GITHUB_SHA": OLD, "GITHUB_REF": "refs/heads/main", "GITHUB_OUTPUT": str(out)}
+                    self.assertEqual(g.main(["--require-fresh"], env, api), 3)
+                    text = out.read_text()
+                    self.assertIn("decision=stale", text)
+                    self.assertIn(changed, text)
+
+    def test_every_repository_path_the_build_reads_is_a_deployed_path(self):
+        """Fails when scripts/rebuild_site_indexes.py starts reading a repository path outside website/ that the guard
+        (and the deployment trigger) do not know about."""
+        build = (HERE / "rebuild_site_indexes.py").read_text(encoding="utf-8")
+        refs = re.findall(r'(?:ROOT|root)\s*/\s*"([\w.\-]+)"(?:\s*/\s*"([\w.\-]+)")?', build)
+        self.assertTrue(refs, "the pattern found no path in the build script")
+        probes = set()
+        for first, second in refs:
+            if first == "website":
+                continue
+            probe = f"{first}/{second or 'any-file.txt'}"
+            probes.add(probe)
+            self.assertTrue(g.is_deploy_relevant(probe), f"the build reads {probe}, which is not in DEPLOY_PATHS and the push trigger")
+        self.assertIn("data/reference_prices.json", probes)
+        self.assertIn("data/reference_assumptions.json", probes)
+        self.assertTrue(any(p.startswith("static/") for p in probes))
 
 
 class FakeResponse:
@@ -310,6 +346,12 @@ class WorkflowTests(unittest.TestCase):
 
     def test_concurrency_is_kept_and_never_cancels_a_running_deployment(self):
         self.assertRegex(PAGES, r"concurrency:\n  group: github-pages\n  cancel-in-progress: false")
+
+    def test_push_trigger_covers_everything_the_build_publishes(self):
+        block = section(PAGES, "  push:", "  workflow_dispatch:")
+        for needed in ("'website/**'", "'data/reference_prices.json'", "'data/reference_assumptions.json'", "'static/**'",
+                       "'scripts/rebuild_site_indexes.py'", "'scripts/verify_live_images.py'", "'.github/workflows/pages.yml'"):
+            self.assertIn(needed, block)
 
     def test_dry_run_input_defaults_to_false(self):
         block = section(PAGES, "  workflow_dispatch:", "\npermissions:")

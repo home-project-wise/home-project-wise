@@ -29,11 +29,15 @@ import time
 import urllib.error
 import urllib.request
 
-# Paths whose change makes an older commit publish different content than the tip would. This list must
-# equal the `paths:` filter of the push trigger in pages.yml: a path that does not trigger a deployment
-# must not block one, or a valid deployment could be skipped forever. A unit test enforces the equality.
+# Everything the build publishes: a change to any of these makes an older commit publish different content than
+# the tip would. This list must equal the `paths:` filter of the push trigger in pages.yml: a path that does not
+# trigger a deployment must not block one, or a valid deployment could be skipped forever. Unit tests enforce the
+# equality and that every repository path read by scripts/rebuild_site_indexes.py is covered.
 DEPLOY_PATHS = (
     "website/",
+    "data/reference_prices.json",       # copied byte for byte to website/reference-prices.json by the build
+    "data/reference_assumptions.json",  # copied byte for byte to website/reference-assumptions.json by the build
+    "static/",                          # search-engine key files (static/<32 hex>.txt) copied to the site root
     "scripts/rebuild_site_indexes.py",
     "scripts/verify_live_images.py",
     "automation/publish.py",
