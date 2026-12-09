@@ -79,6 +79,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(anchor.evidence?.tier!=='A'||anchor.fact_type!=='material_price')errors.push(at+' anchor_price must be a Tier A material_price record');
   if(i0.evidence?.tier!=='A'||i0.fact_type!=='price_index'||it.evidence?.tier!=='A'||it.fact_type!=='price_index')errors.push(at+' both index inputs must be Tier A price_index records');
   for(const [role,record] of [['anchor_price',anchor],['anchor_period_index',i0],['current_period_index',it]]){
+   if(record?.extensions?.snapshot_role!=='input_only')errors.push(at+' '+role+' is referenced as input but must be marked extensions.snapshot_role=input_only');
    if(record?.extensions?.snapshot_role==='derived_output')errors.push(at+' '+role+' is referenced as input but is marked derived_output');
    if(record?.evidence?.tier==='B')errors.push(at+' Tier B records cannot be chained as inputs');
    const source=sources.get(record?.evidence?.source_id);
@@ -127,7 +128,6 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(role!==undefined&&!['input_only','derived_output'].includes(role))errors.push('record '+String(r.record_id)+' has unsupported extensions.snapshot_role');
   if(role==='derived_output'&&!(r.evidence?.tier==='B'&&r.evidence?.method?.transformation==='anchored_index_ratio'))errors.push('record '+String(r.record_id)+' may be marked derived_output only when it is an anchored-index Tier B output');
   if(role==='derived_output'&&referenced.has(r.record_id))errors.push('record '+String(r.record_id)+' cannot be both derived_output and a referenced input');
-  if(role==='input_only'&&!referenced.has(r.record_id))errors.push('record '+String(r.record_id)+' is marked input_only but is not referenced by a derived output');
  }
  return {valid:errors.length===0,errors,referencedInputIds:referenced};
 }
