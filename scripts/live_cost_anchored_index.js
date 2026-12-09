@@ -142,9 +142,11 @@ function selectEligibleMaterialPrices(snapshot){
  const records=Array.isArray(snapshot?.records)?snapshot.records:[],inputIds=new Set();
  for(const r of records)if(Array.isArray(r?.evidence?.method?.inputs))for(const input of r.evidence.method.inputs)if(nonEmpty(input?.record_id))inputIds.add(input.record_id);
  return records.filter(r=>{
-  if(r?.fact_type!=='material_price'||r?.auto_eligible!==true||r?.lifecycle!=='approved'||inputIds.has(r.record_id)||r?.extensions?.snapshot_role==='input_only')return false;
-  if(r?.evidence?.tier==='B')return r.evidence.method?.transformation==='anchored_index_ratio'&&r.evidence.method?.method_version==='anchored-index-ratio/v1'&&r.extensions?.snapshot_role==='derived_output';
-  return r?.evidence?.tier==='A'&&r?.extensions?.snapshot_role!=='derived_output';
+  const role=r?.extensions?.snapshot_role;
+  if(r?.fact_type!=='material_price'||r?.auto_eligible!==true||r?.lifecycle!=='approved'||inputIds.has(r.record_id)||role==='input_only')return false;
+  if(role!==undefined&&!['input_only','derived_output'].includes(role))return false;
+  if(r?.evidence?.tier==='B')return r.evidence.method?.transformation==='anchored_index_ratio'&&r.evidence.method?.method_version==='anchored-index-ratio/v1'&&role==='derived_output';
+  return r?.evidence?.tier==='A'&&role===undefined;
  });
 }
 module.exports={validateAnchoredIndexContract,selectEligibleMaterialPrices};
