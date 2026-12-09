@@ -102,6 +102,8 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
    if(!dateOnly(end)||typeof generated!=='string'||!dateOnly(generated.slice(0,10))||end>generated.slice(0,10))errors.push(at+' current index month must have ended by snapshot.generated_at (UTC date comparison)');
    if(!same(output.evidence?.effective_period,{from:monthStart(st.reference_period),to:monthEnd(st.reference_period)}))errors.push(at+' Tier B effective_period must exactly equal the current index month');
   }
+  const outputAssessments=(snapshot?.coverage_assessments||[]).filter(c=>Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id)&&c.fact_type==='material_price'&&c.evidence_tier==='B'&&sameGeo(c.geography,output.geography));
+  if(outputAssessments.length!==1)errors.push(at+' requires exactly one matching Tier B material_price coverage assessment');
   const allInputFresh=[anchor,i0,it].every(r=>isFresh(r,sources.get(r.evidence?.source_id),now));
   const allInputLicensed=[anchor,i0,it].every(r=>{const s=sources.get(r.evidence?.source_id);return sourcePermitsRequiredUse(s,now)&&sourceIsApprovedFor(s,r.fact_type,anchor.geography)&&(r.fact_type!=='price_index'||sourceIsApprovedFor(s,'material_price',anchor.geography));});
   for(const c of (snapshot?.coverage_assessments||[]))if(c?.fact_type==='price_index'&&Array.isArray(c.record_ids)&&c.record_ids.length!==1)errors.push('price_index coverage assessment '+c.coverage_id+' must remain period-specific and cite exactly one index observation');
