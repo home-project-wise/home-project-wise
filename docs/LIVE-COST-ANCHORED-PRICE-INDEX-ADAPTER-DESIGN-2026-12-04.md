@@ -45,8 +45,8 @@ For an anchor price observed at period (0), and a later approved index observati
 - If the anchor is a single observation, retain a single value unless a separate, sourced range exists. Do not manufacture a range or uncertainty margin.
 - Use the same exact index series at both periods, same geography, same product/cost definition, same base/chain-link treatment and same seasonal-adjustment status.
 - Prefer the publisher's final/revised observation for automatic use. If a provisional value is shown at all, mark it provisional and keep it out of the automatic default unless a separately reviewed rule permits it.
-- If the anchor period has no matching index observation, use only an explicitly approved nearest-prior observation rule; never interpolate or extrapolate silently.
-- If the index is rebased, use the publisher's official linking method or block the record. Do not splice series manually.
+- For the first W2(b) implementation, the anchor period must have an exact monthly index observation; if it does not, return no automatic value. A nearest-prior rule, temporal aggregation or any other period bridge requires a separate reviewed contract and is not enabled here. Never interpolate or extrapolate silently.
+- If the index is rebased, use the publisher's official linking method or block the record. Do not splice series manually; rebasing is excluded from this first implementation.
 - Do not apply tax, delivery, labour, retailer margin or currency adjustments unless each is separately sourced, licensed and represented as its own component.
 
 The ratio is dimensionless. The output retains the anchor's currency, unit, sale basis and tax treatment. Unit conversion is not part of this adapter.
@@ -57,6 +57,8 @@ Before calculating, require an exact match or a documented, separately approved 
 
 - launch market and geography;
 - material category and exact subtype/product family;
+
+For the first W2(b) implementation, these are strict gates, not proxy suggestions: all records must match the structured dimensions exactly. Any proxy, stage bridge or geographic inference requires a separate reviewed rule and is not enabled in this slice.
 - grade, thickness, dimensions, finish and other price-determining specification;
 - sale unit (per m², per linear metre, per pack, per bag, etc.);
 - currency and tax treatment;
@@ -175,7 +177,7 @@ A `price_index` record is a direct, non-monetary Tier A observation:
 - `value.kind = scalar`; `value.amount > 0`; `value.unit = basis.unit = "index_points"`; omit `value.currency`.
 - `basis.tax_treatment = "not_applicable"`; its pricing basis explicitly says this is an index-point level, not a currency price.
 - `subject.category = "price_index"`; `subject.specification` must carry structured `series_id`, `series_frequency = "monthly"`, `index_definition`, `base_period`, `reference_period`, `seasonal_adjustment`, `observation_status`, `release_date`, `price_stage` and `product_family`. Do not hide these in free text.
-- Fix `basis.quantity = 1`, `basis.unit = "index_points"`, `value.unit = "index_points"`, `basis.tax_treatment = "not_applicable"`, and `comparability.sale_basis = "index_level"`. `basis.pricing_basis` must explicitly say this is a published index-point level, not a currency price.
+- Fix `basis.quantity = 1`, `basis.unit = "index_points"`, `value.unit = "index_points"`, `basis.tax_treatment = "not_applicable"`, and `comparability.sale_basis = "index_level"`. `basis.pricing_basis` must explicitly say this is a published index-point level, not a currency price. Currency, monetary unit, tax, sale-basis and included/excluded-component parity checks apply only between the anchor and derived output; they must not be applied between an index fact and a monetary price fact.
 - `comparability.dimensions` must expose `product_family`, `price_stage` and any required material subtype/grade dimensions. The two index observations for one series must have identical `comparable_group_key`, `sale_basis` and `dimensions`; put the changing `reference_period`, `release_date` and `observation_status` in `subject.specification`, not in `comparability.dimensions`.
 - `evidence.observed_at` is the final calendar day of the represented reference month, not the date the file was downloaded. Store `reference_period` as `YYYY-MM`; `subject.specification.release_date` is an ISO `YYYY-MM-DD` publisher release date that must be on or after `observed_at` and no later than the UTC calendar date of `evidence.retrieved_at`. `evidence.retrieved_at` records retrieval time and must not be later than `snapshot.generated_at`. Freshness is evaluated from the represented reference period.
 - The raw index fact may be present as an approved internal snapshot input, marked `extensions.snapshot_role = "input_only"`, but it must never be rendered as a material price or treated as a visitor-facing price range.
