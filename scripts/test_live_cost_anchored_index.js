@@ -48,7 +48,7 @@ f=makeValid();f.output.evidence.method.method_version='v2';assert.ok(validateAnc
 f=makeValid();delete f.anchor.extensions;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('must be marked extensions.snapshot_role=input_only')),'referenced input without the required flag is rejected');
 assert.equal(selectEligibleMaterialPrices(f.snapshot).some(r=>r.record_id==='anchor-price'),false,'selector excludes the referenced anchor even when its input_only extension is missing');
 f=makeValid();f.anchor.extensions.snapshot_role='derived_output';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'input cannot be marked derived_output');
-assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'selector derives input-only exclusion from actual references despite a misleading extension flag');
+assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed when an input carries the conflicting derived_output flag');
 f=makeValid();f.output.extensions.snapshot_role='input_only';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived output cannot be marked input_only');
 f=makeValid();f.output.evidence.method.inputs[2].record_id='missing';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed when any referenced input is unresolved');
 f=makeValid();delete f.output.extensions.snapshot_role;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed on a Tier B output missing its derived_output role');
