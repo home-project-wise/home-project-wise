@@ -60,6 +60,8 @@ f=makeValid();f.it.subject.specification.reference_period='2026-10';assert.ok(va
 f=makeValid();f.it.evidence.observed_at='2026-11-29';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'index observed_at must be month-end');
 f=makeValid();f.it.subject.specification.observation_status='provisional';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'provisional observation rejected');
 f=makeValid();f.it.value.amount=0;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'zero index level rejected');
+f=makeValid();f.i0.value.amount=Number.MAX_VALUE;f.it.value.amount=Number.MIN_VALUE;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('ratio It / I0')),'index-ratio underflow rejected');
+f=makeValid();f.i0.value.amount=Number.MIN_VALUE;f.it.value.amount=Number.MAX_VALUE;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('ratio It / I0')),'index-ratio overflow rejected');
 f=makeValid();f.it.basis.pricing_basis='price per unit';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'index basis must identify index points rather than currency price');
 f=makeValid();f.it.comparability.dimensions.reference_period='2026-11';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'period metadata cannot be hidden in comparability dimensions');
 f=makeValid();f.it.subject.specification.series_frequency='annual';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'non-monthly series rejected');
