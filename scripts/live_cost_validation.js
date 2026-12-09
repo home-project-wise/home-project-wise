@@ -21,7 +21,7 @@ const FACT_LIFECYCLES = new Set(['proposed','in_review','approved','suspended','
 const TIERS = new Set(['A','B']);
 // P1 launch markets currently map only to these ISO 4217 currencies.
 const LAUNCH_CURRENCY_CODES = new Set(['USD','CAD','GBP','EUR']);
-const { validateAnchoredIndexContract } = require('./live_cost_anchored_index');
+const { validateAnchoredIndexContract, selectEligibleMaterialPrices } = require('./live_cost_anchored_index');
 
 function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 function sourceRegisterContentHash(register) {
@@ -439,4 +439,4 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
 }
 
 function loadJson(relativePath) { return JSON.parse(fs.readFileSync(path.join(ROOT,relativePath),'utf8')); }
-module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash,LEGACY_REFERENCE_PRICES_BLOB};
+module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash,selectEligibleMaterialPrices,LEGACY_REFERENCE_PRICES_BLOB};
