@@ -43,7 +43,8 @@ f=makeValid();f.output.evidence.method.inputs[2].record_id='absent';assert.ok(va
 f=makeValid();delete f.output.evidence.method.inputs;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'missing inputs rejected');
 f=makeValid();f.output.evidence.method.transformation='unknown';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unknown transformation rejected');
 f=makeValid();f.output.evidence.method.method_version='v2';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unsupported method version rejected');
-f=makeValid();delete f.anchor.extensions;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('anchor_price must be marked')),'input_only flag required');
+f=makeValid();delete f.anchor.extensions;assert.equal(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,0,'input-only status is derived from actual references without trusting an extension flag');
+assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'referenced inputs are excluded even when no input_only extension is present');
 f=makeValid();f.anchor.extensions.snapshot_role='derived_output';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'input cannot be marked derived_output');
 assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'selector derives input-only exclusion from actual references despite a misleading extension flag');
 f=makeValid();f.output.extensions.snapshot_role='input_only';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived output cannot be marked input_only');
