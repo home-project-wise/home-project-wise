@@ -22,11 +22,12 @@ Non-negotiable rules:
 
 ## 2. Evidence model
 
-The method has two independently sourced inputs and one derived output:
+The method uses two independently sourced source families, represented by **three immutable input facts**, plus one derived output:
 
 1. **Anchor-price observation:** a dated price or published low–high range for an exact material/product family in one launch market. Capture source, observed/effective date, currency, unit, sale basis, tax treatment, included/excluded components and exact specification.
-2. **Index observation:** a published observation from one approved official series for the same market and a defensibly matching product/cost family. Capture series ID, index level, reference period, base period, seasonal-adjustment status, provisional/final status, release date and publisher version.
-3. **Derived price fact:** the anchor range adjusted by the index ratio. This is Tier B because the displayed price is transformed, even though the underlying published anchor and index observations are direct source facts.
+2. **Anchor-period index observation (`I_0`):** the published level from the selected official series for the period matching the anchor price date.
+3. **Current-period index observation (`I_t`):** the published level from that exact same series for the later period being estimated. Capture series ID, index level, reference period, base period, seasonal-adjustment status, provisional/final status, release date and publisher version for each observation.
+4. **Derived price fact:** the anchor price/range adjusted by the ratio of the two index observations. This is Tier B because the displayed price is transformed, even though all three underlying inputs are direct source facts.
 
 The direct observations must remain independently traceable. A directly published index observation should not be mislabelled as a derived price merely because it is an index; the **index-adjusted material price** is the Tier B result.
 
@@ -80,8 +81,8 @@ The current fact model is not yet sufficient to safely represent a two-source de
 **Required technical design before a production pilot (Claude to validate):**
 
 1. Add a first-class `price_index` fact type. It is non-monetary (no ISO currency); use a scalar index-point value, with series ID, base period, reference period, seasonal adjustment, price stage and product family stored as structured specification/comparability dimensions.
-2. Add structured Tier B input references under `evidence.method`, e.g. `inputs: [{ role: "anchor_price", record_id: "..." }, { role: "price_index", record_id: "..." }]`. Keep the existing method description/transformation/input-dataset/input-version/method-version fields.
-3. Extend the validator to resolve every input record ID within the same immutable snapshot; require the exact roles, unique IDs, correct fact types, matching country/currency/unit/specification and no cycles/self-reference.
+2. Add structured Tier B input references under `evidence.method`: exactly three unique references with roles `anchor_price`, `anchor_period_index` and `current_period_index`. Keep the existing method description/transformation/input-dataset/input-version/method-version fields.
+3. Extend the validator to resolve every input record ID within the same immutable snapshot; require the exact roles, unique IDs, correct fact types, matching geography and material-family/price-stage dimensions, anchor/output currency and sale-unit parity, and no cycles/self-reference. Currency and sale-unit parity do not apply to the non-monetary index facts.
 4. For every input record, validate its own source-register entry, current review, explicit approval scope, required permissions, attribution and source-specific freshness. A derived record must fail closed if either input fails.
 5. Keep the derived record's licence/provenance explicit. The validator must establish that both source licences permit the required storage, derived use, display, redistribution and commercial use; one approved index source must not mask an unlicensed anchor.
 6. Add boundary tests for one input missing, wrong role, wrong country, wrong currency/unit, stale anchor with fresh index, fresh anchor with stale index, provisional index, rebased series, expired review, denied/unknown permission, duplicate/cyclic input references and a valid exact-match pair.
@@ -102,7 +103,7 @@ For each component source, the source register must independently record:
 
 All intended-use declarations must agree with the corresponding permissions. Any `unknown` or `denied` permission blocks that use. For a source contributing to a displayed derived material-price fact, approval scope must cover the market and the derived `fact_type=material_price`; the raw index record also needs its own `fact_type=price_index` scope.
 
-Only after both input sources pass dual review may the immutable snapshot contain approved, auto-eligible input facts and the derived Tier B fact. The snapshot must pin the exact source-register SHA-256. The existing fail-closed rule remains: no valid snapshot means no automatic reference; the visitor can still enter a price or two quotes.
+Only after both source families and all three input facts pass their independent review may the immutable snapshot contain approved, auto-eligible input facts and the derived Tier B fact. The snapshot must pin the exact source-register SHA-256. The existing fail-closed rule remains: no valid snapshot means no automatic reference; the visitor can still enter a price or two quotes.
 
 ## 7. Output and UI contract
 
@@ -141,10 +142,104 @@ Before enabling it:
 - anchor and index observations are individually dated and fresh;
 - product, geography, currency, unit, tax and price-stage comparisons are documented;
 - the index ratio is hand-calculated independently from the stored values;
-- the Tier B output is reproducible from the two pinned input records and method version;
+- the Tier B output is reproducible from the three pinned input records and method version;
 - schema, validator, source-hash and snapshot tests pass;
 - the UI visibly labels the output as index-adjusted, not live retail pricing;
 - manual price/two-quote override wins unchanged;
 - invalid/missing/stale/unclear inputs produce no automatic value.
 
 No pilot is approved by this design document. The next decision is a technical review of the multi-source schema proposal and separate discovery of a properly licensed anchor-price source.
+
+
+## 10. W2(b) implementation contract — clarification for technical review (2026-12-09)
+
+This section resolves the input-count and validation ambiguities before schema/validator implementation. It is still a design proposal: it does not approve a source, authorize observations, or permit production use.
+
+### 10.1 Three input facts, two source families
+
+The adjustment formula requires **three records**:
+
+| Role | Fact type | Evidence tier | Required value |
+|---|---|---|---|
+| `anchor_price` | `material_price` | A | Sourced scalar or sourced low–high price range |
+| `anchor_period_index` | `price_index` | A | Positive scalar index level for the anchor's reference period |
+| `current_period_index` | `price_index` | A | Positive scalar index level for the current reference period |
+| Derived output (not an input) | `material_price` | B | Anchor scalar/range multiplied by the index ratio |
+
+The two index records normally come from the same official publisher/source-register entry. They are separate facts because the ratio cannot be reproduced from one index level alone. A single record containing an unexplained precomputed ratio is not an acceptable substitute.
+
+### 10.2 Canonical `price_index` fact
+
+A `price_index` record is a direct, non-monetary Tier A observation:
+
+- `value.kind = scalar`; `value.amount > 0`; `value.unit = basis.unit = "index_points"`; omit `value.currency`.
+- `basis.tax_treatment = "not_applicable"`; its pricing basis explicitly says this is an index-point level, not a currency price.
+- `subject.specification` must carry structured `series_id`, `base_period`, `reference_period`, `seasonal_adjustment`, `observation_status`, `release_date`, `price_stage` and `product_family`. Do not hide these in free text.
+- `comparability.dimensions` must expose the shared matching dimensions `product_family` and `price_stage` (plus any material subtype/grade dimensions needed for the exact series).
+- `evidence.observed_at` is the end date of the represented reference period, not the date the file was downloaded. `subject.specification.release_date` records the publisher's release date; `evidence.retrieved_at` records retrieval time. Freshness is evaluated from the represented reference period.
+- The raw index fact may be present as an approved internal snapshot input, but it must never be rendered as a material price or treated as a visitor-facing price range.
+
+The schema/validator must explicitly recognize `price_index` as non-monetary: no currency is allowed or required, while a positive index level is mandatory. It must not fall through the existing generic `other` category.
+
+### 10.3 Exact input-reference contract
+
+A derived Tier B `material_price` record's `evidence.method.inputs` must contain exactly three objects, each with only `role` and `record_id`:
+
+```json
+[
+  { "role": "anchor_price", "record_id": "anchor-record-id" },
+  { "role": "anchor_period_index", "record_id": "index-anchor-period-record-id" },
+  { "role": "current_period_index", "record_id": "index-current-period-record-id" }
+]
+```
+
+Validation requirements:
+
+- All three IDs resolve to distinct records in the same immutable snapshot; no external or unresolved IDs.
+- Roles are exact, unique and complete. No fourth input role is accepted in this first implementation.
+- The anchor is Tier A `material_price`; both index inputs are Tier A `price_index`. Tier B outputs cannot be chained as inputs in this slice. This restriction also makes input cycles impossible; still reject duplicate IDs and self-reference explicitly.
+- The derived record's existing `evidence.source_id` / `licence_ref.source_id` remain its primary provenance pointer to the anchor source for compatibility. This pointer is **not** sufficient licensing evidence by itself: the validator must resolve both index records and independently validate their source-register entries and permissions. The adapter/UI must expose attribution for both source families.
+- Both index records may share a source ID, but must be distinct observations with different reference periods. Their source entry must be approved for the raw `fact_type=price_index` and the derived `fact_type=material_price` in the exact market/scope. The anchor source must be approved for `material_price`. Every source must independently permit the required raw/derived storage, display, redistribution and commercial use; unknown or denied permission blocks the output.
+- The derived output itself must be approved for `material_price`; a source's permission to publish an index does not automatically grant permission to publish a derived material-price fact.
+
+### 10.4 Matching and period rules for the first implementation
+
+Use strict exact-match gates in this first slice; do not add a general proxy engine:
+
+1. All three records have identical country, jurisdiction and geographic resolution. No national-to-city inference.
+2. The anchor and derived output retain identical currency, value unit, sale basis, tax treatment, included components and excluded components. Index records are index points and have no currency; do not compare their unit/currency to the anchor's monetary unit.
+3. The anchor and both index records match on the explicitly structured `product_family` and `price_stage`. Any mismatch (including producer index against retail anchor) fails closed. A proxy/stage bridge requires a separate reviewed rule and is out of scope.
+4. The two index records have the same exact `series_id`, `base_period`, `seasonal_adjustment`, index definition, product family and price stage. They must be from the same publisher/source entry for this slice.
+5. The anchor-period index's `reference_period` must exactly match the calendar month containing the anchor's `observed_at`. The current index period must be later than the anchor period and no later than the snapshot's as-of period. If an exact anchor-period observation is absent, return no automatic value. No nearest-prior selection, interpolation, extrapolation, splicing or rebasing is enabled.
+6. Only `final` or `revised` index observations are eligible by default. `provisional`, missing, malformed or unknown status fails closed. A future explicit provisional-data policy would need separate approval.
+7. Both index values must be finite and strictly positive. Zero or negative index levels cannot be used as a divisor or ratio input.
+
+### 10.5 Deterministic calculation and output parity
+
+Let `R = current_period_index / anchor_period_index`.
+
+- For a scalar anchor, output a scalar `anchor.amount × R`.
+- For a range anchor, output a range with both `low × R` and `high × R`; preserve endpoint ordering.
+- Do not turn a scalar into a range or add a margin/contingency.
+- The derived record retains the anchor's currency, unit, basis, geography, subject and comparability dimensions. It must not inherit the index-point unit or index currency (there is none).
+- Store the unrounded numeric result; display formatting/rounding is a separate presentation concern. The validator must recompute the result from the three pinned records and reject any materially different stored output using one documented deterministic numeric tolerance. The implementation review must settle and test that tolerance before coding; it must not silently round inputs or output to make a test pass.
+- The method metadata must identify the exact formula/version and input dataset/version. The effective period of the derived Tier B record must correspond to the current index reference period.
+
+### 10.6 Required boundary and mutation tests
+
+At minimum, synthetic-only tests must cover:
+
+- Valid exact-match three-record pair; scalar anchor; range anchor; zero-valued anchor remains representable if the source genuinely reports zero (but index values must be positive).
+- Missing each of the three roles; duplicate role; duplicate record ID; unresolved ID; wrong fact type; wrong evidence tier; Tier B used as an input; extra input role.
+- Only one index observation supplied; the validator must reject it because `I_0` and `I_t` are both required.
+- Wrong country, jurisdiction or geographic resolution; wrong product family; wrong price stage; mismatched index series ID, base period, seasonal adjustment, definition or publisher/source.
+- Anchor-period index does not match the anchor month; current period is not later; future period; missing exact anchor-period index; provisional index; rebased series; zero/negative/non-finite index level.
+- Currency/unit/tax/sale-basis mismatch between anchor and derived output; index fact incorrectly carrying a currency or a monetary unit.
+- Missing, pending, expired or out-of-scope approval for either source; unknown/denied derived storage, display, redistribution or commercial permission on either source; missing required attribution.
+- Fresh anchor with stale anchor-period index; fresh anchor-period index with stale current index; stale anchor; current index newer than the snapshot; each input's freshness is evaluated independently.
+- Tampered derived scalar/range, reversed endpoints, accidental rounding, and method-version mismatch.
+- No valid triple, no source approval, invalid register hash or invalid snapshot hash must produce no automatic value; visitor-entered price/two-quote behavior remains unchanged.
+
+### 10.7 Scope boundary
+
+This amendment authorizes **design review only**. It does not authorize schema or runtime changes, source acquisition, manual observations, approval-state changes, snapshots, market rules, UI integration, calculator changes, price changes, network requests or deployment. All seven current source-register entries remain pending. No live-cost output should be enabled until both source families and every input record pass the independently reviewed licensing, comparability, freshness and approval gates above.
