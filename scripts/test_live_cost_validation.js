@@ -30,6 +30,8 @@ function ok(result,label){assert.equal(result.valid,true,label+': '+(result.erro
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
 ok(validateSourceRegister(template,{requireEmptyTemplate:true}),'real empty source-register template');
 assert.equal(sourceRegisterContentHash(template),template.content_sha256,'template fingerprint is reproducible');
+const committedRegister=loadJson('data/live_cost_source_register.json');
+ok(validateSourceRegister(committedRegister),'committed source register schema and canonical fingerprint');
 let badRegisterHash=clone(template);delete badRegisterHash.content_sha256;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register missing fingerprint is rejected');
 badRegisterHash=clone(template);badRegisterHash.content_sha256=null;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register null fingerprint is rejected');
 badRegisterHash=clone(template);badRegisterHash.content_sha256=template.content_sha256.toUpperCase();bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register uppercase fingerprint is rejected');
