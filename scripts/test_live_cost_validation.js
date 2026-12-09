@@ -71,7 +71,7 @@ x=clone(snapshot);x.records[0].lifecycle='proposed';bad(validateSnapshot(x,regis
 x=clone(snapshot);x.records[0].supersedes_record_id=x.records[0].record_id;bad(validateSnapshot(x,register,{now}),'self supersession');
 x=clone(snapshot);x.records[0].extensions={migration_note:'allowed extension'};ok(validateSnapshot(x,register,{now}),'explicit extensions namespace');
 x=clone(snapshot);x.records[0].unreviewed_typo='unsafe';bad(validateSnapshot(x,register,{now}),'unknown safety-level field');
-x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method={description:'Official calculation',transformation:'sum inputs / population',input_dataset:'Synthetic dataset',input_version:'v1',method_version:'m1'};ok(validateSnapshot(x,register,{now}),'Tier B reproducible method');
+x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method={description:'Official calculation',transformation:'sum inputs / population',input_dataset:'Synthetic dataset',input_version:'v1',method_version:'m1'};bad(validateSnapshot(x,register,{now}),'unsupported generic Tier B transformation is rejected until separately contracted');
 x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method=null;bad(validateSnapshot(x,register,{now}),'Tier B missing reproducible method');
 let r=clone(register);r.sources[0].permissions.display_values='unknown';bad(validateSnapshot(snapshot,r,{now}),'unknown display permission blocks eligibility');
 r=clone(register);r.sources[0].review.review_expires_at='2026-12-02';bad(validateSnapshot(bindRegister(r),r,{now}),'expired source review blocks auto eligibility');
@@ -114,3 +114,4 @@ x=clone(snapshot);x.generated_at='2026-12-04T00:00:00Z';bad(validateSnapshot(x,r
 x=clone(snapshot);x.records[0].created_at='2026-12-03T11:00:00Z';bad(validateSnapshot(x,register,{now}),'record creation cannot postdate snapshot generation');
 console.log('Live Cost P1-A/P1-B validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');
 require('./test_market_range_stats.js');
+require('./test_live_cost_anchored_index.js');
