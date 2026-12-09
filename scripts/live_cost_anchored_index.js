@@ -8,14 +8,15 @@ function monthEnd(period){const p=monthParts(period);return p?new Date(Date.UTC(
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 function numericMatch(stored,expected){if(!Number.isFinite(stored)||!Number.isFinite(expected))return false;if(expected===0)return stored===0;return Math.abs(stored-expected)<=4*Number.EPSILON*Math.max(Math.abs(stored),Math.abs(expected));}
 function valueEndpoints(v){if(v?.kind==='scalar')return [v.amount];if(v?.kind==='range')return [v.low,v.high];return null;}
-function sourceIsApprovedFor(source,factType,country){if(!source)return false;const tokens=new Set(String(source.review?.approval_scope||'').split(';').map(x=>x.trim()).filter(Boolean));return tokens.has('fact_type='+factType)&&tokens.has('country_code='+country);}
-function sourcePermitsRequiredUse(source){return !!source&&source.review?.status==='approved'&&Array.isArray(source.review?.unresolved_questions)&&source.review.unresolved_questions.length===0&&source.permissions?.store_raw_content==='allowed'&&source.permissions?.store_derived_facts==='allowed'&&source.permissions?.cache_content_or_facts==='allowed'&&source.permissions?.display_values==='allowed'&&source.permissions?.redistribution==='allowed'&&source.permissions?.commercial_use==='allowed'&&source.intended_use?.store_raw==='yes'&&source.intended_use?.store_derived_facts==='yes'&&source.intended_use?.cache==='yes'&&source.intended_use?.display_values==='yes'&&source.intended_use?.redistribute==='yes'&&source.permissions?.attribution_required!=='unknown'&&(source.permissions?.attribution_required!=='yes'||nonEmpty(source.permissions?.attribution_text));}
+function sourceIsApprovedFor(source,factType,geography){if(!source)return false;const tokens=new Set(String(source.review?.approval_scope||'').split(';').map(x=>x.trim()).filter(Boolean));return tokens.has('fact_type='+factType)&&tokens.has('country_code='+geography?.country_code)&&(!geography?.jurisdiction||tokens.has('jurisdiction='+geography.jurisdiction));}
+function sourcePermitsRequiredUse(source,now){const today=typeof now==='string'?now.slice(0,10):'';return !!source&&source.review?.status==='approved'&&dateOnly(source.review?.reviewed_at)&&dateOnly(source.review?.review_expires_at)&&source.review.review_expires_at>=today&&Array.isArray(source.review?.unresolved_questions)&&source.review.unresolved_questions.length===0&&source.permissions?.store_raw_content==='allowed'&&source.permissions?.store_derived_facts==='allowed'&&source.permissions?.cache_content_or_facts==='allowed'&&source.permissions?.display_values==='allowed'&&source.permissions?.redistribution==='allowed'&&source.permissions?.commercial_use==='allowed'&&source.intended_use?.store_raw==='yes'&&source.intended_use?.store_derived_facts==='yes'&&source.intended_use?.cache==='yes'&&source.intended_use?.display_values==='yes'&&source.intended_use?.redistribute==='yes'&&source.permissions?.attribution_required!=='unknown'&&(source.permissions?.attribution_required!=='yes'||nonEmpty(source.permissions?.attribution_text));}
 function isFresh(record,source,now){const date=record?.evidence?.tier==='A'?record.evidence.observed_at:record?.evidence?.effective_period?.to;const stale=source?.update_policy?.stale_after_days;if(!dateOnly(date)||!Number.isInteger(stale)||!Number.isFinite(Date.parse(now)))return false;const age=Math.floor((Date.parse(now.slice(0,10)+'T00:00:00Z')-Date.parse(date+'T00:00:00Z'))/86400000);return age>=0&&age<=stale;}
 
 function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
  const errors=[],records=Array.isArray(snapshot?.records)?snapshot.records:[];
  const byId=new Map(records.filter(r=>nonEmpty(r?.record_id)).map(r=>[r.record_id,r]));
  const sources=new Map((sourceRegister?.sources||[]).map(s=>[s.source_id,s]));
+ if(options.knownRecordIds!==undefined&&(!Array.isArray(options.knownRecordIds)||options.knownRecordIds.some(id=>!nonEmpty(id))))errors.push('options.knownRecordIds must be an array of non-empty stable record IDs');
  const knownIds=new Set([...byId.keys(),...(Array.isArray(options.knownRecordIds)?options.knownRecordIds:[])]);
  const now=options.now||new Date().toISOString(),referenced=new Set(),tupleOwners=new Map();
  const indexRecords=records.filter(r=>r?.fact_type==='price_index');
@@ -80,9 +81,9 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
    if(record?.extensions?.snapshot_role==='derived_output')errors.push(at+' '+role+' cannot be marked derived_output');
    if(record?.evidence?.tier==='B')errors.push(at+' Tier B records cannot be chained as inputs');
    const source=sources.get(record?.evidence?.source_id);
-   if(!sourcePermitsRequiredUse(source))errors.push(at+' '+role+' source must independently permit raw/derived storage, cache, display, redistribution and commercial use');
-   if(!sourceIsApprovedFor(source,record?.fact_type,anchor.geography?.country_code))errors.push(at+' '+role+' source approval scope must cover its raw fact type and exact country');
-   if(record?.fact_type==='price_index'&&!sourceIsApprovedFor(source,'material_price',anchor.geography?.country_code))errors.push(at+' index source approval scope must also cover derived fact_type=material_price');
+   if(!sourcePermitsRequiredUse(source,now))errors.push(at+' '+role+' source must independently permit raw/derived storage, cache, display, redistribution and commercial use under a current review');
+   if(!sourceIsApprovedFor(source,record?.fact_type,anchor.geography))errors.push(at+' '+role+' source approval scope must cover its raw fact type and exact geography');
+   if(record?.fact_type==='price_index'&&!sourceIsApprovedFor(source,'material_price',anchor.geography))errors.push(at+' index source approval scope must also cover derived fact_type=material_price in the exact geography');
   }
   if(anchor.evidence?.tier!=='A'||i0.evidence?.tier!=='A'||it.evidence?.tier!=='A')continue;
   const as=anchor.subject?.specification||{},s0=i0.subject?.specification||{},st=it.subject?.specification||{};
@@ -101,7 +102,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
    if(!same(output.evidence?.effective_period,{from:monthStart(st.reference_period),to:monthEnd(st.reference_period)}))errors.push(at+' Tier B effective_period must exactly equal the current index month');
   }
   const allInputFresh=[anchor,i0,it].every(r=>isFresh(r,sources.get(r.evidence?.source_id),now));
-  const allInputLicensed=[anchor,i0,it].every(r=>{const s=sources.get(r.evidence?.source_id);return sourcePermitsRequiredUse(s)&&sourceIsApprovedFor(s,r.fact_type,anchor.geography?.country_code)&&(r.fact_type!=='price_index'||sourceIsApprovedFor(s,'material_price',anchor.geography?.country_code));});
+  const allInputLicensed=[anchor,i0,it].every(r=>{const s=sources.get(r.evidence?.source_id);return sourcePermitsRequiredUse(s,now)&&sourceIsApprovedFor(s,r.fact_type,anchor.geography)&&(r.fact_type!=='price_index'||sourceIsApprovedFor(s,'material_price',anchor.geography));});
   for(const c of (snapshot?.coverage_assessments||[]))if(Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id)){
    if(c.freshness_result!==(allInputFresh?'pass':'fail'))errors.push('coverage assessment '+c.coverage_id+' must include freshness of all three derived inputs');
    if(c.licence_result!==(allInputLicensed?'pass':'fail'))errors.push('coverage assessment '+c.coverage_id+' must include licence/approval checks for all three derived inputs');
@@ -119,7 +120,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
  }
  for(const r of records){
   const role=r?.extensions?.snapshot_role;
-  if(role==='input_only'&&!referenced.has(r.record_id))errors.push('record '+String(r.record_id)+' is marked input_only but is not referenced by a derived output');
+  if(role==='derived_output'&&!(r.evidence?.tier==='B'&&r.evidence?.method?.transformation==='anchored_index_ratio'))errors.push('record '+String(r.record_id)+' may be marked derived_output only when it is an anchored-index Tier B output');
   if(role==='derived_output'&&referenced.has(r.record_id))errors.push('record '+String(r.record_id)+' cannot be both derived_output and a referenced input');
  }
  return {valid:errors.length===0,errors,referencedInputIds:referenced};
