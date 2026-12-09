@@ -25,6 +25,8 @@ assert.equal(schemas['schemas/live-cost-source-register.schema.json'].properties
 assert.ok(schemas['schemas/live-cost-source-register.schema.json'].required.includes('content_sha256'));
 assert.ok(schemas['schemas/live-cost-fact-snapshot.schema.json'].required.includes('source_register_sha256'));
 assert.equal(schemas['schemas/live-cost-fact-snapshot.schema.json'].properties.records.items.$ref,'live-cost-fact-record.schema.json');
+assert.ok(schemas['schemas/live-cost-fact-record.schema.json'].properties.fact_type.enum.includes('price_index'));
+assert.equal(schemas['schemas/live-cost-fact-record.schema.json'].properties.evidence.properties.method.properties.inputs.maxItems,3);
 const now='2026-12-03T12:00:00Z';
 function ok(result,label){assert.equal(result.valid,true,label+': '+(result.errors||[]).join('; '));}
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
