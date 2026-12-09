@@ -15,7 +15,7 @@ function makeValid(){
  snapshot.generated_at='2026-12-03T10:00:00Z';
  const anchor=snapshot.records[0];
  anchor.record_id='anchor-price';anchor.evidence.observed_at='2026-10-15';anchor.evidence.retrieved_at='2026-10-16T10:00:00Z';anchor.extensions={snapshot_role:'input_only'};
- anchor.subject.specification.product_family='synthetic-concrete';anchor.subject.specification.price_stage='producer';
+ anchor.subject.specification.product_family='synthetic-concrete';anchor.subject.specification.price_stage='producer';anchor.subject.specification.price_observation_period='single_date';
  anchor.licence_ref.approval_scope=anchorSource.review.approval_scope;
  anchor.comparability.dimensions={product_family:'synthetic-concrete',price_stage:'producer',grade:'fixture-grade'};
  function index(id,period,amount,release,observed){
@@ -52,6 +52,9 @@ assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['
 f=makeValid();f.output.extensions.snapshot_role='input_only';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived output cannot be marked input_only');
 f=makeValid();delete f.output.extensions.snapshot_role;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed on a Tier B output missing its derived_output role');
 f=makeValid();f.output.evidence.method.transformation='unknown';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed on an unrecognised Tier B transformation');
+f=makeValid();delete f.anchor.subject.specification.price_observation_period;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'missing single-date anchor classification rejected');
+f=makeValid();f.anchor.subject.specification.price_observation_period='annual_average';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'annual-average anchor rejected');
+f=makeValid();f.anchor.subject.specification.price_observation_period='multi_month_average';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'multi-month anchor rejected');
 f=makeValid();f.i0.subject.specification.reference_period='2026-09';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'anchor index period must match anchor month');
 f=makeValid();f.it.subject.specification.reference_period='2026-10';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'current period must be later');
 f=makeValid();f.it.evidence.observed_at='2026-11-29';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'index observed_at must be month-end');
