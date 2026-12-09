@@ -5,7 +5,8 @@ function dateOnly(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))retu
 function monthParts(period){if(typeof period!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(period))return null;const [y,m]=period.split('-').map(Number);return y<1000?null:{year:y,month:m};}
 function monthStart(period){return monthParts(period)?period+'-01':null;}
 function monthEnd(period){const p=monthParts(period);return p?new Date(Date.UTC(p.year,p.month,0)).toISOString().slice(0,10):null;}
-function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function canonical(v){return Array.isArray(v)?v.map(canonical):isObject(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;}
+function same(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));}
 function numericMatch(stored,expected){if(!Number.isFinite(stored)||!Number.isFinite(expected))return false;if(expected===0)return stored===0;return Math.abs(stored-expected)<=4*Number.EPSILON*Math.max(Math.abs(stored),Math.abs(expected));}
 function valueEndpoints(v){if(v?.kind==='scalar')return [v.amount];if(v?.kind==='range')return [v.low,v.high];return null;}
 function sourceIsApprovedFor(source,factType,geography){if(!source)return false;const tokens=new Set(String(source.review?.approval_scope||'').split(';').map(x=>x.trim()).filter(Boolean));return tokens.has('fact_type='+factType)&&tokens.has('country_code='+geography?.country_code)&&(!geography?.jurisdiction||tokens.has('jurisdiction='+geography.jurisdiction));}
