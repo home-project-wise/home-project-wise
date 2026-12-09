@@ -74,7 +74,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(ids.some(id=>!byId.has(id))){errors.push(at+' has an unresolved input record ID inside the same snapshot');continue;}
   const [anchor,i0,it]=ids.map(id=>byId.get(id));
   if(output.fact_type!=='material_price')errors.push(at+' derived output must be fact_type=material_price');
-  if(output.evidence?.method_version!=='anchored-index-ratio/v1')errors.push(at+' method_version must equal anchored-index-ratio/v1');
+  if(output.evidence?.method?.method_version!=='anchored-index-ratio/v1')errors.push(at+' method_version must equal anchored-index-ratio/v1');
   if(output.extensions?.snapshot_role!=='derived_output')errors.push(at+' must be explicitly marked extensions.snapshot_role=derived_output');
   if(anchor.evidence?.tier!=='A'||anchor.fact_type!=='material_price')errors.push(at+' anchor_price must be a Tier A material_price record');
   if(i0.evidence?.tier!=='A'||i0.fact_type!=='price_index'||it.evidence?.tier!=='A'||it.fact_type!=='price_index')errors.push(at+' both index inputs must be Tier A price_index records');
