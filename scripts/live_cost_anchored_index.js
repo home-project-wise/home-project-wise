@@ -29,6 +29,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(!monthParts(spec.reference_period))errors.push(at+' reference_period must use YYYY-MM');
   if(!dateOnly(spec.release_date))errors.push(at+' release_date must be a strict YYYY-MM-DD date');
   if(!['final','revised'].includes(spec.observation_status))errors.push(at+' observation_status must be final or revised');
+  if(spec.observation_status==='revised'&&!nonEmpty(r.supersedes_record_id))errors.push(at+' revised observations must identify the superseded record through supersedes_record_id');
   if(r.value?.kind!=='scalar'||!Number.isFinite(r.value?.amount)||r.value.amount<=0)errors.push(at+' requires a positive finite scalar index level');
   if(r.value?.unit!=='index_points'||r.basis?.unit!=='index_points'||r.value?.currency!==undefined)errors.push(at+' must use index_points and must not carry a currency');
   if(r.basis?.quantity!==1||r.basis?.tax_treatment!=='not_applicable'||r.comparability?.sale_basis!=='index_level')errors.push(at+' requires quantity=1, tax_treatment=not_applicable and sale_basis=index_level');
@@ -103,6 +104,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   }
   const allInputFresh=[anchor,i0,it].every(r=>isFresh(r,sources.get(r.evidence?.source_id),now));
   const allInputLicensed=[anchor,i0,it].every(r=>{const s=sources.get(r.evidence?.source_id);return sourcePermitsRequiredUse(s,now)&&sourceIsApprovedFor(s,r.fact_type,anchor.geography)&&(r.fact_type!=='price_index'||sourceIsApprovedFor(s,'material_price',anchor.geography));});
+  for(const c of (snapshot?.coverage_assessments||[]))if(c?.fact_type==='price_index'&&Array.isArray(c.record_ids)&&c.record_ids.length!==1)errors.push('price_index coverage assessment '+c.coverage_id+' must remain period-specific and cite exactly one index observation');
   for(const c of (snapshot?.coverage_assessments||[]))if(Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id)){
    if(c.freshness_result!==(allInputFresh?'pass':'fail'))errors.push('coverage assessment '+c.coverage_id+' must include freshness of all three derived inputs');
    if(c.licence_result!==(allInputLicensed?'pass':'fail'))errors.push('coverage assessment '+c.coverage_id+' must include licence/approval checks for all three derived inputs');
@@ -120,6 +122,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
  }
  for(const r of records){
   const role=r?.extensions?.snapshot_role;
+  if(role!==undefined&&!['input_only','derived_output'].includes(role))errors.push('record '+String(r.record_id)+' has unsupported extensions.snapshot_role');
   if(role==='derived_output'&&!(r.evidence?.tier==='B'&&r.evidence?.method?.transformation==='anchored_index_ratio'))errors.push('record '+String(r.record_id)+' may be marked derived_output only when it is an anchored-index Tier B output');
   if(role==='derived_output'&&referenced.has(r.record_id))errors.push('record '+String(r.record_id)+' cannot be both derived_output and a referenced input');
  }
