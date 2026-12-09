@@ -134,6 +134,10 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
 function selectEligibleMaterialPrices(snapshot){
  const records=Array.isArray(snapshot?.records)?snapshot.records:[],inputIds=new Set();
  for(const r of records)if(r?.evidence?.tier==='B'&&r?.evidence?.method?.transformation==='anchored_index_ratio'&&Array.isArray(r.evidence.method.inputs))for(const input of r.evidence.method.inputs)if(nonEmpty(input?.record_id))inputIds.add(input.record_id);
- return records.filter(r=>r?.fact_type==='material_price'&&r?.auto_eligible===true&&r?.lifecycle==='approved'&&!inputIds.has(r.record_id)&&r?.extensions?.snapshot_role!=='input_only');
+ return records.filter(r=>{
+  if(r?.fact_type!=='material_price'||r?.auto_eligible!==true||r?.lifecycle!=='approved'||inputIds.has(r.record_id)||r?.extensions?.snapshot_role==='input_only')return false;
+  if(r?.evidence?.tier==='B')return r.evidence.method?.transformation==='anchored_index_ratio'&&r.evidence.method?.method_version==='anchored-index-ratio/v1'&&r.extensions?.snapshot_role==='derived_output';
+  return r?.evidence?.tier==='A'&&r?.extensions?.snapshot_role!=='derived_output';
+ });
 }
 module.exports={validateAnchoredIndexContract,selectEligibleMaterialPrices};
