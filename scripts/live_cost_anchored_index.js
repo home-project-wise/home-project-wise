@@ -118,9 +118,14 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   const av=anchor.value,ov=output.value,iv0=i0.value?.amount,ivt=it.value?.amount;
   if(!['scalar','range'].includes(av?.kind)||ov?.kind!==av?.kind)errors.push(at+' output must preserve the anchor scalar/range shape');
   if(!Number.isFinite(iv0)||iv0<=0||!Number.isFinite(ivt)||ivt<=0)errors.push(at+' index levels must be positive finite values');
-  else if(['scalar','range'].includes(av?.kind)&&ov?.kind===av.kind){
-   const expected=valueEndpoints(av)?.map(v=>v*(ivt/iv0)),actual=valueEndpoints(ov);
-   if(!expected||!actual||expected.length!==actual.length||expected.some((v,n)=>!numericMatch(actual[n],v)))errors.push(at+' stored output does not equal canonical unrounded P0 × (It / I0) within four-ULP tolerance');
+  else {
+   const ratio=ivt/iv0;
+   if(!Number.isFinite(ratio)||ratio<=0)errors.push(at+' index ratio It / I0 must remain finite and strictly positive');
+   else if(['scalar','range'].includes(av?.kind)&&ov?.kind===av.kind){
+    const anchorValues=valueEndpoints(av),expected=anchorValues?.map(v=>v*ratio),actual=valueEndpoints(ov);
+    if(expected?.some((v,n)=>anchorValues[n]>0&&v===0))errors.push(at+' positive anchor price underflowed to zero during index adjustment');
+    if(!expected||!actual||expected.length!==actual.length||expected.some((v,n)=>!numericMatch(actual[n],v)))errors.push(at+' stored output does not equal canonical unrounded P0 × (It / I0) within four-ULP tolerance');
+   }
   }
   if(ov?.unit!==av?.unit||ov?.currency!==av?.currency)errors.push(at+' output currency and unit must exactly match the anchor');
   for(const key of ['basis','geography','subject','comparability'])if(!same(output[key],anchor[key]))errors.push(at+' output '+key+' must exactly preserve the anchor');
