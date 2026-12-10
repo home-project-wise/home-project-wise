@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-09",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -37,6 +37,16 @@
       "prefill": {},
       "noToolReason": "The decisions are qualitative layout and decluttering choices; the 90 cm walking-route guideline is a check, not a calculation requiring a new tool.",
       "toolUrl": null
+    },
+    {
+      "slug": "choose-a-smart-smoke-and-co-alarm",
+      "path": "website/articles/choose-a-smart-smoke-and-co-alarm.html",
+      "class": "C",
+      "decisionSentence": "Buy the alarm for its local safety functions first; treat phone alerts as the bonus.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a buying checklist built on safety rules and product behaviour; its figures (10-year replacement, test intervals, price floors) are quoted from sources, not calculated, and no existing tool covers it."
     },
     {
       "slug": "choose-bathroom-exhaust-fan",
@@ -569,6 +579,16 @@
       "noToolReason": "The guide is a buying comparison. Its only arithmetic is cost per switched outlet from invented example prices, and the Smart Plug Load Check tool already covers the watt check for a single plug, which the article links to rather than repeats."
     },
     {
+      "slug": "smart-switch-three-way-lighting-circuit",
+      "path": "website/articles/smart-switch-three-way-lighting-circuit.html",
+      "class": "C",
+      "decisionSentence": "Before you buy a smart switch for a three-way circuit, find which box brings in the power and whether that box has a neutral wire, because that decides which products can work.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a wiring and compatibility check; its facts are manufacturer instructions and code excerpts, not values to calculate, and no existing tool covers it."
+    },
+    {
       "slug": "smart-thermostat-without-c-wire",
       "path": "website/articles/smart-thermostat-without-c-wire.html",
       "class": "C",
@@ -682,14 +702,54 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide is a diagnosis and repair procedure. Its figures are test waits, slack and water-level targets, and water-waste cases quoted from manufacturers and utilities; no existing tool computes them and a made-up estimator would add no accuracy."
+    },
+    {
+      "slug": "smart-home-devices-idle-power-use-cost",
+      "path": "website/articles/smart-home-devices-idle-power-use-cost.html",
+      "class": "C",
+      "decisionSentence": "Idle smart devices are cheap one at a time and worth counting in bulk.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide quotes maker idle figures and shows the arithmetic; the existing energy cost panel belongs to the calculator team and is not linked from here."
+    },
+    {
+      "slug": "smart-home-time-of-use-rates-what-to-shift",
+      "path": "website/articles/smart-home-time-of-use-rates-what-to-shift.html",
+      "class": "C",
+      "decisionSentence": "A smart device saves money on a time-of-use tariff only when it moves a real load across a real price gap.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide prices a shift from two named tariffs with the arithmetic shown; a cost panel for tariffs would belong to the calculator team and is not linked from here."
+    },
+    {
+      "slug": "wired-vs-battery-video-doorbell",
+      "path": "website/articles/wired-vs-battery-video-doorbell.html",
+      "class": "C",
+      "decisionSentence": "Choose the doorbell by how it is powered and what it does to your old chime, not by the word wired.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
+    },
+    {
+      "slug": "how-to-check-smart-device-security-update-end-date",
+      "path": "website/articles/how-to-check-smart-device-security-update-end-date.html",
+      "class": "C",
+      "decisionSentence": "Check the end date of security updates for your exact model before you buy, and treat it as a minimum, not a shutdown date.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide explains where to find published dates and what the law requires; there is no calculation that a tool would improve."
     }
   ],
   "summary": {
-    "articleCount": 65,
+    "articleCount": 71,
     "classCounts": {
+      "C": 58,
       "A": 9,
-      "B": 4,
-      "C": 52
+      "B": 4
     },
     "existingToolLinksAlreadyPresent": 9,
     "editorialDeepLinksNeeded": 0,
@@ -714,7 +774,13 @@
       "Updated 2026-11-30: how-to-dry-out-a-wet-crawl-space added as class C (a safety-ordered drying procedure; sources give no universal time or moisture target).",
       "Updated 2026-12-02: presence-sensor-vs-motion-sensor-smart-home added as class C (a technology comparison from makers descriptions; no universal range or accuracy figure).",
       "Updated 2026-12-03: smart-home-away-mode-lights-heating-alerts added as class C (a planning checklist; the sources give no universal temperature or schedule).",
-      "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated)."
+      "Updated 2026-12-05: share-matter-device-apple-home-google-home-alexa added as class C (a setup procedure between two apps; the code lifetimes are quoted, not calculated).",
+      "Updated 2026-12-06: choose-a-smart-smoke-and-co-alarm added as class C (a buying checklist; figures quoted, not calculated).",
+      "Updated 2026-12-06: smart-switch-three-way-lighting-circuit added as class C (a wiring compatibility check; facts quoted, not calculated).",
+      "Updated 2026-12-07: smart-home-devices-idle-power-use-cost added as class C (maker idle figures quoted with the arithmetic shown; no calculation tool is justified).",
+      "Updated 2026-12-08: smart-home-time-of-use-rates-what-to-shift added as class C (two named tariffs priced with the arithmetic shown; no calculation tool is justified).",
+      "Updated 2026-12-08: wired-vs-battery-video-doorbell added as class C (maker specs compared by model; no calculation tool is justified).",
+      "Updated 2026-12-09: how-to-check-smart-device-security-update-end-date added as class C (published support dates and legal text explained; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",

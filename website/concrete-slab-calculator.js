@@ -1,7 +1,10 @@
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.HPWConcreteSlab = factory();
-}(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  var utils = root && root.HPWCalculatorUtils;
+  if (!utils && typeof module === "object" && module.exports) utils = require("./calculator-utils.js");
+  var api = factory(utils);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.HPWConcreteSlab = api;
+}(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
   var M_PER_FT = 0.3048, M_PER_IN = 0.0254, M_PER_CM = 0.01;
   var M3_PER_FT3 = 0.028316846592, M3_PER_YD3 = 0.764554857984;
@@ -59,10 +62,12 @@
     var lengthM = length * lengthFactor, widthM = width * lengthFactor, thicknessM = thickness * thicknessFactor;
     var volumeM3 = lengthM * widthM * thicknessM;
     if (!Number.isFinite(volumeM3) || volumeM3 <= 0) throw new Error("The calculated volume is outside the supported range.");
+    var volumeFt3 = volumeM3 / M3_PER_FT3, volumeYd3 = volumeM3 / M3_PER_YD3;
+    if (!Number.isFinite(volumeFt3) || !Number.isFinite(volumeYd3)) throw new Error("The converted volume is outside the supported range.");
     var result = {
       length:length, width:width, thickness:thickness, lengthUnit:lengthUnit, thicknessUnit:thicknessUnit,
       lengthM:lengthM, widthM:widthM, thicknessM:thicknessM, volumeM3:volumeM3,
-      volumeFt3:volumeM3 / M3_PER_FT3, volumeYd3:volumeM3 / M3_PER_YD3,
+      volumeFt3:volumeFt3, volumeYd3:volumeYd3,
       allowancePercent:null, adjustedVolumeM3:volumeM3,
       bagCount:null, bagRatio:null, bagVolumeInUnit:null, bagYieldUnit:null,
       productName:null, bagYield:null, bagDetailsIncomplete:false,
@@ -87,7 +92,8 @@
         var bagVolumeInUnit = volumeInUnit(result.adjustedVolumeM3, bagUnit);
         var ratio = bagVolumeInUnit / bagYield;
         if (!Number.isFinite(ratio) || ratio <= 0) throw new Error("The bag estimate is outside the supported range.");
-        result.bagCount = Math.ceil(ratio - Number.EPSILON * Math.max(1, Math.abs(ratio)) * 4);
+        result.bagCount = utils.requiredCount(ratio);
+        if (result.bagCount === null) throw new Error("The bag quantity is outside the supported safe-integer range.");
         result.bagRatio = ratio; result.bagVolumeInUnit = bagVolumeInUnit;
         result.productName = name; result.bagYield = bagYield; result.bagYieldUnit = bagUnit;
         result.bagYieldSource = input.bagYieldSource === "manufacturer" ? "manufacturer" : "visitor";

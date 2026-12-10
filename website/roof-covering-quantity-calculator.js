@@ -10,7 +10,7 @@
   var blank = utils.blank;
   var positive = utils.positive;
   var nonNegative = function (value, label) { return utils.nonNegative(value, label, false); };
-  var ceilCount = utils.ceilCountNearest;
+  var requiredCount = utils.requiredCount;
   function calculate(input) {
     input = input || {};
     if (input.unit !== "m²" && input.unit !== "ft²") throw new Error("Choose square metres or square feet.");
@@ -24,7 +24,7 @@
       planes.push({plane:index+1,area:area});
     });
     var exactCoveringPacks = totalArea / coverage;
-    var coveringPacks = ceilCount(exactCoveringPacks);
+    var coveringPacks = requiredCount(exactCoveringPacks);
     if (!Number.isSafeInteger(coveringPacks)) throw new Error("The covering pack quantity is too large to calculate safely.");
     var accessories = [];
     (input.accessories || []).forEach(function (item, index) {
@@ -34,7 +34,7 @@
       var requiredQuantity = nonNegative(item.requiredQuantity, label + " required quantity");
       var unitsPerPack = positive(item.unitsPerPack, label + " units per pack");
       var exactPacks = requiredQuantity / unitsPerPack;
-      var packs = ceilCount(exactPacks);
+      var packs = requiredQuantity > 0 ? requiredCount(exactPacks) : 0;
       if (!Number.isSafeInteger(packs)) throw new Error(label + " pack quantity is too large to calculate safely.");
       accessories.push({name:name,requiredQuantity:requiredQuantity,unitsPerPack:unitsPerPack,exactPacks:exactPacks,packs:packs});
     });

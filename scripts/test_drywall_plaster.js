@@ -149,3 +149,41 @@ test("Quick Estimate rejects an invalid waste allowance without changing the mea
   assert.throws(()=>DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],boardWastePercent:-1}),/zero or greater/);
   assert.throws(()=>DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],boardWastePercent:101}),/100/);
 });
+
+test("plaster ratio overflow withholds plaster estimate without discarding valid board count", () => {
+  const r = DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],openingsArea:0,
+    boardWidth:2,boardHeight:2,plasterProductName:"Tiny-coverage plaster",
+    plasterCoverage:1e-320,plasterCoverageUnit:"m2",
+    plasterReferenceThickness:10,plasterApplicationThickness:10,plasterThicknessUnit:"mm"});
+  assert.equal(r.totalAreaM2,4);
+  assert.equal(r.boardCount,1);
+  assert.equal(r.plasterBagCount,null);
+  assert.equal(r.plasterBagRatio,null);
+  assert.equal(r.plasterDetailsIncomplete,true);
+});
+
+test("plaster package boundary absorbs decimal division noise", () => {
+  const r = DP.calculate({lengthUnit:"m",sections:[{length:2.1,height:1}],openingsArea:0,
+    plasterProductName:"Boundary plaster",plasterCoverage:0.7,plasterCoverageUnit:"m2",
+    plasterReferenceThickness:10,plasterApplicationThickness:10,plasterThicknessUnit:"mm"});
+  assert.equal(r.plasterBagRatio,2.1/0.7);
+  assert.equal(r.plasterBagCount,3);
+});
+test("plaster unsafe or underflowed ratios withhold only plaster details", () => {
+  const unsafe = DP.calculate({lengthUnit:"m",sections:[{length:2,height:2}],openingsArea:0,
+    boardWidth:2,boardHeight:2,plasterProductName:"Unsafe coverage",
+    plasterCoverage:1e-300,plasterCoverageUnit:"m2",
+    plasterReferenceThickness:10,plasterApplicationThickness:10,plasterThicknessUnit:"mm"});
+  assert.equal(unsafe.boardCount,1);
+  assert.equal(unsafe.plasterBagCount,null);
+  assert.equal(unsafe.plasterDetailsIncomplete,true);
+  const underflow = DP.calculate({lengthUnit:"m",sections:[{length:1e-160,height:1e-160}],openingsArea:0,
+    plasterProductName:"Underflow coverage",plasterCoverage:1e308,plasterCoverageUnit:"m2",
+    plasterReferenceThickness:10,plasterApplicationThickness:10,plasterThicknessUnit:"mm"});
+  assert.equal(underflow.plasterBagCount,null);
+  assert.equal(underflow.plasterDetailsIncomplete,true);
+});
+test("adjusted drywall area overflow is rejected before a misleading board count", () => {
+  assert.throws(() => DP.calculate({lengthUnit:"m",sections:[{length:1e154,height:1e154}],openingsArea:0,
+    boardWidth:1,boardHeight:1,boardWastePercent:100}), /outside the supported range|too large/);
+});

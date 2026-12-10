@@ -1,7 +1,10 @@
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.HPWFenceQuantity = factory();
-}(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  var utils = root && root.HPWCalculatorUtils;
+  if (!utils && typeof module === "object" && module.exports) utils = require("./calculator-utils.js");
+  var api = factory(utils);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.HPWFenceQuantity = api;
+}(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
   var M_PER_FT = 0.3048;
   function positive(value, label) {
@@ -21,10 +24,12 @@
     if (!Number.isSafeInteger(n) || n < min) throw new Error(label + " must be a whole number of " + min + " or more.");
     return n;
   }
-  function ceilCount(value) {
-    return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
-  }
   function blank(v) { return v === "" || v === null || v === undefined; }
+  function samePosition(a, b) {
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+    var scale = Math.max(Math.abs(a), Math.abs(b));
+    return a === b || (scale > 0 && Math.abs(a - b) <= Number.EPSILON * 4 * scale);
+  }
   function calculate(input) {
     if (!input || typeof input !== "object") throw new Error("Enter at least one measured straight run.");
     var unit = input.lengthUnit === "m" || input.lengthUnit === "ft" ? input.lengthUnit : null;
@@ -51,20 +56,35 @@
       gates = gates.map(function (gate, gateIndex) {
         var offset = nonNegative(gate.offset, "Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " position");
         var width = positive(gate.width, "Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " opening width");
-        if (offset + width > length + 1e-10) throw new Error("Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " extends beyond the measured run.");
+        var gateEnd = offset + width;
+        if (offset >= length || (gateEnd > length && !samePosition(gateEnd, length))) {
+          throw new Error("Run " + (runIndex + 1) + " gate " + (gateIndex + 1) + " extends beyond the measured run.");
+        }
+        // If decimal input leaves the gate end a few ULPs past the run,
+        // snap the gate width to the measured remainder so net length stays >= 0.
+        if (gateEnd > length) width = length - offset;
         return { offset:offset, width:width };
       }).sort(function (a,b) { return a.offset - b.offset; });
       var cursor = 0, positions = [], terminals = [], runNet = length;
       function addPosition(list, value) {
-        if (!list.some(function (v) { return Math.abs(v - value) <= 1e-9; })) list.push(value);
+        // Segment and gate coordinates are appended in ascending order.
+        // Comparing only the tail keeps enumeration O(n), including at the cap.
+        if (!list.length || !samePosition(list[list.length - 1], value)) list.push(value);
       }
       function addSegment(start, end, segmentIndex) {
         var segmentLength = end - start;
-        if (segmentLength <= 1e-10) return;
-        var bayCount = ceilCount(segmentLength / spacing);
+        // Ignore only non-positive or floating-point-equivalent endpoints.
+        // Scale-relative comparison preserves genuinely tiny positive runs.
+        if (segmentLength <= 0 || samePosition(start, end)) return;
+        var bayCount = utils.requiredCount(segmentLength / spacing);
+        if (bayCount === null || spans + bayCount > 100000) throw new Error("This layout requires too many fence spans to calculate safely (maximum 100,000).");
         var actualSpacing = segmentLength / bayCount;
         spans += bayCount;
-        if (panelWidth !== null) panelCount += ceilCount(segmentLength / panelWidth);
+        if (panelWidth !== null) {
+          var segmentPanels = utils.requiredCount(segmentLength / panelWidth);
+          if (segmentPanels === null || !Number.isSafeInteger(panelCount + segmentPanels)) throw new Error("The panel quantity is outside the supported safe-integer range.");
+          panelCount += segmentPanels;
+        }
         for (var i = 0; i <= bayCount; i++) {
           var position = start + segmentLength * i / bayCount;
           addPosition(positions, position);
@@ -76,7 +96,7 @@
         });
       }
       gates.forEach(function (gate, gateIndex) {
-        if (gate.offset < cursor - 1e-10) throw new Error("Gate openings on run " + (runIndex + 1) + " overlap. Enter separate, non-overlapping positions.");
+        if (gate.offset < cursor && !samePosition(gate.offset, cursor)) throw new Error("Gate openings on run " + (runIndex + 1) + " overlap. Enter separate, non-overlapping positions.");
         addSegment(cursor, gate.offset, gateIndex + 1);
         addPosition(positions, gate.offset); addPosition(positions, gate.offset + gate.width);
         addPosition(terminals, gate.offset); addPosition(terminals, gate.offset + gate.width);
@@ -88,9 +108,9 @@
       gateCount += gates.length;
       rawPosts += positions.length;
       terminalPosts += terminals.length;
-      linePosts += positions.filter(function (p) {
-        return !terminals.some(function (t) { return Math.abs(t-p) <= 1e-9; });
-      }).length;
+      // Every terminal is also in positions; their difference is the count
+      // of intermediate posts, without a nested scan.
+      linePosts += positions.length - terminals.length;
     });
     var sharedCorners = null;
     if (runs.length === 1 && blank(input.sharedCorners)) sharedCorners = 0;
@@ -105,15 +125,23 @@
       throw new Error("The shared-corner count exceeds the available run-end and gate-edge post positions.");
     }
     var posts = sharedCorners === null ? null : rawPosts - sharedCorners;
-    if (posts !== null && posts < 1) throw new Error("The shared-corner deduction leaves no posts. Check the layout.");
+    if (posts !== null && (!Number.isSafeInteger(posts) || posts < 1)) throw new Error("The shared-corner deduction leaves an unsupported post quantity. Check the layout.");
+    if (![grossLength, gateWidthTotal, netLength].every(Number.isFinite) ||
+        ![spans, rawPosts, terminalPosts, linePosts, panelCount].every(Number.isSafeInteger)) {
+      throw new Error("The combined fence layout is outside the supported numeric range.");
+    }
     var pieces = piecesPerSpan === null || piecesIncomplete ? null : spans * piecesPerSpan;
+    var repeatedPiecesLength = pieces === null ? null : pieces * pieceLength;
+    if (pieces !== null && (!Number.isSafeInteger(pieces) || !Number.isFinite(repeatedPiecesLength))) {
+      throw new Error("The repeated rail or board quantity is outside the supported numeric range.");
+    }
     return {
       unit:unit, postSpacing:spacing, runCount:runs.length, gateCount:gateCount,
       grossLength:grossLength, gateWidthTotal:gateWidthTotal, netLength:netLength, spans:spans, rawPosts:rawPosts, terminalPosts:terminalPosts,
       linePosts:linePosts, sharedCorners:sharedCorners, posts:posts,
       panelWidth:panelWidth, panelCount:panelWidth === null ? null : panelCount,
       piecesPerSpan:piecesPerSpan, pieceLength:pieceLength, piecesIncomplete:piecesIncomplete,
-      repeatedPieces:pieces, repeatedPiecesLength:pieces === null ? null : pieces * pieceLength,
+      repeatedPieces:pieces, repeatedPiecesLength:repeatedPiecesLength,
       segments:details
     };
   }

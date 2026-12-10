@@ -10,7 +10,7 @@
   var blank = utils.blank;
   var positive = utils.positive;
   var nonNegative = function (value, label) { return utils.nonNegative(value, label, true); };
-  var ceilCount = utils.ceilCount;
+  var requiredCount = utils.requiredCount;
   function calculate(input) {
     input = input || {};
     if (input.unit !== "m" && input.unit !== "ft") throw new Error("Choose metres or feet for all measurements.");
@@ -36,7 +36,7 @@
     var requiredLength = netLength + allowance;
     if (!Number.isFinite(requiredLength)) throw new Error("The required trim length is too large to calculate safely.");
     var exactPieces = requiredLength / stockLength;
-    var stockPieces = ceilCount(exactPieces);
+    var stockPieces = requiredCount(exactPieces);
     if (!Number.isSafeInteger(stockPieces)) throw new Error("The stock-piece quantity is too large to calculate safely.");
     return {unit:input.unit,stockLength:stockLength,cuttingAllowance:allowance,perimeter:perimeter,
       openingWidth:openings,netTrimLength:netLength,requiredLength:requiredLength,

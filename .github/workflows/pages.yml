@@ -6,22 +6,55 @@ on:
   push:
     branches: [main]
     paths:
+      # Everything the build publishes. Keep equal to DEPLOY_PATHS in scripts/deploy_guard.py (the tests enforce it).
       - 'website/**'
+      - 'data/reference_prices.json'
+      - 'data/reference_assumptions.json'
+      - 'static/**'
       - 'scripts/rebuild_site_indexes.py'
       - 'scripts/verify_live_images.py'
       - 'automation/publish.py'
       - '.github/workflows/pages.yml'
       - 'website/article-overrides.css'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run the stale-commit guard and the build, but never deploy (used by the guard regression checks)'
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
   id-token: write
+# One deployment at a time, never cancelled half way. This does NOT stop an old run (a re-run, or an
+# older run that was queued) from publishing after a newer one: that is the job of the stale-commit guard.
 concurrency:
   group: github-pages
   cancel-in-progress: false
 jobs:
+  guard:
+    name: Stale-commit guard
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      decision: ${{ steps.guard.outputs.decision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/deploy_guard.py
+          sparse-checkout-cone-mode: false
+      - name: Confirm this commit is still the one to publish
+        id: guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: python scripts/deploy_guard.py
   deploy:
+    # Skipped (not "successful") when the guard says the commit is stale, and stopped when the guard
+    # cannot confirm the state of main. A dry run never deploys.
+    needs: guard
+    if: needs.guard.outputs.decision == 'fresh' && github.event.inputs.dry_run != 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -39,6 +72,10 @@ jobs:
           # so no actions:write permission (artifact deletion) is needed.
           name: github-pages-${{ github.run_attempt }}
           path: ./website
+      - name: Late stale-commit check (immediately before publishing)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/deploy_guard.py --require-fresh
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

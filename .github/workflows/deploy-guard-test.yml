@@ -1,0 +1,28 @@
+name: Deploy guard tests
+# Runs the unit and structure tests of the stale-commit guard. Never deploys and never calls the Pages API.
+on:
+  pull_request:
+    paths:
+      - 'scripts/deploy_guard.py'
+      - 'scripts/rebuild_site_indexes.py'
+      - 'scripts/test_deploy_guard.py'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/deploy-guard-test.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/deploy_guard.py'
+      - 'scripts/rebuild_site_indexes.py'
+      - 'scripts/test_deploy_guard.py'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/deploy-guard-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guard-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stale-commit guard tests
+        run: python scripts/test_deploy_guard.py -v

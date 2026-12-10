@@ -234,12 +234,26 @@ test("paint-tab items remain allowed when the Room-to-Ready plan has no wall fin
 
 test("area-based wall-finish caveat is carried into the combined Project List text", () => {
   const plan = model.buildPlan({ market: "Germany", room, wallFinish: "wallpaper" }, engine);
+  assert.match(plan.wallFinishNote, /area-based sample ranges when no manual price is entered/);
+  assert.match(plan.wallFinishNote, /your own entered price replaces the reference range/);
   assert.match(plan.wallFinishNote, /do not include waste, pattern matching or trim and are not a tin or roll count/);
   const state = projectList.createState();
   projectList.setRoomPlan(state, plan);
   const result = projectList.summarize(state, engine);
   assert.match(result.text, /do not include waste, pattern matching or trim and are not a tin or roll count/);
   assert.match(result.disclaimer, /do not include waste, pattern matching or trim and are not a tin or roll count/);
+});
+
+test("flooring in Room-to-Ready is area-only, not a pack count, and its caveat reaches the Project List", () => {
+  const plan = model.buildPlan({ market: "Germany", room, flooring: { price: ref(10, 12, "m²", "floor") } }, engine);
+  assert.match(plan.flooringNote, /floor area only/);
+  assert.match(plan.flooringNote, /does not calculate pack counts or include cuts and waste/);
+  assert.match(plan.flooringNote, /Flooring & materials tab's pack coverage/);
+  const state = projectList.createState();
+  projectList.setRoomPlan(state, plan);
+  const result = projectList.summarize(state, engine);
+  assert.match(result.text, /does not calculate pack counts or include cuts and waste/);
+  assert.match(result.disclaimer, /does not calculate pack counts or include cuts and waste/);
 });
 
 
