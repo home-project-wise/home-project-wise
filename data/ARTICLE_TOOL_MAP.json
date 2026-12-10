@@ -752,12 +752,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide compares maker plans and storage by model; the only arithmetic is a three-year total at quoted list prices, so no calculation tool is justified."
+    },
+    {
+      "slug": "make-existing-garage-door-opener-smart",
+      "path": "website/articles/make-existing-garage-door-opener-smart.html",
+      "class": "C",
+      "decisionSentence": "Check the learn button and the wall-button wires before you buy, because your opener, not the app, decides which controllers can work.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide matches controllers to an opener by learn-button colour and wiring, which a table covers; there is no calculation, so no tool is justified."
     }
   ],
   "summary": {
-    "articleCount": 72,
+    "articleCount": 73,
     "classCounts": {
-      "C": 59,
+      "C": 60,
       "A": 9,
       "B": 4
     },
@@ -791,7 +801,8 @@
       "Updated 2026-12-08: smart-home-time-of-use-rates-what-to-shift added as class C (two named tariffs priced with the arithmetic shown; no calculation tool is justified).",
       "Updated 2026-12-08: wired-vs-battery-video-doorbell added as class C (maker specs compared by model; no calculation tool is justified).",
       "Updated 2026-12-09: how-to-check-smart-device-security-update-end-date added as class C (published support dates and legal text explained; no calculation tool is justified).",
-      "Updated 2026-12-09: security-camera-subscription-vs-local-storage added as class C (maker plans and storage compared by model; no calculation tool is justified)."
+      "Updated 2026-12-09: security-camera-subscription-vs-local-storage added as class C (maker plans and storage compared by model; no calculation tool is justified).",
+      "Updated 2026-12-10: make-existing-garage-door-opener-smart added as class C (opener compatibility and remote-closing safety; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",

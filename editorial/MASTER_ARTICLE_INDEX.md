@@ -83,7 +83,8 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-039 | Do Smart Plugs and Thermostats Save Money on Time-of-Use Rates? (HIST-SH-06) | `smart-home-time-of-use-rates-what-to-shift` | PUBLISHED 2026-12-08 (PR #596); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
 | PUB-040 | Wired or Battery Video Doorbell? What the Maker Specs Really Say | `wired-vs-battery-video-doorbell` | PUBLISHED 2026-12-08 (PR #599); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
 | PUB-041 | When Does Your Smart Device Stop Getting Security Updates? | `how-to-check-smart-device-security-update-end-date` | PUBLISHED 2026-12-09 (PR #602); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
-| PUB-042 | Do Security Cameras Need a Subscription? What You Get Without Paying | `security-camera-subscription-vs-local-storage` | DRAFT PR 2026-12-09, hero image pending; not yet merged or live. Overlap checked: matter-cameras (platform support) and wired-vs-battery-video-doorbell (power) cover different decisions |
+| PUB-042 | Do Security Cameras Need a Subscription? What You Get Without Paying | `security-camera-subscription-vs-local-storage` | PUBLISHED 2026-12-10 (PR #605, merge 1c78c45); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
+| PUB-043 | Can You Make Your Existing Garage Door Opener Smart? What to Check First | `make-existing-garage-door-opener-smart` | DRAFT PR 2026-12-10, hero image pending; not yet merged or live. Overlap checked: no existing garage-opener article; only passing mentions in other guides |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -308,7 +309,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 |---|---|---|
 | HIST-SH-03 | Matter Multi-Admin: Share One Smart Home Across Apple, Google and Alexa. | PUBLISHED 2026-12-05 as `share-matter-device-apple-home-google-home-alexa` |
 | HIST-SH-04 | Matter Cameras: What Works Across Platforms, and What Still Depends on the Brand App? | PUBLISHED as `matter-cameras-which-platforms-support-them` (PR #561) |
-| HIST-SH-05 | Smart Blinds and Garage Doors: Compatibility, Controls and Safety Checks. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-SH-05 | Smart Blinds and Garage Doors: Compatibility, Controls and Safety Checks. | GARAGE PART DRAFT 2026-12-10 as `make-existing-garage-door-opener-smart` (PUB-043); smart blinds still RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-06 | Smart Home Energy Management: Coordinate EV Charging, Solar, Batteries and Time-of-Use Rates. | PARTLY COVERED by draft `smart-home-time-of-use-rates-what-to-shift` (2026-12-08: time-of-use tariffs, thermostats, plugs); solar, batteries and EV charger specifics remain RETAINED — NOT QUALIFIED |
 | HIST-SH-09 | Smart Irrigation and Soil Sensors: Automate Watering Without Overwatering. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-10 | Smart Home Security Sensor History: What Event Logs Can and Cannot Tell You. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
