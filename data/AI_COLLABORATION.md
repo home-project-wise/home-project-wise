@@ -3630,7 +3630,7 @@ This Operations Room remains the chronological decision and handoff log; it is n
   - Problem: bare source URLs in lists and tables widen article pages beyond a phone screen.
   - Evidence (Chromium, 390 px wide, same desktop-style viewport the QA script uses): on live `main`, 15 of the 16 listed articles are wider than the screen (441 to 906 px); `right-rug-size-painters-tape-test` was not wider in this measurement. With the PR's CSS rule applied to the live stylesheet, none of 21 pages (the 16 plus 5 control articles) was wider. The 5 controls were not wider before either.
   - Change now: `website/style.css`, one declaration (`overflow-wrap:anywhere` on `.article p a, .article li a`); `scripts/visual_qa.py`, +17 lines and nothing removed (16 article entries, run at the existing mobile and desktop sizes). The earlier head also added 5 control articles and a 320 px rule for articles; both were removed as unrelated (commit `3c6dfcd`).
-  - Branch updated to current `main`. Checks on `3c6dfcd`: `quality` success, `legacy-browser-qa` success, `chromium-visual-qa` still running when this entry was written.
+  - Branch updated to current `main`. Checks on `3c6dfcd`: `quality`, `legacy-browser-qa` and `chromium-visual-qa` all succeeded.
   - Status: open, not merged. Waiting for the owner's review of the final diff.
 - **#572 (delete root `pages.yml` and `quality-gate.yml`; deleting workflow files needs owner approval):**
   - Checked today: 18 workflows are registered, all under `.github/workflows/`, none at the root. The last 100 runs all come from `.github/workflows/` paths. `main` has no branch protection and no active rules, so no required check depends on these names.
