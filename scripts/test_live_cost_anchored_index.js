@@ -134,6 +134,7 @@ assertIsolatedContractError(x=>x.it.evidence.source_id='OTHER-SOURCE','index inp
 f=makeValid();f.output.lifecycle='proposed';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires approved lifecycle');
 f=makeValid();f.output.auto_eligible=false;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires auto_eligible=true');
 f=makeValid();f.output.evidence.method.transformation='unrecognised';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector rejects unknown Tier B transformation');
+f=makeValid();f.output.evidence.method.method_version='unsupported-version';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector rejects unsupported Tier B method version');
 f=makeValid();const orphan=clone(f.anchor);orphan.record_id='orphan-derived-output-role';orphan.extensions={snapshot_role:'derived_output'};f.snapshot.records.push(orphan);
 assert.equal(selectEligibleMaterialPrices(f.snapshot).some(r=>r.record_id==='orphan-derived-output-role'),false,'selector rejects a Tier A orphan marked derived_output');
 
