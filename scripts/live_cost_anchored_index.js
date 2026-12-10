@@ -15,6 +15,7 @@ function isFresh(record,source,now){const date=record?.evidence?.tier==='A'?reco
 
 function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
  const errors=[],records=Array.isArray(snapshot?.records)?snapshot.records:[];
+ const coverageAssessments=Array.isArray(snapshot?.coverage_assessments)?snapshot.coverage_assessments:[];
  const byId=new Map(records.filter(r=>nonEmpty(r?.record_id)).map(r=>[r.record_id,r]));
  const sources=new Map((sourceRegister?.sources||[]).map(s=>[s.source_id,s]));
  if(options.knownRecordIds!==undefined&&(!Array.isArray(options.knownRecordIds)||options.knownRecordIds.some(id=>!nonEmpty(id))))errors.push('options.knownRecordIds must be an array of non-empty stable record IDs');
@@ -78,6 +79,8 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(output.evidence?.method?.method_version!=='anchored-index-ratio/v1')errors.push(at+' method_version must equal anchored-index-ratio/v1');
   if(output.extensions?.snapshot_role!=='derived_output')errors.push(at+' must be explicitly marked extensions.snapshot_role=derived_output');
   if(anchor.evidence?.tier!=='A'||anchor.fact_type!=='material_price')errors.push(at+' anchor_price must be a Tier A material_price record');
+  if(output.evidence?.source_id!==anchor.evidence?.source_id)errors.push(at+' primary evidence.source_id must match the anchor source');
+  if(!same(output.licence_ref,anchor.licence_ref))errors.push(at+' licence_ref must exactly match the anchor source, terms version and approval scope');
   if(i0.evidence?.tier!=='A'||i0.fact_type!=='price_index'||it.evidence?.tier!=='A'||it.fact_type!=='price_index')errors.push(at+' both index inputs must be Tier A price_index records');
   for(const [role,record] of [['anchor_price',anchor],['anchor_period_index',i0],['current_period_index',it]]){
    if(record?.extensions?.snapshot_role!=='input_only')errors.push(at+' '+role+' is referenced as input but must be marked extensions.snapshot_role=input_only');
@@ -105,13 +108,13 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
    if(!dateOnly(end)||typeof generated!=='string'||!dateOnly(generated.slice(0,10))||end>generated.slice(0,10))errors.push(at+' current index month must have ended by snapshot.generated_at (UTC date comparison)');
    if(!same(output.evidence?.effective_period,{from:monthStart(st.reference_period),to:monthEnd(st.reference_period)}))errors.push(at+' Tier B effective_period must exactly equal the current index month');
   }
-  const outputAssessments=(snapshot?.coverage_assessments||[]).filter(c=>Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id)&&c.fact_type==='material_price'&&c.evidence_tier==='B'&&sameGeo(c.geography,output.geography));
+  const outputAssessments=coverageAssessments.filter(c=>Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id)&&c.fact_type==='material_price'&&c.evidence_tier==='B'&&sameGeo(c.geography,output.geography));
   if(outputAssessments.length!==1)errors.push(at+' requires exactly one matching Tier B material_price coverage assessment');
   const allInputFresh=[anchor,i0,it].every(r=>isFresh(r,sources.get(r.evidence?.source_id),now));
   const allInputLicensed=[anchor,i0,it].every(r=>{const s=sources.get(r.evidence?.source_id);return sourcePermitsRequiredUse(s,now)&&sourceIsApprovedFor(s,r.fact_type,anchor.geography)&&(r.fact_type!=='price_index'||sourceIsApprovedFor(s,'material_price',anchor.geography));});
   if(output.auto_eligible===true&&!allInputFresh)errors.push(at+' must not be auto_eligible because at least one of its three inputs is stale or future-dated');
   if(output.auto_eligible===true&&!allInputLicensed)errors.push(at+' must not be auto_eligible because at least one of its three inputs lacks current independent permission, attribution or market approval');
-  for(const c of (snapshot?.coverage_assessments||[]))if(c?.fact_type==='price_index'&&Array.isArray(c.record_ids)&&c.record_ids.length!==1)errors.push('price_index coverage assessment '+c.coverage_id+' must remain period-specific and cite exactly one index observation');
+  for(const c of coverageAssessments)if(c?.fact_type==='price_index'&&Array.isArray(c.record_ids)&&c.record_ids.length!==1)errors.push('price_index coverage assessment '+c.coverage_id+' must remain period-specific and cite exactly one index observation');
   const derivedAssessments=(snapshot?.coverage_assessments||[]).filter(c=>Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id));
   if(derivedAssessments.length===0)errors.push(at+' requires a dedicated coverage_assessment before it can be included in a snapshot');
   for(const c of derivedAssessments){
