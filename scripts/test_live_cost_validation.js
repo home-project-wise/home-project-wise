@@ -45,6 +45,16 @@ assert.equal(malformedSourceResult.valid,false,'malformed top-level source must 
 assert.ok(Array.isArray(malformedSourceResult.errors),'malformed top-level source must return structured errors');
 bad(validateSnapshot(snapshot,register,{now:'not-a-date'}),'invalid injected validator clock fails closed');
 ok(validateSnapshot(snapshot,register,{now}),'valid Tier A snapshot');
+
+const malformedCoverageObject=clone(snapshot);malformedCoverageObject.coverage_assessments={unexpected:true};
+const malformedCoverageObjectResult=validateSnapshot(malformedCoverageObject,register,{now});
+bad(malformedCoverageObjectResult,'object coverage_assessments returns validation errors instead of throwing');
+assert.ok(malformedCoverageObjectResult.errors.some(e=>e.includes('snapshot.coverage_assessments must be an array')),'object coverage_assessments reports the stable array-shape error');
+const malformedCoverageString=clone(snapshot);malformedCoverageString.coverage_assessments='not-an-array';
+const malformedCoverageStringResult=validateSnapshot(malformedCoverageString,register,{now});
+bad(malformedCoverageStringResult,'string coverage_assessments returns validation errors instead of throwing');
+assert.ok(malformedCoverageStringResult.errors.some(e=>e.includes('snapshot.coverage_assessments must be an array')),'string coverage_assessments reports the stable array-shape error');
+
 let missingSnapshotHash=clone(snapshot);delete missingSnapshotHash.source_register_sha256;bad(validateSnapshot(missingSnapshotHash,register,{now}),'snapshot missing fingerprint is rejected');
 let malformedSnapshotHash=clone(snapshot);malformedSnapshotHash.source_register_sha256='A'.repeat(64);bad(validateSnapshot(malformedSnapshotHash,register,{now}),'snapshot malformed uppercase fingerprint is rejected');
 let mismatchedSnapshot=clone(snapshot);mismatchedSnapshot.source_register_sha256='0'.repeat(64);bad(validateSnapshot(mismatchedSnapshot,register,{now}),'snapshot cannot cite a different source-register fingerprint');
