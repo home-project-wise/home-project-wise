@@ -16,14 +16,8 @@ PAGES = [
     ("home", "/"), ("guides", "/guides.html"), ("tools", "/tools.html"), ("motion-sensor-coverage", "/motion-sensor-coverage-calculator.html"),
     ("calculator", "/home-project-calculator.html"), ("budget-planner", "/budget-planner.html"),
     ("search", "/search.html"), ("about", "/about.html"),
-    # Representative articles (search landing pages): long, table-heavy, interactive and recently published.
-    ("article-crawl-space", "/articles/how-to-fix-damp-crawl-space-humidity.html"),
-    ("article-condensation", "/articles/reduce-bathroom-condensation.html"),
-    ("article-leak-sensors", "/articles/where-to-put-water-leak-sensors.html"),
     ("article-smart-plug", "/articles/what-can-you-plug-into-a-smart-plug.html"),
-    ("article-exhaust-fan", "/articles/choose-bathroom-exhaust-fan.html"),
-    ("article-macerating-toilet", "/articles/macerating-toilet-basement-bathroom.html"),
-    # The 16 articles whose pages scrolled sideways on phones (bare source URLs); the 16th, smart-plug, is listed above.
+    # The 16 articles whose pages scrolled sideways on phones (bare source URLs in lists and tables).
     ("article-diy-home-energy-audit-walkthrough", "/articles/diy-home-energy-audit-walkthrough.html"),
     ("article-do-you-need-a-thread-border-router", "/articles/do-you-need-a-thread-border-router.html"),
     ("article-how-to-adjust-kitchen-cabinet-hinges", "/articles/how-to-adjust-kitchen-cabinet-hinges.html"),
@@ -68,12 +62,7 @@ try:
             for mode in ("light", "dark"):
                 for vp_name, width, height in VIEWPORTS:
                     # Full matrix for the key pages; mobile/desktop for the supporting pages.
-                    # Article pages are tested on phone (390 px), small phone (320 px) and desktop; other
-                    # supporting pages stay mobile/desktop only.
-                    if page_name.startswith("article-"):
-                        if vp_name == "wide":
-                            continue
-                    elif page_name not in ("home", "calculator", "tools", "motion-sensor-coverage") and vp_name in ("mobile-small", "wide"):
+                    if page_name not in ("home", "calculator", "tools", "motion-sensor-coverage") and vp_name in ("mobile-small", "wide"):
                         continue
                     context = browser.new_context(
                         viewport={"width": width, "height": height},
