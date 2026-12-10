@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "d-price-market-range-fact.schema.json",
+  "title": "D-PRICE market-range aggregate fact",
+  "description": "The deterministic aggregateDataset result for the fixed pilot cohort: either an aggregate (dataset provenance, market coverage and the four slices) or a fail-closed result (invalid_dataset for mixed dataset versions, market_rule_required for several regions without a documented market rule), which carries no slices. A successful slice is structurally eligible for display only after the runtime permission gate; this schema does not establish legal permission or validate cross-field arithmetic and order relationships. No result claims a national average (national_average_claimed is always false).",
+  "$defs": {
+    "ok_slice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observation_count",
+        "distinct_sellers",
+        "max_seller_share",
+        "low",
+        "high",
+        "trimmed",
+        "untrimmed_min",
+        "untrimmed_max",
+        "median",
+        "mean",
+        "currency",
+        "unit",
+        "tax_basis",
+        "observed_from",
+        "observed_to"
+      ],
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "observation_count": {
+          "type": "integer",
+          "minimum": 6
+        },
+        "distinct_sellers": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "max_seller_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "low": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "high": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "trimmed": {
+          "type": "boolean"
+        },
+        "untrimmed_min": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "untrimmed_max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "median": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mean": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "unit": {
+          "const": "USD_per_us_liquid_gallon"
+        },
+        "tax_basis": {
+          "const": "tax_exclusive"
+        },
+        "observed_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "observed_to": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "insufficient_sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reasons",
+        "observation_count",
+        "distinct_sellers",
+        "max_seller_share"
+      ],
+      "properties": {
+        "status": {
+          "const": "insufficient_sample"
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "observation_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_sellers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_seller_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "display_not_authorized": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observation_count"
+      ],
+      "properties": {
+        "status": {
+          "const": "display_not_authorized"
+        },
+        "observation_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "rule_id",
+        "regions_covered",
+        "national_average_claimed",
+        "coverage_statement"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "none",
+            "single_region",
+            "pooled_documented",
+            "unpooled"
+          ]
+        },
+        "rule_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "regions_covered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "market_region",
+              "observation_count"
+            ],
+            "properties": {
+              "market_region": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observation_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "national_average_claimed": {
+          "const": false
+        },
+        "coverage_statement": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "none"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rule_id": {
+                "type": "null"
+              },
+              "regions_covered": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "single_region"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rule_id": {
+                "type": "null"
+              },
+              "regions_covered": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "pooled_documented"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rule_id": {
+                "type": "string"
+              },
+              "regions_covered": {
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "unpooled"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rule_id": {
+                "type": "null"
+              },
+              "regions_covered": {
+                "minItems": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cohort_id",
+        "as_of",
+        "dataset_id",
+        "dataset_version",
+        "market",
+        "slices"
+      ],
+      "properties": {
+        "cohort_id": {
+          "const": "us-interior-latex-eggshell-white-v1"
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "dataset_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "dataset_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "market": {
+          "$ref": "#/$defs/market"
+        },
+        "slices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all",
+            "economy",
+            "standard",
+            "premium"
+          ],
+          "properties": {
+            "all": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ok_slice"
+                },
+                {
+                  "$ref": "#/$defs/insufficient_sample"
+                },
+                {
+                  "$ref": "#/$defs/display_not_authorized"
+                }
+              ]
+            },
+            "economy": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ok_slice"
+                },
+                {
+                  "$ref": "#/$defs/insufficient_sample"
+                },
+                {
+                  "$ref": "#/$defs/display_not_authorized"
+                }
+              ]
+            },
+            "standard": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ok_slice"
+                },
+                {
+                  "$ref": "#/$defs/insufficient_sample"
+                },
+                {
+                  "$ref": "#/$defs/display_not_authorized"
+                }
+              ]
+            },
+            "premium": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ok_slice"
+                },
+                {
+                  "$ref": "#/$defs/insufficient_sample"
+                },
+                {
+                  "$ref": "#/$defs/display_not_authorized"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "properties": {
+            "market": {
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "none",
+                    "single_region",
+                    "pooled_documented"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "market": {
+                "properties": {
+                  "mode": {
+                    "const": "none"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "dataset_id": {
+                "type": "null"
+              },
+              "dataset_version": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "dataset_id": {
+                "type": "string"
+              },
+              "dataset_version": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cohort_id",
+        "as_of",
+        "dataset_id",
+        "dataset_version",
+        "market",
+        "status",
+        "errors",
+        "slices"
+      ],
+      "properties": {
+        "cohort_id": {
+          "const": "us-interior-latex-eggshell-white-v1"
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "dataset_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "dataset_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "market": {
+          "$ref": "#/$defs/market"
+        },
+        "status": {
+          "enum": [
+            "invalid_dataset",
+            "market_rule_required"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "slices": {
+          "type": "object",
+          "maxProperties": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "invalid_dataset"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "market": {
+                "properties": {
+                  "mode": {
+                    "const": "none"
+                  }
+                }
+              },
+              "dataset_id": {
+                "type": "null"
+              },
+              "dataset_version": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "market_rule_required"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "market": {
+                "properties": {
+                  "mode": {
+                    "const": "unpooled"
+                  }
+                }
+              },
+              "dataset_id": {
+                "type": "string"
+              },
+              "dataset_version": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/aggregate"
+    },
+    {
+      "$ref": "#/$defs/failed"
+    }
+  ]
+}

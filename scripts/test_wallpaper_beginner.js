@@ -10,10 +10,16 @@ ok("area from entered walls, in each unit", () => {
   const ft = B.area([room([12, 10, 12, 10], 8)], "ft"); assert.ok(Math.abs(ft.m2 - 352 * 0.09290304) < 1e-9 && Math.abs(ft.ft2 - 352) < 1e-9);
   assert.ok(Math.abs(B.area([room([100], 100)], "cm").m2 - 1) < 1e-12); assert.ok(Math.abs(B.area([room([39.3700787], 39.3700787)], "in").m2 - 1) < 1e-6);
 });
-ok("several rooms add up; rooms without a usable width or height are not counted silently", () => {
-  const r = B.area([room([5, 4], 2.5), room([3], 2.5), room([], 2.5)], "m"); assert.ok(Math.abs(r.m2 - (9 * 2.5 + 3 * 2.5)) < 1e-9 && r.rooms === 2);
+ok("several rooms add up; a completely blank extra room is skipped, but a partial room is rejected", () => {
+  const blank = { label: "", wallHeight: NaN, walls: [] };
+  const r = B.area([room([5, 4], 2.5), room([3], 2.5), blank], "m");
+  assert.equal(r.ok, true); assert.ok(Math.abs(r.m2 - (9 * 2.5 + 3 * 2.5)) < 1e-9 && r.rooms === 2);
   assert.match(B.area([room([5, 4], NaN)], "m").error, /wall height for each room/);
-  assert.match(B.area([], "m").error, /Add at least one wall width/); assert.match(B.area([room([5], 2.4)], "yd").error, /unit/);
+  assert.match(B.area([room([], 2.5)], "m").error, /wall width for each room/);
+  assert.equal(B.area([room([5], 2.5), room([3], NaN)], "m").ok, false);
+  assert.equal(B.area([room([5], 2.5), room([0], 2.5)], "m").ok, false);
+  assert.match(B.area([], "m").error, /Add at least one wall width/);
+  assert.match(B.area([room([5], 2.4)], "yd").error, /unit/);
   assert.equal(B.area([room([-1, 0, NaN], 2.4)], "m").ok, false);
 });
 ok("the owner's example: 15 x 8 x 4 m with 6 m2 of openings is 178 m2, used only when no walls were entered", () => {

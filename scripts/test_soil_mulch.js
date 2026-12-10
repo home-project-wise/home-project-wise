@@ -64,6 +64,17 @@ test("shows litres for small positive metric volumes instead of a rounded zero",
   assert.doesNotMatch(display.primary, /^0 m³/);
 });
 
+test("tiny positive volume still requires at least one bag", () => {
+  const r = Soil.calculate({ material:"mulch", lengthUnit:"m", sections:[{length:1,width:1}], depth:1e-13, depthUnit:"cm", bagVolume:1, bagUnit:"L" });
+  assert.equal(r.bags,1);
+});
+
+test("rejects overflowed bed area and unsafe bag counts", () => {
+  const base = { material:"mulch", lengthUnit:"m", sections:[{length:1,width:1}], depth:1, depthUnit:"cm" };
+  assert.throws(() => Soil.calculate({...base, sections:[{length:1e200,width:1e200}]}), /outside the supported range/);
+  assert.throws(() => Soil.calculate({...base, bagVolume:1e-300, bagUnit:"L"}), /bag count is outside the supported numeric range/);
+});
+
 test("capitalises material labels for visitor-facing results", () => {
   assert.equal(Soil.materialLabel("raised-bed-mix"), "Raised bed mix");
   assert.equal(Soil.materialLabel("mulch"), "Mulch");

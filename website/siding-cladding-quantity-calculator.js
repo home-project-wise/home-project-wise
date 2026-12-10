@@ -9,7 +9,7 @@
   "use strict";
   var blank=utils.blank;
   var positive=utils.positive;
-  var ceilCount=utils.ceilCountNearest;
+  var requiredCount=utils.requiredCount;
   function calculate(input){
     input=input||{};
     if(input.unit!=="m²"&&input.unit!=="ft²") throw new Error("Choose square metres or square feet.");
@@ -22,7 +22,7 @@
       if(!Number.isFinite(totalArea)) throw new Error("The combined wall area is too large to calculate safely.");
       faces.push({face:index+1,area:area});
     });
-    var exactPacks=totalArea/coverage,packs=ceilCount(exactPacks);
+    var exactPacks=totalArea/coverage,packs=requiredCount(exactPacks);
     if(!Number.isSafeInteger(packs)) throw new Error("The pack quantity is too large to calculate safely.");
     return {unit:input.unit,coveragePerPack:coverage,totalArea:totalArea,exactPacks:exactPacks,packs:packs,faces:faces};
   }

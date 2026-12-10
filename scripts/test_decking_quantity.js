@@ -88,3 +88,35 @@ test("empty surface list is rejected", function () {
   assert.throws(() => calculate(base({ sections: [] })), /at least one measured/);
 });
 console.log(passed + " decking quantity fixtures passed");
+
+test("decimal row boundary absorbs binary representation noise", function () {
+  const r = calculate(base({boardWidth:0.7,boardGap:0,stockLength:1,
+    sections:[{length:1,width:2.1,orientation:"along-length",edgeClearance:0}]}));
+  assert.equal(r.sections[0].rows,3);
+  assert.equal(r.totalBoards,3);
+});
+test("any genuinely positive visitor-selected decking waste rounds up", function () {
+  const r = calculate(base({boardWidth:1,boardGap:0,stockLength:1,wastePercent:1e-12,
+    sections:[{length:1,width:1,orientation:"along-length",edgeClearance:0}]}));
+  assert.equal(r.baseBoards,1);
+  assert.equal(r.extraBoards,1);
+  assert.equal(r.totalBoards,2);
+});
+test("row, per-row, section-total and allowance overflow paths fail closed", function () {
+  assert.throws(() => calculate(base({boardWidth:1e-200,boardGap:0,stockLength:1,
+    sections:[{length:1,width:1e200,orientation:"along-length",edgeClearance:0}]})), /safe-integer range/);
+  assert.throws(() => calculate(base({boardWidth:1,boardGap:0,stockLength:1e-200,
+    sections:[{length:1e200,width:1,orientation:"along-length",edgeClearance:0}]})), /safe-integer range/);
+  assert.throws(() => calculate(base({boardWidth:1,boardGap:0,stockLength:1,
+    sections:[{length:1e8,width:1e8,orientation:"along-length",edgeClearance:0}]})), /too large to calculate safely/);
+  assert.throws(() => calculate(base({boardWidth:1,boardGap:0,stockLength:1,wastePercent:100,
+    sections:[{length:5e15,width:1,orientation:"along-length",edgeClearance:0}]})), /safe-integer range/);
+});
+
+test("sub-tolerance positive decking waste still adds one board", function () {
+  const r = calculate(base({boardWidth:1,boardGap:0,stockLength:1,wastePercent:1e-15,
+    sections:[{length:1,width:1,orientation:"along-length",edgeClearance:0}]}));
+  assert.equal(r.baseBoards,1);
+  assert.equal(r.extraBoards,1);
+  assert.equal(r.totalBoards,2);
+});

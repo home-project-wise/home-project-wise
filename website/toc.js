@@ -41,3 +41,6 @@
 
 /* Footer brand becomes a link to the homepage on articles (generated pages get it from the build script). */
 (function(){try{var b=document.querySelector('footer .brand');if(b&&b.tagName!=='A'&&!b.closest('a')){var a=document.createElement('a');a.className='brand';a.href='../';a.setAttribute('aria-label','HomeProjectWise home');while(b.firstChild)a.appendChild(b.firstChild);b.parentNode.replaceChild(a,b);}}catch(e){}})();
+
+/* Mobile tables as cards: label every cell with its column heading (tables with three or more columns and no merged cells). The CSS only applies on narrow screens. Failures are silent. */
+(function(){try{var ts=document.querySelectorAll('main.article table, main .article table');for(var i=0;i<ts.length;i++){var t=ts[i];if(t.querySelector('[rowspan],[colspan]'))continue;var hs=t.querySelectorAll('thead th');if(!hs.length){var f=t.querySelector('tr');hs=f?f.querySelectorAll('th'):[];}if(hs.length<3)continue;var L=[];for(var k=0;k<hs.length;k++)L.push(hs[k].textContent.replace(/\s+/g,' ').trim());var rs=t.querySelectorAll('tr');for(var r=0;r<rs.length;r++){var cs=rs[r].children;if(cs.length!==L.length)continue;for(var c=0;c<cs.length;c++){if(cs[c].tagName==='TD'&&L[c])cs[c].setAttribute('data-label',L[c]);}}t.classList.add('hpw-stack');}}catch(e){}})();

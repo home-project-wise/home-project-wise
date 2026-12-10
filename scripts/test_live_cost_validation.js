@@ -30,6 +30,8 @@ function ok(result,label){assert.equal(result.valid,true,label+': '+(result.erro
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
 ok(validateSourceRegister(template,{requireEmptyTemplate:true}),'real empty source-register template');
 assert.equal(sourceRegisterContentHash(template),template.content_sha256,'template fingerprint is reproducible');
+const committedRegister=loadJson('data/live_cost_source_register.json');
+ok(validateSourceRegister(committedRegister),'committed source register schema and canonical fingerprint');
 let badRegisterHash=clone(template);delete badRegisterHash.content_sha256;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register missing fingerprint is rejected');
 badRegisterHash=clone(template);badRegisterHash.content_sha256=null;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register null fingerprint is rejected');
 badRegisterHash=clone(template);badRegisterHash.content_sha256=template.content_sha256.toUpperCase();bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register uppercase fingerprint is rejected');
@@ -111,3 +113,4 @@ x=clone(snapshot);x.records[0].evidence.retrieved_at='2026-12-03T11:00:00Z';bad(
 x=clone(snapshot);x.generated_at='2026-12-04T00:00:00Z';bad(validateSnapshot(x,register,{now}),'snapshot generation cannot postdate validator now');
 x=clone(snapshot);x.records[0].created_at='2026-12-03T11:00:00Z';bad(validateSnapshot(x,register,{now}),'record creation cannot postdate snapshot generation');
 console.log('Live Cost P1-A/P1-B validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');
+require('./test_market_range_stats.js');

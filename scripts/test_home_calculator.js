@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const Currency = require('../website/currency.js');
+const CalculatorUtils = require('../website/calculator-utils.js');
 const file = process.argv[2] || path.join(__dirname, '..', 'website', 'home-project-calculator.html');
 const html = fs.readFileSync(file, 'utf8');
 const script = html.split('<script>').pop().split('</script>')[0];
@@ -34,6 +35,8 @@ global.document = {
   getElementById: mk,
   querySelectorAll: s => s === '.calc-tabs button' ? tabEls : []
 };
+// Match the page's script order: the shared quantity utility loads before the inline calculator.
+global.HPWCalculatorUtils = CalculatorUtils;
 const hashWrites = [];
 global.window = { location: { hash: process.env.HPW_TEST_HASH || '' }, history: { replaceState(s, title, url) { hashWrites.push(url); } }, hpwRegion: 'US', HPWCurrency: Currency, handlers: {}, addEventListener(t, f) { (this.handlers[t] = this.handlers[t] || []).push(f); }, dispatchEvent(e) { (this.handlers[e.type] || []).forEach(f => f(e)); } };
 Currency.init(global.document, global.window);
@@ -59,6 +62,7 @@ has('measure imperial 10x12 ft', submit('measure-form', { 'measure-unit': 'ft', 
 rejects('measure zero length', submit('measure-form', { ...M, 'measure-length': 0, 'measure-width': 3 }));
 has('measure depth 0 gives zero volume (not an error)', submit('measure-form', { ...M, 'measure-length': 4, 'measure-width': 3, 'measure-depth': 0 }), 'Volume: 0 m³');
 rejects('measure negative depth', submit('measure-form', { ...M, 'measure-length': 4, 'measure-width': 3, 'measure-depth': -1 }));
+rejects('measure rejects finite inputs whose derived area overflows', submit('measure-form', { ...M, 'measure-length': 1e200, 'measure-width': 1e200 }));
 // 2 Paint
 const P = { 'paint-unit': 'm', 'paint-length': 4, 'paint-width': 3, 'paint-height': 2.5, 'paint-openings': 3, 'paint-coats': 2, 'paint-waste': 10, 'paint-coverage': 10, 'paint-price': 20 };
 window.hpwPaint = (i) => '<br>STUB ' + i.coats + ' coats ' + Math.round(i.netM2) + ' m2 allow ' + i.allowPct;
@@ -72,12 +76,15 @@ ok('paint result is offered to the project list with quantity and price', window
 has('paint zero allowance: 6.4 -> 7 tins', submit('paint-form', { ...P, 'paint-waste': 0 }), 'Buy at least 7 tin(s)');
 has('paint exact boundary: 5 tins when 5.00 needed', submit('paint-form', { ...P, 'paint-openings': 0, 'paint-length': 5, 'paint-width': 5, 'paint-height': 2.5, 'paint-waste': 0, 'paint-coats': 1, 'paint-coverage': 10, 'paint-price': '' }), 'Buy at least 5 tin(s)');
 rejects('paint openings larger than walls', submit('paint-form', { ...P, 'paint-openings': 100 }));
+has('paint tiny positive demand still requires one tin', submit('paint-form', { ...P, 'paint-length': 1e-6, 'paint-width': 1e-6, 'paint-height': 1e-6, 'paint-openings': 0, 'paint-coats': 1, 'paint-waste': 0, 'paint-coverage': 1e12, 'paint-price': '' }), 'Buy at least 1 tin(s)');
+rejects('paint rejects derived area overflow', submit('paint-form', { ...P, 'paint-length': 1e200, 'paint-width': 1e200, 'paint-height': 1e200 }));
 // 3 Material packs
 const K = { 'material-length': 5, 'material-width': 4, 'material-coverage': 2.1, 'material-waste': 10, 'material-price': 30 };
 has('material 20 m2 +10% = 22 m2 / 2.1 -> 11 packs, cost 330', submit('material-form', K), 'Required: 11 pack(s) Estimated material cost: USD 330.00');
 ok('flooring result is offered to the project list with quantity and price', window.hpwLast.material.quantity === 11 && window.hpwLast.material.category === 'flooring' && window.hpwLast.material.coverage === 2.1 && window.hpwLast.material.coverageUnit === 'm²' && window.hpwLast.material.unit === 'pack' && window.hpwLast.material.price === 30 && els['material-add'].hidden === false, JSON.stringify(window.hpwLast));
 has('material exact pack boundary 21 / 2.1 = 10', submit('material-form', { ...K, 'material-length': 7, 'material-width': 3, 'material-waste': 0, 'material-price': '' }), 'Required: 10 pack(s)');
 has('material zero price is a valid price', submit('material-form', { ...K, 'material-price': 0 }), 'Estimated material cost: USD 0.00');
+has('material shared-count helper absorbs decimal division noise at an exact boundary', submit('material-form', { ...K, 'material-length': 2.1, 'material-width': 1, 'material-coverage': 0.7, 'material-waste': 0, 'material-price': '' }), 'Required: 3 pack(s)');
 // 3b Material packs, imperial (feet / ft²): same arithmetic in either unit, no conversion step in the pack count
 const KI = { 'material-unit': 'ft', 'material-length': 12, 'material-width': 10, 'material-coverage': 20, 'material-waste': 5, 'material-price': '' };
 has('material imperial 12x10 ft +5% = 126 ft2 / 20 -> 7 packs', submit('material-form', KI), 'Surface area: 120 ft² (11.15 m²) With 5% allowance: 126 ft² Required: 7 pack(s)');
@@ -95,6 +102,8 @@ ok('area-only result has no pack line and goes to the list as an area item', !St
 has('flooring area-first: your own allowance still applies', submit('material-form', { ...KA, 'material-waste': 5 }), 'With 5% allowance: 126 ft²');
 has('flooring: a price per pack without a pack size is explained, not guessed', submit('material-form', { ...KA, 'material-price': 45 }), 'Enter the pack coverage under Advanced settings');
 rejects('flooring: a negative pack size is rejected', submit('material-form', { ...KA, 'material-coverage': -1 }));
+has('flooring tiny positive area still requires one pack', submit('material-form', { ...KA, 'material-unit': 'm', 'material-length': 1e-5, 'material-width': 1e-5, 'material-coverage': 1, 'material-waste': 0 }), 'Required: 1 pack(s)');
+rejects('flooring rejects derived area overflow', submit('material-form', { ...KA, 'material-unit': 'm', 'material-length': 1e200, 'material-width': 1e200, 'material-coverage': 1 }));
 els['material-unit'].value = 'm';
 // 4 Electricity
 const E = { 'energy-watts': 1000, 'energy-hours': 2, 'energy-days': 30, 'energy-rate': 0.2 };
@@ -105,6 +114,7 @@ rejects('energy blank days is an error, not silent zero', submit('energy-form', 
 has('energy fractional days 15.5 -> 31 kWh', submit('energy-form', { ...E, 'energy-days': 15.5 }), '31 kWh per month');
 rejects('energy 25 hours', submit('energy-form', { ...E, 'energy-hours': 25 }));
 rejects('energy 32 days', submit('energy-form', { ...E, 'energy-days': 32 }));
+rejects('electricity rejects a derived cost that overflows', submit('energy-form', { ...E, 'energy-watts': 1e308, 'energy-hours': 24, 'energy-days': 31, 'energy-rate': 1e308 }));
 rejects('energy zero watts', submit('energy-form', { ...E, 'energy-watts': 0 }));
 // 5 Project cost
 const J = { 'project-quantity': 10, 'project-unit-price': 25, 'project-extra': 50, 'project-contingency': 10, 'project-tax': 20 };
@@ -114,7 +124,7 @@ rejects('project contingency over 100', submit('project-form', { ...J, 'project-
 rejects('project blank unit price is an error, not silent zero', submit('project-form', { ...J, 'project-unit-price': '' }));
 rejects('project blank quantity is an error', submit('project-form', { ...J, 'project-quantity': '' }));
 rejects('project blank other costs is an error', submit('project-form', { ...J, 'project-extra': '' }));
-rejects('project blank contingency is an error', submit('project-form', { ...J, 'project-contingency': '' }));
+has('project blank contingency means none -> 360', submit('project-form', { ...J, 'project-contingency': '' }), 'No contingency added. Estimated tax: USD 60.00 Estimated project total: USD 360.00');
 has('project blank tax is allowed (optional) -> 330', submit('project-form', { ...J, 'project-tax': '' }), 'Estimated tax: USD 0.00 Estimated project total: USD 330.00');
 has('project explicit 0 unit price stays valid after the blank check', submit('project-form', { ...J, 'project-unit-price': 0 }), 'Materials and extras: USD 50.00');
 window.hpwRegion = 'Germany';

@@ -186,6 +186,7 @@
       if (list.children.length) output.appendChild(list);
       var note = doc.createElement("p"); note.className = "wp-note"; note.textContent = plan.disclaimer; output.appendChild(note);
       if (plan.wallFinishNote) { var caveat = doc.createElement("p"); caveat.className = "wp-note"; caveat.textContent = plan.wallFinishNote; output.appendChild(caveat); }
+      if (plan.flooringNote) { var floorCaveat = doc.createElement("p"); floorCaveat.className = "wp-note"; floorCaveat.textContent = plan.flooringNote; output.appendChild(floorCaveat); }
       var exclusions = doc.createElement("div");
       var exclusionTitle = doc.createElement("p");
       exclusionTitle.textContent = "Not priced / excluded from this materials estimate:";

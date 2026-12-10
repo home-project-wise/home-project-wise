@@ -1,8 +1,8 @@
 /* Mulch and garden-soil quantity estimator. Quantity only: no prices, density assumptions or hidden allowance. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.HPWSoilMulch = factory();
-}(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./calculator-utils.js"));
+  else root.HPWSoilMulch = factory(root.HPWCalculatorUtils);
+}(typeof globalThis !== "undefined" ? globalThis : this, function (utils) {
   "use strict";
   var M_PER_FT = 0.3048, L_PER_M3 = 1000, FT3_PER_M3 = 35.3146667215, YD3_PER_M3 = 1.3079506193;
   function positive(v, name) {
@@ -10,6 +10,7 @@
     if (!Number.isFinite(n) || n <= 0) throw new Error(name + " must be greater than zero.");
     return n;
   }
+
   function calculate(input) {
     if (!input || !Array.isArray(input.sections) || !input.sections.length) throw new Error("Add at least one rectangular bed area.");
     var unit = input.lengthUnit === "ft" ? "ft" : input.lengthUnit === "m" ? "m" : null;
@@ -24,13 +25,16 @@
     }, 0);
     var depth = positive(input.depth, "Application depth");
     var depthM = depth * (depthUnit === "in" ? 0.0254 : 0.01);
-    var volumeM3 = areaM2 * depthM;
-    if (!Number.isFinite(volumeM3) || volumeM3 <= 0) throw new Error("The calculated volume is outside the supported range.");
+    var volumeM3 = areaM2 * depthM, areaFt2 = areaM2 * 10.7639104167;
+    var volumeFt3 = volumeM3 * FT3_PER_M3, volumeYd3 = volumeM3 * YD3_PER_M3;
+    if (!Number.isFinite(areaM2) || areaM2 <= 0 || !Number.isFinite(areaFt2) ||
+        !Number.isFinite(depthM) || depthM <= 0 || !Number.isFinite(volumeM3) || volumeM3 <= 0 ||
+        !Number.isFinite(volumeFt3) || !Number.isFinite(volumeYd3)) throw new Error("The calculated area or volume is outside the supported range.");
     var result = {
       material: ["mulch", "topsoil", "raised-bed-mix", "compost"].indexOf(input.material) >= 0 ? input.material : null,
-      areaM2: areaM2, areaFt2: areaM2 * 10.7639104167,
-      depthM: depthM, volumeM3: volumeM3, volumeFt3: volumeM3 * FT3_PER_M3,
-      volumeYd3: volumeM3 * YD3_PER_M3, bags: null
+      areaM2: areaM2, areaFt2: areaFt2,
+      depthM: depthM, volumeM3: volumeM3, volumeFt3: volumeFt3,
+      volumeYd3: volumeYd3, bags: null
     };
     if (!result.material) throw new Error("Choose mulch, topsoil, raised-bed mix or compost.");
     if (input.bagVolume !== "" && input.bagVolume !== null && input.bagVolume !== undefined) {
@@ -38,7 +42,8 @@
       var bagUnit = input.bagUnit;
       var bagM3 = bagUnit === "L" ? bag / L_PER_M3 : bagUnit === "ft3" ? bag / FT3_PER_M3 : bagUnit === "yd3" ? bag / YD3_PER_M3 : NaN;
       if (!Number.isFinite(bagM3) || bagM3 <= 0) throw new Error("Choose a valid bag-volume unit: litres, cubic feet or cubic yards.");
-      result.bags = Math.ceil(volumeM3 / bagM3 - 1e-12);
+      result.bags = utils.requiredCount(volumeM3 / bagM3);
+      if (result.bags === null) throw new Error("The bag count is outside the supported numeric range.");
       result.bagVolumeM3 = bagM3;
     }
     return result;

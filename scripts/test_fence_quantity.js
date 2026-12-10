@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const F = require("../website/fence-quantity-calculator.js");
+const { performance } = require("node:perf_hooks");
 
 test("metric straight run counts one post at each end and one per span boundary", () => {
   const r = F.calculate({lengthUnit:"m",postSpacing:2,runs:[{length:10}]});
@@ -102,4 +103,56 @@ test("no quantities, materials, costs or allowances are invented", () => {
   assert.equal(r.waste,undefined);
   assert.equal(r.height,undefined);
   assert.equal(r.spans,5);
+});
+
+test("floating-point gate residue does not create phantom sliver spans or panels", () => {
+  const a = F.calculate({lengthUnit:"m",postSpacing:1,panelWidth:1,
+    runs:[{length:0.07,gates:[{offset:0.01,width:0.06}]}]});
+  assert.equal(a.spans,1);
+  assert.equal(a.panelCount,1);
+  const b = F.calculate({lengthUnit:"m",postSpacing:1,panelWidth:1,
+    runs:[{length:3,gates:[{offset:0.7,width:0.1},{offset:0.8,width:0.1}]}]});
+  assert.equal(b.spans,4);
+  assert.equal(b.panelCount,4);
+});
+test("scale-relative coordinates preserve genuinely tiny positive runs", () => {
+  const r = F.calculate({lengthUnit:"m",postSpacing:1e-17,runs:[{length:1e-17}]});
+  assert.equal(r.spans,1);
+  assert.equal(r.posts,2);
+});
+test("fence span limit accepts exactly 100,000 spans and rejects 100,001", () => {
+  const input = n => ({lengthUnit:"m",postSpacing:1,runs:[{length:n}]});
+  const start = performance.now();
+  const accepted = F.calculate(input(100000));
+  const elapsed = performance.now() - start;
+  assert.equal(accepted.spans,100000);
+  assert.equal(accepted.posts,100001);
+  assert.ok(elapsed < 5000, "100,000 spans took " + elapsed.toFixed(1) + " ms");
+  assert.throws(() => F.calculate(input(100001)), /maximum 100,000/);
+});
+test("fence panel and repeated-piece totals reject unsafe integers", () => {
+  assert.throws(() => F.calculate({lengthUnit:"m",postSpacing:1,panelWidth:1e-300,
+    runs:[{length:1}]}), /panel quantity|safe-integer/);
+  assert.throws(() => F.calculate({lengthUnit:"m",postSpacing:0.5,piecesPerSpan:Number.MAX_SAFE_INTEGER,
+    pieceLength:1,runs:[{length:1}]}), /repeated rail or board quantity/);
+});
+
+test("adjacent decimal gates tolerate equivalent floating-point endpoints", () => {
+  const r = F.calculate({lengthUnit:"m",postSpacing:0.1,panelWidth:0.1,
+    runs:[{length:1,gates:[{offset:0.1,width:0.2},{offset:0.3,width:0.1}]}]});
+  assert.equal(r.gateCount,2);
+  assert.equal(r.spans,7);
+  assert.equal(r.panelCount,7);
+  assert.ok(Math.abs(r.netLength - 0.7) < 1e-15);
+});
+
+test("gate end within coordinate tolerance snaps to the measured run without negative net length", () => {
+  const r = F.calculate({lengthUnit:"m",postSpacing:1,runs:[{
+    length:0.07,gates:[{offset:0.01,width:0.06000000000000002}]
+  }]});
+  assert.ok(Math.abs(r.netLength - 0.01) < 1e-15);
+  assert.equal(r.spans,1);
+  assert.equal(r.posts,3);
+  assert.throws(() => F.calculate({lengthUnit:"m",postSpacing:1,
+    runs:[{length:0.07,gates:[{offset:0.07,width:1e-18}]}]}), /extends beyond/);
 });

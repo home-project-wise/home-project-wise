@@ -84,3 +84,8 @@ test("shared-room wall area is rounded to six decimals before pack division", fu
   assert.equal(three.packCount,3);
 });
 console.log(passed + " insulation quantity fixtures passed");
+
+test("square-foot conversion overflow is rejected when square metres remain finite", function () {
+  assert.throws(() => calculate(base({unit:"m",sections:[{length:1e154,width:1e154}]})),
+    /converted insulation area is outside the supported range/);
+});

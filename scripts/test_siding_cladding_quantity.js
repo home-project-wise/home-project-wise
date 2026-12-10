@@ -15,3 +15,5 @@ test("blank, zero, negative and non-finite coverage are rejected",()=>{for(const
 test("combined wall area overflow is rejected",()=>{assert.throws(()=>calculate(base({faces:[{area:1e308},{area:1e308}]})),/too large/);});
 test("unsafe pack totals are rejected",()=>{assert.throws(()=>calculate(base({faces:[{area:1e308}],coveragePerPack:1e-300})),/too large/);});
 console.log(passed+" siding/cladding quantity fixtures passed");
+
+test("wall-pack boundary absorbs decimal division noise",()=>{const r=calculate(base({faces:[{area:2.1}],coveragePerPack:0.7}));assert.equal(r.exactPacks,2.1/0.7);assert.equal(r.packs,3);});
