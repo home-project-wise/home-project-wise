@@ -16,6 +16,23 @@ PAGES = [
     ("home", "/"), ("guides", "/guides.html"), ("tools", "/tools.html"), ("motion-sensor-coverage", "/motion-sensor-coverage-calculator.html"),
     ("calculator", "/home-project-calculator.html"), ("budget-planner", "/budget-planner.html"),
     ("search", "/search.html"), ("about", "/about.html"),
+    ("article-smart-plug", "/articles/what-can-you-plug-into-a-smart-plug.html"),
+    # The 16 articles whose pages scrolled sideways on phones (bare source URLs in lists and tables).
+    ("article-diy-home-energy-audit-walkthrough", "/articles/diy-home-energy-audit-walkthrough.html"),
+    ("article-do-you-need-a-thread-border-router", "/articles/do-you-need-a-thread-border-router.html"),
+    ("article-how-to-adjust-kitchen-cabinet-hinges", "/articles/how-to-adjust-kitchen-cabinet-hinges.html"),
+    ("article-how-to-fix-a-squeaky-wood-floor", "/articles/how-to-fix-a-squeaky-wood-floor.html"),
+    ("article-how-to-fix-a-sticking-interior-door", "/articles/how-to-fix-a-sticking-interior-door.html"),
+    ("article-how-to-install-flooring-transition-strips", "/articles/how-to-install-flooring-transition-strips.html"),
+    ("article-how-to-measure-hvac-air-filter-size", "/articles/how-to-measure-hvac-air-filter-size.html"),
+    ("article-how-to-patch-a-large-hole-in-drywall", "/articles/how-to-patch-a-large-hole-in-drywall.html"),
+    ("article-how-to-prepare-a-subfloor-for-lvp", "/articles/how-to-prepare-a-subfloor-for-lvp.html"),
+    ("article-how-to-regrout-a-shower-without-rebuilding-it", "/articles/how-to-regrout-a-shower-without-rebuilding-it.html"),
+    ("article-how-to-repair-or-replace-kitchen-drawer-slides", "/articles/how-to-repair-or-replace-kitchen-drawer-slides.html"),
+    ("article-how-to-replace-a-cracked-floor-tile", "/articles/how-to-replace-a-cracked-floor-tile.html"),
+    ("article-how-to-replace-bathtub-and-shower-caulk", "/articles/how-to-replace-bathtub-and-shower-caulk.html"),
+    ("article-right-rug-size-painters-tape-test", "/articles/right-rug-size-painters-tape-test.html"),
+    ("article-smart-home-wifi-outage-test", "/articles/smart-home-wifi-outage-test.html"),
 ]
 VIEWPORTS = [("mobile", 390, 844), ("mobile-small", 320, 740), ("desktop", 1280, 900), ("wide", 1440, 1000)]
 
