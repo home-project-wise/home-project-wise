@@ -102,4 +102,39 @@ f=makeValid();f.it.subject.specification.price_stage='retail';assert.ok(validate
 f=makeValid();f.it.subject.specification.series_id='OTHER';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'series mismatch rejected');
 f=makeValid();f.indexSource.permissions.store_raw_content='unknown';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unknown raw-storage permission rejected');
 f=makeValid();f.anchor.evidence.observed_at='2026-01-15';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'stale anchor blocks derived output');
+
+function assertIsolatedContractError(change,expected,label){
+ const isolated=makeValid();change(isolated);
+ const errors=validateAnchoredIndexContract(isolated.snapshot,isolated.register,{now}).errors;
+ assert.ok(errors.some(e=>e.includes(expected)),label+': '+errors.join('; '));
+}
+// F1: derived output provenance and licence identity must remain anchored to the original price source.
+f=makeValid();f.output.evidence.source_id=f.indexSource.source_id;
+assert.ok(validateSnapshot(f.snapshot,f.register,{now}).errors.some(e=>e.includes('primary evidence.source_id must match the anchor source')),'derived evidence source cannot be changed to the index publisher');
+f=makeValid();f.output.licence_ref.terms_version_or_date='different-terms';
+assert.ok(validateSnapshot(f.snapshot,f.register,{now}).errors.some(e=>e.includes('licence_ref must exactly match the anchor source')),'derived licence terms cannot diverge from anchor licence');
+// T1: isolated single-defect cases assert the specific guard that must reject them.
+assertIsolatedContractError(x=>x.output.evidence.method.transformation='unrecognised','missing or unsupported method.transformation','unknown Tier B transformation');
+assertIsolatedContractError(x=>x.i0.basis.quantity=2,'requires quantity=1','index quantity');
+assertIsolatedContractError(x=>x.i0.basis.tax_treatment='included','requires quantity=1','index tax treatment');
+assertIsolatedContractError(x=>x.i0.comparability.sale_basis='currency_price','requires quantity=1','index sale basis');
+assertIsolatedContractError(x=>x.i0.value.unit='points','must use index_points','index unit');
+assertIsolatedContractError(x=>x.anchor.subject.specification.price_observation_period='annual_average','price_observation_period=single_date','annual-average anchor');
+assertIsolatedContractError(x=>x.i0.subject.specification.reference_period='2026-09','anchor-period index reference_period must exactly match','anchor month match');
+assertIsolatedContractError(x=>x.output.evidence.effective_period.from='2026-11-02','effective_period must exactly equal','effective period equality');
+assertIsolatedContractError(x=>{x.anchor.value.low=Number.MIN_VALUE;x.it.value.amount=50;x.output.value.low=0;x.output.value.high=12.375*0.5;},'positive anchor price underflowed to zero','positive price underflow');
+assertIsolatedContractError(x=>{x.anchor.value={kind:'scalar',amount:0,unit:'unit',currency:'USD'};x.output.value={kind:'scalar',amount:5,unit:'unit',currency:'USD'};},'stored output does not equal canonical unrounded','zero-anchor exactness');
+assertIsolatedContractError(x=>x.output.value.currency='GBP','output currency and unit must exactly match the anchor','output currency parity');
+assertIsolatedContractError(x=>x.output.evidence.method.inputs[2].role='unsupported_role','must contain only a valid role and record_id','closed input role');
+assertIsolatedContractError(x=>x.anchor.fact_type='other','anchor_price must be a Tier A material_price record','anchor fact type');
+assertIsolatedContractError(x=>x.i0.evidence.tier='B','both index inputs must be Tier A price_index records','index evidence tier');
+assertIsolatedContractError(x=>x.output.fact_type='other','derived output must be fact_type=material_price','derived output fact type');
+assertIsolatedContractError(x=>{const second=clone(x.output);second.record_id='derived-price-second';x.snapshot.records.push(second);x.snapshot.coverage_assessments.push({...clone(x.snapshot.coverage_assessments[0]),coverage_id:'derived-coverage-second',record_ids:['derived-price-second']});},'reuses an input record already referenced by another derived output','shared input exclusion');
+assertIsolatedContractError(x=>x.it.evidence.source_id='OTHER-SOURCE','index inputs must come from the same publisher/source entry','same-source index');
+f=makeValid();f.output.lifecycle='proposed';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires approved lifecycle');
+f=makeValid();f.output.auto_eligible=false;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires auto_eligible=true');
+f=makeValid();f.output.evidence.method.transformation='unrecognised';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector rejects unknown Tier B transformation');
+f=makeValid();const orphan=clone(f.anchor);orphan.record_id='orphan-derived-output-role';orphan.extensions={snapshot_role:'derived_output'};f.snapshot.records.push(orphan);
+assert.equal(selectEligibleMaterialPrices(f.snapshot).some(r=>r.record_id==='orphan-derived-output-role'),false,'selector rejects a Tier A orphan marked derived_output');
+
 console.log('W2(b) anchored-index synthetic contract tests passed: three inputs, input-only selection, monthly periods, source approvals, duplicate/supersession, UTC boundaries, coverage propagation and numeric parity.');
