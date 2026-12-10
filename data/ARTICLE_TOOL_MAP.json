@@ -762,16 +762,27 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide matches controllers to an opener by learn-button colour and wiring, which a table covers; there is no calculation, so no tool is justified."
+    },
+    {
+      "slug": "space-heater-running-cost",
+      "path": "website/articles/space-heater-running-cost.html",
+      "class": "A",
+      "decisionSentence": "A space heater costs its kilowatts times your hours times your price per kWh, and it only saves money if it lets you turn the rest of the house down.",
+      "tool": "home-project-calculator-electricity",
+      "toolUrl": "home-project-calculator.html#panel-energy",
+      "prefill": {},
+      "reason": "The existing Electricity running cost panel turns visitor-entered watts, hours per day, days per month and price per kWh into a monthly cost, which is the central arithmetic of this guide; the article links it and notes it does not model thermostat cycling.",
+      "linkStatus": "already_linked"
     }
   ],
   "summary": {
-    "articleCount": 73,
+    "articleCount": 74,
     "classCounts": {
       "C": 60,
-      "A": 9,
+      "A": 10,
       "B": 4
     },
-    "existingToolLinksAlreadyPresent": 9,
+    "existingToolLinksAlreadyPresent": 10,
     "editorialDeepLinksNeeded": 0,
     "notes": [
       "Updated 2026-11-22 (T1): 8 class A articles link their tool today; the two deep links recommended in WS1 (reduce-bathroom-condensation to the fan calculator, smart-lighting to the Electricity cost panel) are merged (#450, #451). One A article, how-to-calculate-wallpaper-rolls-pattern-repeat, links the Home Project Calculator page and not its Wallpaper tab: an editorial deep link remains open. The frozen-pipes guide (#453) is class C.",
@@ -802,7 +813,8 @@
       "Updated 2026-12-08: wired-vs-battery-video-doorbell added as class C (maker specs compared by model; no calculation tool is justified).",
       "Updated 2026-12-09: how-to-check-smart-device-security-update-end-date added as class C (published support dates and legal text explained; no calculation tool is justified).",
       "Updated 2026-12-09: security-camera-subscription-vs-local-storage added as class C (maker plans and storage compared by model; no calculation tool is justified).",
-      "Updated 2026-12-10: make-existing-garage-door-opener-smart added as class C (opener compatibility and remote-closing safety; no calculation tool is justified)."
+      "Updated 2026-12-10: make-existing-garage-door-opener-smart added as class C (opener compatibility and remote-closing safety; no calculation tool is justified).",
+      "Updated 2026-12-10: space-heater-running-cost added as class A and links the Electricity running cost panel (home-project-calculator.html#panel-energy)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
