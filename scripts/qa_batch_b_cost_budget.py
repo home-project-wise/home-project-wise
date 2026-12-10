@@ -4,9 +4,13 @@ No production calculator code is changed. Expected arithmetic is documented befo
 """
 import functools
 import http.server
+import subprocess
+import sys
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+REPO = Path(__file__).resolve().parents[1]
 
 ROOT = Path(__file__).resolve().parents[1] / "website"
 
@@ -107,6 +111,23 @@ with sync_playwright() as p:
           error)
     context.close()
 
+    # Quick single-item estimate: the optional contingency is blank by default and contributes nothing.
+    context, page = project_page(browser)
+    page.locator("details.quick-estimate summary").click()
+    check("Quick estimate contingency has no hidden default", page.locator("#project-contingency").input_value() == "",
+          page.locator("#project-contingency").input_value())
+    page.locator("#project-quantity").fill("10")
+    page.locator("#project-unit-price").fill("25")
+    page.locator("#project-extra").fill("50")
+    page.locator("#project-contingency").fill("")
+    page.locator("#project-tax").fill("20")
+    page.locator("#project-form button[type='submit']").click()
+    result = " ".join(page.locator("#project-result").inner_text().split())
+    check("Quick estimate blank contingency: 300 + 20% tax on 300 = 360",
+          "No contingency added." in result and "Estimated tax: USD 60.00" in result and "Estimated project total: USD 360.00" in result,
+          result[:700])
+    context.close()
+
     # Budget Planner — USD-only is an explicit product limitation, so a second-currency case is not applicable.
     context, page = budget_page(browser)
     # 2 × $40 + 1 × $30 = $110; at a $110 budget, Must have items fit.
@@ -141,4 +162,6 @@ with sync_playwright() as p:
 server.shutdown()
 if failures:
     raise SystemExit("Batch B rendered QA failed: " + ", ".join(failures))
-print("Batch B rendered QA passed: 3 Project List cases + 3 Budget Planner cases.")
+print("Batch B rendered QA passed: Project List, Quick single-item contingency and Budget Planner cases.")
+# Run the dedicated Wallpaper browser matrix as part of the always-on visual workflow.
+subprocess.run([sys.executable, str(REPO / "scripts" / "qa_browser_wallpaper_calculator.py")], check=True)

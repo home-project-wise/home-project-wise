@@ -78,7 +78,13 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-034 | Where to Store Small Kitchen Appliances in a Small Kitchen | `where-to-store-small-kitchen-appliances` | Source file confirmed on main; deployment/indexing not independently verified |
 | PUB-035 | Share a Matter Device Across Apple Home, Google Home and Alexa (HIST-SH-03) | `share-matter-device-apple-home-google-home-alexa` | PUBLISHED: owner confirmed the page is live and works (2026-12-05); indexing requested by owner |
 | PUB-036 | Smart Smoke and CO Alarms: What to Check Before You Buy (HIST-039) | `choose-a-smart-smoke-and-co-alarm` | PR #580 merged 2026-12-06; article, hero, 3 SVG and sitemap verified live (HTTP 200); indexing not independently verified |
-| PUB-037 | Smart Switch on a Three-Way Circuit: Check These Before You Buy (HIST-027) | `smart-switch-three-way-lighting-circuit` | DRAFT PR, hero image pending; not yet merged or live |
+| PUB-037 | Smart Switch on a Three-Way Circuit: Check These Before You Buy (HIST-027) | `smart-switch-three-way-lighting-circuit` | PR #585 merged 2026-12-06; article and sitemap verified live (HTTP 200); indexing requested by owner |
+| PUB-038 | How Much Electricity Do Smart Home Devices Use When Idle? (HIST-038) | `smart-home-devices-idle-power-use-cost` | PUBLISHED 2026-12-07 (PR #588, extended by #591); article, hero, 3 SVG and sitemap verified live (HTTP 200); owner to request indexing |
+| PUB-039 | Do Smart Plugs and Thermostats Save Money on Time-of-Use Rates? (HIST-SH-06) | `smart-home-time-of-use-rates-what-to-shift` | PUBLISHED 2026-12-08 (PR #596); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
+| PUB-040 | Wired or Battery Video Doorbell? What the Maker Specs Really Say | `wired-vs-battery-video-doorbell` | PUBLISHED 2026-12-08 (PR #599); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
+| PUB-041 | When Does Your Smart Device Stop Getting Security Updates? | `how-to-check-smart-device-security-update-end-date` | PUBLISHED 2026-12-09 (PR #602); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
+| PUB-042 | Do Security Cameras Need a Subscription? What You Get Without Paying | `security-camera-subscription-vs-local-storage` | PUBLISHED 2026-12-10 (PR #605, merge 1c78c45); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
+| PUB-043 | Can You Make Your Existing Garage Door Opener Smart? What to Check First | `make-existing-garage-door-opener-smart` | DRAFT PR 2026-12-10, hero image pending; not yet merged or live. Overlap checked: no existing garage-opener article; only passing mentions in other guides |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -140,8 +146,8 @@ These files were found directly in the current main-branch tree and are not part
 |---|---|---|---|
 | IMP-001 | PUB-011 Smart Plug | Verify exact model/market load claims and correct power-strip wording with fully opened manufacturer/fire-safety sources | IMPROVE EXISTING |
 | IMP-002 | PUB-030 Leak Sensors | Add automatic shutoff valve vs sensor decision section; PR #537 | Implemented; verify deployment |
-| IMP-003 | PUB-012 Wi-Fi Outage Test | Link contextually to recurring-disconnection guide; preserve distinct offline-vs-dropout intent | IMPROVE EXISTING |
-| IMP-004 | PUB-028 Devices Going Offline | Link to offline fallback guide and explain device/network/hub/cloud diagnosis | IMPROVE EXISTING |
+| IMP-003 | PUB-012 Wi-Fi Outage Test | Link contextually to recurring-disconnection guide; preserve distinct offline-vs-dropout intent | Implemented 2026-12-07 (Keep going link); verify deployment |
+| IMP-004 | PUB-028 Devices Going Offline | Link to offline fallback guide and explain device/network/hub/cloud diagnosis | Already had the diagnosis table and the outage-test link; lock guide link added 2026-12-07; verify deployment |
 | IMP-005 | PUB-002 / PUB-003 | Preserve diagnosis vs sizing/buying distinction; cross-link | IMPROVE EXISTING |
 | IMP-006 | PUB-001 / PUB-007 | Cross-link condensation and musty towels; preserve separate intent | IMPROVE EXISTING |
 | IMP-007 | PUB-009 / PUB-010 / PUB-014 | Build a useful lighting reader journey without repeating advice | IMPROVE EXISTING |
@@ -252,7 +258,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-020 | Home Maintenance Problems You Should Fix Before They Become Expensive | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-023 | Matter vs. Zigbee vs. Thread vs. Wi-Fi: Which Smart Home Standard Should You Choose? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-027 | Can You Use Smart Switches With Three-Way Lighting? | DRAFT PR 2026-12-06 as `smart-switch-three-way-lighting-circuit`; becomes PUBLISHED after merge and live check |
-| HIST-038 | How Much Electricity Do Smart Home Devices Use on Standby? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-038 | How Much Electricity Do Smart Home Devices Use on Standby? | DRAFT as `smart-home-devices-idle-power-use-cost` (2026-12-07); Google test summaries, EIA and Ofgem opened by Claude; plug brands other than TP-Link UK still not found |
 | HIST-039 | How to Choose a Smart Smoke and Carbon Monoxide Alarm | PUBLISHED 2026-12-06 as `choose-a-smart-smoke-and-co-alarm`; verified live |
 | HIST-043 | How to Find Air Leaks Around Windows, Doors, and Outlets | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-044 | Attic Insulation vs. Air Sealing: What Should You Do First? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
@@ -303,8 +309,8 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 |---|---|---|
 | HIST-SH-03 | Matter Multi-Admin: Share One Smart Home Across Apple, Google and Alexa. | PUBLISHED 2026-12-05 as `share-matter-device-apple-home-google-home-alexa` |
 | HIST-SH-04 | Matter Cameras: What Works Across Platforms, and What Still Depends on the Brand App? | PUBLISHED as `matter-cameras-which-platforms-support-them` (PR #561) |
-| HIST-SH-05 | Smart Blinds and Garage Doors: Compatibility, Controls and Safety Checks. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-SH-06 | Smart Home Energy Management: Coordinate EV Charging, Solar, Batteries and Time-of-Use Rates. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-SH-05 | Smart Blinds and Garage Doors: Compatibility, Controls and Safety Checks. | GARAGE PART DRAFT 2026-12-10 as `make-existing-garage-door-opener-smart` (PUB-043); smart blinds still RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-SH-06 | Smart Home Energy Management: Coordinate EV Charging, Solar, Batteries and Time-of-Use Rates. | PARTLY COVERED by draft `smart-home-time-of-use-rates-what-to-shift` (2026-12-08: time-of-use tariffs, thermostats, plugs); solar, batteries and EV charger specifics remain RETAINED — NOT QUALIFIED |
 | HIST-SH-09 | Smart Irrigation and Soil Sensors: Automate Watering Without Overwatering. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-10 | Smart Home Security Sensor History: What Event Logs Can and Cannot Tell You. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-SH-12 | A Practical Smart Home Retrofit Plan for Renters and Older Houses. | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
@@ -376,3 +382,9 @@ These entries are retained here only to document why they were removed. Do not r
 - **2026-12-05 (Matter multi-admin):** HIST-SH-03 moved from research lead to article `share-matter-device-apple-home-google-home-alexa` (PR #563) after sources were opened in full; verify deployment before relying on it.
 - **2026-12-06 (smart smoke and CO alarms):** HIST-039 moved from research lead to draft article `choose-a-smart-smoke-and-co-alarm`; HIST-SH-04 corrected to published (matter-cameras). Verify merge and deployment before marking PUBLISHED.
 - **2026-12-06 (smart switch three-way):** HIST-027 moved from research lead to draft article `smart-switch-three-way-lighting-circuit`; HIST-039 and its PUB row marked published and live-verified. Verify merge and deployment before marking the new article PUBLISHED.
+- **2026-12-07 (idle power):** HIST-038 moved from research lead to draft article `smart-home-devices-idle-power-use-cost`; PUB-037 corrected to merged (#585). Verify merge and deployment before marking PUBLISHED.
+- **2026-12-07 (IMP-003, IMP-004):** two links added between the Wi-Fi outage test, the offline fix order and the smart lock guide; PUB-038 marked published after live verification. No new URL; queue holds no READY FOR CLAUDE brief, so no new article was started.
+- **2026-12-08 (time-of-use):** HIST-SH-06 partly covered by draft article `smart-home-time-of-use-rates-what-to-shift` after ChatGPT's dossier was checked (APS, Good Energy, UC Davis paper opened). IMP-003 and IMP-004 implemented (PR #592). Verify merge and deployment before marking PUB-039 PUBLISHED.
+- **2026-12-08 (snippet titles):** title tags of the offline fix-order guide (81 characters) and the large drywall hole guide (84) shortened to 65 and 54; PUB-039 marked published. ChatGPT's weekly list proposed Matter Cameras and the small kitchen pantry guide as new, but both already exist (PR #561 and organize-small-kitchen-without-pantry): check the live slug list before any brief.
+- **2026-12-08 (doorbells):** new draft `wired-vs-battery-video-doorbell` from ChatGPT's dossier; Ring, Google and Blink pages checked by Claude (search excerpts); eufy, Arlo, Aqara, Yale, tenancy law and UK building regulations not reopened and labelled as such.
+- **2026-12-09 (security updates):** new draft `how-to-check-smart-device-security-update-end-date` from ChatGPT's dossier; PSTI text, the FCC Cyber Trust Mark notice (91 FR 75463), Google's update table and Ring's update page checked by Claude (search excerpts); Amazon Echo and Philips Hue pages also checked (search excerpts); Aqara, TP-Link, Apple, Samsung, Eufy and the NCSC advice not reopened and labelled as such. PUB-040 marked published.
