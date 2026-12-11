@@ -3665,3 +3665,22 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - **For ChatGPT:** approve or supply replacement sources (candidates in the record are proposals only); titles over 60 characters (49) and descriptions over 170 (6); `og:site_name`.
 - **Not verified:** mobile performance numbers; any Search Console metric; article pages in a real browser; links and sitemap after PR #563.
 - **Next action:** review and merge decisions under the merge policy: #568 first (fixes the sideways scrolling in 16 articles on phones and adds article coverage; protected file), then #567, #572, #586 and #573 (content, review required). Claude monitors CI and answers review comments. Remaining open: nine dead sources (each needs a verified source), Lighthouse numbers, `og:site_name`/titles/descriptions (ChatGPT lane).
+
+## Technical lane update after #600: what is merged, what was measured, hand-offs (2026-12-11)
+
+- **Merged by Claude (all checks green on the then-current `main`, live result verified):**
+  - #568: article source links wrap on phones. Live check after deploy: 0 of 72 articles wider than the screen at 390 and 320 px.
+  - #567 and #613: 640 px card thumbnails, 32 + 11 files, plus `scripts/make_card_thumbnails.py` (run it when a new guide is added; creates only missing variants). Generator on `main`: 75 of 75 Guides cards and the 3 latest Home cards get a `srcset`.
+  - #610: accessibility. axe over 105 pages, light and dark: footer link contrast fixed (was failing on 54 pages), header and footer navigation labelled, sideways-scrolling blocks reachable by keyboard, skip link on every page (was missing on 62). Assets confirmed live.
+- **Merged by the owner's account, not by Claude:** #572, #586, #606 (2026-12-11 05:21 to 05:22 UTC) and #604, #612.
+- **Measured, no change needed:** lab mobile run (4x CPU, 1.6 Mbps): FCP 0.7 to 1.8 s, LCP 0.7 to 2.1 s, CLS 0 on 10 pages. Internal links: no orphan article, median 8 inbound links, no broken internal link. Search Console 2 to 8 Dec vs 25 Nov to 1 Dec: impressions 3,941 vs 1,942, clicks 24 vs 19, position 14.3 vs 18.3. New guides are indexed within a day; no indexing request was made.
+- **Hand-off to editorial (not touched by Claude):** external sources that answered 404 on 2026-12-11:
+  - `wired-vs-battery-video-doorbell`: services.google.com/.../nest_doorbell_wired_pro_techspecs_q4_25.pdf
+  - `choose-a-smart-smoke-and-co-alarm`: dli.mn.gov/sites/default/files/pdf/2020-changes.pdf
+  - `organize-small-kitchen-without-pantry`: food.gov.uk/print/pdf/node/271
+  - `how-to-fix-a-sticking-interior-door`: cdfdistributors.com/.../tech-care-and-handling_v3_rev10_17_f.pdf
+  - `macerating-toilet-basement-bathroom`: libertypumps.com/wp/dom/Products/Ascent-II
+  - `smart-lighting`: iea-4e.org/publication_type/standby-power/
+  - Also to review: bca.org.mt PDF now redirects to the bca.gov.mt home page (soft dead); nuance.amwater.com (2 URLs) did not resolve and co.ring.com failed the certificate check from Claude's test machine (confirm from a normal browser); 59 sources answer with a permanent redirect (mostly http to https or www), still working. These are separate from the six in #573.
+- **Hand-off to the calculator team (not touched by Claude):** `scripts/qa_browser_budget_planner.py`, check "no entered value in any request URL or body", matches `Secret|777|123456|?s=` against the whole request URL. The test server uses a random port, and a port containing 777 (seen: 52777) makes every request look like a leak. One run of #613 failed on it and passed on rerun. Suggested: match only the path and query, not the host and port.
+- **Open, not started:** responsive `srcset` for article hero images (they load a 1600 px file on phones, 150 to 210 KB each; needs 960 px variants; expected effect is a smaller download and a somewhat earlier LCP, not yet measured). Domain question: studied, no change recommended before the 21 December Search Console reading; nothing was changed.
