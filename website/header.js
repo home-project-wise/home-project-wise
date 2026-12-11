@@ -25,3 +25,25 @@
     h.addEventListener('focusin',show);
   }catch(e){}
 })();
+
+/* Keyboard access (WCAG 2.4.1 / 2.1.1). Pages that do not load toc.js or script.js get the same "Skip to main content" link those scripts add, and any region that scrolls sideways becomes reachable with the keyboard. */
+(function(){
+  try{
+    var m=document.querySelector('main');
+    if(m&&!document.querySelector('.skip-link')){
+      if(!m.id)m.id='main';
+      var a=document.createElement('a');a.className='skip-link';a.href='#'+m.id;a.textContent='Skip to main content';
+      document.body.insertBefore(a,document.body.firstChild);
+    }
+    var mark=function(){
+      var els=document.querySelectorAll('main [style*="overflow"],main pre');
+      for(var i=0;i<els.length;i++){
+        var e=els[i];
+        if(e.hasAttribute('tabindex'))continue;
+        var ox=getComputedStyle(e).overflowX;
+        if((ox==='auto'||ox==='scroll')&&e.scrollWidth>e.clientWidth+1)e.setAttribute('tabindex','0');
+      }
+    };
+    mark();window.addEventListener('load',mark);window.addEventListener('resize',mark);
+  }catch(e){}
+})();
