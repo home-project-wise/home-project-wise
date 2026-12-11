@@ -115,7 +115,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
   if(output.auto_eligible===true&&!allInputFresh)errors.push(at+' must not be auto_eligible because at least one of its three inputs is stale or future-dated');
   if(output.auto_eligible===true&&!allInputLicensed)errors.push(at+' must not be auto_eligible because at least one of its three inputs lacks current independent permission, attribution or market approval');
   for(const c of coverageAssessments)if(c?.fact_type==='price_index'&&Array.isArray(c.record_ids)&&c.record_ids.length!==1)errors.push('price_index coverage assessment '+c.coverage_id+' must remain period-specific and cite exactly one index observation');
-  const derivedAssessments=(snapshot?.coverage_assessments||[]).filter(c=>Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id));
+  const derivedAssessments=coverageAssessments.filter(c=>Array.isArray(c?.record_ids)&&c.record_ids.includes(output.record_id));
   if(derivedAssessments.length===0)errors.push(at+' requires a dedicated coverage_assessment before it can be included in a snapshot');
   for(const c of derivedAssessments){
    if(c.freshness_result!==(allInputFresh?'pass':'fail'))errors.push('coverage assessment '+c.coverage_id+' must include freshness of all three derived inputs');

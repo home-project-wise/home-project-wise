@@ -131,11 +131,26 @@ assertIsolatedContractError(x=>x.i0.evidence.tier='B','both index inputs must be
 assertIsolatedContractError(x=>x.output.fact_type='other','derived output must be fact_type=material_price','derived output fact type');
 assertIsolatedContractError(x=>{const second=clone(x.output);second.record_id='derived-price-second';x.snapshot.records.push(second);x.snapshot.coverage_assessments.push({...clone(x.snapshot.coverage_assessments[0]),coverage_id:'derived-coverage-second',record_ids:['derived-price-second']});},'reuses an input record already referenced by another derived output','shared input exclusion');
 assertIsolatedContractError(x=>x.it.evidence.source_id='OTHER-SOURCE','index inputs must come from the same publisher/source entry','same-source index');
+assertIsolatedContractError(x=>x.anchor.extensions.snapshot_role='weird','has unsupported extensions.snapshot_role','unsupported snapshot role');
+assertIsolatedContractError(x=>{x.anchor.extensions.snapshot_role='derived_output';},'may be marked derived_output only when it is an anchored-index Tier B output','orphan derived-output role');
+assertIsolatedContractError(x=>x.it.comparability.comparable_group_key='different-key','index inputs must have identical comparability group, sale_basis and dimensions','index comparable group mismatch');
+assertIsolatedContractError(x=>{x.output.value.low=10.125*1.1*(1+8*Number.EPSILON);},'stored output does not equal canonical unrounded','eight-ULP tolerance upper bound');
+assertIsolatedContractError(x=>{x.output.value.low=10.125*1.1*(1+1e-10);},'stored output does not equal canonical unrounded','1e-10 relative tolerance upper bound');
+f=makeValid();{const expected=10.125*1.1,b=new ArrayBuffer(8),d=new DataView(b);d.setFloat64(0,expected);d.setBigUint64(0,d.getBigUint64(0)+1n);f.output.value.low=d.getFloat64(0);}
+assert.equal(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,0,'one-ULP difference remains accepted at the upper-bound regression test');
+
 f=makeValid();f.output.lifecycle='proposed';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires approved lifecycle');
 f=makeValid();f.output.auto_eligible=false;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires auto_eligible=true');
 f=makeValid();f.output.evidence.method.transformation='unrecognised';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector rejects unknown Tier B transformation');
 f=makeValid();f.output.evidence.method.method_version='unsupported-version';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector rejects unsupported Tier B method version');
 f=makeValid();const orphan=clone(f.anchor);orphan.record_id='orphan-derived-output-role';orphan.extensions={snapshot_role:'derived_output'};f.snapshot.records.push(orphan);
 assert.equal(selectEligibleMaterialPrices(f.snapshot).some(r=>r.record_id==='orphan-derived-output-role'),false,'selector rejects a Tier A orphan marked derived_output');
+for(const malformed of [{unexpected:true},'x',5]){
+ const broken=makeValid();broken.snapshot.coverage_assessments=malformed;
+ const result=validateSnapshot(broken.snapshot,broken.register,{now});
+ assert.equal(result.valid,false,'malformed derived coverage is rejected without throwing');
+ assert.ok(result.errors.some(e=>e.includes('snapshot.coverage_assessments must be an array')),'malformed derived coverage reports the stable array-shape error');
+}
+
 
 console.log('W2(b) anchored-index synthetic contract tests passed: three inputs, input-only selection, monthly periods, source approvals, duplicate/supersession, UTC boundaries, coverage propagation and numeric parity.');
