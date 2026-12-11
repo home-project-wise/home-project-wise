@@ -20,7 +20,7 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
  const sources=new Map((sourceRegister?.sources||[]).map(s=>[s.source_id,s]));
  if(options.knownRecordIds!==undefined&&(!Array.isArray(options.knownRecordIds)||options.knownRecordIds.some(id=>!nonEmpty(id))))errors.push('options.knownRecordIds must be an array of non-empty stable record IDs');
  const knownIds=new Set([...byId.keys(),...(Array.isArray(options.knownRecordIds)?options.knownRecordIds:[])]);
- const now=options.now||new Date().toISOString(),referenced=new Set(),tupleOwners=new Map();
+ const now=options.now||new Date().toISOString(),referenced=new Set(),referencedRoles=new Map(),tupleOwners=new Map();
  const indexRecords=records.filter(r=>r?.fact_type==='price_index');
  for(const r of indexRecords){
   const at='price_index '+String(r.record_id||'(missing id)'),spec=r.subject?.specification||{};
@@ -67,7 +67,9 @@ function validateAnchoredIndexContract(snapshot,sourceRegister,options={}){
    if(!isObject(item)||Object.keys(item).length!==2||!roles.includes(item.role)||!nonEmpty(item.record_id)){errors.push(at+'.method.inputs['+i+'] must contain only a valid role and record_id');continue;}
    if(inputMap.has(item.role))errors.push(at+' contains duplicate input role '+item.role);
    inputMap.set(item.role,item.record_id);
-   if(referenced.has(item.record_id))errors.push(at+' reuses an input record already referenced by another derived output: '+item.record_id);
+   const previousRole=referencedRoles.get(item.record_id);
+   if(previousRole&&(previousRole!==item.role||item.role==='anchor_price'))errors.push(at+' reuses an input record already referenced by another derived output: '+item.record_id);
+   else if(!previousRole)referencedRoles.set(item.record_id,item.role);
    referenced.add(item.record_id);
   }
   if(roles.some(role=>!inputMap.has(role)))errors.push(at+' is missing one or more exact input roles');
@@ -153,7 +155,13 @@ function hasValidAnchoredInputs(record,byId){
  const [anchor,i0,it]=ids.map(id=>byId.get(id));
  return !!anchor&&anchor.fact_type==='material_price'&&anchor.evidence?.tier==='A'&&anchor.extensions?.snapshot_role==='input_only'&&!!i0&&i0.fact_type==='price_index'&&i0.evidence?.tier==='A'&&i0.extensions?.snapshot_role==='input_only'&&!!it&&it.fact_type==='price_index'&&it.evidence?.tier==='A'&&it.extensions?.snapshot_role==='input_only';
 }
-function selectEligibleMaterialPrices(snapshot){
+function selectEligibleMaterialPrices(snapshot,sourceRegister,options={}){
+ const {validateSnapshot}=require('./live_cost_validation');
+ const validation=validateSnapshot(snapshot,sourceRegister,options);
+ if(!validation.valid)return [];
+ return selectEligibleMaterialPricesValidated(snapshot);
+}
+function selectEligibleMaterialPricesValidated(snapshot){
  const records=Array.isArray(snapshot?.records)?snapshot.records:[],byId=new Map(records.filter(r=>nonEmpty(r?.record_id)).map(r=>[r.record_id,r])),inputIds=new Set();
  for(const r of records)if(Array.isArray(r?.evidence?.method?.inputs))for(const input of r.evidence.method.inputs)if(nonEmpty(input?.record_id))inputIds.add(input.record_id);
  return records.filter(r=>{

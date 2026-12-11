@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const {validateAnchoredIndexContract}=require('./live_cost_anchored_index');
+const {deriveAnchoredIndexRecord}=require('./live_cost_anchored_index_builder');
 const {validateSnapshot,sourceRegisterContentHash,selectEligibleMaterialPrices}=require('./live_cost_validation');
 const fixtureSource=require('./fixtures/live-cost-source-entry.fixture.json');
 const fixtureSnapshot=require('./fixtures/live-cost-snapshot.fixture.json');
@@ -36,7 +37,7 @@ function makeValid(){
 const now='2026-12-03T12:00:00Z';
 let f=makeValid();
 assert.deepEqual(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors,[],'valid exact three-input anchored-index contract');
-assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),['derived-price'],'selector excludes referenced input records and returns derived output only');
+assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).map(r=>r.record_id),['derived-price'],'selector excludes referenced input records and returns derived output only');
 const fullResult=validateSnapshot(f.snapshot,f.register,{now});assert.equal(fullResult.valid,true,'full snapshot validator accepts the valid three-input contract: '+fullResult.errors.join('; '));
 for(const role of ['anchor_price','anchor_period_index','current_period_index']){f=makeValid();f.output.evidence.method.inputs=f.output.evidence.method.inputs.filter(x=>x.role!==role);assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'missing '+role+' rejected');}
 f=makeValid();f.output.evidence.method.inputs[2].role='anchor_period_index';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'duplicate role rejected');
@@ -46,14 +47,14 @@ f=makeValid();delete f.output.evidence.method.inputs;assert.ok(validateAnchoredI
 f=makeValid();f.output.evidence.method.transformation='unknown';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unknown transformation rejected');
 f=makeValid();f.output.evidence.method.method_version='v2';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'unsupported method version rejected');
 f=makeValid();delete f.anchor.extensions;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.some(e=>e.includes('must be marked extensions.snapshot_role=input_only')),'referenced input without the required flag is rejected');
-assert.equal(selectEligibleMaterialPrices(f.snapshot).some(r=>r.record_id==='anchor-price'),false,'selector excludes the referenced anchor even when its input_only extension is missing');
+assert.equal(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).some(r=>r.record_id==='anchor-price'),false,'selector excludes the referenced anchor even when its input_only extension is missing');
 f=makeValid();f.anchor.extensions.snapshot_role='derived_output';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'input cannot be marked derived_output');
-assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed when an input carries the conflicting derived_output flag');
+assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).map(r=>r.record_id),[],'selector fails closed when an input carries the conflicting derived_output flag');
 f=makeValid();f.output.extensions.snapshot_role='input_only';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'derived output cannot be marked input_only');
-f=makeValid();f.output.evidence.method.inputs[2].record_id='missing';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed when any referenced input is unresolved');
-f=makeValid();delete f.output.extensions.snapshot_role;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed on a Tier B output missing its derived_output role');
-f=makeValid();f.output.evidence.method.transformation='unknown';delete f.anchor.extensions;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector excludes any referenced input even when the Tier B transformation is unrecognised and the extension is absent');
-f=makeValid();f.anchor.extensions.snapshot_role='unknown';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot).map(r=>r.record_id),[],'selector fails closed on unknown input roles');
+f=makeValid();f.output.evidence.method.inputs[2].record_id='missing';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).map(r=>r.record_id),[],'selector fails closed when any referenced input is unresolved');
+f=makeValid();delete f.output.extensions.snapshot_role;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).map(r=>r.record_id),[],'selector fails closed on a Tier B output missing its derived_output role');
+f=makeValid();f.output.evidence.method.transformation='unknown';delete f.anchor.extensions;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).map(r=>r.record_id),[],'selector excludes any referenced input even when the Tier B transformation is unrecognised and the extension is absent');
+f=makeValid();f.anchor.extensions.snapshot_role='unknown';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).map(r=>r.record_id),[],'selector fails closed on unknown input roles');
 f=makeValid();delete f.anchor.subject.specification.price_observation_period;assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'missing single-date anchor classification rejected');
 f=makeValid();f.anchor.subject.specification.price_observation_period='annual_average';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'annual-average anchor rejected');
 f=makeValid();f.anchor.subject.specification.price_observation_period='multi_month_average';assert.ok(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,'multi-month anchor rejected');
@@ -139,12 +140,12 @@ assertIsolatedContractError(x=>{x.output.value.low=10.125*1.1*(1+1e-10);},'store
 f=makeValid();{const expected=10.125*1.1,b=new ArrayBuffer(8),d=new DataView(b);d.setFloat64(0,expected);d.setBigUint64(0,d.getBigUint64(0)+1n);f.output.value.low=d.getFloat64(0);}
 assert.equal(validateAnchoredIndexContract(f.snapshot,f.register,{now}).errors.length,0,'one-ULP difference remains accepted at the upper-bound regression test');
 
-f=makeValid();f.output.lifecycle='proposed';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires approved lifecycle');
-f=makeValid();f.output.auto_eligible=false;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector requires auto_eligible=true');
-f=makeValid();f.output.evidence.method.transformation='unrecognised';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector rejects unknown Tier B transformation');
-f=makeValid();f.output.evidence.method.method_version='unsupported-version';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot),[],'selector rejects unsupported Tier B method version');
+f=makeValid();f.output.lifecycle='proposed';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}),[],'selector requires approved lifecycle');
+f=makeValid();f.output.auto_eligible=false;assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}),[],'selector requires auto_eligible=true');
+f=makeValid();f.output.evidence.method.transformation='unrecognised';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}),[],'selector rejects unknown Tier B transformation');
+f=makeValid();f.output.evidence.method.method_version='unsupported-version';assert.deepEqual(selectEligibleMaterialPrices(f.snapshot,f.register,{now}),[],'selector rejects unsupported Tier B method version');
 f=makeValid();const orphan=clone(f.anchor);orphan.record_id='orphan-derived-output-role';orphan.extensions={snapshot_role:'derived_output'};f.snapshot.records.push(orphan);
-assert.equal(selectEligibleMaterialPrices(f.snapshot).some(r=>r.record_id==='orphan-derived-output-role'),false,'selector rejects a Tier A orphan marked derived_output');
+assert.equal(selectEligibleMaterialPrices(f.snapshot,f.register,{now}).some(r=>r.record_id==='orphan-derived-output-role'),false,'selector rejects a Tier A orphan marked derived_output');
 for(const malformed of [{unexpected:true},'x',5]){
  const broken=makeValid();broken.snapshot.coverage_assessments=malformed;
  const result=validateSnapshot(broken.snapshot,broken.register,{now});
@@ -153,4 +154,88 @@ for(const malformed of [{unexpected:true},'x',5]){
 }
 
 
-console.log('W2(b) anchored-index synthetic contract tests passed: three inputs, input-only selection, monthly periods, source approvals, duplicate/supersession, UTC boundaries, coverage propagation and numeric parity.');
+
+function buildFixture(){
+ const f=makeValid();
+ const built=deriveAnchoredIndexRecord({anchor:f.anchor,anchorPeriodIndex:f.i0,currentPeriodIndex:f.it,recordId:'derived-price',generatedAt:f.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'});
+ assert.ok(built.record,'builder returns a complete derived record');
+ assert.equal(built.errors,undefined,'successful builder result has no errors');
+ const snapshot=clone(f.snapshot);snapshot.records=[...built.inputs,built.record];
+ return {snapshot,register:f.register,built,base:f};
+}
+{
+ const b=buildFixture();
+ assert.equal(b.built.record.value.low,10.125*1.1,'builder computes range lower endpoint without rounding');
+ assert.equal(b.built.record.value.high,12.375*1.1,'builder computes range upper endpoint without rounding');
+ assert.deepEqual(b.built.inputs.map(x=>x.extensions.snapshot_role),['input_only','input_only','input_only'],'builder marks all three returned inputs input_only');
+ assert.equal(b.built.record.extensions.snapshot_role,'derived_output','builder marks output derived_output');
+ assert.deepEqual(validateAnchoredIndexContract(b.snapshot,b.register,{now}).errors,[],'builder output round-trips through anchored contract');
+ assert.equal(validateSnapshot(b.snapshot,b.register,{now}).valid,true,'builder output and inputs pass complete snapshot validation');
+}
+{
+ const invalid=makeValid();invalid.it.value.amount=0;
+ const result=deriveAnchoredIndexRecord({anchor:invalid.anchor,anchorPeriodIndex:invalid.i0,currentPeriodIndex:invalid.it,recordId:'invalid-derived',generatedAt:invalid.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'});
+ assert.ok(Array.isArray(result.errors)&&result.errors.length>0,'builder rejects zero index levels');
+ assert.equal(Object.prototype.hasOwnProperty.call(result,'record'),false,'builder never returns partial output on failure');
+}
+{
+ const invalidCases=[
+  ['wrong fact type',x=>x.anchor.fact_type='other'],
+  ['wrong evidence tier',x=>x.i0.evidence.tier='B'],
+  ['Tier B chained input',x=>x.it.evidence.tier='B'],
+  ['annual average anchor',x=>x.anchor.subject.specification.price_observation_period='annual_average'],
+  ['geography mismatch',x=>x.it.geography.country_code='CA'],
+  ['product family mismatch',x=>x.it.subject.specification.product_family='different-family'],
+  ['price stage mismatch',x=>x.it.subject.specification.price_stage='retail'],
+  ['index series mismatch',x=>x.it.subject.specification.series_id='different-series'],
+  ['publisher mismatch',x=>x.it.evidence.source_id='DIFFERENT-SOURCE'],
+  ['comparability mismatch',x=>x.it.comparability.comparable_group_key='different-group'],
+  ['anchor month mismatch',x=>x.i0.subject.specification.reference_period='2026-09'],
+  ['non-monthly series',x=>x.i0.subject.specification.series_frequency='quarterly'],
+  ['invalid period',x=>x.it.subject.specification.reference_period='2026-13'],
+  ['zero index',x=>x.i0.value.amount=0],
+  ['unsupported input role',x=>x.anchor.extensions={snapshot_role:'derived_output'}]
+ ];
+ for(const [label,change] of invalidCases){
+  const x=makeValid();change(x);
+  const result=deriveAnchoredIndexRecord({anchor:x.anchor,anchorPeriodIndex:x.i0,currentPeriodIndex:x.it,recordId:'invalid-'+label.replace(/\W+/g,'-'),generatedAt:x.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'});
+  assert.ok(Array.isArray(result.errors)&&result.errors.length>0,'builder rejects '+label);
+  assert.equal(result.record,undefined,'builder returns no partial record for '+label);
+ }
+}
+{
+ let seed=0x6d2b79f5;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(let n=0;n<2000;n++){
+  const x=makeValid();
+  const low=0.01+random()*100000,high=low*(1+random()*0.75);
+  const i0=10+random()*10000,ratio=0.2+random()*4,it=i0*ratio;
+  x.anchor.value={kind:'range',low,high,unit:'unit',currency:'USD'};
+  x.i0.value.amount=i0;x.it.value.amount=it;
+  const result=deriveAnchoredIndexRecord({anchor:x.anchor,anchorPeriodIndex:x.i0,currentPeriodIndex:x.it,recordId:'property-'+n,generatedAt:x.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'});
+  assert.ok(result.record,'seeded property case '+n+' derives finite output: '+(result.errors||[]).join('; '));
+  assert.equal(result.record.value.low,low*(it/i0),'seeded property lower endpoint '+n+' is unrounded canonical arithmetic');
+  assert.equal(result.record.value.high,high*(it/i0),'seeded property upper endpoint '+n+' is unrounded canonical arithmetic');
+ }
+}
+{
+ const tampered=buildFixture();tampered.snapshot.records[3].value.low*=10;
+ assert.deepEqual(selectEligibleMaterialPrices(tampered.snapshot,tampered.register,{now}),[],'F2 selector rejects tampered ×10 output after full validation');
+ const stale=buildFixture();stale.snapshot.records[0].evidence.observed_at='2020-01-01';
+ assert.deepEqual(selectEligibleMaterialPrices(stale.snapshot,stale.register,{now}),[],'F2 selector rejects stale anchor input');
+ const indexTamper=buildFixture();indexTamper.snapshot.records[1].value.amount*=2;
+ assert.deepEqual(selectEligibleMaterialPrices(indexTamper.snapshot,indexTamper.register,{now}),[],'F2 selector rejects tampered index level');
+}
+{
+ const f=makeValid(),secondAnchor=clone(f.anchor);secondAnchor.record_id='anchor-price-second';
+ const first=deriveAnchoredIndexRecord({anchor:f.anchor,anchorPeriodIndex:f.i0,currentPeriodIndex:f.it,recordId:'derived-price',generatedAt:f.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'});
+ const second=deriveAnchoredIndexRecord({anchor:secondAnchor,anchorPeriodIndex:f.i0,currentPeriodIndex:f.it,recordId:'derived-price-second',generatedAt:f.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'});
+ assert.ok(first.record&&second.record,'two anchors can be derived from one index pair');
+ const snapshot=clone(f.snapshot);snapshot.records=[first.inputs[0],second.inputs[0],first.inputs[1],first.inputs[2],first.record,second.record];
+ snapshot.coverage_assessments[0].record_ids=['derived-price','derived-price-second'];
+ assert.deepEqual(validateAnchoredIndexContract(snapshot,f.register,{now}).errors,[],'F3 contract allows two anchors to share one index pair');
+ assert.equal(validateSnapshot(snapshot,f.register,{now}).valid,true,'F3 shared-index snapshot passes full validation');
+ assert.deepEqual(selectEligibleMaterialPrices(snapshot,f.register,{now}).map(x=>x.record_id).sort(),['derived-price','derived-price-second'],'F3 selector returns both validated outputs while excluding shared inputs');
+}
+
+console.log('W2(b)/W2(c) anchored-index synthetic contract and builder tests passed: three inputs, input-only selection, monthly periods, source approvals, duplicate/supersession, UTC boundaries, coverage propagation and numeric parity.');
