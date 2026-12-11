@@ -26,7 +26,7 @@
   }catch(e){}
 })();
 
-/* Keyboard access (WCAG 2.4.1 / 2.1.1). Pages that do not load toc.js or script.js get the same "Skip to main content" link those scripts add, and any region that scrolls sideways becomes reachable with the keyboard. */
+/* Keyboard access (WCAG 2.4.1 / 2.1.1). Pages that do not load toc.js or script.js get the same "Skip to main content" link those scripts add, any region that scrolls sideways becomes reachable with the keyboard, and the header and footer navigation get distinct labels. */
 (function(){
   try{
     var m=document.querySelector('main');
@@ -35,6 +35,8 @@
       var a=document.createElement('a');a.className='skip-link';a.href='#'+m.id;a.textContent='Skip to main content';
       document.body.insertBefore(a,document.body.firstChild);
     }
+    var navs=document.querySelectorAll('nav:not([aria-label]):not([aria-labelledby])');
+    for(var j=0;j<navs.length;j++)navs[j].setAttribute('aria-label',navs[j].closest('header')?'Main':(navs[j].closest('footer')?'Footer':'Site'));
     var mark=function(){
       var els=document.querySelectorAll('main [style*="overflow"],main pre');
       for(var i=0;i<els.length;i++){
