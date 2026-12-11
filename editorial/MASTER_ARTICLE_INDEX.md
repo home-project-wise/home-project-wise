@@ -85,7 +85,8 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-041 | When Does Your Smart Device Stop Getting Security Updates? | `how-to-check-smart-device-security-update-end-date` | PUBLISHED 2026-12-09 (PR #602); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); owner to request indexing |
 | PUB-042 | Do Security Cameras Need a Subscription? What You Get Without Paying | `security-camera-subscription-vs-local-storage` | PUBLISHED 2026-12-10 (PR #605, merge 1c78c45); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-043 | Can You Make Your Existing Garage Door Opener Smart? What to Check First | `make-existing-garage-door-opener-smart` | PUBLISHED 2026-12-10 (PR #607, merge d592de4); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
-| PUB-044 | How Much Does It Cost to Run a Space Heater? The Formula and Real Prices | `space-heater-running-cost` | DRAFT PR 2026-12-10, hero image pending; not yet merged or live. Class A, links the Electricity running cost panel. Overlap checked: no space-heater cost article; only safety mentions in smart-plug guides |
+| PUB-044 | How Much Does It Cost to Run a Space Heater? The Formula and Real Prices | `space-heater-running-cost` | PUBLISHED 2026-12-10 (PR #608, merge cb38fd3); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
+| PUB-045 | Why Are My Windows Wet in Winter? Causes, the Right Humidity and Fixes | `window-condensation-in-winter` | DRAFT PR 2026-12-11, hero image pending; not yet merged or live. Class C. Overlap checked: bathroom condensation guide covers bathrooms only; no window or living-area condensation guide |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -272,7 +273,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-052 | Why Does My Air Conditioner Run but Not Cool the House? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-053 | How to Reduce Indoor Humidity Without Overusing a Dehumidifier | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-055 | How to Improve Bedroom Ventilation Without Losing Comfort | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-057 | How to Stop Condensation on Windows in Winter | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-057 | How to Stop Condensation on Windows in Winter | DRAFT PR 2026-12-11 as `window-condensation-in-winter` (PUB-045); becomes PUBLISHED after merge and live check |
 | HIST-059 | How to Calculate the Running Cost of a Space Heater | DRAFT PR 2026-12-10 as `space-heater-running-cost` (PUB-044); becomes PUBLISHED after merge and live check |
 | HIST-060 | Which Home Upgrades Reduce Energy Bills the Most? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-061 | How to Install a Bathroom Exhaust Fan: Planning, Wiring, and Venting | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
