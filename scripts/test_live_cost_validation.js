@@ -34,6 +34,10 @@ ok(validateSourceRegister(template,{requireEmptyTemplate:true}),'real empty sour
 assert.equal(sourceRegisterContentHash(template),template.content_sha256,'template fingerprint is reproducible');
 const committedRegister=loadJson('data/live_cost_source_register.json');
 ok(validateSourceRegister(committedRegister),'committed source register schema and canonical fingerprint');
+const statcanEntry=committedRegister.sources.find(s=>s.source_id==='CA-STATCAN-IPPI-BUILDING-MATERIALS');
+assert.ok(statcanEntry.permissions.attribution_text.includes('Adapted from Statistics Canada,'),'Statistics Canada attribution includes adapted-data notice');
+assert.ok(statcanEntry.permissions.attribution_text.includes('This does not constitute an endorsement by Statistics Canada of this product.'),'Statistics Canada adapted-data notice disclaims endorsement');
+assert.equal(statcanEntry.review.status,'pending','adapted-data notice does not change approval status');
 let badRegisterHash=clone(template);delete badRegisterHash.content_sha256;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register missing fingerprint is rejected');
 badRegisterHash=clone(template);badRegisterHash.content_sha256=null;bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register null fingerprint is rejected');
 badRegisterHash=clone(template);badRegisterHash.content_sha256=template.content_sha256.toUpperCase();bad(validateSourceRegister(badRegisterHash,{requireEmptyTemplate:true}),'register uppercase fingerprint is rejected');

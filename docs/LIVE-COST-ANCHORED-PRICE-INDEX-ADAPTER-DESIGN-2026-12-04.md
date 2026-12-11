@@ -255,3 +255,13 @@ At minimum, synthetic-only tests must cover:
 ### 10.7 Scope boundary
 
 This amendment authorizes **design review only**. It does not authorize schema or runtime changes, source acquisition, manual observations, approval-state changes, snapshots, market rules, UI integration, calculator changes, price changes, network requests or deployment. All seven current source-register entries remain pending. No live-cost output should be enabled until both source families and every input record pass the independently reviewed licensing, comparability, freshness and approval gates above.
+
+
+
+## 11. W2(c) implementation contract — builder, selector and shared index inputs
+
+The supported producer for `anchored_index_ratio` records is `scripts/live_cost_anchored_index_builder.js` and its pure `deriveAnchoredIndexRecord({anchor, anchorPeriodIndex, currentPeriodIndex, recordId, generatedAt, retrievedAt})` function. It performs unrounded scalar/range derivation, returns the three input records explicitly marked `input_only`, and returns errors without partial output when an input or calculation fails. Callers must still assemble the returned records into a snapshot and pass the full source-register and snapshot validators; the builder does not replace source approval, licence, freshness or coverage validation.
+
+The public `selectEligibleMaterialPrices(snapshot, register, options)` selector validates the complete snapshot against the supplied register before returning any candidate. Invalid snapshots return an empty array. Its structural selection helper remains private. Derived outputs may share the same anchor-period/current-period index pair when each output has its own distinct anchor; an anchor input cannot be reused as another output's anchor, and index observations must still obey the active duplicate-tuple rule.
+
+The Statistics Canada register attribution includes a separate adapted-data notice and no approval state changes. All source entries remain pending until the required independent human review and explicit approval are completed.
