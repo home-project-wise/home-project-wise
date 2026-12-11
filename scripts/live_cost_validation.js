@@ -21,6 +21,7 @@ const FACT_LIFECYCLES = new Set(['proposed','in_review','approved','suspended','
 const TIERS = new Set(['A','B']);
 // P1 launch markets currently map only to these ISO 4217 currencies.
 const LAUNCH_CURRENCY_CODES = new Set(['USD','CAD','GBP','EUR']);
+const { validateAnchoredIndexContract, selectEligibleMaterialPrices } = require('./live_cost_anchored_index');
 
 function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 function sourceRegisterContentHash(register) {
@@ -154,7 +155,7 @@ function checkFactRecord(record, at, sourceMap, now, errors, knownRecordIds=new 
   const required=['record_id','fact_type','subject','value','basis','geography','evidence','comparability','licence_ref','quality','lifecycle','auto_eligible','created_at','updated_at'];
   if(!keysOnly(record,required,['supersedes_record_id','extensions'],at,errors)) return null;
   stringField(record,'record_id',at,errors);
-  if(!['material_price','product_specification','labour_rate','delivery_fee','waste_allowance','tax_or_fee','energy_tariff','service_rate','other'].includes(record.fact_type)) errors.push(at+'.fact_type is unsupported');
+  if(!['material_price','price_index','product_specification','labour_rate','delivery_fee','waste_allowance','tax_or_fee','energy_tariff','service_rate','other'].includes(record.fact_type)) errors.push(at+'.fact_type is unsupported');
   if(record.lifecycle && !FACT_LIFECYCLES.has(record.lifecycle)) errors.push(at+'.lifecycle is unsupported');
   if(typeof record.auto_eligible!=='boolean') errors.push(at+'.auto_eligible must be boolean');
   dateTimeField(record.created_at,at+'.created_at',errors); dateTimeField(record.updated_at,at+'.updated_at',errors);
@@ -373,6 +374,7 @@ function validateSnapshot(snapshot, sourceRegister, options={}) {
     if(c.state==='none' && c.record_ids?.length) errors.push(at+'.state=none cannot cite eligible records');
     if(c.state==='strong' && (c.freshness_result!=='pass'||c.comparability_result!=='pass'||c.licence_result!=='pass')) errors.push(at+'.state=strong requires freshness, comparability and licence pass');
   }
+  errors.push(...validateAnchoredIndexContract(snapshot,sourceRegister,options).errors);
   return {valid:errors.length===0,errors,freshnessByRecord};
 }
 
@@ -437,4 +439,4 @@ function validateLegacyReferencePrices(filePath=path.join(ROOT,'data/reference_p
 }
 
 function loadJson(relativePath) { return JSON.parse(fs.readFileSync(path.join(ROOT,relativePath),'utf8')); }
-module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash,LEGACY_REFERENCE_PRICES_BLOB};
+module.exports={validateSourceEntry,validateSourceRegister,validateSnapshot,validateLegacyReferencePrices,loadJson,sourceRegisterContentHash,selectEligibleMaterialPrices,LEGACY_REFERENCE_PRICES_BLOB};

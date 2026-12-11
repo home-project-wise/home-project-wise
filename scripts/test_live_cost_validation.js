@@ -25,6 +25,8 @@ assert.equal(schemas['schemas/live-cost-source-register.schema.json'].properties
 assert.ok(schemas['schemas/live-cost-source-register.schema.json'].required.includes('content_sha256'));
 assert.ok(schemas['schemas/live-cost-fact-snapshot.schema.json'].required.includes('source_register_sha256'));
 assert.equal(schemas['schemas/live-cost-fact-snapshot.schema.json'].properties.records.items.$ref,'live-cost-fact-record.schema.json');
+assert.ok(schemas['schemas/live-cost-fact-record.schema.json'].properties.fact_type.enum.includes('price_index'));
+assert.equal(schemas['schemas/live-cost-fact-record.schema.json'].properties.evidence.properties.method.properties.inputs.maxItems,3);
 const now='2026-12-03T12:00:00Z';
 function ok(result,label){assert.equal(result.valid,true,label+': '+(result.errors||[]).join('; '));}
 function bad(result,label){assert.equal(result.valid,false,label+' unexpectedly passed');}
@@ -43,6 +45,16 @@ assert.equal(malformedSourceResult.valid,false,'malformed top-level source must 
 assert.ok(Array.isArray(malformedSourceResult.errors),'malformed top-level source must return structured errors');
 bad(validateSnapshot(snapshot,register,{now:'not-a-date'}),'invalid injected validator clock fails closed');
 ok(validateSnapshot(snapshot,register,{now}),'valid Tier A snapshot');
+
+const malformedCoverageObject=clone(snapshot);malformedCoverageObject.coverage_assessments={unexpected:true};
+const malformedCoverageObjectResult=validateSnapshot(malformedCoverageObject,register,{now});
+bad(malformedCoverageObjectResult,'object coverage_assessments returns validation errors instead of throwing');
+assert.ok(malformedCoverageObjectResult.errors.some(e=>e.includes('snapshot.coverage_assessments must be an array')),'object coverage_assessments reports the stable array-shape error');
+const malformedCoverageString=clone(snapshot);malformedCoverageString.coverage_assessments='not-an-array';
+const malformedCoverageStringResult=validateSnapshot(malformedCoverageString,register,{now});
+bad(malformedCoverageStringResult,'string coverage_assessments returns validation errors instead of throwing');
+assert.ok(malformedCoverageStringResult.errors.some(e=>e.includes('snapshot.coverage_assessments must be an array')),'string coverage_assessments reports the stable array-shape error');
+
 let missingSnapshotHash=clone(snapshot);delete missingSnapshotHash.source_register_sha256;bad(validateSnapshot(missingSnapshotHash,register,{now}),'snapshot missing fingerprint is rejected');
 let malformedSnapshotHash=clone(snapshot);malformedSnapshotHash.source_register_sha256='A'.repeat(64);bad(validateSnapshot(malformedSnapshotHash,register,{now}),'snapshot malformed uppercase fingerprint is rejected');
 let mismatchedSnapshot=clone(snapshot);mismatchedSnapshot.source_register_sha256='0'.repeat(64);bad(validateSnapshot(mismatchedSnapshot,register,{now}),'snapshot cannot cite a different source-register fingerprint');
@@ -71,7 +83,7 @@ x=clone(snapshot);x.records[0].lifecycle='proposed';bad(validateSnapshot(x,regis
 x=clone(snapshot);x.records[0].supersedes_record_id=x.records[0].record_id;bad(validateSnapshot(x,register,{now}),'self supersession');
 x=clone(snapshot);x.records[0].extensions={migration_note:'allowed extension'};ok(validateSnapshot(x,register,{now}),'explicit extensions namespace');
 x=clone(snapshot);x.records[0].unreviewed_typo='unsafe';bad(validateSnapshot(x,register,{now}),'unknown safety-level field');
-x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method={description:'Official calculation',transformation:'sum inputs / population',input_dataset:'Synthetic dataset',input_version:'v1',method_version:'m1'};ok(validateSnapshot(x,register,{now}),'Tier B reproducible method');
+x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method={description:'Official calculation',transformation:'sum inputs / population',input_dataset:'Synthetic dataset',input_version:'v1',method_version:'m1'};bad(validateSnapshot(x,register,{now}),'unsupported generic Tier B transformation is rejected until separately contracted');
 x=clone(snapshot);x.records[0].evidence.tier='B';x.coverage_assessments[0].evidence_tier='B';x.records[0].evidence.observed_at=null;x.records[0].evidence.effective_period={from:'2026-10-01',to:'2026-12-01'};x.records[0].evidence.method=null;bad(validateSnapshot(x,register,{now}),'Tier B missing reproducible method');
 let r=clone(register);r.sources[0].permissions.display_values='unknown';bad(validateSnapshot(snapshot,r,{now}),'unknown display permission blocks eligibility');
 r=clone(register);r.sources[0].review.review_expires_at='2026-12-02';bad(validateSnapshot(bindRegister(r),r,{now}),'expired source review blocks auto eligibility');
@@ -114,3 +126,4 @@ x=clone(snapshot);x.generated_at='2026-12-04T00:00:00Z';bad(validateSnapshot(x,r
 x=clone(snapshot);x.records[0].created_at='2026-12-03T11:00:00Z';bad(validateSnapshot(x,register,{now}),'record creation cannot postdate snapshot generation');
 console.log('Live Cost P1-A/P1-B validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');
 require('./test_market_range_stats.js');
+require('./test_live_cost_anchored_index.js');
