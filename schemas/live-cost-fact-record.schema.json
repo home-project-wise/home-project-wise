@@ -37,7 +37,8 @@
         "tax_or_fee",
         "energy_tariff",
         "service_rate",
-        "other"
+        "other",
+        "price_index"
       ]
     },
     "subject": {
@@ -78,7 +79,19 @@
         "specification": {
           "type": "object",
           "minProperties": 1,
-          "additionalProperties": true
+          "additionalProperties": true,
+          "properties": {
+            "price_observation_period": {
+              "enum": [
+                "single_date",
+                "monthly_average",
+                "annual_average",
+                "multi_month_average",
+                "unknown"
+              ],
+              "description": "Temporal basis of an anchor price. W2(b) anchored-index adjustment accepts only single_date; averages require a separately reviewed temporal aggregation contract."
+            }
+          }
         }
       }
     },
@@ -334,6 +347,32 @@
             "method_version": {
               "type": "string",
               "minLength": 1
+            },
+            "inputs": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "record_id"
+                ],
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "anchor_price",
+                      "anchor_period_index",
+                      "current_period_index"
+                    ]
+                  },
+                  "record_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
             }
           }
         }
