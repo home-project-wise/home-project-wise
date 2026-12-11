@@ -401,3 +401,6 @@ fieldset.quiz-q.calc-checks{display:block;min-width:0;margin:14px 0 0;padding:16
 
 /* Keep project-estimate controls readable on mobile and avoid browser auto-zoom. */
 main:has(.calc-tabs) .quick-estimate input,main:has(.calc-tabs) .quick-estimate select{font-size:16px}
+
+.section.article .article-footer .text-link{color:#43594f}
+@media (prefers-color-scheme:dark){.section.article .article-footer .text-link{color:#8db8a6}}

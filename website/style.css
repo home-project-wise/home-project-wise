@@ -349,3 +349,6 @@ footer nav a,footer .newsletter-cta{display:inline-block;padding:5px 0;min-heigh
 /* The concrete-slab source table is a deliberate scroll region (11 rows, tested by visual QA): keep its own minimum width. */
 .dp-wrap .dp-source-table-scroll table{min-width:640px!important}
 }
+
+[tabindex="0"]:focus-visible{outline:3px solid #a8481d;outline-offset:3px}
+@media (prefers-color-scheme:dark){[tabindex="0"]:focus-visible{outline-color:#f0a07a}}
