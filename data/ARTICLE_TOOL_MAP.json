@@ -793,12 +793,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide is a diagnostic checklist with a pattern table; there is no calculation the visitor must run, so no tool is justified."
+    },
+    {
+      "slug": "attic-air-sealing-before-insulation",
+      "path": "website/articles/attic-air-sealing-before-insulation.html",
+      "class": "C",
+      "decisionSentence": "Seal the air leaks in the attic floor first and insulate second, because fibrous insulation slows heat but does not stop air, and never block the vents that keep the roof dry.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide gives an order of work, a stop-sign list and sealing materials; the insulation amounts come from ENERGY STAR and the Energy Saving Trust, and no calculation is needed, so no tool is justified."
     }
   ],
   "summary": {
-    "articleCount": 76,
+    "articleCount": 77,
     "classCounts": {
-      "C": 62,
+      "C": 63,
       "A": 10,
       "B": 4
     },
@@ -836,7 +846,8 @@
       "Updated 2026-12-10: make-existing-garage-door-opener-smart added as class C (opener compatibility and remote-closing safety; no calculation tool is justified).",
       "Updated 2026-12-10: space-heater-running-cost added as class A and links the Electricity running cost panel (home-project-calculator.html#panel-energy).",
       "Updated 2026-12-11: window-condensation-in-winter added as class C (cause, humidity table and fix order; no calculation tool is justified).",
-      "Updated 2026-12-11: one-room-colder-than-rest-of-house added as class C (diagnostic checklist; no calculation tool is justified)."
+      "Updated 2026-12-11: one-room-colder-than-rest-of-house added as class C (diagnostic checklist; no calculation tool is justified).",
+      "Updated 2026-12-12: attic-air-sealing-before-insulation added as class C (order of work and safety; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
