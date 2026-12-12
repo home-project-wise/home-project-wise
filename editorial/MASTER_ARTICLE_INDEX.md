@@ -87,7 +87,8 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-043 | Can You Make Your Existing Garage Door Opener Smart? What to Check First | `make-existing-garage-door-opener-smart` | PUBLISHED 2026-12-10 (PR #607, merge d592de4); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-044 | How Much Does It Cost to Run a Space Heater? The Formula and Real Prices | `space-heater-running-cost` | PUBLISHED 2026-12-10 (PR #608, merge cb38fd3); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-045 | Why Are My Windows Wet in Winter? Causes, the Right Humidity and Fixes | `window-condensation-in-winter` | PUBLISHED 2026-12-11 (PR #609, merge ee17697); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200) after a deployment re-run; indexing requested by owner |
-| PUB-046 | Why Is One Room Colder Than the Rest of the House? How to Find the Cause | `one-room-colder-than-rest-of-house` | DRAFT PR 2026-12-11, hero image pending; not yet merged or live. Class C. Overlap checked: no cold-room guide; drafty door, energy audit and window condensation cover other angles |
+| PUB-046 | Why Is One Room Colder Than the Rest of the House? How to Find the Cause | `one-room-colder-than-rest-of-house` | PUBLISHED 2026-12-11 (PR #612, merge 0cf5dbe); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
+| PUB-047 | Attic Insulation or Air Sealing First? The Right Order and What to Check | `attic-air-sealing-before-insulation` | DRAFT PR 2026-12-12, hero image pending; not yet merged or live. Class C. Overlap checked: no attic or loft guide; cold room, energy audit and drafty door link to it |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -264,7 +265,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-038 | How Much Electricity Do Smart Home Devices Use on Standby? | DRAFT as `smart-home-devices-idle-power-use-cost` (2026-12-07); Google test summaries, EIA and Ofgem opened by Claude; plug brands other than TP-Link UK still not found |
 | HIST-039 | How to Choose a Smart Smoke and Carbon Monoxide Alarm | PUBLISHED 2026-12-06 as `choose-a-smart-smoke-and-co-alarm`; verified live |
 | HIST-043 | How to Find Air Leaks Around Windows, Doors, and Outlets | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-044 | Attic Insulation vs. Air Sealing: What Should You Do First? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-044 | Attic Insulation vs. Air Sealing: What Should You Do First? | DRAFT PR 2026-12-12 as `attic-air-sealing-before-insulation` (PUB-047); becomes PUBLISHED after merge and live check |
 | HIST-045 | How Much Insulation Does Your Attic Need? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-046 | How to Choose the Right Insulation for Your Home | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-047 | Why Is One Room Colder Than the Rest of the House? | DRAFT PR 2026-12-11 as `one-room-colder-than-rest-of-house` (PUB-046); becomes PUBLISHED after merge and live check |
