@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "attic-air-sealing-before-insulation",
+      "path": "website/articles/attic-air-sealing-before-insulation.html",
+      "class": "C",
+      "decisionSentence": "Seal the air leaks in the attic floor first and insulate second, because fibrous insulation slows heat but does not stop air, and never block the vents that keep the roof dry.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide gives an order of work, a stop-sign list and sealing materials; the insulation amounts come from ENERGY STAR and the Energy Saving Trust, and no calculation is needed, so no tool is justified."
+    },
+    {
       "slug": "bathroom-exhaust-fan-dripping-water",
       "path": "website/articles/bathroom-exhaust-fan-dripping-water.html",
       "class": "C",
@@ -100,6 +110,16 @@
       "toolUrl": null
     },
     {
+      "slug": "hair-tool-storage-small-bathroom-safe-holders-cords",
+      "path": "website/articles/hair-tool-storage-small-bathroom-safe-holders-cords.html",
+      "class": "C",
+      "decisionSentence": "Choose the holder by measuring the tool, its plug and its cord, not by the width printed on the box.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article decides where hot, plugged-in tools go in a bathroom (cooling spot, fall test, cord habits). The only measurement is comparing a holder with the user's own cabinet by width, height and depth one at a time, with no sourced standard dimensions to build a calculator on."
+    },
+    {
       "slug": "how-much-weight-can-drywall-anchors-hold",
       "path": "website/articles/how-much-weight-can-drywall-anchors-hold.html",
       "class": "C",
@@ -132,6 +152,16 @@
       "prefill": {},
       "reason": "The existing Wallpaper panel is the matching destination. It must not imply exact roll counts unless product dimensions, pattern repeat and cut-yield inputs are supplied.",
       "linkStatus": "already_linked"
+    },
+    {
+      "slug": "how-to-check-smart-device-security-update-end-date",
+      "path": "website/articles/how-to-check-smart-device-security-update-end-date.html",
+      "class": "C",
+      "decisionSentence": "Check the end date of security updates for your exact model before you buy, and treat it as a minimum, not a shutdown date.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide explains where to find published dates and what the law requires; there is no calculation that a tool would improve."
     },
     {
       "slug": "how-to-dry-out-a-wet-crawl-space",
@@ -364,6 +394,16 @@
       "noToolReason": "Do not build a macerator run-check now. The proposed Liberty Ascent II-only arithmetic repeats an example already printed in its manual and cannot provide a defensible fit/pass verdict; it serves a narrow model slice. The SaniAccess 3 US manual conflicts internally (300 ft diagram versus 150 ft text), and the UK/EU manual uses a different chart. Revisit only if the Search Console Requests/Queries report shows lift/run calculation intent AND Saniflo or another relevant maker supplies or clarifies a citable model-specific combined performance chart. Until then keep model-specific manual checks in the guide and correct the unsupported certainty in its SaniAccess 3 table through the publishing lane."
     },
     {
+      "slug": "make-existing-garage-door-opener-smart",
+      "path": "website/articles/make-existing-garage-door-opener-smart.html",
+      "class": "C",
+      "decisionSentence": "Check the learn button and the wall-button wires before you buy, because your opener, not the app, decides which controllers can work.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide matches controllers to an opener by learn-button colour and wiring, which a table covers; there is no calculation, so no tool is justified."
+    },
+    {
       "slug": "make-small-living-room-feel-bigger",
       "path": "website/articles/make-small-living-room-feel-bigger.html",
       "class": "C",
@@ -392,6 +432,16 @@
       "prefill": {},
       "noToolReason": "The guide's central decision is actual route placement and real-world detection. The optional area-only minimum tool does not calculate placement or prove coverage, so this article remains guide-only.",
       "toolUrl": null
+    },
+    {
+      "slug": "one-room-colder-than-rest-of-house",
+      "path": "website/articles/one-room-colder-than-rest-of-house.html",
+      "class": "C",
+      "decisionSentence": "A cold room is either losing heat faster, getting less heat, or being controlled differently, so measure the room before you buy a heater or a vent fan.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide is a diagnostic checklist with a pattern table; there is no calculation the visitor must run, so no tool is justified."
     },
     {
       "slug": "organize-small-kitchen-without-pantry",
@@ -477,6 +527,16 @@
       "linkStatus": "already_linked"
     },
     {
+      "slug": "security-camera-subscription-vs-local-storage",
+      "path": "website/articles/security-camera-subscription-vs-local-storage.html",
+      "class": "C",
+      "decisionSentence": "Cameras usually work without a plan, but cloud history is paid, local storage depends on the model, and a card inside the camera leaves with the camera.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide compares maker plans and storage by model; the only arithmetic is a three-year total at quoted list prices, so no calculation tool is justified."
+    },
+    {
       "slug": "share-matter-device-apple-home-google-home-alexa",
       "path": "website/articles/share-matter-device-apple-home-google-home-alexa.html",
       "class": "C",
@@ -527,6 +587,16 @@
       "noToolReason": "The guide is a planning and testing checklist for a routine that depends on the reader's devices, climate and home. The sources give no universal temperature or schedule, so no calculation can be justified."
     },
     {
+      "slug": "smart-home-devices-idle-power-use-cost",
+      "path": "website/articles/smart-home-devices-idle-power-use-cost.html",
+      "class": "C",
+      "decisionSentence": "Idle smart devices are cheap one at a time and worth counting in bulk.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide quotes maker idle figures and shows the arithmetic; the existing energy cost panel belongs to the calculator team and is not linked from here."
+    },
+    {
       "slug": "smart-home-privacy-check",
       "path": "website/articles/smart-home-privacy-check.html",
       "class": "C",
@@ -535,6 +605,16 @@
       "prefill": {},
       "noToolReason": "Privacy settings and account hygiene are checklist decisions, not numeric calculations.",
       "toolUrl": null
+    },
+    {
+      "slug": "smart-home-time-of-use-rates-what-to-shift",
+      "path": "website/articles/smart-home-time-of-use-rates-what-to-shift.html",
+      "class": "C",
+      "decisionSentence": "A smart device saves money on a time-of-use tariff only when it moves a real load across a real price gap.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide prices a shift from two named tariffs with the arithmetic shown; a cost panel for tariffs would belong to the calculator team and is not linked from here."
     },
     {
       "slug": "smart-home-wifi-outage-test",
@@ -599,6 +679,27 @@
       "toolUrl": null
     },
     {
+      "slug": "space-heater-running-cost",
+      "path": "website/articles/space-heater-running-cost.html",
+      "class": "A",
+      "decisionSentence": "A space heater costs its kilowatts times your hours times your price per kWh, and it only saves money if it lets you turn the rest of the house down.",
+      "tool": "home-project-calculator-electricity",
+      "toolUrl": "home-project-calculator.html#panel-energy",
+      "prefill": {},
+      "reason": "The existing Electricity running cost panel turns visitor-entered watts, hours per day, days per month and price per kWh into a monthly cost, which is the central arithmetic of this guide; the article links it and notes it does not model thermostat cycling.",
+      "linkStatus": "already_linked"
+    },
+    {
+      "slug": "stacked-washer-dryer-in-a-closet-fit-venting-leaks",
+      "path": "website/articles/stacked-washer-dryer-in-a-closet-fit-venting-leaks.html",
+      "class": "C",
+      "decisionSentence": "The numbers differ by model, so your manual decides.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article's central decision is whether a closet fits one specific pair of machines. The inputs are the clearances, door vent areas and duct limits in that model's own installation manual, which the guide quotes only as labelled examples. The registry has no sourced general figures, and the arithmetic is adding a few manual numbers to the machine size, so no calculator is justified."
+    },
+    {
       "slug": "stop-a-drafty-door-without-replacing-it",
       "path": "website/articles/stop-a-drafty-door-without-replacing-it.html",
       "class": "B",
@@ -638,6 +739,16 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The article's real decision is towel drying, ventilation habits and washer hygiene. It only points to the fan-sizing guide as a conditional next read if the fan is weak; adding a direct calculator link here would force a calculation that does not answer the towel-drying problem."
+    },
+    {
+      "slug": "store-bathroom-cleaning-supplies-safely-no-closet",
+      "path": "website/articles/store-bathroom-cleaning-supplies-safely-no-closet.html",
+      "class": "C",
+      "decisionSentence": "Save the Poison Help number, 1-800-222-1222, in your phone and on the cabinet door.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article is a safety setup (who can reach the supplies, locking, original containers, products kept apart). There is no honest calculation behind its central decision, and no sourced numeric threshold that a tool could compute."
     },
     {
       "slug": "what-can-you-plug-into-a-smart-plug",
@@ -704,77 +815,6 @@
       "noToolReason": "The guide is a diagnosis and repair procedure. Its figures are test waits, slack and water-level targets, and water-waste cases quoted from manufacturers and utilities; no existing tool computes them and a made-up estimator would add no accuracy."
     },
     {
-      "slug": "smart-home-devices-idle-power-use-cost",
-      "path": "website/articles/smart-home-devices-idle-power-use-cost.html",
-      "class": "C",
-      "decisionSentence": "Idle smart devices are cheap one at a time and worth counting in bulk.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide quotes maker idle figures and shows the arithmetic; the existing energy cost panel belongs to the calculator team and is not linked from here."
-    },
-    {
-      "slug": "smart-home-time-of-use-rates-what-to-shift",
-      "path": "website/articles/smart-home-time-of-use-rates-what-to-shift.html",
-      "class": "C",
-      "decisionSentence": "A smart device saves money on a time-of-use tariff only when it moves a real load across a real price gap.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide prices a shift from two named tariffs with the arithmetic shown; a cost panel for tariffs would belong to the calculator team and is not linked from here."
-    },
-    {
-      "slug": "wired-vs-battery-video-doorbell",
-      "path": "website/articles/wired-vs-battery-video-doorbell.html",
-      "class": "C",
-      "decisionSentence": "Choose the doorbell by how it is powered and what it does to your old chime, not by the word wired.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
-    },
-    {
-      "slug": "how-to-check-smart-device-security-update-end-date",
-      "path": "website/articles/how-to-check-smart-device-security-update-end-date.html",
-      "class": "C",
-      "decisionSentence": "Check the end date of security updates for your exact model before you buy, and treat it as a minimum, not a shutdown date.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide explains where to find published dates and what the law requires; there is no calculation that a tool would improve."
-    },
-    {
-      "slug": "security-camera-subscription-vs-local-storage",
-      "path": "website/articles/security-camera-subscription-vs-local-storage.html",
-      "class": "C",
-      "decisionSentence": "Cameras usually work without a plan, but cloud history is paid, local storage depends on the model, and a card inside the camera leaves with the camera.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide compares maker plans and storage by model; the only arithmetic is a three-year total at quoted list prices, so no calculation tool is justified."
-    },
-    {
-      "slug": "make-existing-garage-door-opener-smart",
-      "path": "website/articles/make-existing-garage-door-opener-smart.html",
-      "class": "C",
-      "decisionSentence": "Check the learn button and the wall-button wires before you buy, because your opener, not the app, decides which controllers can work.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide matches controllers to an opener by learn-button colour and wiring, which a table covers; there is no calculation, so no tool is justified."
-    },
-    {
-      "slug": "space-heater-running-cost",
-      "path": "website/articles/space-heater-running-cost.html",
-      "class": "A",
-      "decisionSentence": "A space heater costs its kilowatts times your hours times your price per kWh, and it only saves money if it lets you turn the rest of the house down.",
-      "tool": "home-project-calculator-electricity",
-      "toolUrl": "home-project-calculator.html#panel-energy",
-      "prefill": {},
-      "reason": "The existing Electricity running cost panel turns visitor-entered watts, hours per day, days per month and price per kWh into a monthly cost, which is the central arithmetic of this guide; the article links it and notes it does not model thermostat cycling.",
-      "linkStatus": "already_linked"
-    },
-    {
       "slug": "window-condensation-in-winter",
       "path": "website/articles/window-condensation-in-winter.html",
       "class": "C",
@@ -785,30 +825,20 @@
       "noToolReason": "The guide explains a cause and an order of fixes, with a humidity table from the EPA; there is no calculation the visitor must run, so no tool is justified."
     },
     {
-      "slug": "one-room-colder-than-rest-of-house",
-      "path": "website/articles/one-room-colder-than-rest-of-house.html",
+      "slug": "wired-vs-battery-video-doorbell",
+      "path": "website/articles/wired-vs-battery-video-doorbell.html",
       "class": "C",
-      "decisionSentence": "A cold room is either losing heat faster, getting less heat, or being controlled differently, so measure the room before you buy a heater or a vent fan.",
+      "decisionSentence": "Choose the doorbell by how it is powered and what it does to your old chime, not by the word wired.",
       "tool": null,
       "toolUrl": null,
       "prefill": {},
-      "noToolReason": "The guide is a diagnostic checklist with a pattern table; there is no calculation the visitor must run, so no tool is justified."
-    },
-    {
-      "slug": "attic-air-sealing-before-insulation",
-      "path": "website/articles/attic-air-sealing-before-insulation.html",
-      "class": "C",
-      "decisionSentence": "Seal the air leaks in the attic floor first and insulate second, because fibrous insulation slows heat but does not stop air, and never block the vents that keep the roof dry.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide gives an order of work, a stop-sign list and sealing materials; the insulation amounts come from ENERGY STAR and the Energy Saving Trust, and no calculation is needed, so no tool is justified."
+      "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
     }
   ],
   "summary": {
-    "articleCount": 77,
+    "articleCount": 80,
     "classCounts": {
-      "C": 63,
+      "C": 66,
       "A": 10,
       "B": 4
     },
