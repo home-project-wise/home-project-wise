@@ -48,5 +48,17 @@
         "attribution_and_display": true
       }
     }
+  ],
+  "series": [
+    {
+      "series_id": "WPU13210120",
+      "item_code": "210120",
+      "title": "Construction sand and gravel (run of pit/bank, washed, screened, etc)"
+    },
+    {
+      "series_id": "WPU13220161",
+      "item_code": "220161",
+      "title": "Cement, hydraulic"
+    }
   ]
 }

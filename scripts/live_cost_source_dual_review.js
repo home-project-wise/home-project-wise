@@ -31,10 +31,19 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  if(errors.length)return {valid:false,errors};
  const sourceResult=validateSourceEntry(sourceEntry);
  if(!sourceResult.valid)errors.push(...sourceResult.errors.map(error=>'sourceEntry: '+error));
- const recordKeys=['schema_version','source_id','decision','terms_version_or_date','approval_scope','review_expires_at','reviewers'];
+ const recordKeys=['schema_version','source_id','decision','terms_version_or_date','approval_scope','review_expires_at','series','reviewers'];
+ const expectedSeries=[{series_id:'WPU13210120',item_code:'210120',title:'Construction sand and gravel (run of pit/bank, washed, screened, etc)'},{series_id:'WPU13220161',item_code:'220161',title:'Cement, hydraulic'}];
  if(!exactKeys(reviewRecord,recordKeys))errors.push('reviewRecord must contain exactly the seven required fields');
  if(reviewRecord.schema_version!=='1.0.0')errors.push('reviewRecord.schema_version must equal 1.0.0');
  if(!nonEmpty(reviewRecord.source_id)||reviewRecord.source_id!==sourceEntry.source_id)errors.push('reviewRecord.source_id must match sourceEntry.source_id');
+ if(sourceEntry.source_id!=='US-BLS-PPI-CONSTRUCTION-MATERIALS'||sourceEntry.publisher!=='U.S. Bureau of Labor Statistics'||!String(sourceEntry.source_url||'').includes('bls.gov'))errors.push('sourceEntry must identify the official US BLS construction-material candidate');
+ if(sourceEntry.geography?.country_code!=='US'||sourceEntry.geography?.geographic_resolution!=='country')errors.push('BLS candidate geography must remain United States national only');
+ if(!Array.isArray(reviewRecord.series)||reviewRecord.series.length!==2)errors.push('reviewRecord.series must contain the two exact candidate series');
+ else{
+  const actual=reviewRecord.series.map(item=>({series_id:item?.series_id,item_code:item?.item_code,title:item?.title}));
+  const exact=actual.every((item,index)=>item.series_id===expectedSeries[index].series_id&&item.item_code===expectedSeries[index].item_code&&item.title===expectedSeries[index].title)&&actual.length===expectedSeries.length;
+  if(!exact)errors.push('reviewRecord.series must exactly match WPU13210120/210120 and WPU13220161/220161');
+ }
  if(reviewRecord.decision!=='approved')errors.push('reviewRecord.decision must be approved');
  if(!nonEmpty(reviewRecord.terms_version_or_date)||reviewRecord.terms_version_or_date!==sourceEntry.permissions?.terms_version_or_date)errors.push('reviewRecord terms_version_or_date must exactly match the source register');
  if(!nonEmpty(reviewRecord.approval_scope))errors.push('reviewRecord.approval_scope must be a non-empty scoped approval, not a pending placeholder');
@@ -81,6 +90,7 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  const permissions=sourceEntry.permissions||{},intended=sourceEntry.intended_use||{};
  for(const key of ['fetch_permission','store_raw_content','store_derived_facts','cache_content_or_facts','display_values','redistribution','commercial_use'])if(permissions[key]!=='allowed')errors.push('sourceEntry.permissions.'+key+' must be allowed; unknown or denied permission blocks approval');
  if(permissions.attribution_required!=='yes'||!nonEmpty(permissions.attribution_text))errors.push('sourceEntry must require and provide explicit source attribution');
+ if(!String(permissions.attribution_text||'').includes('U.S. Bureau of Labor Statistics'))errors.push('sourceEntry attribution must identify the U.S. Bureau of Labor Statistics');
  for(const key of ['store_raw','store_derived_facts','cache','display_values','redistribute'])if(intended[key]!=='yes')errors.push('sourceEntry.intended_use.'+key+' must be yes for the approved storage/display workflow');
  return {valid:errors.length===0,errors};
 }
