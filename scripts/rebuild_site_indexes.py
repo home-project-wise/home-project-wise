@@ -591,6 +591,12 @@ def enhance_images(html):
     return re.sub(r"<img\b[^>]*>", lazy, html)
 
 
+def enrich_publisher(html):
+    """Structured data: give the publisher Organization its url and logo, and use one name for it on every page (the home page said "HomeProjectWise Editorial", articles said "HomeProjectWise"). Only the publisher object is rewritten; idempotent."""
+    new_pub = ('"publisher":{"@type":"Organization","name":"HomeProjectWise","url":"' + BASE + '/","logo":{"@type":"ImageObject","url":"' + BASE + '/logo-mark.svg"}}')
+    return re.sub(r'"publisher"\s*:\s*\{\s*"@type"\s*:\s*"Organization"\s*,\s*"name"\s*:\s*"HomeProjectWise(?: Editorial)?"\s*\}', lambda m: new_pub, html)
+
+
 def ensure_head_tags(path, prefix):
     html = path.read_text(encoding="utf-8", errors="ignore")
     if "</head>" not in html:
@@ -605,12 +611,18 @@ def ensure_head_tags(path, prefix):
             add += '<link rel="preload" href="' + prefix + 'fonts/' + font + '" as="font" type="font/woff2" crossorigin>'
     if 'header.js' not in html:
         add += '<script src="' + prefix + 'header.js" defer></script>'
+    if 'name="robots"' not in html and Path(path).name != "404.html":
+        add += '<meta name="robots" content="max-image-preview:large">'
+    if 'type="application/rss+xml"' not in html and (WEBSITE / "feed.xml").exists():
+        add += '<link rel="alternate" type="application/rss+xml" title="HomeProjectWise" href="' + prefix + 'feed.xml">'
     if 'og:image' not in html:
         add += '<meta property="og:image" content="' + BASE + '/images/og-home.jpg">'
         if 'twitter:card' not in html:
             add += '<meta name="twitter:card" content="summary_large_image">'
     new = html.replace("</head>", add + "</head>", 1) if add else html
+    new = new.replace('<meta name="robots" content="index,follow">', '<meta name="robots" content="index,follow,max-image-preview:large">')
     new = enhance_images(new)
+    new = enrich_publisher(new)
     new = add_webpage_jsonld(new, path)
     new = add_card_srcset(new, prefix)
     if new != html:
