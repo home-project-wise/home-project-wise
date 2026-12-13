@@ -40,7 +40,7 @@
         "display_values": "allowed",
         "display_excerpts": "allowed",
         "attribution_required": "yes",
-        "attribution_text": "Source: Statistics Canada, Industrial product price index, by product, monthly, [reference date]. Reproduced and distributed on an 'as is' basis with the permission of Statistics Canada. For adapted data: Adapted from Statistics Canada, Industrial product price index, by product, monthly (Table 18-10-0266-01). This does not constitute an endorsement by Statistics Canada of this product.",
+        "attribution_text": "Source: Statistics Canada, Industrial product price index, by product, monthly, [reference date]. Reproduced and distributed on an 'as is' basis with the permission of Statistics Canada. For adapted data: Adapted from Statistics Canada, Industrial product price index, by product, monthly (Table 18-10-0266-01), [reference date]. This does not constitute an endorsement by Statistics Canada of this product.",
         "redistribution": "allowed",
         "commercial_use": "allowed",
         "retention_or_deletion_terms": "No fixed retention term; rights continue subject to licence. Third-party-owned material excluded.",
@@ -509,5 +509,5 @@
       }
     }
   ],
-  "content_sha256": "f8aef2d3fdb8d914ccb689b90680b9af1e0711cedf574d1954ee1440ee05c826"
+  "content_sha256": "6e3b5c84395fd8877ec23f97f6d9e6a3d4a1979c534c68ca21dae8846c5f7192"
 }

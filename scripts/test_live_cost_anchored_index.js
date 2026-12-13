@@ -238,4 +238,83 @@ function buildFixture(){
  assert.deepEqual(selectEligibleMaterialPrices(snapshot,f.register,{now}).map(x=>x.record_id).sort(),['derived-price','derived-price-second'],'F3 selector returns both validated outputs while excluding shared inputs');
 }
 
+
+function assertBuilderGuard(label,mutate,expected,override={}){
+ const x=makeValid(),args={anchor:x.anchor,anchorPeriodIndex:x.i0,currentPeriodIndex:x.it,recordId:'guard-test-output',generatedAt:x.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z',...override};
+ mutate(x,args);const result=deriveAnchoredIndexRecord(args);
+ assert.ok(Array.isArray(result.errors)&&result.errors.includes(expected),label+' returns its specific guard message; got '+JSON.stringify(result.errors));
+ assert.equal(Object.prototype.hasOwnProperty.call(result,'record'),false,label+' returns no partial output');
+}
+const isolatedBuilderGuards=[
+ ['anchor shape',(x,a)=>a.anchor=null,'anchor must be a fact record object'],
+ ['anchor index shape',(x,a)=>a.anchorPeriodIndex=null,'anchorPeriodIndex must be a fact record object'],
+ ['current index shape',(x,a)=>a.currentPeriodIndex=null,'currentPeriodIndex must be a fact record object'],
+ ['record ID',(x,a)=>a.recordId=' ','recordId must be a non-empty stable record ID'],
+ ['generated timestamp',(x,a)=>a.generatedAt='bad','generatedAt must be a UTC ISO date-time ending in Z'],
+ ['retrieved timestamp',(x,a)=>a.retrievedAt='bad','retrievedAt must be a UTC ISO date-time ending in Z'],
+ ['retrieval ordering',(x,a)=>a.retrievedAt='2026-12-03T10:30:00Z','retrievedAt cannot be after generatedAt'],
+ ['distinct input IDs',(x)=>x.it.record_id=x.i0.record_id,'the three input records must have distinct non-empty record_id values'],
+ ['output ID collision',(x,a)=>a.recordId=x.anchor.record_id,'recordId must not collide with an input record ID'],
+ ['anchor fact type',(x)=>x.anchor.fact_type='price_index','anchor_price must be a Tier A material_price record'],
+ ['index fact type',(x)=>x.i0.fact_type='material_price','both index inputs must be Tier A price_index records'],
+ ['anchor lifecycle',(x)=>x.anchor.lifecycle='proposed','anchor_price must already be an approved auto_eligible Tier A input'],
+ ['anchor auto eligibility',(x)=>x.anchor.auto_eligible=false,'anchor_price must already be an approved auto_eligible Tier A input'],
+ ['anchor role',(x)=>x.anchor.extensions.snapshot_role='derived_output','anchor_price has a conflicting extensions.snapshot_role'],
+ ['index retrieval timestamp',(x)=>x.i0.evidence.retrieved_at='bad','anchor_period_index must have valid UTC retrieval and audit timestamps'],
+ ['current audit timestamp',(x)=>x.it.updated_at='bad','current_period_index must have valid UTC retrieval and audit timestamps'],
+ ['anchor observation type',(x)=>x.anchor.subject.specification.price_observation_period='monthly_average','anchor price must declare price_observation_period=single_date'],
+ ['anchor observed date',(x)=>x.anchor.evidence.observed_at=null,'anchor price requires a strict observed_at date'],
+ ['index period format',(x)=>x.it.subject.specification.reference_period='2026-13','both index reference_period values must use YYYY-MM'],
+ ['monthly frequency',(x)=>x.i0.subject.specification.series_frequency='quarterly','both index series must declare series_frequency=monthly'],
+ ['product family parity',(x)=>x.it.subject.specification.product_family='other','product_family must match exactly across anchor and both index inputs'],
+ ['price stage parity',(x)=>x.it.subject.specification.price_stage='retail','price_stage must match exactly across anchor and both index inputs'],
+ ['geography parity',(x)=>x.it.geography.country_code='CA','all three inputs must have identical country, jurisdiction and geographic resolution'],
+ ['index series parity',(x)=>x.it.subject.specification.series_id='other','index inputs must match exactly on series_id'],
+ ['index publisher parity',(x)=>x.it.evidence.source_id='OTHER-SOURCE','index inputs must come from the same publisher/source entry'],
+ ['index comparability parity',(x)=>x.it.comparability.comparable_group_key='other','index inputs must have identical comparability group, sale_basis and dimensions'],
+ ['anchor month parity',(x)=>x.i0.subject.specification.reference_period='2026-09','anchor-period index reference_period must exactly match the anchor observed_at month'],
+ ['current period order',(x)=>x.it.subject.specification.reference_period='2026-10','current index period must be later than anchor-period index'],
+ ['index month end',(x)=>x.it.evidence.observed_at='2026-11-29','current_period_index observed_at must equal the final day of reference_period'],
+ ['index release date',(x)=>x.it.subject.specification.release_date='bad','current_period_index release_date must be a valid date not before observed_at'],
+ ['release after retrieval',(x)=>x.it.subject.specification.release_date='2026-12-04','current_period_index release_date cannot be after retrievedAt'],
+ ['future generated month',(x,a)=>{x.it.subject.specification.reference_period='2026-12';x.it.evidence.observed_at='2026-12-31';x.it.subject.specification.release_date='2026-12-31';a.generatedAt='2026-12-01T10:00:00Z';a.retrievedAt='2026-12-01T09:00:00Z';},'current index month must have ended by generatedAt'],
+ ['future retrieved month',(x,a)=>{x.it.subject.specification.reference_period='2026-12';x.it.evidence.observed_at='2026-12-31';x.it.subject.specification.release_date='2026-12-31';a.generatedAt='2026-12-02T10:00:00Z';a.retrievedAt='2026-12-02T09:00:00Z';},'current index month must have ended by retrievedAt'],
+ ['index category',(x)=>x.i0.subject.category='material_price','anchor_period_index subject.category must equal price_index'],
+ ['index scalar value',(x)=>x.i0.value={kind:'range',low:1,high:2,unit:'index_points'},'anchor_period_index requires a positive finite non-monetary index_points scalar'],
+ ['index basis',(x)=>x.i0.basis.quantity=2,'anchor_period_index requires quantity=1, index_points and sale_basis=index_level'],
+ ['index pricing basis',(x)=>x.it.basis.pricing_basis='published price','current_period_index basis.pricing_basis must identify an index-point level'],
+ ['index dimensions',(x)=>x.it.comparability.dimensions.price_stage='retail','current_period_index comparability dimensions must match product_family and price_stage'],
+ ['anchor value kind',(x)=>x.anchor.value={kind:'unknown',amount:1},'anchor value must preserve a scalar or range shape'],
+ ['anchor endpoints',(x)=>x.anchor.value.low=Infinity,'anchor value endpoints must be finite and non-negative'],
+ ['anchor range order',(x)=>{x.anchor.value.low=20;x.anchor.value.high=10;},'anchor range low cannot exceed high'],
+ ['index positivity',(x)=>x.i0.value.amount=0,'index levels must be positive finite values'],
+ ['ratio overflow',(x)=>{x.i0.value.amount=Number.MIN_VALUE;x.it.value.amount=Number.MAX_VALUE;},'index ratio It / I0 must remain finite and strictly positive'],
+ ['adjusted underflow',(x)=>{x.anchor.value={kind:'scalar',amount:Number.MIN_VALUE,unit:'unit',currency:'USD'};x.i0.value.amount=2;x.it.value.amount=1;},'positive anchor price underflowed to zero during index adjustment'],
+ ['adjusted overflow',(x)=>{x.anchor.value={kind:'scalar',amount:Number.MAX_VALUE,unit:'unit',currency:'USD'};x.i0.value.amount=1;x.it.value.amount=2;},'adjusted price endpoints must remain finite']
+];
+for(const [label,mutate,expected] of isolatedBuilderGuards)assertBuilderGuard(label,mutate,expected);
+for(const [role,key] of [['anchor_period_index','i0'],['current_period_index','it']]){
+ assertBuilderGuard(role+' provisional status',(x)=>{x[key].subject.specification.observation_status='provisional';},role+' observation_status must be final or revised');
+ assertBuilderGuard(role+' missing status',(x)=>{delete x[key].subject.specification.observation_status;},role+' observation_status must be final or revised');
+}
+{
+ const x=makeValid();x.anchor.supersedes_record_id='older-anchor';
+ const result=deriveAnchoredIndexRecord({anchor:x.anchor,anchorPeriodIndex:x.i0,currentPeriodIndex:x.it,recordId:'no-inherited-supersession',generatedAt:x.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'});
+ assert.ok(result.record,'allow-list builder accepts valid anchor with unrelated supersession metadata');
+ assert.equal(Object.prototype.hasOwnProperty.call(result.record,'supersedes_record_id'),false,'derived output does not inherit supersedes_record_id');
+}
+{
+ let seed=0x51f15eed;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const corrupt=[null,undefined,0,1,'',false,[],{},NaN,Infinity,Symbol.for('fuzz')];
+ const paths=[['anchor','evidence','observed_at'],['anchor','evidence'],['anchor','subject'],['anchor','value'],['anchor','geography'],['anchorPeriodIndex','evidence','observed_at'],['anchorPeriodIndex','subject','specification'],['anchorPeriodIndex','value'],['currentPeriodIndex','evidence'],['currentPeriodIndex','subject'],['currentPeriodIndex','basis'],['currentPeriodIndex','comparability']];
+ for(let n=0;n<3000;n++){
+  const x=makeValid(),args={anchor:x.anchor,anchorPeriodIndex:x.i0,currentPeriodIndex:x.it,recordId:'fuzz-'+n,generatedAt:x.snapshot.generated_at,retrievedAt:'2026-12-03T09:30:00Z'};
+  const path=paths[Math.floor(random()*paths.length)],value=corrupt[Math.floor(random()*corrupt.length)];
+  let target=args[path[0]];
+  for(let i=1;i<path.length-1;i++){if(target==null||typeof target!=='object')break;target=target[path[i]];}
+  if(target&&typeof target==='object')target[path[path.length-1]]=value;
+  assert.doesNotThrow(()=>deriveAnchoredIndexRecord(args),'seeded malformed-input fuzz case '+n+' never throws');
+ }
+}
+
 console.log('W2(b)/W2(c) anchored-index synthetic contract and builder tests passed: three inputs, input-only selection, monthly periods, source approvals, duplicate/supersession, UTC boundaries, coverage propagation and numeric parity.');

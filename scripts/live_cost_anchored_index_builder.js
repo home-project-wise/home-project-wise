@@ -42,9 +42,10 @@ function deriveAnchoredIndexRecord({anchor,anchorPeriodIndex,currentPeriodIndex,
  if(anchorPeriodIndex.evidence?.source_id!==currentPeriodIndex.evidence?.source_id)fail('index inputs must come from the same publisher/source entry');
  const c0=anchorPeriodIndex.comparability||{},ct=currentPeriodIndex.comparability||{};
  if(c0.comparable_group_key!==ct.comparable_group_key||c0.sale_basis!==ct.sale_basis||!same(c0.dimensions,ct.dimensions))fail('index inputs must have identical comparability group, sale_basis and dimensions');
- if(s0.reference_period!==anchor.evidence.observed_at.slice(0,7))fail('anchor-period index reference_period must exactly match the anchor observed_at month');
+ if(dateOnly(anchor.evidence?.observed_at)&&s0.reference_period!==anchor.evidence.observed_at.slice(0,7))fail('anchor-period index reference_period must exactly match the anchor observed_at month');
  if(monthParts(s0.reference_period)&&monthParts(st.reference_period)&&st.reference_period<=s0.reference_period)fail('current index period must be later than anchor-period index');
  for(const [role,r,spec] of [['anchor_period_index',anchorPeriodIndex,s0],['current_period_index',currentPeriodIndex,st]]){
+  if(!['final','revised'].includes(spec.observation_status))fail(role+' observation_status must be final or revised');
   const end=monthEnd(spec.reference_period);
   if(!dateOnly(r.evidence?.observed_at)||r.evidence.observed_at!==end)fail(role+' observed_at must equal the final day of reference_period');
   if(!dateOnly(spec.release_date)||dateOnly(r.evidence?.observed_at)&&spec.release_date<r.evidence.observed_at)fail(role+' release_date must be a valid date not before observed_at');
@@ -76,7 +77,8 @@ function deriveAnchoredIndexRecord({anchor,anchorPeriodIndex,currentPeriodIndex,
  if(calculated?.some((v,n)=>anchorValues[n]>0&&v===0))fail('positive anchor price underflowed to zero during index adjustment');
  if(calculated?.some(v=>!Number.isFinite(v)))fail('adjusted price endpoints must remain finite');
  if(errors.length)return {errors};
- const output=clone(anchor);
+ const output={};
+ for(const key of ['fact_type','subject','basis','geography','comparability','licence_ref','quality'])if(anchor[key]!==undefined)output[key]=clone(anchor[key]);
  output.record_id=recordId;
  output.value=av.kind==='scalar'?{kind:'scalar',amount:calculated[0],unit:av.unit,...(av.currency===undefined?{}:{currency:av.currency})}:{kind:'range',low:calculated[0],high:calculated[1],unit:av.unit,...(av.currency===undefined?{}:{currency:av.currency})};
  output.evidence={tier:'B',source_id:anchor.evidence.source_id,source_location:anchor.evidence.source_location,observed_at:null,retrieved_at:retrievedAt,effective_period:{from:monthStart(st.reference_period),to:monthEnd(st.reference_period)},method:{description:'Apply the current-to-anchor monthly price-index ratio to the dated anchor material price without rounding.',transformation:'anchored_index_ratio',input_dataset:s0.series_id,input_version:s0.base_period,method_version:'anchored-index-ratio/v1',inputs:[{role:'anchor_price',record_id:anchor.record_id},{role:'anchor_period_index',record_id:anchorPeriodIndex.record_id},{role:'current_period_index',record_id:currentPeriodIndex.record_id}]}};
