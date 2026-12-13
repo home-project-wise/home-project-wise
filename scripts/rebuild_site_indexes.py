@@ -597,6 +597,23 @@ def enrich_publisher(html):
     return re.sub(r'"publisher"\s*:\s*\{\s*"@type"\s*:\s*"Organization"\s*,\s*"name"\s*:\s*"HomeProjectWise(?: Editorial)?"\s*\}', lambda m: new_pub, html)
 
 
+def add_hero_srcset(html, path):
+    """Article hero image: when a 960 px variant sits next to the original, let the browser choose, so a phone does not download the 1600 px photo to show it about 350 px wide. src stays as the fallback. Idempotent; article pages only."""
+    if Path(path).parent.name != "articles":
+        return html
+    m = re.search(r'<img\b[^>]*fetchpriority="high"[^>]*>', html)
+    if not m or "srcset=" in m.group(0):
+        return html
+    tag = m.group(0)
+    s = re.search(r'\bsrc="(\.\./images/[A-Za-z0-9_.\-]+)\.jpg"', tag)
+    if not s or not (Path(path).parent / (s.group(1) + "-960.jpg")).exists():
+        return html
+    w = re.search(r'\bwidth="(\d+)"', tag)
+    extra = (' srcset="' + s.group(1) + '-960.jpg 960w, ' + s.group(1) + '.jpg ' + (w.group(1) if w else "1600") + 'w"'
+             ' sizes="(max-width:900px) calc(100vw - 40px), 804px"')
+    return html.replace(tag, tag.replace(s.group(0), s.group(0) + extra, 1), 1)
+
+
 def ensure_head_tags(path, prefix):
     html = path.read_text(encoding="utf-8", errors="ignore")
     if "</head>" not in html:
@@ -625,6 +642,7 @@ def ensure_head_tags(path, prefix):
     new = enrich_publisher(new)
     new = add_webpage_jsonld(new, path)
     new = add_card_srcset(new, prefix)
+    new = add_hero_srcset(new, path)
     if new != html:
         path.write_text(new, encoding="utf-8")
 
