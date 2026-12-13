@@ -6,7 +6,7 @@
 
 Candidate source: U.S. Bureau of Labor Statistics (BLS), Producer Price Index (PPI), Commodity Data.
 
-BLS PPI measures average changes over time in prices received by domestic producers. It is a producer-side price-change index, not a merchant quote, consumer/retail price, delivered price, installation price, or local market survey. It may only be considered as an index-ratio input for adjusting a separately sourced, dated material-price anchor that has its own valid commercial storage, display and redistribution rights.
+BLS PPI measures average changes over time in prices received by domestic producers. It is a producer-side price-change index, not a merchant quote, consumer/retail price, delivered price, installation price, or local market survey. It may only be considered as an index-ratio input for adjusting a separately sourced, dated material-price anchor that has its own valid commercial storage, display and redistribution rights. Because this is a producer-price series, the dated anchor must also be explicitly producer-stage and match the same material/product definition and sale basis. It must not be applied to a retail hardware-store quote, wholesale quote, delivered price, or installed price unless a separate series demonstrably measures that exact stage and receives its own approval.
 
 Geographic scope proposed for this first packet: **United States, national producer series only**. Do not label the result as state-, city-, county-, retailer- or neighbourhood-specific. The source is not a proxy for local market price levels.
 
