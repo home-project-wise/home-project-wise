@@ -88,7 +88,8 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-044 | How Much Does It Cost to Run a Space Heater? The Formula and Real Prices | `space-heater-running-cost` | PUBLISHED 2026-12-10 (PR #608, merge cb38fd3); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-045 | Why Are My Windows Wet in Winter? Causes, the Right Humidity and Fixes | `window-condensation-in-winter` | PUBLISHED 2026-12-11 (PR #609, merge ee17697); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200) after a deployment re-run; indexing requested by owner |
 | PUB-046 | Why Is One Room Colder Than the Rest of the House? How to Find the Cause | `one-room-colder-than-rest-of-house` | PUBLISHED 2026-12-11 (PR #612, merge 0cf5dbe); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
-| PUB-047 | Attic Insulation or Air Sealing First? The Right Order and What to Check | `attic-air-sealing-before-insulation` | DRAFT PR 2026-12-12, hero image pending; not yet merged or live. Class C. Overlap checked: no attic or loft guide; cold room, energy audit and drafty door link to it |
+| PUB-047 | Attic Insulation or Air Sealing First? The Right Order and What to Check | `attic-air-sealing-before-insulation` | PUBLISHED 2026-12-12 (PR #615, merge 9e810c4); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
+| PUB-048 | Heat Pump or Furnace? How to Compare Running Costs and Check Your Home | `heat-pump-vs-furnace-or-boiler` | DRAFT PR 2026-12-12, hero image pending; not yet merged or live. Class C. Overlap checked: no heat pump or furnace guide; links to attic, cold room and space heater guides |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -270,7 +271,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-046 | How to Choose the Right Insulation for Your Home | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-047 | Why Is One Room Colder Than the Rest of the House? | DRAFT PR 2026-12-11 as `one-room-colder-than-rest-of-house` (PUB-046); becomes PUBLISHED after merge and live check |
 | HIST-048 | How to Reduce Heating Costs Without Replacing Your HVAC System | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-049 | Heat Pump vs. Furnace: Cost, Efficiency, and Home Compatibility | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-049 | Heat Pump vs. Furnace: Cost, Efficiency, and Home Compatibility | DRAFT PR 2026-12-12 as `heat-pump-vs-furnace-or-boiler` (PUB-048); becomes PUBLISHED after merge and live check |
 | HIST-051 | How to Choose the Right HVAC Filter MERV Rating | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-052 | Why Does My Air Conditioner Run but Not Cool the House? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-053 | How to Reduce Indoor Humidity Without Overusing a Dehumidifier | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
