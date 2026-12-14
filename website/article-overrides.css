@@ -407,3 +407,8 @@ main:has(.calc-tabs) .quick-estimate input,main:has(.calc-tabs) .quick-estimate 
 
 /* Guides page, small phones: keep the four category links on one line in the sticky header (they wrapped to two lines, making the header 149 px tall at 360 px, about a fifth of the screen). */
 @media (max-width:600px){body .nav nav[aria-label="Guide categories"]{flex-wrap:nowrap;gap:0 16px}body .nav nav[aria-label="Guide categories"] a{font-size:14px}}
+
+/* Article headlines. On phones a 39 to 43 px headline ran to 5 or 6 lines on 34 of 79 articles and pushed the photo and the first paragraph down. 32 to 42 px, balanced line breaks, and no single-word last line in paragraphs (browsers that do not know text-wrap keep today's rendering). Scoped to article pages; calculators, Guides, Tools and Home are untouched. */
+@media (max-width:600px){.section.article:has(.article-dates) h1{font-size:clamp(32px,8.8vw,42px)}}
+.section.article:has(.article-dates) h1{text-wrap:balance}
+.section.article:has(.article-dates) p{text-wrap:pretty}
