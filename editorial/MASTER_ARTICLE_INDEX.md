@@ -89,7 +89,8 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-045 | Why Are My Windows Wet in Winter? Causes, the Right Humidity and Fixes | `window-condensation-in-winter` | PUBLISHED 2026-12-11 (PR #609, merge ee17697); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200) after a deployment re-run; indexing requested by owner |
 | PUB-046 | Why Is One Room Colder Than the Rest of the House? How to Find the Cause | `one-room-colder-than-rest-of-house` | PUBLISHED 2026-12-11 (PR #612, merge 0cf5dbe); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-047 | Attic Insulation or Air Sealing First? The Right Order and What to Check | `attic-air-sealing-before-insulation` | PUBLISHED 2026-12-12 (PR #615, merge 9e810c4); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
-| PUB-048 | Heat Pump or Furnace? How to Compare Running Costs and Check Your Home | `heat-pump-vs-furnace-or-boiler` | DRAFT PR 2026-12-12, hero image pending; not yet merged or live. Class C. Overlap checked: no heat pump or furnace guide; links to attic, cold room and space heater guides |
+| PUB-048 | Heat Pump or Furnace? How to Compare Running Costs and Check Your Home | `heat-pump-vs-furnace-or-boiler` | PUBLISHED 2026-12-13 (PR #622, merge f38ab4a); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
+| PUB-049 | Which Extension Cord Do You Need? Gauge, Length and What Never to Plug In | `choose-the-right-extension-cord` | DRAFT PR 2026-12-14, hero image pending; not yet merged or live. Class C. Overlap checked: smart plug guides touch extension cords only in passing |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -305,7 +306,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-090 | Thinset vs. Mastic: Which Tile Adhesive Should You Use? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-091 | Grout Types Explained: Sanded, Unsanded, and Epoxy | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-094 | How to Choose a Dehumidifier by Room Size and Moisture Level | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-097 | How to Choose the Right Extension Cord for Home Appliances | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-097 | How to Choose the Right Extension Cord for Home Appliances | DRAFT PR 2026-12-14 as `choose-the-right-extension-cord` (PUB-049); becomes PUBLISHED after merge and live check |
 | HIST-098 | How to Calculate Appliance Electricity Costs Before Buying | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 
 ## J2. Retained Smart Home expansion candidates (7)

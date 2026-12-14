@@ -843,12 +843,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide explains a break-even formula and gives worked tables for specific prices, but the inputs are the visitor's own tariffs and efficiencies; a calculator could serve it and belongs to the calculator team, so no tool is linked yet."
+    },
+    {
+      "slug": "choose-the-right-extension-cord",
+      "path": "website/articles/choose-the-right-extension-cord.html",
+      "class": "C",
+      "decisionSentence": "Pick the cord by the appliance's amps, the cord's length and its marked rating, and never run a space heater or a major appliance through an extension cord.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide gives a watts-to-amps method with a lookup table and ESFI's published cord table; the sums are one-line divisions shown in the text, so no calculation tool is justified."
     }
   ],
   "summary": {
-    "articleCount": 81,
+    "articleCount": 82,
     "classCounts": {
-      "C": 67,
+      "C": 68,
       "A": 10,
       "B": 4
     },
@@ -888,7 +898,8 @@
       "Updated 2026-12-11: window-condensation-in-winter added as class C (cause, humidity table and fix order; no calculation tool is justified).",
       "Updated 2026-12-11: one-room-colder-than-rest-of-house added as class C (diagnostic checklist; no calculation tool is justified).",
       "Updated 2026-12-12: attic-air-sealing-before-insulation added as class C (order of work and safety; no calculation tool is justified).",
-      "Updated 2026-12-12: heat-pump-vs-furnace-or-boiler added as class C (break-even COP method; a calculator could serve it but none exists, so none is linked)."
+      "Updated 2026-12-12: heat-pump-vs-furnace-or-boiler added as class C (break-even COP method; a calculator could serve it but none exists, so none is linked).",
+      "Updated 2026-12-14: choose-the-right-extension-cord added as class C (watts to amps and cord table; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
