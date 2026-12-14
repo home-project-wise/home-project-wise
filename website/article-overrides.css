@@ -404,3 +404,6 @@ main:has(.calc-tabs) .quick-estimate input,main:has(.calc-tabs) .quick-estimate 
 
 .section.article .article-footer .text-link{color:#43594f}
 @media (prefers-color-scheme:dark){.section.article .article-footer .text-link{color:#8db8a6}}
+
+/* Guides page, small phones: keep the four category links on one line in the sticky header (they wrapped to two lines, making the header 149 px tall at 360 px, about a fifth of the screen). */
+@media (max-width:600px){body .nav nav[aria-label="Guide categories"]{flex-wrap:nowrap;gap:0 16px}body .nav nav[aria-label="Guide categories"] a{font-size:14px}}
