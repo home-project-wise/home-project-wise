@@ -131,3 +131,4 @@ x=clone(snapshot);x.records[0].created_at='2026-12-03T11:00:00Z';bad(validateSna
 console.log('Live Cost P1-A/P1-B validation tests passed: source template/entry, Tier A/B, Tier C/D denial, permissions, review scope, freshness, provenance, precision, dates, units, coverage, and legacy byte identity.');
 require('./test_market_range_stats.js');
 require('./test_live_cost_anchored_index.js');
+require('./test_live_cost_source_dual_review.js');
