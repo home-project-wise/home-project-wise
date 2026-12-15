@@ -14,6 +14,10 @@ function approvedSource(record=fixture){
  source.review={...source.review,status:'approved',reviewer:record.reviewers.map(reviewer=>reviewer.reviewer_id).join('; '),reviewed_at:dates.at(-1),review_expires_at:record.review_expires_at,approval_scope:record.approval_scope,unresolved_questions:[],next_review_trigger:'Re-review on source terms, series, revisions, scope or data-access change.'};
  return source;
 }
+function assertError(result,expected,label){
+ assert.equal(result.valid,false,label+' unexpectedly passed');
+ assert.ok(result.errors.some(error=>error.includes(expected)),label+' did not report the expected isolated error "'+expected+'": '+result.errors.join('; '));
+}
 function reviewCase(changeRecord=()=>{},changeSource=()=>{}){
  const record=clone(fixture),source=approvedSource(record);
  changeRecord(record);changeSource(source);
@@ -40,6 +44,26 @@ let unlistedResult=validateDualReviewRecord(approvedSource(unlistedReviewer),unl
 assert.equal(unlistedResult.valid,false,'a human identity outside the explicit allowlist is rejected');
 let tooManyAllowlist=validateDualReviewRecord(approvedSource(),fixture,{now:'2026-12-13',allowedReviewerIds:['reviewer-alpha','reviewer-beta','reviewer-gamma']});
 assert.equal(tooManyAllowlist.valid,false,'reviewer allowlist must be exactly two configured humans');
+
+assertError(validateDualReviewRecord(null,fixture,{now:'2026-12-13',allowedReviewerIds:['reviewer-alpha','reviewer-beta']}),'sourceEntry must be an object','null source entry');
+assertError(validateDualReviewRecord(approvedSource(),null,{now:'2026-12-13',allowedReviewerIds:['reviewer-alpha','reviewer-beta']}),'reviewRecord must be an object','null review record');
+let extraTopLevel=clone(fixture);extraTopLevel.unexpected=true;
+assertError(validateDualReviewRecord(approvedSource(extraTopLevel),extraTopLevel,{now:'2026-12-13',allowedReviewerIds:['reviewer-alpha','reviewer-beta']}),'exactly the nine required fields','extra top-level review field');
+assertError(reviewCase(record=>{record.schema_version='9.9.9';}),'reviewRecord.schema_version must equal 1.0.0','wrong schema version');
+assertError(reviewCase(record=>{record.source_id='OTHER-SOURCE';}),'reviewRecord.source_id must match sourceEntry.source_id','source ID mismatch');
+assertError(reviewCase(record=>{record.decision='pending';}),'reviewRecord.decision must be approved','non-approved decision');
+assertError(reviewCase(record=>{record.reviewers[0].unexpected=true;}),'must contain exactly reviewer_id, decision, reviewed_at, scope_tokens and checks','extra reviewer field');
+assertError(reviewCase(record=>{record.reviewers[0].reviewer_id='';}),'reviewer_id must be a real human GitHub login','empty reviewer ID');
+assertError(reviewCase(record=>{record.reviewers[0].reviewed_at='2026-12-14';}),'reviewed_at cannot be in the future','future reviewer date');
+assertError(reviewCase(record=>{record.reviewers[0].checks.source_identity=false;}),'checks.source_identity must be explicitly true','false checklist item');
+assertError(reviewCase(()=>{},source=>{source.review.reviewed_at='2026-12-09';}),'reviewed_at must equal the later of the two independent review dates','source review date not latest');
+assertError(reviewCase(()=>{},source=>{source.review.status='pending';}),'sourceEntry.review.status must be approved','source review left pending');
+assertError(reviewCase(()=>{},source=>{source.review.approval_scope='different scope';}),'approval_scope must exactly match the dual-review record','source approval scope mismatch');
+assertError(reviewCase(()=>{},source=>{source.review.review_expires_at='2028-01-01';}),'review_expires_at must exactly match the dual-review record','source expiry mismatch');
+assertError(reviewCase(()=>{},source=>{source.permissions.attribution_required='no';}),'sourceEntry must require and provide explicit source attribution','attribution not required');
+assertError(reviewCase(()=>{},source=>{source.permissions.attribution_text='Official source';}),'attribution must identify the U.S. Bureau of Labor Statistics','attribution omits BLS');
+result=reviewCase(record=>{record.review_expires_at='2027-12-11';});
+assert.equal(result.valid,true,'366-day expiry boundary is accepted when calculated from the later review date: '+result.errors.join('; '));
 let result=reviewCase(record=>record.reviewers.pop());
 assert.equal(result.valid,false,'a single reviewer cannot approve');
 assert.ok(result.errors.some(error=>error.includes('exactly two independent reviewer records')));
