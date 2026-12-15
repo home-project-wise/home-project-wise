@@ -89,7 +89,15 @@ jobs:
         run: |
           curl --fail --silent --show-error --location --retry 10 --retry-delay 3 --retry-all-errors "$DEPLOY_URL"
           python scripts/verify_live_images.py "$DEPLOY_URL"
-          echo "HomeProjectWise Pages deployment and image verification passed."
+          KEY_FILE="d3867ebbed763e395a536fbecaf30b43.txt"
+          EXPECTED_KEY="$(tr -d '\r\n' < "website/$KEY_FILE")"
+          LIVE_KEY="$(curl --fail --silent --show-error --location "${DEPLOY_URL%/}/$KEY_FILE")"
+          if [[ "$LIVE_KEY" != "$EXPECTED_KEY" ]]; then
+            echo "::error::IndexNow key file is not publicly reachable or does not match the configured key."
+            exit 1
+          fi
+          echo "IndexNow key file is publicly reachable and matches the configured key."
+          echo "HomeProjectWise Pages deployment, image and IndexNow key verification passed."
       - name: Notify Bing of changed article URLs (IndexNow)
         if: github.event_name == 'push'
         env:
