@@ -53,7 +53,7 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  }
  if(reviewRecord.decision!=='approved')errors.push('reviewRecord.decision must be approved');
  if(!nonEmpty(reviewRecord.terms_version_or_date)||reviewRecord.terms_version_or_date!==sourceEntry.permissions?.terms_version_or_date)errors.push('reviewRecord terms_version_or_date must exactly match the source register');
- const inspectedDate=typeof reviewRecord.terms_version_or_date==='string'?reviewRecord.terms_version_or_date.match(/\\binspected (\\d{4}-\\d{2}-\\d{2})\\b/):null;
+ const inspectedDate=typeof reviewRecord.terms_version_or_date==='string'?reviewRecord.terms_version_or_date.match(/\binspected (\d{4}-\d{2}-\d{2})\b/):null;
  if(!inspectedDate)errors.push('reviewRecord.terms_version_or_date must include its explicit inspected YYYY-MM-DD date');
  if(!dateOnly(reviewRecord.conditions_checked_at))errors.push('reviewRecord.conditions_checked_at must be a strict YYYY-MM-DD date for the reviewed source terms and conditions');
  else{
