@@ -11,7 +11,7 @@ on:
       - 'scripts/fixtures/live-cost-*.json'
       - '.github/workflows/live-cost-validation.yml'
   push:
-    branches: [main]
+    branches: [main, 'chatgpt/**']
     paths:
       - 'data/live_cost_*.json'
       - 'schemas/live-cost-*.json'
