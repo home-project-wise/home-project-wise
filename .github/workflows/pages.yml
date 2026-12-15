@@ -61,6 +61,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Rebuild guide library, sitemap, RSS and homepage
         run: python scripts/rebuild_site_indexes.py
       - name: Apply article presentation layer
@@ -88,5 +90,34 @@ jobs:
           curl --fail --silent --show-error --location --retry 10 --retry-delay 3 --retry-all-errors "$DEPLOY_URL"
           python scripts/verify_live_images.py "$DEPLOY_URL"
           echo "HomeProjectWise Pages deployment and image verification passed."
+      - name: Notify Bing of changed article URLs (IndexNow)
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed_files < <(git diff --name-only --diff-filter=AMDR "$BEFORE_SHA" "$CURRENT_SHA" -- 'website/articles/*.html')
+          urls=()
+          for file in "${changed_files[@]}"; do
+            slug="${file##*/}"
+            urls+=("https://home-project-wise.github.io/home-project-wise/articles/$slug")
+          done
+          if (("${#urls[@]}" == 0)); then
+            echo "No article URLs changed; skipping IndexNow."
+            exit 0
+          fi
+          key_file="website/d3867ebbed763e395a536fbecaf30b43.txt"
+          key="$(tr -d '\\r\\n' < "$key_file")"
+          url_list="$(printf '%s\\n' "${urls[@]}" | jq -R . | jq -s .)"
+          payload="$(jq -n --arg host "home-project-wise.github.io" --arg key "$key" --arg keyLocation "https://home-project-wise.github.io/home-project-wise/d3867ebbed763e395a536fbecaf30b43.txt" --argjson urlList "$url_list" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urlList}')"
+          http_code="$(curl --silent --show-error --output /tmp/indexnow-response.txt --write-out '%{http_code}' --request POST --header 'Content-Type: application/json; charset=utf-8' --data "$payload" https://api.indexnow.org/indexnow)"
+          if [[ "$http_code" == "200" || "$http_code" == "202" ]]; then
+            echo "IndexNow accepted ${#urls[@]} changed article URL(s)."
+          else
+            echo "::warning::IndexNow returned HTTP $http_code; deployment is already complete."
+            cat /tmp/indexnow-response.txt
+          fi
 
 # Obsolete image workflow removed; clean deployment trigger.
