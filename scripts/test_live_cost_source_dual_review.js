@@ -91,4 +91,66 @@ result=reviewCase(record=>{record.approval_scope=scope.replace('country_code=US'
 assert.equal(result.valid,false,'wrong country scope cannot approve a US source');
 result=reviewCase(()=>{},source=>{source.intended_use.cache='no';});
 assert.equal(result.valid,false,'missing cache-use permission blocks approval');
+
+result=reviewCase(record=>{record.schema_version='9.9.9';});
+assert.equal(result.valid,false,'unsupported schema version is rejected');
+result=reviewCase(record=>{record.source_id='OTHER-SOURCE';});
+assert.equal(result.valid,false,'review record cannot approve a different source identity');
+result=reviewCase(record=>{record.decision='pending';});
+assert.equal(result.valid,false,'non-approved top-level decision is rejected');
+result=reviewCase(record=>{record.terms_version_or_date='BLS terms inspected 2026-12-05';});
+assert.equal(result.valid,false,'terms reference must match the source register');
+result=reviewCase(record=>{record.conditions_checked_at='not-a-date';});
+assert.equal(result.valid,false,'malformed conditions-check date is rejected');
+result=reviewCase(record=>{record.conditions_checked_at='2026-12-05';});
+assert.equal(result.valid,false,'conditions-check date must match the dated terms inspection');
+result=reviewCase(record=>{record.approval_scope+='; display_values';});
+assert.equal(result.valid,false,'duplicate approval scope tokens are rejected');
+result=reviewCase(record=>{record.approval_scope='';});
+assert.equal(result.valid,false,'empty approval scope is rejected');
+result=reviewCase(record=>{record.reviewers[0].reviewer_id='';});
+assert.equal(result.valid,false,'empty reviewer identity is rejected');
+result=reviewCase(record=>{record.reviewers[0].decision='abstain';});
+assert.equal(result.valid,false,'abstention blocks approval');
+result=reviewCase(record=>{record.reviewers[0].scope_tokens.push('unexpected_scope');});
+assert.equal(result.valid,false,'reviewer scope cannot contain unapproved extra tokens');
+result=reviewCase(record=>{record.reviewers[0].checks.source_identity=false;});
+assert.equal(result.valid,false,'a failed reviewer checklist item blocks approval');
+result=reviewCase(record=>{record.reviewers[0].checks.extra=true;});
+assert.equal(result.valid,false,'unknown reviewer checklist fields are rejected');
+result=reviewCase(record=>{record.reviewers[0].reviewed_at='2026-13-01';});
+assert.equal(result.valid,false,'malformed reviewer calendar date is rejected');
+result=reviewCase(record=>{record.review_expires_at='2026-02-30';});
+assert.equal(result.valid,false,'impossible expiry date is rejected');
+result=reviewCase(record=>{record.review_expires_at='2026-12-09';});
+assert.equal(result.valid,false,'expiry cannot precede the later reviewer decision');
+result=reviewCase(()=>{},source=>{source.review.status='pending';});
+assert.equal(result.valid,false,'pending source-register status blocks approval');
+result=reviewCase(()=>{},source=>{source.review.approval_scope='different scope';});
+assert.equal(result.valid,false,'source-register approval scope must match the dual-review record');
+result=reviewCase(()=>{},source=>{source.review.review_expires_at='2028-01-01';});
+assert.equal(result.valid,false,'source-register expiry must match the dual-review record');
+result=reviewCase(()=>{},source=>{source.review.unresolved_questions=['Open question'];});
+assert.equal(result.valid,false,'unresolved source questions block approval');
+result=reviewCase(()=>{},source=>{source.review.next_review_trigger='';});
+assert.equal(result.valid,false,'missing next-review trigger blocks approval');
+result=reviewCase(()=>{},source=>{source.permissions.attribution_required='no';});
+assert.equal(result.valid,false,'missing mandatory attribution blocks approval');
+result=reviewCase(()=>{},source=>{source.permissions.attribution_text='Official source';});
+assert.equal(result.valid,false,'attribution must explicitly name BLS');
+for(const key of ['fetch_permission','store_raw_content','store_derived_facts','cache_content_or_facts','display_values','redistribution','commercial_use']){
+ result=reviewCase(()=>{},source=>{source.permissions[key]='unknown';});
+ assert.equal(result.valid,false,'unknown source permission '+key+' blocks approval');
+}
+for(const key of ['store_raw','store_derived_facts','cache','display_values','redistribute']){
+ result=reviewCase(()=>{},source=>{source.intended_use[key]='no';});
+ assert.equal(result.valid,false,'missing intended use '+key+' blocks approval');
+}
+for(const token of ['store_derived_facts','display_values','redistribute','commercial_use','fact_type=price_index','fact_type=material_price','country_code=US']){
+ result=reviewCase(record=>{
+  record.approval_scope=record.approval_scope.split('; ').filter(value=>value!==token).join('; ');
+  record.reviewers.forEach(reviewer=>{reviewer.scope_tokens=reviewer.scope_tokens.filter(value=>value!==token);});
+ },source=>{source.review.approval_scope=source.review.approval_scope.split('; ').filter(value=>value!==token).join('; ');});
+ assert.equal(result.valid,false,'missing required approval token '+token+' blocks approval');
+}
 console.log('Live Cost dual-review approval validator tests passed: allowlisted human identity, AI/synthetic rejection, two-person independence, conditions date, bounded expiry, scope, terms, permissions, attribution and fail-closed approval.');
