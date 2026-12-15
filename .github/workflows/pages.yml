@@ -109,8 +109,8 @@ jobs:
             exit 0
           fi
           key_file="website/d3867ebbed763e395a536fbecaf30b43.txt"
-          key="$(tr -d '\\r\\n' < "$key_file")"
-          url_list="$(printf '%s\\n' "${urls[@]}" | jq -R . | jq -s .)"
+          key="$(tr -d '\r\n' < "$key_file")"
+          url_list="$(printf '%s\n' "${urls[@]}" | jq -R . | jq -s .)"
           payload="$(jq -n --arg host "home-project-wise.github.io" --arg key "$key" --arg keyLocation "https://home-project-wise.github.io/home-project-wise/d3867ebbed763e395a536fbecaf30b43.txt" --argjson urlList "$url_list" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urlList}')"
           http_code="$(curl --silent --show-error --output /tmp/indexnow-response.txt --write-out '%{http_code}' --request POST --header 'Content-Type: application/json; charset=utf-8' --data "$payload" https://api.indexnow.org/indexnow)"
           if [[ "$http_code" == "200" || "$http_code" == "202" ]]; then
