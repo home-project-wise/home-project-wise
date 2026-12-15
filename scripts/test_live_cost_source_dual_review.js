@@ -62,7 +62,7 @@ assertError(reviewCase(()=>{},source=>{source.review.approval_scope='different s
 assertError(reviewCase(()=>{},source=>{source.review.review_expires_at='2028-01-01';}),'review_expires_at must exactly match the dual-review record','source expiry mismatch');
 assertError(reviewCase(()=>{},source=>{source.permissions.attribution_required='no';}),'sourceEntry must require and provide explicit source attribution','attribution not required');
 assertError(reviewCase(()=>{},source=>{source.permissions.attribution_text='Official source';}),'attribution must identify the U.S. Bureau of Labor Statistics','attribution omits BLS');
-const expiryBoundary=reviewCase(record=>{record.review_expires_at='2027-12-11';});
+const expiryBoundary=reviewCase(record=>{record.review_expires_at='2027-12-11';},source=>{source.review.review_expires_at='2027-12-11';});
 assert.equal(expiryBoundary.valid,true,'366-day expiry boundary is accepted when calculated from the later review date: '+expiryBoundary.errors.join('; '));
 let result=reviewCase(record=>record.reviewers.pop());
 assert.equal(result.valid,false,'a single reviewer cannot approve');
