@@ -1,0 +1,42 @@
+name: Live Cost validation tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/live_cost_*.json'
+      - 'schemas/live-cost-*.json'
+      - 'scripts/live_cost_*.js'
+      - 'scripts/test_live_cost_*.js'
+      - 'scripts/fixtures/live-cost-*.json'
+      - '.github/workflows/live-cost-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'data/live_cost_*.json'
+      - 'schemas/live-cost-*.json'
+      - 'scripts/live_cost_*.js'
+      - 'scripts/test_live_cost_*.js'
+      - 'scripts/fixtures/live-cost-*.json'
+      - '.github/workflows/live-cost-validation.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-cost-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Live Cost validation tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run source, snapshot, pricing and dual-review regression tests
+        run: node scripts/test_live_cost_validation.js
