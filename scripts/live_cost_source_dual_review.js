@@ -40,7 +40,7 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  if(!sourceResult.valid)errors.push(...sourceResult.errors.map(error=>'sourceEntry: '+error));
  const recordKeys=['schema_version','source_id','decision','terms_version_or_date','conditions_checked_at','approval_scope','review_expires_at','series','reviewers'];
  const expectedSeries=[{series_id:'WPU13210120',item_code:'210120',title:'Construction sand and gravel (run of pit/bank, washed, screened, etc)'},{series_id:'WPU13220161',item_code:'220161',title:'Cement, hydraulic'}];
- if(!exactKeys(reviewRecord,recordKeys))errors.push('reviewRecord must contain exactly the seven required fields');
+ if(!exactKeys(reviewRecord,recordKeys))errors.push('reviewRecord must contain exactly the nine required fields');
  if(reviewRecord.schema_version!=='1.0.0')errors.push('reviewRecord.schema_version must equal 1.0.0');
  if(!nonEmpty(reviewRecord.source_id)||reviewRecord.source_id!==sourceEntry.source_id)errors.push('reviewRecord.source_id must match sourceEntry.source_id');
  if(sourceEntry.source_id!=='US-BLS-PPI-CONSTRUCTION-MATERIALS'||sourceEntry.publisher!=='U.S. Bureau of Labor Statistics'||!String(sourceEntry.source_url||'').includes('bls.gov'))errors.push('sourceEntry must identify the official US BLS construction-material candidate');
@@ -53,8 +53,13 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  }
  if(reviewRecord.decision!=='approved')errors.push('reviewRecord.decision must be approved');
  if(!nonEmpty(reviewRecord.terms_version_or_date)||reviewRecord.terms_version_or_date!==sourceEntry.permissions?.terms_version_or_date)errors.push('reviewRecord terms_version_or_date must exactly match the source register');
+ const inspectedDate=typeof reviewRecord.terms_version_or_date==='string'?reviewRecord.terms_version_or_date.match(/\\binspected (\\d{4}-\\d{2}-\\d{2})\\b/):null;
+ if(!inspectedDate)errors.push('reviewRecord.terms_version_or_date must include its explicit inspected YYYY-MM-DD date');
  if(!dateOnly(reviewRecord.conditions_checked_at))errors.push('reviewRecord.conditions_checked_at must be a strict YYYY-MM-DD date for the reviewed source terms and conditions');
- else if(dateOnly(now)&&reviewRecord.conditions_checked_at>now)errors.push('reviewRecord.conditions_checked_at cannot be in the future');
+ else{
+  if(dateOnly(now)&&reviewRecord.conditions_checked_at>now)errors.push('reviewRecord.conditions_checked_at cannot be in the future');
+  if(inspectedDate&&reviewRecord.conditions_checked_at!==inspectedDate[1])errors.push('reviewRecord.conditions_checked_at must match the inspected date recorded in terms_version_or_date');
+ }
  if(!nonEmpty(reviewRecord.approval_scope))errors.push('reviewRecord.approval_scope must be a non-empty scoped approval, not a pending placeholder');
  const tokens=scopeTokens(reviewRecord.approval_scope);
  if(tokens.length!==new Set(tokens).size)errors.push('reviewRecord.approval_scope must not contain duplicate scope tokens');
