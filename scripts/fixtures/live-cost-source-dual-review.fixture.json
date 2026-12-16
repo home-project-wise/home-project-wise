@@ -4,7 +4,7 @@
   "decision": "approved",
   "terms_version_or_date": "BLS copyright policy; inspected 2026-12-04.",
   "approval_scope": "store_derived_facts; display_values; redistribute; commercial_use; fact_type=price_index; fact_type=material_price; country_code=US",
-  "review_expires_at": "2027-01-24",
+  "review_expires_at": "2027-12-10",
   "reviewers": [
     {
       "reviewer_id": "reviewer-alpha",
