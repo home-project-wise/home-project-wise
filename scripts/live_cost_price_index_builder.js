@@ -18,7 +18,9 @@ function clone(value){if(Array.isArray(value))return value.map(clone);if(isObjec
 function scopeHas(source,token){return String(source?.review?.approval_scope||'').split(';').map(value=>value.trim()).includes(token);}
 const NOTE_KEYS=['record_id','series_id','item_code','title','reference_period','release_date','observation_status','index_value','base_period','seasonal_adjustment','index_definition','product_family','price_stage','comparable_group_key','source_location','retrieved_at'];
 
-function buildPriceIndexRecord({note,sourceEntry,generatedAt}={}){
+function buildPriceIndexRecord(input={}){
+ const payload=isObject(input)?input:{};
+ const note=payload.note,sourceEntry=payload.sourceEntry,generatedAt=payload.generatedAt;
  const errors=[];
  const fail=message=>errors.push(message);
  if(!isObject(note))fail('note must be an object');
@@ -47,7 +49,7 @@ function buildPriceIndexRecord({note,sourceEntry,generatedAt}={}){
  if(dateOnly(note.release_date)&&utcDateTime(note.retrieved_at)&&note.release_date>note.retrieved_at.slice(0,10))fail('release_date cannot be after retrieved_at');
  const source=sourceEntry;
  if(source.review?.status!=='approved')fail('sourceEntry must have approved review status');
- if(!dateOnly(source.review?.reviewed_at)||!dateOnly(source.review?.review_expires_at)||source.review.review_expires_at<generatedAt.slice(0,10))fail('sourceEntry approval must be current and have valid review dates');
+ if(!dateOnly(source.review?.reviewed_at)||source.review.reviewed_at>generatedAt.slice(0,10)||!dateOnly(source.review?.review_expires_at)||source.review.review_expires_at<generatedAt.slice(0,10))fail('sourceEntry approval must be current and have valid review dates');
  if(!Array.isArray(source.review?.unresolved_questions)||source.review.unresolved_questions.length!==0)fail('sourceEntry must have no unresolved review questions');
  for(const key of ['fetch_permission','store_raw_content','store_derived_facts','cache_content_or_facts','display_values','redistribution','commercial_use'])if(source.permissions?.[key]!=='allowed')fail('sourceEntry.permissions.'+key+' must be allowed');
  if(!nonEmpty(source.permissions?.terms_version_or_date))fail('sourceEntry.permissions.terms_version_or_date must be non-empty');
