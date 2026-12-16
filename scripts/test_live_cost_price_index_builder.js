@@ -74,6 +74,8 @@ for(const key of ['review.status','review.unresolved_questions','permissions.sto
  assert.equal(result.record,undefined,'source gate '+key+' blocks record creation');
 }
 let badSource=clone(source);badSource.review.review_expires_at='2026-12-02';
+let invalidSourceSchema=clone(source);invalidSourceSchema.geography.geographic_resolution='unknown';
+assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:invalidSourceSchema,generatedAt}).errors.some(e=>e.includes('geographic_resolution')),'source entries must pass the complete source schema');
 let futureReviewed=clone(source);futureReviewed.review.reviewed_at='2026-12-04';
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:futureReviewed,generatedAt}).errors.some(e=>e.includes('approval must be current')),'future-dated source review rejected');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval must be current')),'expired source approval rejected');
