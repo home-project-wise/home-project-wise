@@ -55,7 +55,7 @@ function buildPriceIndexRecord(input={}){
  if(!nonEmpty(source.permissions?.terms_version_or_date))fail('sourceEntry.permissions.terms_version_or_date must be non-empty');
  if(source.permissions?.attribution_required!=='yes'||!nonEmpty(source.permissions?.attribution_text))fail('sourceEntry must require and provide explicit attribution');
  for(const key of ['fetch','store_raw','store_derived_facts','cache','display_values','redistribute'])if(source.intended_use?.[key]!=='yes')fail('sourceEntry.intended_use.'+key+' must be yes');
- if(!scopeHas(source,'fact_type=price_index')||!scopeHas(source,'country_code='+String(source.geography?.country_code||'')))fail('sourceEntry approval_scope must explicitly include price_index and its country');
+ if(!scopeHas(source,'fact_type=price_index')||!scopeHas(source,'country_code='+String(source.geography?.country_code||''))||!scopeHas(source,'series_id='+note.series_id)||!scopeHas(source,'item_code='+note.item_code))fail('sourceEntry approval_scope must explicitly include price_index, its country, exact series_id and item_code');
  if(!nonEmpty(source.source_id)||!nonEmpty(source.source_url)||!/^https:\/\//.test(source.source_url))fail('sourceEntry must provide a stable source_id and HTTPS source_url');
  if(!isObject(source.geography)||!nonEmpty(source.geography.country_code)||!nonEmpty(source.geography.geographic_resolution)||!nonEmpty(source.geography.stated_coverage))fail('sourceEntry must provide complete geography');
  if(errors.length)return {errors};
