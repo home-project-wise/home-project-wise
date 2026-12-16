@@ -191,7 +191,7 @@ for(const key of ['store_raw','store_derived_facts','cache','display_values','re
  result=reviewCase(()=>{},source=>{source.intended_use[key]='no';});
  assert.equal(result.valid,false,'missing intended use '+key+' blocks approval');
 }
-for(const token of ['store_derived_facts','display_values','redistribute','commercial_use','fact_type=price_index','fact_type=material_price','country_code=US']){
+for(const token of ['store_derived_facts','display_values','redistribute','commercial_use','fact_type=price_index','fact_type=material_price','country_code=US','series_id=WPU13210120','item_code=210120','series_id=WPU13220161','item_code=220161']){
  result=reviewCase(record=>{
   record.approval_scope=record.approval_scope.split('; ').filter(value=>value!==token).join('; ');
   record.reviewers.forEach(reviewer=>{reviewer.scope_tokens=reviewer.scope_tokens.filter(value=>value!==token);});
