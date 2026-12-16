@@ -1,5 +1,14 @@
 'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
 const {validateSourceEntry}=require('./live_cost_validation');
+
+function loadConfiguredReviewerIds(){
+ try{
+  const config=JSON.parse(fs.readFileSync(path.join(__dirname,'../config/live_cost_reviewers.json'),'utf8'));
+  return config&&config.schema_version==='1.0.0'&&Array.isArray(config.allowedReviewerIds)?config.allowedReviewerIds:[];
+ }catch(_error){return [];}
+}
 
 function isObject(value){return value!==null&&typeof value==='object'&&!Array.isArray(value);}
 function nonEmpty(value){return typeof value==='string'&&value.trim().length>0;}
@@ -70,7 +79,7 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  const reviewers=Array.isArray(reviewRecord.reviewers)?reviewRecord.reviewers:[];
  const reviewerIds=[];
  const reviewedDates=[];
- const allowlist=options.allowedReviewerIds;
+ const allowlist=options.allowedReviewerIds===undefined?loadConfiguredReviewerIds():options.allowedReviewerIds;
  if(!Array.isArray(allowlist)||allowlist.length!==2||!allowlist.every(validHumanReviewerLogin)||new Set(allowlist.map(id=>id.toLowerCase())).size!==2){
   errors.push('options.allowedReviewerIds must contain exactly two distinct, explicitly configured human GitHub logins; synthetic, bot and AI identities are forbidden');
  }
