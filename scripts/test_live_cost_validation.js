@@ -133,3 +133,4 @@ require('./test_market_range_stats.js');
 require('./test_live_cost_anchored_index.js');
 
 require('./test_live_cost_source_dual_review.js');
+require('./test_live_cost_price_index_builder.js');
