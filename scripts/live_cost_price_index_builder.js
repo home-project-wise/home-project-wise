@@ -50,6 +50,7 @@ function buildPriceIndexRecord({note,sourceEntry,generatedAt}={}){
  if(!dateOnly(source.review?.reviewed_at)||!dateOnly(source.review?.review_expires_at)||source.review.review_expires_at<generatedAt.slice(0,10))fail('sourceEntry approval must be current and have valid review dates');
  if(!Array.isArray(source.review?.unresolved_questions)||source.review.unresolved_questions.length!==0)fail('sourceEntry must have no unresolved review questions');
  for(const key of ['fetch_permission','store_raw_content','store_derived_facts','cache_content_or_facts','display_values','redistribution','commercial_use'])if(source.permissions?.[key]!=='allowed')fail('sourceEntry.permissions.'+key+' must be allowed');
+ if(!nonEmpty(source.permissions?.terms_version_or_date))fail('sourceEntry.permissions.terms_version_or_date must be non-empty');
  if(source.permissions?.attribution_required!=='yes'||!nonEmpty(source.permissions?.attribution_text))fail('sourceEntry must require and provide explicit attribution');
  for(const key of ['fetch','store_raw','store_derived_facts','cache','display_values','redistribute'])if(source.intended_use?.[key]!=='yes')fail('sourceEntry.intended_use.'+key+' must be yes');
  if(!scopeHas(source,'fact_type=price_index')||!scopeHas(source,'country_code='+String(source.geography?.country_code||'')))fail('sourceEntry approval_scope must explicitly include price_index and its country');
@@ -60,7 +61,7 @@ function buildPriceIndexRecord({note,sourceEntry,generatedAt}={}){
   record_id:note.record_id,
   fact_type:'price_index',
   subject:{category:'price_index',description:note.title,specification:{
-   series_id:note.series_id,series_frequency:'monthly',index_definition:note.index_definition,
+   series_id:note.series_id,item_code:note.item_code,series_frequency:'monthly',index_definition:note.index_definition,
    base_period:note.base_period,reference_period:note.reference_period,
    seasonal_adjustment:note.seasonal_adjustment,observation_status:note.observation_status,
    release_date:note.release_date,price_stage:note.price_stage,product_family:note.product_family
