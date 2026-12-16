@@ -9,6 +9,8 @@ on:
       - 'scripts/live_cost_*.js'
       - 'scripts/test_live_cost_*.js'
       - 'scripts/fixtures/live-cost-*.json'
+      - 'config/live_cost_reviewers.json'
+      - '.github/CODEOWNERS'
       - '.github/workflows/live-cost-validation.yml'
   push:
     branches: [main, 'chatgpt/**']
@@ -37,6 +39,6 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Run source, snapshot, pricing and dual-review regression tests
         run: node scripts/test_live_cost_validation.js
