@@ -17,6 +17,7 @@ function monthEnd(value){const p=monthParts(value);return p?new Date(Date.UTC(p.
 function clone(value){if(Array.isArray(value))return value.map(clone);if(isObject(value))return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,clone(item)]));return value;}
 function scopeHas(source,token){return String(source?.review?.approval_scope||'').split(';').map(value=>value.trim()).includes(token);}
 const NOTE_KEYS=['record_id','series_id','item_code','title','reference_period','release_date','observation_status','index_value','base_period','seasonal_adjustment','index_definition','product_family','price_stage','comparable_group_key','source_location','retrieved_at'];
+const OPTIONAL_NOTE_KEYS=['supersedes_record_id'];
 
 function buildPriceIndexRecord(input={}){
  const payload=isObject(input)?input:{};
@@ -27,7 +28,7 @@ function buildPriceIndexRecord(input={}){
  if(!isObject(sourceEntry))fail('sourceEntry must be an object');
  if(!utcDateTime(generatedAt))fail('generatedAt must be a UTC ISO date-time ending in Z');
  if(errors.length)return {errors};
- if(Object.keys(note).length!==NOTE_KEYS.length||NOTE_KEYS.some(key=>!Object.prototype.hasOwnProperty.call(note,key)))fail('note must contain exactly the required observation fields');
+ if(NOTE_KEYS.some(key=>!Object.prototype.hasOwnProperty.call(note,key))||Object.keys(note).some(key=>!NOTE_KEYS.includes(key)&&!OPTIONAL_NOTE_KEYS.includes(key)))fail('note must contain exactly the required observation fields and optional supersedes_record_id');
  if(!nonEmpty(note.record_id))fail('record_id must be a non-empty stable record ID');
  if(!nonEmpty(note.series_id))fail('series_id must be a non-empty exact publisher series identifier');
  if(!nonEmpty(note.item_code))fail('item_code must be a non-empty publisher item code');
@@ -35,6 +36,8 @@ function buildPriceIndexRecord(input={}){
  if(!monthParts(note.reference_period))fail('reference_period must use YYYY-MM');
  if(!dateOnly(note.release_date))fail('release_date must be a strict YYYY-MM-DD date');
  if(!['final','revised'].includes(note.observation_status))fail('observation_status must be final or revised');
+ if(note.observation_status==='revised'&&(!nonEmpty(note.supersedes_record_id)||note.supersedes_record_id===note.record_id))fail('revised observations must identify a different superseded record ID');
+ if(note.observation_status==='final'&&Object.prototype.hasOwnProperty.call(note,'supersedes_record_id'))fail('final observations must not carry supersedes_record_id');
  if(!Number.isFinite(note.index_value)||note.index_value<=0)fail('index_value must be a positive finite number');
  if(!nonEmpty(note.base_period))fail('base_period must be non-empty');
  if(!['not-seasonally-adjusted','seasonally-adjusted'].includes(note.seasonal_adjustment))fail('seasonal_adjustment must be an explicit supported value');
@@ -77,6 +80,7 @@ function buildPriceIndexRecord(input={}){
   quality:{confidence_rationale:'Publisher-reported monthly index observation copied from the reviewed source note without interpolation or adjustment.',limitations:['Producer price index movement is not a local retail or merchant price.','Use only with a separately sourced, dated and comparable market-price anchor.'],review_notes:'Built from a source observation note; source approval and series scope are checked before record creation.'},
   lifecycle:'approved',auto_eligible:true,created_at:generatedAt,updated_at:generatedAt
  };
+ if(note.observation_status==='revised')record.supersedes_record_id=note.supersedes_record_id;
  return {record,errors:[]};
 }
 module.exports={buildPriceIndexRecord};
