@@ -75,6 +75,8 @@ let badSource=clone(source);badSource.review.review_expires_at='2026-12-02';
 let futureReviewed=clone(source);futureReviewed.review.reviewed_at='2026-12-04';
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:futureReviewed,generatedAt}).errors.some(e=>e.includes('approval must be current')),'future-dated source review rejected');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval must be current')),'expired source approval rejected');
+assert.ok(buildPriceIndexRecord({note:note({series_id:'UNAPPROVED-SERIES'}),sourceEntry:source,generatedAt}).errors.some(e=>e.includes('exact series_id and item_code')),'unapproved series identifier rejected');
+assert.ok(buildPriceIndexRecord({note:note({item_code:'UNAPPROVED-ITEM'}),sourceEntry:source,generatedAt}).errors.some(e=>e.includes('exact series_id and item_code')),'unapproved item code rejected');
 badSource=clone(source);badSource.review.approval_scope=badSource.review.approval_scope.replace('fact_type=price_index; ','');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval_scope')),'source approval without price_index scope rejected');
 badSource=clone(source);badSource.permissions.terms_version_or_date='';
