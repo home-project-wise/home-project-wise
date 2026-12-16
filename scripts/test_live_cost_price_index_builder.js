@@ -17,7 +17,7 @@ function approvedIndexSource(){
  source.terms_url='https://example.invalid/terms';
  source.permissions={...source.permissions,terms_version_or_date:'synthetic-index-terms-v1',store_raw_content:'allowed',store_derived_facts:'allowed',cache_content_or_facts:'allowed',display_values:'allowed',redistribution:'allowed',commercial_use:'allowed',attribution_required:'yes',attribution_text:'Synthetic test fixture only; not a real publisher.'};
  source.intended_use={...source.intended_use,fetch:'yes',store_raw:'yes',store_derived_facts:'yes',cache:'yes',display_values:'yes',redistribute:'yes'};
- source.review={...source.review,status:'approved',reviewed_at:'2026-12-01',review_expires_at:'2027-03-01',approval_scope:'store_derived_facts; display_values; redistribute; commercial_use; fact_type=price_index; fact_type=material_price; country_code=US; synthetic fixture only',unresolved_questions:[],next_review_trigger:'Fixture changes only'};
+ source.review={...source.review,status:'approved',reviewed_at:'2026-12-01',review_expires_at:'2027-03-01',approval_scope:'store_derived_facts; display_values; redistribute; commercial_use; fact_type=price_index; fact_type=material_price; country_code=US; series_id=SYNTHETIC-SERIES-1; item_code=SYNTH-001; synthetic fixture only',unresolved_questions:[],next_review_trigger:'Fixture changes only'};
  return source;
 }
 function note(overrides={}){
