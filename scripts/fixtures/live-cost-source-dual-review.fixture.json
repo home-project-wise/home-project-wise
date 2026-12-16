@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "US-BLS-PPI-CONSTRUCTION-MATERIALS",
+  "decision": "approved",
+  "terms_version_or_date": "BLS copyright policy; inspected 2026-12-04.",
+  "approval_scope": "store_derived_facts; display_values; redistribute; commercial_use; fact_type=price_index; fact_type=material_price; country_code=US",
+  "review_expires_at": "2027-12-10",
+  "reviewers": [
+    {
+      "reviewer_id": "reviewer-alpha",
+      "decision": "approve",
+      "reviewed_at": "2026-12-09",
+      "scope_tokens": [
+        "store_derived_facts",
+        "display_values",
+        "redistribute",
+        "commercial_use",
+        "fact_type=price_index",
+        "fact_type=material_price",
+        "country_code=US"
+      ],
+      "checks": {
+        "source_identity": true,
+        "terms_and_reuse": true,
+        "series_and_retrieval": true,
+        "geography_and_comparability": true,
+        "attribution_and_display": true
+      }
+    },
+    {
+      "reviewer_id": "reviewer-beta",
+      "decision": "approve",
+      "reviewed_at": "2026-12-10",
+      "scope_tokens": [
+        "store_derived_facts",
+        "display_values",
+        "redistribute",
+        "commercial_use",
+        "fact_type=price_index",
+        "fact_type=material_price",
+        "country_code=US"
+      ],
+      "checks": {
+        "source_identity": true,
+        "terms_and_reuse": true,
+        "series_and_retrieval": true,
+        "geography_and_comparability": true,
+        "attribution_and_display": true
+      }
+    }
+  ],
+  "series": [
+    {
+      "series_id": "WPU13210120",
+      "item_code": "210120",
+      "title": "Construction sand and gravel (run of pit/bank, washed, screened, etc)"
+    },
+    {
+      "series_id": "WPU13220161",
+      "item_code": "220161",
+      "title": "Cement, hydraulic"
+    }
+  ],
+  "conditions_checked_at": "2026-12-04"
+}
