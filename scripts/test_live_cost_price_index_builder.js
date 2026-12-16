@@ -34,6 +34,8 @@ assert.equal(built.record.evidence.observed_at,'2026-11-30');
 assert.equal(built.record.value.amount,110);
 assert.equal(built.record.lifecycle,'approved');
 assert.equal(built.record.auto_eligible,true);
+const revised=buildPriceIndexRecord({note:note({record_id:'index-2026-11-revised',observation_status:'revised',supersedes_record_id:'index-2026-11-original'}),sourceEntry:source,generatedAt});
+assert.equal(revised.record.supersedes_record_id,'index-2026-11-original','revised observations preserve the supersession link');
 function reject(changes,expected,label){
  const n=changes===null?null:note(changes||{});
  const result=buildPriceIndexRecord({note:n,sourceEntry:source,generatedAt});
@@ -53,6 +55,8 @@ reject({title:''},'title','missing title');
 reject({reference_period:'2026-13'},'reference_period','invalid reference period');
 reject({release_date:'2026-02-30'},'release_date','impossible release date');
 reject({observation_status:'provisional'},'observation_status','provisional observation');
+reject({observation_status:'revised'},'superseded record ID','revised observation without supersession');
+reject({supersedes_record_id:'prior-observation'},'final observations must not carry','final observation with supersession');
 reject({index_value:0},'index_value','zero index value');
 reject({index_value:Infinity},'index_value','non-finite index value');
 reject({base_period:''},'base_period','missing base period');
