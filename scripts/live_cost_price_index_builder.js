@@ -3,13 +3,13 @@
 function isObject(value){return value!==null&&typeof value==='object'&&!Array.isArray(value);}
 function nonEmpty(value){return typeof value==='string'&&value.trim().length>0;}
 function dateOnly(value){
- if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const date=new Date(value+'T00:00:00.000Z');
  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;
 }
-function utcDateTime(value){return typeof value==='string'&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/.test(value)&&Number.isFinite(Date.parse(value));}
+function utcDateTime(value){return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)&&Number.isFinite(Date.parse(value));}
 function monthParts(value){
- if(typeof value!=='string'||!/^\\d{4}-(0[1-9]|1[0-2])$/.test(value))return null;
+ if(typeof value!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(value))return null;
  const [year,month]=value.split('-').map(Number);
  return year>=1000?{year,month}:null;
 }
@@ -40,7 +40,7 @@ function buildPriceIndexRecord({note,sourceEntry,generatedAt}={}){
  if(!nonEmpty(note.product_family))fail('product_family must be non-empty');
  if(!nonEmpty(note.price_stage))fail('price_stage must be non-empty');
  if(!nonEmpty(note.comparable_group_key))fail('comparable_group_key must be non-empty');
- if(typeof note.source_location!=='string'||!/^https:\/\/.test(note.source_location))fail('source_location must be an HTTPS source location');
+ if(typeof note.source_location!=='string'||!/^https:\/\/\//.test(note.source_location))fail('source_location must be an HTTPS source location');
  if(!utcDateTime(note.retrieved_at))fail('retrieved_at must be a UTC ISO date-time ending in Z');
  if(utcDateTime(note.retrieved_at)&&utcDateTime(generatedAt)&&Date.parse(note.retrieved_at)>Date.parse(generatedAt))fail('retrieved_at cannot be after generatedAt');
  if(monthParts(note.reference_period)&&dateOnly(note.release_date)&&note.release_date<monthEnd(note.reference_period))fail('release_date cannot precede the reference-period end');
@@ -54,7 +54,7 @@ function buildPriceIndexRecord({note,sourceEntry,generatedAt}={}){
  if(source.permissions?.attribution_required!=='yes'||!nonEmpty(source.permissions?.attribution_text))fail('sourceEntry must require and provide explicit attribution');
  for(const key of ['fetch','store_raw','store_derived_facts','cache','display_values','redistribute'])if(source.intended_use?.[key]!=='yes')fail('sourceEntry.intended_use.'+key+' must be yes');
  if(!scopeHas(source,'fact_type=price_index')||!scopeHas(source,'country_code='+String(source.geography?.country_code||'')))fail('sourceEntry approval_scope must explicitly include price_index and its country');
- if(!nonEmpty(source.source_id)||!nonEmpty(source.source_url)||!/^https:\/\/.test(source.source_url))fail('sourceEntry must provide a stable source_id and HTTPS source_url');
+ if(!nonEmpty(source.source_id)||!nonEmpty(source.source_url)||!/^https:\/\/\//.test(source.source_url))fail('sourceEntry must provide a stable source_id and HTTPS source_url');
  if(!isObject(source.geography)||!nonEmpty(source.geography.country_code)||!nonEmpty(source.geography.geographic_resolution)||!nonEmpty(source.geography.stated_coverage))fail('sourceEntry must provide complete geography');
  if(errors.length)return {errors};
  const record={
