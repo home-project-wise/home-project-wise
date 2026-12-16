@@ -88,7 +88,7 @@ assertError(reviewCase(record=>{record.conditions_checked_at='not-a-date';}),'co
 assertError(reviewCase(record=>{record.conditions_checked_at='2026-12-05';}),'must match the inspected date','inspection date differs from terms evidence');
 assertError(reviewCase(record=>{record.approval_scope='';}),'approval_scope must be a non-empty','empty approval scope');
 assertError(reviewCase(record=>{record.approval_scope+='; display_values';}),'must not contain duplicate scope tokens','duplicate approval scope token');
-assertError(reviewCase(record=>{record.approval_scope+='; unapproved_extra';}),'missing required token','unapproved/malformed scope token');
+assertError(reviewCase(record=>{record.approval_scope+='; unapproved_extra';record.reviewers[0].scope_tokens.push('unapproved_extra');},source=>{source.review.approval_scope+='; unapproved_extra';}),'unsupported scope token unapproved_extra','unapproved/malformed scope token');
 assertError(reviewCase(record=>{record.reviewers[0].reviewer_id=' Claude ';}),'reviewer_id must be a non-empty','reviewer identity with surrounding whitespace');
 assertError(reviewCase(record=>{record.reviewers[0].reviewed_at='2026-02-30';}),'strict YYYY-MM-DD date','impossible reviewer calendar date');
 assertError(reviewCase(record=>{record.reviewers[0].reviewed_at='2026-13-01';}),'strict YYYY-MM-DD date','malformed reviewer calendar date');
