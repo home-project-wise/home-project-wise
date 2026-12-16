@@ -70,7 +70,7 @@ function buildPriceIndexRecord(input={}){
   }},
   value:{kind:'scalar',amount:note.index_value,unit:'index_points'},
   basis:{quantity:1,unit:'index_points',pricing_basis:'Published non-monetary price-index level; not a currency price.',tax_treatment:'not_applicable',included_components:[],excluded_components:[]},
-  geography:clone(source.geography),
+  geography:{country_code:source.geography.country_code,jurisdiction:source.geography.region_or_jurisdiction??null,geographic_resolution:source.geography.geographic_resolution,stated_coverage:source.geography.stated_coverage},
   evidence:{tier:'A',source_id:source.source_id,source_location:note.source_location,observed_at:monthEnd(note.reference_period),retrieved_at:note.retrieved_at,effective_period:null,method:null},
   comparability:{comparable_group_key:note.comparable_group_key,dimensions:{product_family:note.product_family,price_stage:note.price_stage},sale_basis:'index_level'},
   licence_ref:{source_id:source.source_id,terms_version_or_date:source.permissions.terms_version_or_date,approval_scope:source.review.approval_scope},
