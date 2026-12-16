@@ -15,6 +15,7 @@ function monthParts(value){
 }
 function monthEnd(value){const p=monthParts(value);return p?new Date(Date.UTC(p.year,p.month,0)).toISOString().slice(0,10):null;}
 function scopeHas(source,token){return String(source?.review?.approval_scope||'').split(';').map(value=>value.trim()).includes(token);}
+const {validateSourceEntry}=require('./live_cost_validation');
 const NOTE_KEYS=['record_id','series_id','item_code','title','reference_period','release_date','observation_status','index_value','base_period','seasonal_adjustment','index_definition','product_family','price_stage','comparable_group_key','source_location','retrieved_at'];
 const OPTIONAL_NOTE_KEYS=['supersedes_record_id'];
 
@@ -50,6 +51,8 @@ function buildPriceIndexRecord(input={}){
  if(monthParts(note.reference_period)&&dateOnly(note.release_date)&&note.release_date<monthEnd(note.reference_period))fail('release_date cannot precede the reference-period end');
  if(dateOnly(note.release_date)&&utcDateTime(note.retrieved_at)&&note.release_date>note.retrieved_at.slice(0,10))fail('release_date cannot be after retrieved_at');
  const source=sourceEntry;
+ const sourceValidation=validateSourceEntry(source);
+ if(!sourceValidation.valid)for(const error of sourceValidation.errors||[])fail('sourceEntry schema: '+error);
  if(source.review?.status!=='approved')fail('sourceEntry must have approved review status');
  if(!dateOnly(source.review?.reviewed_at)||source.review.reviewed_at>generatedAt.slice(0,10)||!dateOnly(source.review?.review_expires_at)||source.review.review_expires_at<generatedAt.slice(0,10))fail('sourceEntry approval must be current and have valid review dates');
  if(!Array.isArray(source.review?.unresolved_questions)||source.review.unresolved_questions.length!==0)fail('sourceEntry must have no unresolved review questions');
