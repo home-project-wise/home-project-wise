@@ -33,7 +33,7 @@ assert.equal(built.record.value.amount,110);
 assert.equal(built.record.lifecycle,'approved');
 assert.equal(built.record.auto_eligible,true);
 function reject(changes,expected,label){
- const n=note(changes||{});
+ const n=changes===null?null:note(changes||{});
  const result=buildPriceIndexRecord({note:n,sourceEntry:source,generatedAt});
  assert.ok(Array.isArray(result.errors),label+' returns structured errors');
  assert.equal(result.record,undefined,label+' does not return a record');
@@ -41,6 +41,8 @@ function reject(changes,expected,label){
 }
 reject(null,'note must be an object','null note');
 assert.doesNotThrow(()=>buildPriceIndexRecord({note:null,sourceEntry:null,generatedAt:null}),'malformed inputs never throw');
+assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:source,generatedAt:'bad'}).errors.some(e=>e.includes('generatedAt')),'invalid build clock rejected');
+assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:null,generatedAt}).errors.some(e=>e.includes('sourceEntry must be an object')),'null source rejected without throwing');
 reject({record_id:''},'record_id','missing record id');
 reject({series_id:''},'series_id','missing series id');
 reject({item_code:''},'item_code','missing item code');
@@ -70,6 +72,8 @@ let badSource=clone(source);badSource.review.review_expires_at='2026-12-02';
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval must be current')),'expired source approval rejected');
 badSource=clone(source);badSource.review.approval_scope=badSource.review.approval_scope.replace('fact_type=price_index; ','');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval_scope')),'source approval without price_index scope rejected');
+badSource=clone(source);badSource.permissions.terms_version_or_date='';
+assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('licence_ref')||e.includes('terms')),'missing source terms metadata is rejected');
 badSource=clone(source);badSource.permissions.attribution_required='no';
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('explicit attribution')),'missing attribution rejected');
 const extra=note();extra.unknown='unexpected';
