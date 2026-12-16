@@ -37,6 +37,6 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
       - name: Run source, snapshot, pricing and dual-review regression tests
         run: node scripts/test_live_cost_validation.js
