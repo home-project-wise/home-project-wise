@@ -40,6 +40,7 @@ function reject(changes,expected,label){
  assert.ok(result.errors.some(error=>error.includes(expected)),label+' reports its own rejection: '+result.errors.join('; '));
 }
 reject(null,'note must be an object','null note');
+assert.doesNotThrow(()=>buildPriceIndexRecord(null),'null top-level input never throws');
 assert.doesNotThrow(()=>buildPriceIndexRecord({note:null,sourceEntry:null,generatedAt:null}),'malformed inputs never throw');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:source,generatedAt:'bad'}).errors.some(e=>e.includes('generatedAt')),'invalid build clock rejected');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:null,generatedAt}).errors.some(e=>e.includes('sourceEntry must be an object')),'null source rejected without throwing');
@@ -69,6 +70,8 @@ for(const key of ['review.status','review.unresolved_questions','permissions.sto
  assert.equal(result.record,undefined,'source gate '+key+' blocks record creation');
 }
 let badSource=clone(source);badSource.review.review_expires_at='2026-12-02';
+let futureReviewed=clone(source);futureReviewed.review.reviewed_at='2026-12-04';
+assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:futureReviewed,generatedAt}).errors.some(e=>e.includes('approval must be current')),'future-dated source review rejected');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval must be current')),'expired source approval rejected');
 badSource=clone(source);badSource.review.approval_scope=badSource.review.approval_scope.replace('fact_type=price_index; ','');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval_scope')),'source approval without price_index scope rejected');
