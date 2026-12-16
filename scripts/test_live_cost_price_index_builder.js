@@ -84,7 +84,7 @@ assert.ok(buildPriceIndexRecord({note:note({item_code:'UNAPPROVED-ITEM'}),source
 badSource=clone(source);badSource.review.approval_scope=badSource.review.approval_scope.replace('fact_type=price_index; ','');
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('approval_scope')),'source approval without price_index scope rejected');
 badSource=clone(source);badSource.permissions.terms_version_or_date='';
-assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('licence_ref')||e.includes('terms')),'missing source terms metadata is rejected');
+assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e==='sourceEntry.permissions.terms_version_or_date must be non-empty'),'missing source terms metadata is rejected with its exact validation error');
 badSource=clone(source);badSource.permissions.attribution_required='no';
 assert.ok(buildPriceIndexRecord({note:note(),sourceEntry:badSource,generatedAt}).errors.some(e=>e.includes('explicit attribution')),'missing attribution rejected');
 const extra=note();extra.unknown='unexpected';
