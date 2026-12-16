@@ -14,7 +14,6 @@ function monthParts(value){
  return year>=1000?{year,month}:null;
 }
 function monthEnd(value){const p=monthParts(value);return p?new Date(Date.UTC(p.year,p.month,0)).toISOString().slice(0,10):null;}
-function clone(value){if(Array.isArray(value))return value.map(clone);if(isObject(value))return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,clone(item)]));return value;}
 function scopeHas(source,token){return String(source?.review?.approval_scope||'').split(';').map(value=>value.trim()).includes(token);}
 const NOTE_KEYS=['record_id','series_id','item_code','title','reference_period','release_date','observation_status','index_value','base_period','seasonal_adjustment','index_definition','product_family','price_stage','comparable_group_key','source_location','retrieved_at'];
 const OPTIONAL_NOTE_KEYS=['supersedes_record_id'];
