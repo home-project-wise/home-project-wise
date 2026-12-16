@@ -20,6 +20,8 @@ on:
       - 'scripts/live_cost_*.js'
       - 'scripts/test_live_cost_*.js'
       - 'scripts/fixtures/live-cost-*.json'
+      - 'config/live_cost_reviewers.json'
+      - '.github/CODEOWNERS'
       - '.github/workflows/live-cost-validation.yml'
 
 permissions:
