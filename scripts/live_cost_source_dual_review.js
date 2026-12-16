@@ -72,7 +72,7 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  if(!nonEmpty(reviewRecord.approval_scope))errors.push('reviewRecord.approval_scope must be a non-empty scoped approval, not a pending placeholder');
  const tokens=scopeTokens(reviewRecord.approval_scope);
  if(tokens.length!==new Set(tokens).size)errors.push('reviewRecord.approval_scope must not contain duplicate scope tokens');
- const required=[...REQUIRED_SCOPE_TOKENS,'country_code='+String(sourceEntry.geography?.country_code||'')];
+ const required=[...REQUIRED_SCOPE_TOKENS,'country_code='+String(sourceEntry.geography?.country_code||''),...expectedSeries.flatMap(item=>['series_id='+item.series_id,'item_code='+item.item_code])];
  if(nonEmpty(sourceEntry.geography?.region_or_jurisdiction)&&sourceEntry.geography.region_or_jurisdiction!=='United States; national producer series'&&sourceEntry.geography.region_or_jurisdiction!=='')required.push('jurisdiction='+sourceEntry.geography.region_or_jurisdiction);
  for(const token of required)if(!tokens.includes(token))errors.push('reviewRecord.approval_scope is missing required token '+token);
  if(!Array.isArray(reviewRecord.reviewers)||reviewRecord.reviewers.length!==2)errors.push('reviewRecord.reviewers must contain exactly two independent reviewer records');
