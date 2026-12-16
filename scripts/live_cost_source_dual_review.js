@@ -59,6 +59,8 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
  const required=[...REQUIRED_SCOPE_TOKENS,'country_code='+String(sourceEntry.geography?.country_code||''),...expectedSeries.flatMap(item=>['series_id='+item.series_id,'item_code='+item.item_code])];
  if(nonEmpty(sourceEntry.geography?.region_or_jurisdiction)&&sourceEntry.geography.region_or_jurisdiction!=='United States; national producer series'&&sourceEntry.geography.region_or_jurisdiction!=='')required.push('jurisdiction='+sourceEntry.geography.region_or_jurisdiction);
  for(const token of required)if(!tokens.includes(token))errors.push('reviewRecord.approval_scope is missing required token '+token);
+ const allowedScopeTokens=new Set(required);
+ for(const token of tokens)if(!allowedScopeTokens.has(token))errors.push('reviewRecord.approval_scope contains unsupported scope token '+token);
  if(!nonEmpty(reviewRecord.implementer_id))errors.push('reviewRecord.implementer_id must identify the implementation owner');
  if(!Array.isArray(reviewRecord.reviewers)||reviewRecord.reviewers.length!==1)errors.push('reviewRecord.reviewers must contain exactly one independent reviewer record');
  const reviewers=Array.isArray(reviewRecord.reviewers)?reviewRecord.reviewers:[];

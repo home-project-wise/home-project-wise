@@ -82,4 +82,30 @@ for(const token of ['store_derived_facts','display_values','redistribute','comme
  const result=reviewCase(record=>{record.approval_scope=record.approval_scope.split('; ').filter(value=>value!==token).join('; ');record.reviewers[0].scope_tokens=record.reviewers[0].scope_tokens.filter(value=>value!==token);},source=>{source.review.approval_scope=source.review.approval_scope.split('; ').filter(value=>value!==token).join('; ');});
  assert.equal(result.valid,false,'missing required approval token '+token+' blocks approval');
 }
+
+assertError(reviewCase(record=>{record.terms_version_or_date='BLS terms inspected 2026-12-05';}),'terms_version_or_date must exactly match the source register','terms reference mismatch');
+assertError(reviewCase(record=>{record.conditions_checked_at='not-a-date';}),'conditions_checked_at must be a strict YYYY-MM-DD date','malformed conditions inspection date');
+assertError(reviewCase(record=>{record.conditions_checked_at='2026-12-05';}),'must match the inspected date','inspection date differs from terms evidence');
+assertError(reviewCase(record=>{record.approval_scope='';}),'approval_scope must be a non-empty','empty approval scope');
+assertError(reviewCase(record=>{record.approval_scope+='; display_values';}),'must not contain duplicate scope tokens','duplicate approval scope token');
+assertError(reviewCase(record=>{record.approval_scope+='; unapproved_extra';record.reviewers[0].scope_tokens.push('unapproved_extra');},source=>{source.review.approval_scope+='; unapproved_extra';}),'unsupported scope token unapproved_extra','unapproved/malformed scope token');
+assertError(reviewCase(record=>{record.reviewers[0].reviewer_id=' Claude ';}),'reviewer_id must be a non-empty','reviewer identity with surrounding whitespace');
+assertError(reviewCase(record=>{record.reviewers[0].reviewed_at='2026-02-30';}),'strict YYYY-MM-DD date','impossible reviewer calendar date');
+assertError(reviewCase(record=>{record.reviewers[0].reviewed_at='2026-13-01';}),'strict YYYY-MM-DD date','malformed reviewer calendar date');
+assertError(reviewCase(record=>{record.review_expires_at=null;}),'strict YYYY-MM-DD date','missing approval expiry');
+assertError(reviewCase(record=>{record.review_expires_at='2026-02-30';}),'strict YYYY-MM-DD date','impossible approval expiry');
+assertError(reviewCase(record=>{record.review_expires_at='2026-12-08';}),'cannot precede the reviewer decision','expiry before reviewer decision');
+assertError(reviewCase(record=>{record.reviewers[0].scope_tokens.push('unexpected_scope');}),'scope_tokens must exactly match','extra reviewer scope token');
+assertError(reviewCase(record=>{record.reviewers[0].checks.extra=true;}),'exactly the five independent-review checklist fields','extra checklist key');
+assertError(reviewCase(()=>{},source=>{source.review.reviewer='SomeoneElse';}),'must preserve the independent reviewer identity','source register reviewer mismatch');
+assertError(reviewCase(()=>{},source=>{source.review.next_review_trigger='';}),'next_review_trigger must remain explicit','missing next-review trigger');
+assertError(reviewCase(()=>{},source=>{source.intended_use.store_raw='no';}),'intended_use.store_raw','raw-use declaration changed');
+assertError(reviewCase(()=>{},source=>{source.intended_use.store_derived_facts='no';}),'intended_use.store_derived_facts','derived-facts use declaration changed');
+assertError(reviewCase(()=>{},source=>{source.intended_use.cache='no';}),'intended_use.cache','cache-use declaration changed');
+assertError(reviewCase(()=>{},source=>{source.intended_use.display_values='no';}),'intended_use.display_values','display-use declaration changed');
+assertError(reviewCase(()=>{},source=>{source.intended_use.redistribute='no';}),'intended_use.redistribute','redistribution-use declaration changed');
+for(const key of ['store_raw','store_derived_facts','cache','display_values','redistribute']){
+ assertError(reviewCase(()=>{},source=>{source.intended_use[key]='no';}),'intended_use.'+key,'intended-use '+key+' must remain explicitly approved');
+}
+
 console.log('Live Cost independent-review tests passed: implementer/reviewer separation, exact source and series scope, terms inspection, 45-day window, 366-day expiry, checklist, permissions, attribution and fail-closed approval.');
