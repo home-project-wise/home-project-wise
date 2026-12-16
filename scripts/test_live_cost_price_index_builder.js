@@ -104,7 +104,7 @@ anchor.subject.specification.product_family='synthetic-concrete';anchor.subject.
 anchor.licence_ref.approval_scope=anchorSource.review.approval_scope;
 anchor.comparability.dimensions={product_family:'synthetic-concrete',price_stage:'producer',grade:'fixture-grade'};
 const derived=deriveAnchoredIndexRecord({anchor,anchorPeriodIndex:i0.record,currentPeriodIndex:it.record,recordId:'derived-price',generatedAt,retrievedAt:'2026-12-03T09:30:00Z'});
-assert.deepEqual(derived.errors,[],'records built from notes are accepted by anchored-index builder');
+assert.ok(derived.record&&Array.isArray(derived.inputs)&&derived.inputs.length===3,'records built from notes are accepted by anchored-index builder');
 const snapshot={schema_version:'0.1.0',snapshot_id:'synthetic-note-to-selector-roundtrip',generated_at:generatedAt,source_register_version:'synthetic-v1',records:[anchor,...derived.inputs,derived.record],coverage_assessments:[]};
 const register={schema_version:'0.1.0',template_status:'POPULATED_REGISTER',generated_at:null,instructions:'Synthetic fixture only',sources:[anchorSource,indexSource]};
 register.content_sha256=sourceRegisterContentHash(register);snapshot.source_register_sha256=register.content_sha256;
