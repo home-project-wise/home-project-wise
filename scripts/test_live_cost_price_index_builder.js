@@ -28,6 +28,8 @@ const built=buildPriceIndexRecord({note:note(),sourceEntry:source,generatedAt});
 assert.deepEqual(built.errors,[],'valid observation note builds without errors');
 assert.equal(built.record.fact_type,'price_index');
 assert.equal(built.record.evidence.tier,'A');
+assert.equal(built.record.geography.jurisdiction,source.geography.region_or_jurisdiction??null,'source geography maps to fact-record jurisdiction without field drift');
+assert.equal(Object.prototype.hasOwnProperty.call(built.record.geography,'region_or_jurisdiction'),false,'source-only geography key is not leaked into fact record');
 assert.equal(built.record.evidence.observed_at,'2026-11-30');
 assert.equal(built.record.value.amount,110);
 assert.equal(built.record.lifecycle,'approved');
