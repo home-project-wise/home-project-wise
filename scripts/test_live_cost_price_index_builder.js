@@ -1,7 +1,5 @@
 'use strict';
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const path=require('node:path');
 const clone=value=>JSON.parse(JSON.stringify(value));
 const {buildPriceIndexRecord}=require('./live_cost_price_index_builder');
 const {deriveAnchoredIndexRecord}=require('./live_cost_anchored_index_builder');
