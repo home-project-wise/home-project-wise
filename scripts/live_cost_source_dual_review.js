@@ -116,8 +116,8 @@ function validateDualReviewRecord(sourceEntry,reviewRecord,options={}){
   if(reviewedDates.length&&reviewRecord.review_expires_at<reviewedDates.sort().at(-1))errors.push('reviewRecord.review_expires_at cannot precede either reviewer decision');
   if(reviewedDates.length){
    const latestDate=reviewedDates.slice().sort().at(-1);
-   const maxExpiry=new Date(Date.parse(latestDate+'T00:00:00.000Z')+366*24*60*60*1000).toISOString().slice(0,10);
-   if(reviewRecord.review_expires_at>maxExpiry)errors.push('reviewRecord.review_expires_at cannot exceed 366 days after the latest human review');
+   const maxExpiry=new Date(Date.parse(latestDate+'T00:00:00.000Z')+45*24*60*60*1000).toISOString().slice(0,10);
+   if(reviewRecord.review_expires_at>maxExpiry)errors.push('reviewRecord.review_expires_at cannot exceed 45 days after the latest human review');
   }
  }
  if(sourceEntry.review?.status!=='approved')errors.push('sourceEntry.review.status must be approved only after both reviewers approve');
