@@ -1,0 +1,3 @@
+# Live Cost approval identities are controlled only by the repository owner.
+/config/live_cost_reviewers.json @Fadhel-docom
+/.github/CODEOWNERS @Fadhel-docom
