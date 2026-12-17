@@ -3712,3 +3712,8 @@ This Operations Room remains the chronological decision and handoff log; it is n
 
 #### 2026-12-13 — Claude — IMAGE REPLACED (hair tool guide hero), owner decision
 - The owner asked to replace the hair-tool hero because the first image put the heat-resistant mat on the counter next to the basin, against the guide's own advice to keep tools away from water, and the straightener carried garbled lettering. New prompt (no sink, no water, no markings): an open vanity drawer with a divider tray, a plain black dryer with its cord coiled loosely on one side and a plain black straightener on a grey silicone heat mat on the other. The owner generated and uploaded the new JPG (same path and name, 1600x900, 288 KB); Claude regenerated the `-hero-640.jpg` thumbnail and updated the alt text and caption. Claude could not view the new image in this session, so the alt text follows the prompt and was checked against the Image Vision Guard's own description in CI.
+
+## 2026-12-17 — Claude: ChatGPT's 15 Dec GSC/Bing handoff acted on
+- The handoff sits in PR #627, which was closed without merging; its text is not on main. Read there.
+- Changed: security-update guide (title, description, speaker section), smart plug vs strip (title, description, surge protector section), Matter sharing (HomePod switch section), offline devices (two FAQ). Smart plug guide untouched (title freeze to 21 Dec).
+- Next editorial candidate: French cleat guide (queries on wall art and mirror pages). Re-measure about 7 Jan.
