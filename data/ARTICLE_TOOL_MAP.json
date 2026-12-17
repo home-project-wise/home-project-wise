@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-09",
+  "updated": "2026-12-17",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -8,6 +8,16 @@
     "C": "No honest calculation is justified for the article's central decision; noToolReason records why. A relatedTool may be listed only for a distinct secondary task (for example, T2 placement after a fixing has been independently selected) and does not change the C classification."
   },
   "articles": [
+    {
+      "slug": "air-mattress-vs-sleeper-sofa",
+      "path": "website/articles/air-mattress-vs-sleeper-sofa.html",
+      "class": "C",
+      "decisionSentence": "Choose by how often guests stay and what your room can give up, then measure the sleeping surface itself, not just the bed size name.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A buying comparison based on published dimensions and safety guidance; no calculation tool is justified."
+    },
     {
       "slug": "attic-air-sealing-before-insulation",
       "path": "website/articles/attic-air-sealing-before-insulation.html",
@@ -80,6 +90,16 @@
       "toolUrl": null
     },
     {
+      "slug": "choose-the-right-extension-cord",
+      "path": "website/articles/choose-the-right-extension-cord.html",
+      "class": "C",
+      "decisionSentence": "Pick the cord by the appliance's amps, the cord's length and its marked rating, and never run a space heater or a major appliance through an extension cord.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide gives a watts-to-amps method with a lookup table and ESFI's published cord table; the sums are one-line divisions shown in the text, so no calculation tool is justified."
+    },
+    {
       "slug": "diy-home-energy-audit-walkthrough",
       "path": "website/articles/diy-home-energy-audit-walkthrough.html",
       "class": "C",
@@ -118,6 +138,16 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The article decides where hot, plugged-in tools go in a bathroom (cooling spot, fall test, cord habits). The only measurement is comparing a holder with the user's own cabinet by width, height and depth one at a time, with no sourced standard dimensions to build a calculator on."
+    },
+    {
+      "slug": "heat-pump-vs-furnace-or-boiler",
+      "path": "website/articles/heat-pump-vs-furnace-or-boiler.html",
+      "class": "C",
+      "decisionSentence": "Compare the cost of one unit of heat, not the efficiency labels: a heat pump is cheaper to run only when its seasonal COP is above your electricity price times your furnace or boiler efficiency divided by your gas price.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The guide explains a break-even formula and gives worked tables for specific prices, but the inputs are the visitor's own tariffs and efficiencies; a calculator could serve it and belongs to the calculator team, so no tool is linked yet."
     },
     {
       "slug": "how-much-weight-can-drywall-anchors-hold",
@@ -833,32 +863,12 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
-    },
-    {
-      "slug": "heat-pump-vs-furnace-or-boiler",
-      "path": "website/articles/heat-pump-vs-furnace-or-boiler.html",
-      "class": "C",
-      "decisionSentence": "Compare the cost of one unit of heat, not the efficiency labels: a heat pump is cheaper to run only when its seasonal COP is above your electricity price times your furnace or boiler efficiency divided by your gas price.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide explains a break-even formula and gives worked tables for specific prices, but the inputs are the visitor's own tariffs and efficiencies; a calculator could serve it and belongs to the calculator team, so no tool is linked yet."
-    },
-    {
-      "slug": "choose-the-right-extension-cord",
-      "path": "website/articles/choose-the-right-extension-cord.html",
-      "class": "C",
-      "decisionSentence": "Pick the cord by the appliance's amps, the cord's length and its marked rating, and never run a space heater or a major appliance through an extension cord.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide gives a watts-to-amps method with a lookup table and ESFI's published cord table; the sums are one-line divisions shown in the text, so no calculation tool is justified."
     }
   ],
   "summary": {
-    "articleCount": 82,
+    "articleCount": 83,
     "classCounts": {
-      "C": 68,
+      "C": 69,
       "A": 10,
       "B": 4
     },
@@ -899,7 +909,8 @@
       "Updated 2026-12-11: one-room-colder-than-rest-of-house added as class C (diagnostic checklist; no calculation tool is justified).",
       "Updated 2026-12-12: attic-air-sealing-before-insulation added as class C (order of work and safety; no calculation tool is justified).",
       "Updated 2026-12-12: heat-pump-vs-furnace-or-boiler added as class C (break-even COP method; a calculator could serve it but none exists, so none is linked).",
-      "Updated 2026-12-14: choose-the-right-extension-cord added as class C (watts to amps and cord table; no calculation tool is justified)."
+      "Updated 2026-12-14: choose-the-right-extension-cord added as class C (watts to amps and cord table; no calculation tool is justified).",
+      "Updated 2026-12-17: air-mattress-vs-sleeper-sofa added as class C (buying comparison; no calculation tool is justified)."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
