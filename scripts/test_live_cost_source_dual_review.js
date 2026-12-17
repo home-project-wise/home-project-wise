@@ -84,6 +84,7 @@ for(const token of ['store_derived_facts','display_values','redistribute','comme
 }
 
 assertError(reviewCase(record=>{record.terms_version_or_date='BLS terms inspected 2026-12-05';}),'terms_version_or_date must exactly match the source register','terms reference mismatch');
+assertError(reviewCase(()=>{},source=>{source.permissions.terms_version_or_date='BLS terms inspected 2026-12-05';}),'terms_version_or_date must exactly match the source register','source-side terms reference divergence');
 assertError(reviewCase(record=>{record.conditions_checked_at='not-a-date';}),'conditions_checked_at must be a strict YYYY-MM-DD date','malformed conditions inspection date');
 assertError(reviewCase(record=>{record.conditions_checked_at='2026-12-05';}),'must match the inspected date','inspection date differs from terms evidence');
 assertError(reviewCase(record=>{record.approval_scope='';}),'approval_scope must be a non-empty','empty approval scope');
