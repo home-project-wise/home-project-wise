@@ -1,0 +1,9 @@
+# Cloudflare Worker config. NO secrets belong in this file.
+# Set the search key with:  npx wrangler secret put BRAVE_API_KEY
+name = "live-cost-engine"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://home-project-wise.github.io"
+LIVE_MODE = "false"   # "true" only after the Owner enables merchants and sets BRAVE_API_KEY

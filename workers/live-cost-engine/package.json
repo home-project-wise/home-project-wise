@@ -1,0 +1,11 @@
+{
+  "name": "live-cost-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Request-time price evidence engine for Live Cost (US vertical slice). No runtime dependencies.",
+  "scripts": {
+    "test": "node --test test/engine.test.js test/providers.test.js test/worker.test.js test/secrets.test.js",
+    "demo": "node cli.js portland-cement 94101"
+  }
+}

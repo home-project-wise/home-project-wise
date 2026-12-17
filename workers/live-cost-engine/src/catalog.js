@@ -1,0 +1,55 @@
+import { parseWeightLb, parseSheetSqFt, parseThickness, parseLengthFt } from './units.js';
+
+const must = (re, title) => re.test(title);
+
+function weightMaterial(id, label, include, exclude, sanity) {
+  return {
+    id, label, unit: 'lb', sanity,
+    quantity(title, spec) {
+      if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
+      const lb = parseWeightLb(title);
+      if (!lb) return { error: 'unit_unparseable' };
+      if (spec.pack_lb && Number(spec.pack_lb) !== lb) return { error: 'spec_mismatch' };
+      return { qty: lb, unit: 'lb' };
+    },
+  };
+}
+
+function sheetMaterial(id, label, include, exclude, defaultThickness, sanity) {
+  return {
+    id, label, unit: 'sqft', sanity,
+    quantity(title, spec) {
+      if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
+      const sq = parseSheetSqFt(title);
+      const th = parseThickness(title);
+      if (!sq || !th) return { error: 'unit_unparseable' };
+      if (th !== (spec.thickness || defaultThickness)) return { error: 'spec_mismatch' };
+      return { qty: sq, unit: 'sqft' };
+    },
+  };
+}
+
+export const MATERIALS = {
+  'portland-cement': weightMaterial('portland-cement', 'Portland cement',
+    /portland/i, [/mix/i, /mortar/i, /stucco/i, /grout/i, /patch|repair|sealant/i], { min: 0.05, max: 1.5 }),
+  'concrete-mix': weightMaterial('concrete-mix', 'Concrete mix',
+    /concrete\s+mix/i, [/crack|patch|repair|sealer|fast.?setting.*post/i], { min: 0.05, max: 1.0 }),
+  'drywall-sheet': sheetMaterial('drywall-sheet', 'Drywall panel',
+    /drywall|gypsum/i, [/ceiling\s+tile|joint\s+compound|tape|screw/i], '1/2', { min: 0.2, max: 3 }),
+  'osb-sheet': sheetMaterial('osb-sheet', 'OSB sheathing',
+    /\bosb\b|oriented\s+strand/i, [/plywood|treated/i], '7/16', { min: 0.4, max: 4 }),
+  'lumber-2x4': {
+    id: 'lumber-2x4', label: '2x4 framing lumber', unit: 'lf', sanity: { min: 0.3, max: 6 },
+    quantity(title, spec) {
+      if (!/\b2\s*(?:in\.?)?\s*[x\u00d7]\s*4\b/i.test(title) || /pressure|treated|cedar|redwood|ground\s+contact/i.test(title)) {
+        return { error: 'wrong_product' };
+      }
+      const ft = parseLengthFt(title);
+      if (!ft) return { error: 'unit_unparseable' };
+      if (spec.length_ft && Number(spec.length_ft) !== ft) return { error: 'spec_mismatch' };
+      return { qty: ft, unit: 'lf' };
+    },
+  },
+};
+
+export const getMaterial = (id) => (typeof id === 'string' && Object.hasOwn(MATERIALS, id) ? MATERIALS[id] : null);
