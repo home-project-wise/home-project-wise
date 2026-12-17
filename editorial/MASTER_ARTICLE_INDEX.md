@@ -91,7 +91,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-047 | Attic Insulation or Air Sealing First? The Right Order and What to Check | `attic-air-sealing-before-insulation` | PUBLISHED 2026-12-12 (PR #615, merge 9e810c4); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-048 | Heat Pump or Furnace? How to Compare Running Costs and Check Your Home | `heat-pump-vs-furnace-or-boiler` | PUBLISHED 2026-12-13 (PR #622, merge f38ab4a); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-049 | Which Extension Cord Do You Need? Gauge, Length and What Never to Plug In | `choose-the-right-extension-cord` | PUBLISHED 2026-12-15 (PR #628, merge c78c6db); verified live; indexing requested by owner |
-| PUB-050 | Air Mattress vs Sleeper Sofa: Which Guest Bed Fits Your Home? | `air-mattress-vs-sleeper-sofa` | DRAFT PR 2026-12-17, hero image pending; not yet merged or live. Class C. One King Koil Awin affiliate link, disclosed. No overlap: no earlier guide on air beds, sofa beds or guest beds |
+| PUB-050 | Air Mattress vs Sleeper Sofa: Which Guest Bed Fits Your Home? | `air-mattress-vs-sleeper-sofa` | PR #637, 2026-12-17, hero added. Class C. One King Koil Awin affiliate link, disclosed. No overlap: no earlier guide on air beds, sofa beds or guest beds |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
