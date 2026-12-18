@@ -1,0 +1,44 @@
+name: GA4 Consent and Journey QA
+
+on:
+  pull_request:
+    paths:
+      - 'website/analytics.js'
+      - 'website/privacy.html'
+      - 'website/style.css'
+      - 'scripts/qa_ga4_analytics.py'
+      - 'scripts/rebuild_site_indexes.py'
+      - '.github/workflows/ga4-analytics-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ga4-analytics-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ga4-consent-and-journey:
+    name: GA4 consent, privacy and visitor journey browser QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Rebuild the same site output used by Pages
+        run: |
+          python scripts/rebuild_site_indexes.py
+          cat website/article-overrides.css >> website/style.css
+      - name: Run hermetic consent, privacy, calculator and affiliate checks
+        run: python scripts/qa_ga4_analytics.py website
+      - name: Run real Google tag browser checks with all collection requests intercepted
+        run: python scripts/qa_ga4_analytics.py website --real-gtag
