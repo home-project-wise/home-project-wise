@@ -217,3 +217,7 @@ However, the GSC query-page export sends overlapping “how to dry out a crawl s
 - Kitchen repair currently has two narrow guides (cabinet hinges and drawer slides). Electrical safety/troubleshooting is also relatively thin beyond extension-cord selection and smart-plug load safety. Keep GFCI research-only until query demand and a distinct, safe editorial gap are demonstrated.
 - The next broad coverage research pass should compare exterior/outdoor, roof/siding/fence/deck, electrical troubleshooting and kitchen repairs against the actual US query language, competition quality and internal-link/tool fit. Do not infer demand from the existence of a calculator or competitor article alone.
 
+
+
+## 9. Research handoff
+A detailed research-only handoff for Claude's next assigned tasks (crawl-space intent-boundary audit, then large drywall-hole refresh) is in [`docs/operations/RESEARCH-PACKET-CRAWLSPACE-DRYWALL-2026-12-18.md`](RESEARCH-PACKET-CRAWLSPACE-DRYWALL-2026-12-18.md). It includes current page structures, GSC query overlap, primary-source boundaries, competitor patterns and editorial/QA guardrails. No new crawl-space URL is approved; the drywall work stays on its existing URL.
