@@ -40,8 +40,10 @@ def serve_local(port):
     return s.server_address[1]
 
 
-def make_context(browser, collected, gpc=False):
+def make_context(browser, collected, gpc=False, consent=True):
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    if consent:
+        ctx.add_init_script("try{localStorage.setItem('hpw_analytics_consent_v1','granted')}catch(e){}")
     if gpc:
         ctx.add_init_script("Object.defineProperty(navigator,'globalPrivacyControl',{value:true})")
 
@@ -80,9 +82,9 @@ def make_context(browser, collected, gpc=False):
     return ctx
 
 
-def fresh(browser, gpc=False):
+def fresh(browser, gpc=False, consent=True):
     c = {"awin": [], "collect": [], "bodies": [], "gtag_js": 0}
-    return c, make_context(browser, c, gpc)
+    return c, make_context(browser, c, gpc, consent)
 
 
 def datalayer(page):
@@ -126,7 +128,23 @@ def main():
              "bathroom-fan-size-calculator.html", "budget-planner.html", "concrete-slab-calculator.html"]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox"])
-        # 1) sampled pages: one tag, one config, consent defaults
+        # 0) explicit consent: no Google request before choice; reject persists; accept starts GA4.
+        c, ctx = fresh(browser, consent=False); pg = ctx.new_page()
+        pg.goto(PROD + "index.html", wait_until="load"); pg.wait_for_timeout(500)
+        check("no prior choice: consent banner is shown", pg.locator(".hpw-consent").is_visible())
+        check("no prior choice: no Google tag, dataLayer or collection request", nothing_loaded(pg, c))
+        pg.locator(".hpw-consent__reject").click(); pg.wait_for_timeout(100)
+        check("reject: banner closes and no Google request is made", pg.locator(".hpw-consent").count() == 0 or not pg.locator(".hpw-consent").is_visible())
+        pg.reload(wait_until="load"); pg.wait_for_timeout(300)
+        check("reject persists after reload and no Google tag is loaded", nothing_loaded(pg, c) and pg.locator(".hpw-consent").count() == 0)
+        ctx.close()
+        c, ctx = fresh(browser, consent=False); pg = ctx.new_page()
+        pg.goto(PROD + "index.html", wait_until="load"); pg.wait_for_timeout(200)
+        pg.locator(".hpw-consent__accept").click(); pg.wait_for_timeout(wait)
+        check("accept: GA4 starts only after the explicit click", len([x for x in datalayer(pg) if x[0] == "config" and x[1] == ID]) == 1 and c["gtag_js"] == (0 if REAL else 1))
+        ctx.close()
+
+        # 1) sampled pages: one tag, one config, explicit consent defaults
         for rel in pages:
             c, ctx = fresh(browser); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -139,10 +157,12 @@ def main():
             check(f"{rel}: analytics.js tag exactly once", n_tag == 1, n_tag)
             check(f"{rel}: Google tag element exactly once", n_gtag == 1, n_gtag)
             check(f"{rel}: one config for {ID}", len(cfg) == 1 and cfg[0][1] == ID, cfg)
-            check(f"{rel}: consent defaults: ads denied; EEA/UK/CH analytics denied, elsewhere granted",
-                  len(cons) == 2 and all(x[2]["ad_storage"] == "denied" and x[2]["ad_user_data"] == "denied" and x[2]["ad_personalization"] == "denied" for x in cons)
-                  and cons[0][2]["analytics_storage"] == "denied" and {"DE", "FR", "GB", "CH"} <= set(cons[0][2]["region"])
-                  and cons[1][2]["analytics_storage"] == "granted" and "region" not in cons[1][2], cons)
+            updates = [x for x in dl if x[0] == "consent" and x[1] == "update"]
+            check(f"{rel}: explicit consent default denied, then granted after saved acceptance",
+                  len(cons) == 1 and len(updates) == 1
+                  and all(cons[0][2][k] == "denied" for k in ("ad_storage","ad_user_data","ad_personalization","analytics_storage"))
+                  and all(updates[0][2][k] == "denied" for k in ("ad_storage","ad_user_data","ad_personalization"))
+                  and updates[0][2]["analytics_storage"] == "granted", (cons, updates))
             check(f"{rel}: Google signals and ad personalisation off", bool(cfg) and cfg[0][2].get("allow_google_signals") is False and cfg[0][2].get("allow_ad_personalization_signals") is False, cfg)
             check(f"{rel}: no page errors", not errs, errs)
             if REAL:
