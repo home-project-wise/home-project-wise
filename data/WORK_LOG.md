@@ -450,3 +450,5 @@ Format: date | what was done | what is next.
 - 2026-12-18: ChatGPT dossiers (Thread, MERV, running cost, GFCI) read; K2 corrected (Thread already published) and re-ranked; parallel roadmap #649 folded into K and closed unmerged. | signed: Claude.
 
 - 2026-12-18: owner approved removing the entire GA4 consent banner while keeping GA4 automatic. Proposed code change removes Accept/Reject UI and stored consent gate; preserves GPC/DNT opt-out, sensitive-URL exclusion and denied advertising storage/personalization. No replacement UI or copy. Pending PR checks, merge and live verification. | signed: ChatGPT.
+
+- 2026-12-18: PR #655 check diagnosis: two checks passed, GA4 browser QA failed because the test still expected the removed consent banner and reject button; Chromium visual QA was still running. Updated `scripts/qa_ga4_analytics.py` to verify banner-free automatic GA4 startup, no legacy stored choice, analytics storage granted and ad storage/user data/personalization denied. Commit `084b2435772201dc78f3ed7a79f17141c1980a8b`; new CI pending. PR not merged or deployed. | signed: ChatGPT.
