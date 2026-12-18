@@ -128,26 +128,23 @@ def main():
              "bathroom-fan-size-calculator.html", "budget-planner.html", "concrete-slab-calculator.html"]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox"])
-        # 0) explicit consent: no Google request before choice; reject persists; accept starts GA4.
+        # 0) automatic analytics: no banner or stored choice; GA4 starts on production pages.
         c, ctx = fresh(browser, consent=False); pg = ctx.new_page()
-        pg.goto(PROD + "index.html", wait_until="load"); pg.wait_for_timeout(500)
-        check("no prior choice: consent banner is shown", pg.locator(".hpw-consent").is_visible())
-        check("no prior choice: no Google tag, dataLayer or collection request", nothing_loaded(pg, c))
-        pg.locator(".hpw-consent__reject").click(); pg.wait_for_timeout(100)
-        check("reject: banner closes and no Google request is made", pg.locator(".hpw-consent").count() == 0 or not pg.locator(".hpw-consent").is_visible())
-        pg.reload(wait_until="load"); pg.wait_for_timeout(300)
-        check("reject persists after reload and no Google tag is loaded", nothing_loaded(pg, c) and pg.locator(".hpw-consent").count() == 0)
-        ctx.close()
-        c, ctx = fresh(browser, consent=False); pg = ctx.new_page()
-        pg.goto(PROD + "index.html", wait_until="load"); pg.wait_for_timeout(200)
-        pg.locator(".hpw-consent__accept").click(); pg.wait_for_timeout(wait)
-        check("accept: GA4 starts only after the explicit click", len([x for x in datalayer(pg) if x[0] == "config" and x[1] == ID]) == 1 and c["gtag_js"] == (0 if REAL else 1))
-        pg.evaluate("window.hpwAnalytics.consent(false)")
-        pg.wait_for_timeout(700)
-        check("withdrawal: choice is saved as denied and page reloads without GA4",
-              pg.evaluate("localStorage.getItem('hpw_analytics_consent_v1')") == "denied"
-              and pg.evaluate("document.querySelectorAll('script[src*=\\\"googletagmanager.com/gtag/js\\\"]').length") == 0
-              and len(datalayer(pg)) == 0)
+        pg.goto(PROD + "index.html", wait_until="load"); pg.wait_for_timeout(wait)
+        dl = datalayer(pg)
+        cfg = [x for x in dl if x[0] == "config" and x[1] == ID]
+        defaults = [x for x in dl if x[0] == "consent" and x[1] == "default"]
+        check("no consent banner or preference controls are shown",
+              pg.locator(".hpw-consent, .hpw-consent__accept, .hpw-consent__reject").count() == 0)
+        check("no legacy consent choice is stored",
+              pg.evaluate("localStorage.getItem('hpw_analytics_consent_v1')") is None)
+        check("GA4 starts automatically without a prior choice",
+              len(cfg) == 1 and c["gtag_js"] == (0 if REAL else 1), (cfg, c["gtag_js"]))
+        check("automatic analytics: analytics_storage granted, advertising storage denied",
+              len(defaults) == 1
+              and defaults[0][2].get("analytics_storage") == "granted"
+              and all(defaults[0][2].get(k) == "denied" for k in ("ad_storage", "ad_user_data", "ad_personalization")),
+              defaults)
         ctx.close()
 
         # 1) sampled pages: one tag, one config, explicit consent defaults
@@ -164,11 +161,11 @@ def main():
             check(f"{rel}: Google tag element exactly once", n_gtag == 1, n_gtag)
             check(f"{rel}: one config for {ID}", len(cfg) == 1 and cfg[0][1] == ID, cfg)
             updates = [x for x in dl if x[0] == "consent" and x[1] == "update"]
-            check(f"{rel}: explicit consent default denied, then granted after saved acceptance",
-                  len(cons) == 1 and len(updates) == 1
-                  and all(cons[0][2][k] == "denied" for k in ("ad_storage","ad_user_data","ad_personalization","analytics_storage"))
-                  and all(updates[0][2][k] == "denied" for k in ("ad_storage","ad_user_data","ad_personalization"))
-                  and updates[0][2]["analytics_storage"] == "granted", (cons, updates))
+            check(f"{rel}: analytics starts automatically with advertising storage denied",
+                  len(cons) == 1 and len(updates) == 0
+                  and cons[0][2].get("analytics_storage") == "granted"
+                  and all(cons[0][2].get(k) == "denied" for k in ("ad_storage","ad_user_data","ad_personalization")),
+                  (cons, updates))
             check(f"{rel}: Google signals and ad personalisation off", bool(cfg) and cfg[0][2].get("allow_google_signals") is False and cfg[0][2].get("allow_ad_personalization_signals") is False, cfg)
             check(f"{rel}: no page errors", not errs, errs)
             if REAL:
