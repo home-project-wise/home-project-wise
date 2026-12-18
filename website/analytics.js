@@ -14,6 +14,8 @@
   var KEEP = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
   var ready = false;
   var banner = null;
+  var clickHandler = null;
+  var auxHandler = null;
 
   function optedOut() {
     var n = window.navigator || {};
@@ -54,7 +56,13 @@
       '<button type="button" class="hpw-consent__accept">Accept</button></div>';
     document.body.appendChild(banner);
     banner.querySelector('.hpw-consent__reject').addEventListener('click', function () {
-      saveChoice('denied'); banner.hidden = true;
+      var wasRunning = ready;
+      saveChoice('denied');
+      banner.hidden = true;
+      if (wasRunning) {
+        revokeAnalytics();
+        window.location.reload();
+      }
     });
     banner.querySelector('.hpw-consent__accept').addEventListener('click', function () {
       saveChoice('granted'); banner.hidden = true; startAnalytics();
@@ -124,8 +132,26 @@
         gtag('event', 'affiliate_click', d);
       } catch (_) {}
     }
-    document.addEventListener('click', onClick, true);
-    document.addEventListener('auxclick', onClick, true);
+    clickHandler = onClick;
+    auxHandler = onClick;
+    document.addEventListener('click', clickHandler, true);
+    document.addEventListener('auxclick', auxHandler, true);
+  }
+  function revokeAnalytics() {
+    if (window.dataLayer) window.dataLayer.push(['consent', 'update', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied'
+    }]);
+    if (clickHandler) document.removeEventListener('click', clickHandler, true);
+    if (auxHandler) document.removeEventListener('auxclick', auxHandler, true);
+    clickHandler = null; auxHandler = null; ready = false;
+    try {
+      document.cookie.split(';').forEach(function (part) {
+        var name = part.split('=')[0].trim();
+        if (name === '_ga' || name.indexOf('_ga_') === 0) {
+          document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax';
+        }
+      });
+    } catch (_) {}
   }
   window.hpwAnalytics = {
     showPreferences: function () { if (location.hostname.toLowerCase() === HOST && !optedOut()) makeBanner(); },
@@ -133,6 +159,7 @@
       saveChoice(granted ? 'granted' : 'denied');
       if (banner) banner.hidden = true;
       if (granted) startAnalytics();
+      else if (ready) { revokeAnalytics(); window.location.reload(); }
     }
   };
   if (location.hostname.toLowerCase() !== HOST || optedOut()) return;
