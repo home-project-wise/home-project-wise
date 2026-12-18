@@ -186,6 +186,34 @@ def main():
               pg.evaluate("document.querySelectorAll('script[src*=\"analytics.js\"]').length") == 1 and len([x for x in datalayer(pg) if x[0] == "config"]) == 1)
         ctx.close()
 
+        # 3) content journeys and tool usage: send only page/interaction metadata, never entered values.
+        c, ctx = fresh(browser); pg = ctx.new_page()
+        pg.goto(PROD + "articles/smart-devices-keep-going-offline.html", wait_until="load"); pg.wait_for_timeout(wait)
+        pg.evaluate("""() => {
+          const a = document.querySelector('a[href^="../"], a[href^="https://home-project-wise.github.io/home-project-wise/"]');
+          if (a) { const e = new MouseEvent('click', {bubbles:true, cancelable:true}); a.dispatchEvent(e); }
+          window.scrollTo(0, document.body.scrollHeight);
+          window.dispatchEvent(new Event('scroll'));
+        }""")
+        dl = datalayer(pg)
+        check("article journey: internal link click is measured", len(events(dl, "internal_link_click")) >= 1)
+        check("article journey: scroll milestones are measured without page text", len(events(dl, "content_scroll")) >= 1
+              and all("text" not in str(e).lower() for e in events(dl, "content_scroll")))
+        ctx.close()
+
+        c, ctx = fresh(browser); pg = ctx.new_page()
+        pg.goto(PROD + "bathroom-fan-size-calculator.html", wait_until="load"); pg.wait_for_timeout(wait)
+        pg.locator("#len").fill("8")
+        pg.locator("#wid").fill("10")
+        pg.locator("#calc button[type=submit]").click()
+        pg.wait_for_timeout(250)
+        dl = datalayer(pg)
+        check("calculator: start is measured without entered values", len(events(dl, "calculator_start")) == 1
+              and "8" not in str(events(dl, "calculator_start"))
+              and "10" not in str(events(dl, "calculator_start")))
+        check("calculator: successful completion is measured", len(events(dl, "calculator_complete")) == 1)
+        ctx.close()
+
         # 3) sensitive URLs: the Google tag is not loaded at all (it would report the real URL)
         c, ctx = fresh(browser); pg = ctx.new_page()
         pg.goto(PROD + "search.html?q=jane+doe+555-1234&email=a@b.co&utm_source=news#room=abc", wait_until="load"); pg.wait_for_timeout(wait)
