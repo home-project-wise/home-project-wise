@@ -3752,3 +3752,10 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - PR #655 checks: `legacy-browser-qa` and `quality` passed; `chromium-visual-qa` was still running; `GA4 consent, privacy and visitor journey browser QA` failed because `scripts/qa_ga4_analytics.py` still attempted to locate and click the removed `.hpw-consent__reject` button. This is a stale test expectation, not evidence of a GA4 runtime defect.
 - Updated the GA4 QA script on the PR branch to assert no banner or stored legacy choice, automatic GA4 startup without a prior choice, `analytics_storage=granted`, and advertising storage signals denied. Sampled-page assertions now expect one default consent state and no consent update.
 - New commit: `084b2435772201dc78f3ed7a79f17141c1980a8b`. Fresh CI run and remaining visual check are pending; PR #655 remains unmerged and unpublished.
+
+
+## 2026-12-18 — ChatGPT: PR #655 merged; deployment verification pending
+- All four PR #655 checks passed on head `218100b2df58497ceb2540f969d356d56f06617b`: GA4 consent/privacy/journey browser QA, legacy browser QA, Chromium visual QA, and quality gate.
+- PR #655 was squash-merged successfully at 2026-12-18 21:33 UTC. Merge commit: `e9c86db81c78adcb3d0b73e13e2fbd435632dcc3`.
+- The merge-triggered `push` workflows were queued at the time of this note (Always-on visual QA, Editorial Quality Gate, Legacy calculator browser QA). Do not mark the change live until deployment and production behavior are verified.
+- Expected behavior: no privacy-consent banner; GA4 starts automatically; GPC/DNT and sensitive-URL exclusions remain; advertising storage/user data/personalization remain denied.
