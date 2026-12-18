@@ -143,7 +143,7 @@ These files were found directly in the current main-branch tree and are not part
 |---|---|---|---|
 | CAND-SH-001 | Do You Need a Thread Border Router? Check What You Already Own Before Buying | RESEARCHING — historical brief | Revalidate against latest owner direction, live SERP, current GSC and overlap |
 | CAND-SH-002 | Matter / Thread / Zigbee / Wi-Fi compatibility decision guide | DEFERRED — hypothesis | Only proceed if a practical decision remains uncovered by existing smart-lighting/connectivity pages |
-| CAND-EN-001 | Whole-home energy audit / appliance running-cost decisions | RESEARCHING — hypothesis | Validate GSC, OpenSEO, competitors, distinct reader decision and calculator fit |
+| CAND-EN-001 | Whole-home energy audit / appliance running-cost decisions | RESEARCHING — hypothesis | Validate GSC, ChatGPT keyword dossier, competitors, distinct reader decision and calculator fit |
 | CAND-RE-001 | Drywall patching / caulk-grout repair / flooring transitions | RESEARCHING — hypotheses | Select a single distinct, evidence-backed intent after overlap audit |
 | CAND-EL-001 | GFCI outlet keeps tripping or will not reset (US, with UK RCD notes) | RESEARCHING, proposed by Claude 2026-12-18; NOT in section J; no GSC demand evidence yet | ChatGPT dossier requested; then check GSC and SERP, overlap with extension cord, space heater and bathroom fan guides, and the owner requirement for a distinct benefit |
 
@@ -224,9 +224,9 @@ Daily clicks 2026-12-10 to 12-17: 3, 1, 2, 3, 5, 9, 2, 4. Pages 2026-11-19 to 20
 
 ---
 
-# G. OpenSEO and competitor research — refresh required
+# G. Keyword, intent and competitor research — no paid tools (owner decision 2026-12-18)
 
-OpenSEO connection/project and last refresh date must be verified before using metrics. Keep its outputs separate from GSC. For each cluster record exact keyword, intent, country/device, returned volume/difficulty/trend (only if provided), current ranking URLs, competitor URLs, content gaps, overlap risk and date checked. Do not fabricate metrics or treat competitor traffic estimates as HomeProjectWise demand.
+OpenSEO is NOT used (paid application; owner decision 2026-12-18). Evidence comes from direct Google Search Console data (saved raw in `data/gsc/`) plus ChatGPT's dossiers: search intent, primary and variant keywords, Google autocomplete and People Also Ask, the current US SERP with exact URLs, competitor gaps, and which topics look most searched and most successful. Keep GSC and ChatGPT dossier evidence separately labelled and dated. Never present competitor traffic estimates as HomeProjectWise demand, and never fabricate volumes.
 
 ---
 
@@ -235,7 +235,7 @@ OpenSEO connection/project and last refresh date must be verified before using m
 A new candidate cannot enter QUALIFIED unless its record includes:
 1. Exact reader decision or costly mistake.
 2. Direct GSC query/page/country/device/date evidence where available, with gaps disclosed.
-3. OpenSEO keyword cluster and refresh date, separately labelled.
+3. ChatGPT keyword, intent and SERP dossier (variants, People Also Ask, autocomplete, exact competitor URLs) with its date, labelled separately from GSC. No paid tool is used.
 4. Current US SERP and competitor review with exact URLs.
 5. Full overlap audit against all existing pages and open PRs.
 6. A concrete differentiator that generic competitors do not already deliver.
@@ -259,7 +259,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | REC-003 | Confirm PR #555 merge and deployed URL for appliance-storage article | Claude | VERIFY |
 | REC-004 | Confirm exact live URLs/slugs for PUB-031 to PUB-033 | Claude | VERIFY |
 | REC-005 | Re-run direct GSC query and page exports; save dated raw data | ChatGPT | IN PROGRESS |
-| REC-006 | Reconnect OpenSEO; verify project/domain and refresh date; export keywords and competitor data | ChatGPT | BLOCKED — connection |
+| REC-006 | Reconnect OpenSEO; verify project/domain and refresh date; export keywords and competitor data | ChatGPT | CANCELLED — owner decision 2026-12-18: OpenSEO is not used |
 | REC-007 | Recover original 150-title portfolio; if unrecoverable, create a new evidence-led portfolio without claiming it is the original | ChatGPT proposes; owner approves | PENDING |
 
 
@@ -403,6 +403,48 @@ These entries are retained here only to document why they were removed. Do not r
 
 **Qualification reminder:** a retained title is only a research lead. Before proposing it, check current article copy, live SERP, GSC, OpenSEO freshness, overlap, and the owner's requirement for a distinctive practical reader benefit. Where a retained topic is a combined cluster (e.g. filter selection/frequency, primer selection, caulk selection, contractor quotes), keep one page intent rather than splitting the old titles back apart.
 
+# K. Editorial Growth Roadmap — 2026-12-18 (Claude, direct GSC, no paid tools)
+
+**Evidence:** direct GSC, Web search, 2026-09-12 to 2026-12-16: 78 clicks, 13,453 impressions across 76 pages. Raw files: `data/gsc/2026-12-18-pages-2026-09-12_to_2026-12-16.csv` and `data/gsc/2026-12-18-query-page-2026-09-12_to_2026-12-16.csv` (rows with 3+ impressions).
+**Limits, stated plainly:** query-level rows cover only 3,307 of the 13,453 impressions (about 25%) and 4 of the 78 clicks, because Google hides rare queries. GSC shows demand only where the site already appears, so it cannot prove demand for a topic with no page; that proof must come from ChatGPT's dossier. Queries such as "show me", "images" and "hair dryer vs smart plug" at positions 1 to 3 with no clicks look machine-generated and are ignored.
+**Rules:** improve before adding; a new URL needs a distinct search intent and a practical benefit; nothing below is QUALIFIED; every new candidate needs the section H gate. Pages edited on 2026-12-17 (#641) are on HOLD for the clean measurement window.
+
+## K1. Improve existing pages — ranked (clicks / impressions / position)
+
+| Rank | Page | Signal | Action | Timing |
+|---:|---|---|---|---|
+| 1 | `how-to-patch-a-large-hole-in-drywall` | 7 / 787 / 11.0; "large hole" variants at positions 24 to 64 | Rebuild the opening answer and headings around large and giant holes (when a patch kit is enough, when a new drywall piece is needed); check ranking pages first | now |
+| 2 | Crawl-space cluster: `how-to-fix-damp-crawl-space-humidity`, `how-to-dry-out-a-wet-crawl-space`, calculator | 0 / 298 + 157 + 15; about 60 query variants, all at positions 45 to 90 | Overlap audit: both pages answer the same intent. Merge, or split into ongoing moisture versus drying after a flood; no new URL | audit first |
+| 3 | `bathroom-exhaust-fan-dripping-water` | 6 / 632 / 14.5; 26 leaking and dripping variants at 38 to 45 | Add the readers' wording (leaking, ceiling, winter) and link both ways with the condensation page | now |
+| 4 | `reduce-bathroom-condensation` | 0 / 376 / 27.9; "bad condensation in bathroom" at 88 | Separate its intent from the fan-dripping page, then cross-link | now |
+| 5 | `how-to-hang-large-wall-art-without-damage` | 7 / 768 / 6.4; plain-language questions at 8 to 13 | Add direct answers in the readers' words; link the French cleat guide | now |
+| 6 | `how-to-find-a-wall-stud-without-a-stud-finder` | 0 / 346 / 19.8 | Sharpen the first answer; link from the hanging guides | now |
+| 7 | `how-to-hang-a-heavy-mirror-on-drywall` | 1 / 286 / 16.2 | Link to the French cleat guide; tighten the opening | now |
+| 8 | `presence-sensor-vs-motion-sensor-smart-home` | 1 / 253 / 13.4; "occupancy sensor vs motion sensor" at 70 | Use the word "occupancy" where accurate | now |
+| 9 | `smart-thermostat-without-c-wire` | 0 / 191 / 25.3 | Tighten the answer and the title match | now |
+| 10 | `how-to-regrout-a-shower-without-rebuilding-it`, `stop-a-drafty-door-without-replacing-it` | 173 / 42.6 and 156 / 33.0 | Query wording only; low priority at these positions | later |
+
+**HOLD until about 2027-01-07 (measurement):** `smart-devices-keep-going-offline` (14 / 1,959 / 8.8, best page), `how-to-check-smart-device-security-update-end-date` (0 / 268 / 7.4), `smart-plug-vs-smart-power-strip` (0 / 310 / 12.1), `share-matter-device-apple-home-google-home-alexa` (3 / 730 / 5.3). `what-can-you-plug-into-a-smart-plug` (11 / 1,639 / 6.1): title review on 2026-12-21.
+
+## K2. New-article candidates — ranked, none qualified
+
+| Rank | Candidate | GSC evidence | Overlap risk | Next gate |
+|---:|---|---|---|---|
+| 1 | CAND-SH-001 Thread border router: what you already own | Adjacent: 27 Matter and platform queries, 76 impressions, position 5.4; readers ask how to add devices across brands | Matter sharing page, Matter cameras page | ChatGPT dossier, SERP, overlap |
+| 2 | HIST-051 Choosing a MERV rating | Adjacent: 28 filter queries, 51 impressions, position 26; the size page has 2 / 242 / 8.8 | Filter size page, filter sizing | ChatGPT dossier; a distinct decision from sizing |
+| 3 | CAND-EN-001 / HIST-098 Appliance running cost before buying | Adjacent only: 27 queries, 119 impressions, mostly plug-versus-appliance wording | Space heater cost, idle power use drafts, power meter page, calculator | Dossier; calculator fit |
+| 4 | HIST-053 / HIST-094 Humidity and dehumidifier choice | 64 queries, 272 impressions at position 70, dominated by crawl space | Crawl-space cluster, condensation pages | Only after the K1 rank 2 audit; may be absorbed |
+| 5 | HIST-043 Air leaks around windows, doors and outlets | 23 queries, 79 impressions, position 44 | Drafty door, attic air sealing | Likely improve instead of adding |
+| 6 | CAND-EL-001 GFCI keeps tripping or will not reset | None: no outlet, breaker or tripping query beyond smart-plug wording | Extension cord, space heater, bathroom fan guides | Research only; demand must come from the ChatGPT dossier |
+| 7 | Water heater noise, slow drain, wallpaper, irrigation, smart blinds, AC not cooling | No page, no signal either way | Unknown | Dossier before any decision |
+
+## K3. How ChatGPT and Claude split the work
+- **ChatGPT, per K2 candidate (1, 2, 3 and 6 first):** reader decision, intent, primary and variant keywords, autocomplete and People Also Ask, top five current US SERP URLs with what each misses, competitor angle, what looks most searched and most successful, and the differentiator. Dated and labelled.
+- **Claude:** pull and save GSC every Friday in `data/gsc/`; run the section H gate; improve K1 pages; write only qualified articles; log each step in the Operations Room.
+- **Refresh:** re-rank K1 and K2 after the 2027-01-07 measurement.
+
+---
+
 ## Change log
 
 - **2026-12-04 (deduplication):** Compared all 112 historical entries with 62 article HTML files in current main, the current article-tool map and sitemap. Removed 51 existing/duplicate/merged candidates from the active list; retained 61 research leads. See J3 for each removal and destination. No retained title is automatically qualified.
@@ -418,3 +460,4 @@ These entries are retained here only to document why they were removed. Do not r
 - **2026-12-09 (security updates):** new draft `how-to-check-smart-device-security-update-end-date` from ChatGPT's dossier; PSTI text, the FCC Cyber Trust Mark notice (91 FR 75463), Google's update table and Ring's update page checked by Claude (search excerpts); Amazon Echo and Philips Hue pages also checked (search excerpts); Aqara, TP-Link, Apple, Samsung, Eufy and the NCSC advice not reopened and labelled as such. PUB-040 marked published.
 - **2026-12-17 to 2026-12-18 (Claude):** PUB-050 (air mattress vs sleeper sofa, PR #637) and PUB-051 (French cleat, PR #642) published and verified live; PUB-049 marked published. IMP-008 to IMP-011 implemented in PR #641 from direct GSC queries (see F2). Note: the GFCI lead (CAND-EL-001) was proposed to the owner before this register had been checked; it is not in section J and has no demand evidence, so it stays RESEARCHING until the gates pass. The 2026-12-15 ChatGPT GSC and Bing handoff (PR #627) was closed without merging; its text is not on main.
 - **2026-12-18 (Claude, editorial lane):** ChatGPT's growth and SEO handoff (PR #644, GSC 2026-11-17 to 2026-12-14: 62 clicks / 10,244 impressions; generative-AI appearance 40 clicks / 3,571 impressions) read and sorted: IMP-012 implemented (security-update headings aligned); smart plug vs strip H1/schema alignment, Matter and the smart plug guide (title review 2026-12-21) held to protect the measurement window; IndexNow key ambiguity and GA4 setup belong to the technical lane, not changed here. No new topic adopted from the handoff; CAND-EL-001 (GFCI) still RESEARCHING.
+- **2026-12-18 (Claude, evening):** owner decision: OpenSEO is not used (paid); sections G, H3, REC-006 and the CAND-EN-001 gate updated. Added section K (Editorial Growth Roadmap) from direct GSC 2026-09-12 to 2026-12-16 with raw exports saved in `data/gsc/`: K1 ranks ten existing-page improvements (drywall large-hole page, crawl-space overlap audit, bathroom fan and condensation pages first) and lists the measurement HOLD pages; K2 ranks seven new-article candidates, none qualified; GFCI has no GSC evidence and stays research-only.

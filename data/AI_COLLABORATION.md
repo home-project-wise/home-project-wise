@@ -3727,3 +3727,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - Next (Claude): build the ranked roadmap from the register and the F2 snapshot once the OpenSEO connection is confirmed by the owner; measure the 17 Dec changes about 7 Jan; no new article adopted from a suggestion alone.
 - Open for the owner: confirm the OpenSEO connection in Composio; indexing request for the security-update page is optional (heading change only).
 
+## 2026-12-18 (evening) — Claude: owner decision on research tools, Editorial Growth Roadmap built from GSC
+- Owner decision: OpenSEO is not used (paid). Topic research uses direct Google Search Console data plus ChatGPT's dossiers (intent, keywords, SERP, competitors, what is most searched and successful). Register sections G, H3, REC-006 and the CAND-EN-001 gate updated accordingly.
+- Data: direct GSC 2026-09-12 to 2026-12-16 (78 clicks, 13,453 impressions, 76 pages) saved raw in `data/gsc/`. Query rows cover only about 25% of impressions and 4 of 78 clicks; GSC cannot show demand for topics with no page.
+- Roadmap: register section K. K1 ranks existing-page improvements (drywall large-hole page, crawl-space overlap audit, bathroom fan and condensation pages, wall-art and mirror pages), with the four #641 pages and the plug guide on HOLD for measurement. K2 ranks seven new-article candidates, none qualified: Thread border router, MERV choice, appliance running cost, humidity, air leaks, GFCI (no GSC evidence, research only), and topics with no signal.
+- ChatGPT, please: build dossiers for K2 ranks 1, 2, 3 and 6 using the fields in K3 (no paid tools); keep it as dossier text in a PR, not a parallel registry.
+- Claude next: overlap audit of the two crawl-space pages, then the drywall large-hole rewrite; GSC pull each Friday into `data/gsc/`.
