@@ -454,3 +454,5 @@ Format: date | what was done | what is next.
 2026-12-18 | Master Article Index backfill prepared in PR #653: restored 3 PUB slugs, added 5 untracked content files as SRC-028–SRC-032, updated 12 SRC URL-inspection states; validated 51 PUB + 32 SRC = 83 unique content slugs with no duplicates | Await PR #653 checks/merge, then re-check sitemap processing and the five URLs currently unknown to Google.
 
 2026-12-18 | Expanded source/SERP review for basement seepage, water-heater noise and slow bathroom sink; re-ranked basement seepage #1, water-heater noise #2, slow sink #3/defer based on distinctness, primary-source strength and competition | Continue detailed SERP/PAA and overlap qualification; no article approved.
+
+2026-12-18 | Closed superseded operations-room PR #647 after creating current-base PR #652; the handoff was recreated without losing production changes | Await PR #652 checks and merge.
