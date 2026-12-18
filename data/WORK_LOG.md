@@ -458,3 +458,5 @@ Format: date | what was done | what is next.
 2026-12-18 | Closed superseded operations-room PR #647 after creating current-base PR #652; the handoff was recreated without losing production changes | Await PR #652 checks and merge.
 
 2026-12-18 | Completed full primary title allocation for all 83 distinct content pages across 11 exclusive subject branches plus a cross-cutting buying/comparison tag; validated 83/83 slugs, no missing or duplicate assignment | Use this taxonomy for the next demand/competitor gap analysis.
+
+2026-12-18 | Refined competitor screen: confirmed basement-seepage SERP is also strong (This Old House + Angi), withdrew its provisional #1 ranking and set water-heater noise #1 for further qualification, basement #2, slow sink #3/defer | Do not approve any topic until intent differentiation and overlap checks pass.
