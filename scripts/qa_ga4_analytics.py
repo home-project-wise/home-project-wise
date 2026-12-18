@@ -191,7 +191,7 @@ def main():
         pg.goto(PROD + "articles/smart-devices-keep-going-offline.html", wait_until="load"); pg.wait_for_timeout(wait)
         pg.evaluate("""() => {
           const a = document.querySelector('a[href^="../"], a[href^="https://home-project-wise.github.io/home-project-wise/"]');
-          if (a) { const e = new MouseEvent('click', {bubbles:true, cancelable:true}); a.dispatchEvent(e); }
+          if (a) { a.addEventListener('click', e => e.preventDefault(), {once:true}); const e = new MouseEvent('click', {bubbles:true, cancelable:true}); a.dispatchEvent(e); }
           window.scrollTo(0, document.body.scrollHeight);
           window.dispatchEvent(new Event('scroll'));
         }""")
