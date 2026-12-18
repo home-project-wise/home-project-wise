@@ -70,9 +70,9 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 
 | ID | Title / work | PR record | Status |
 |---|---|---|---|
-| PUB-031 | Smart Home Away Mode: Lights, Heating and Alerts (143; includes 145) | `smart-home-away-mode-lights-heating-alerts` | PR #542 merged; follow-up #552 | EXISTING—VERIFY LIVE |
-| PUB-032 | Presence Sensor vs Motion Sensor (147) | `presence-sensor-vs-motion-sensor-smart-home` | PR #541 merged | EXISTING—VERIFY LIVE |
-| PUB-033 | Smart Locks: What Works Locally, Remotely and Without Internet? (144) | `smart-locks-local-remote-no-internet` | PR #548 merged; follow-up #552 | EXISTING—VERIFY LIVE |
+| PUB-031 | Smart Home Away Mode: Lights, Heating and Alerts (143; includes 145) | `smart-home-away-mode-lights-heating-alerts`; PR #542 merged; follow-up #552 | EXISTING—VERIFY LIVE |
+| PUB-032 | Presence Sensor vs Motion Sensor (147) | `presence-sensor-vs-motion-sensor-smart-home`; PR #541 merged | EXISTING—VERIFY LIVE |
+| PUB-033 | Smart Locks: What Works Locally, Remotely and Without Internet? (144) | `smart-locks-local-remote-no-internet`; PR #548 merged; follow-up #552 | EXISTING—VERIFY LIVE |
 | IMP-001 | Smart plug guide extension | PR #535 | IMPROVE EXISTING — PUB-011, not a new URL |
 | IMP-002 | Automatic water shutoff valve vs leak sensor (146) | PR #537 | IMPROVE EXISTING — PUB-030, not a new URL |
 | PUB-034 | Where to Store Small Kitchen Appliances in a Small Kitchen | `where-to-store-small-kitchen-appliances` | Source file confirmed on main; deployment/indexing not independently verified |
