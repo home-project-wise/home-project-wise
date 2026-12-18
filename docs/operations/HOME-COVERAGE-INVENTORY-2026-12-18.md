@@ -207,3 +207,13 @@ However, the GSC query-page export sends overlapping “how to dry out a crawl s
 5. Keep GFCI in RESEARCHING; no writing approval yet.
 6. Compare thinner home-coverage areas (exterior/outdoor projects, kitchen repairs, broader electrical troubleshooting) against free keyword/SERP evidence before approving any new topic.
 
+
+
+## 8. Exterior/outdoor and tool-to-article coverage check
+
+- The public tool registry contains 26 entries. Six tools have explicit supporting-article associations; the other 20 do not. This is not automatically a defect: the Article Tool Map's contract only allows a link when a tool genuinely supports a calculation/check (class A), while class C explicitly says no tool is justified. Do not bulk-add calculator links to unrelated articles.
+- The thin exterior/outdoor article coverage is real at the source level: the registry includes decking, fence, pavers, roof-covering and siding/cladding quantity tools, while the current article inventory has no dedicated guides for deck-board repair/maintenance, fence-post repair, vinyl-siding repair or roof-leak diagnosis.
+- A first-pass free web search found established how-to coverage for vinyl siding repair (This Old House, updated 28 May 2026), leaning fence posts (HGTV, Home Depot and Angi), and deck maintenance/board replacement (HGTV). This establishes competitor presence and a potentially useful content cluster, not search volume or a qualified publishing opportunity. Further keyword demand and SERP-quality checks are required before any topic is approved.
+- Kitchen repair currently has two narrow guides (cabinet hinges and drawer slides). Electrical safety/troubleshooting is also relatively thin beyond extension-cord selection and smart-plug load safety. Keep GFCI research-only until query demand and a distinct, safe editorial gap are demonstrated.
+- The next broad coverage research pass should compare exterior/outdoor, roof/siding/fence/deck, electrical troubleshooting and kitchen repairs against the actual US query language, competition quality and internal-link/tool fit. Do not infer demand from the existence of a calculator or competitor article alone.
+
