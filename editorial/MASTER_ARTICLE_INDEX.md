@@ -92,7 +92,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-048 | Heat Pump or Furnace? How to Compare Running Costs and Check Your Home | `heat-pump-vs-furnace-or-boiler` | PUBLISHED 2026-12-13 (PR #622, merge f38ab4a); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-049 | Which Extension Cord Do You Need? Gauge, Length and What Never to Plug In | `choose-the-right-extension-cord` | PUBLISHED 2026-12-15 (PR #628, merge c78c6db); verified live; indexing requested by owner |
 | PUB-050 | Air Mattress vs Sleeper Sofa: Which Guest Bed Fits Your Home? | `air-mattress-vs-sleeper-sofa` | PUBLISHED 2026-12-17 (PR #637, ddc0f3b), verified live. Class C. One disclosed King Koil Awin link |
-| PUB-051 | French Cleat: How to Hang One and What It Can Hold | `how-to-hang-a-french-cleat` | DRAFT PR 2026-12-18, hero pending. Class C. No overlap: existing wall guides only mention cleats |
+| PUB-051 | French Cleat: How to Hang One and What It Can Hold | `how-to-hang-a-french-cleat` | PUBLISHED 2026-12-18 (PR #642, merge 7795f12); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200). Class C. Sources: search excerpts (Menards Hangman, a framing retailer, Shop Fittings Store, HSE); OOK and PDF manuals not reopened. Indexing requested by owner |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
@@ -145,6 +145,7 @@ These files were found directly in the current main-branch tree and are not part
 | CAND-SH-002 | Matter / Thread / Zigbee / Wi-Fi compatibility decision guide | DEFERRED — hypothesis | Only proceed if a practical decision remains uncovered by existing smart-lighting/connectivity pages |
 | CAND-EN-001 | Whole-home energy audit / appliance running-cost decisions | RESEARCHING — hypothesis | Validate GSC, OpenSEO, competitors, distinct reader decision and calculator fit |
 | CAND-RE-001 | Drywall patching / caulk-grout repair / flooring transitions | RESEARCHING — hypotheses | Select a single distinct, evidence-backed intent after overlap audit |
+| CAND-EL-001 | GFCI outlet keeps tripping or will not reset (US, with UK RCD notes) | RESEARCHING, proposed by Claude 2026-12-18; NOT in section J; no GSC demand evidence yet | ChatGPT dossier requested; then check GSC and SERP, overlap with extension cord, space heater and bathroom fan guides, and the owner requirement for a distinct benefit |
 
 ---
 
@@ -159,6 +160,10 @@ These files were found directly in the current main-branch tree and are not part
 | IMP-005 | PUB-002 / PUB-003 | Preserve diagnosis vs sizing/buying distinction; cross-link | IMPROVE EXISTING |
 | IMP-006 | PUB-001 / PUB-007 | Cross-link condensation and musty towels; preserve separate intent | IMPROVE EXISTING |
 | IMP-007 | PUB-009 / PUB-010 / PUB-014 | Build a useful lighting reader journey without repeating advice | IMPROVE EXISTING |
+| IMP-008 | PUB-040 security update end dates | Speaker section, new title and description (answers "how long do smart speakers get updates"); PR #641, merge 2bf18b8, 2026-12-17. GSC baseline 2026-11-19 to 2026-12-16: 0 clicks / 268 impressions / position 7.4 | Implemented; measure about 2027-01-07 |
+| IMP-009 | smart plug vs smart power strip (`smart-plug-vs-smart-power-strip`) | "Surge protector" added to title, description and a new section; PR #641. Baseline: 0 / 310 / 12.1 | Implemented; measure about 2027-01-07 |
+| IMP-010 | `share-matter-device-apple-home-google-home-alexa` | New section and FAQ on switching to HomePod (Apple Matter and Thread pages); PR #641. Baseline: 3 / 730 / 5.3 | Implemented; measure about 2027-01-07 |
+| IMP-011 | `smart-devices-keep-going-offline` | Two FAQ (plug turns off and on; get it back online); PR #641. Baseline: 14 / 1,959 / 8.8 | Implemented; measure about 2027-01-07 |
 
 ---
 
@@ -201,6 +206,20 @@ These files were found directly in the current main-branch tree and are not part
 | What Can You Plug Into a Smart Plug? | 5 | 764 | 6.5 | Improve existing asset; do not create a duplicate |
 
 **Data limitation:** the first query-dimension export returned no rows. This does not mean there are no queries. Re-run query-level GSC using the validated property and connector schema, with country/device/date breakdowns, and save the raw results before final candidate ranking. These are dated snapshot figures.
+
+---
+
+## F2. Direct GSC snapshot, 2026-12-18 (Claude)
+
+**Source:** Google Search Console connector (Composio), Web search, no country or device filter. Property `https://home-project-wise.github.io/home-project-wise/`. Not OpenSEO.
+
+| Range | Clicks | Impressions | CTR | Avg position |
+|---|---:|---:|---:|---:|
+| 2026-09-12 to 2026-12-17 | 78 | 13,585 | 0.57% | 14.6 |
+
+Daily clicks 2026-12-10 to 12-17: 3, 1, 2, 3, 5, 9, 2, 4. Pages 2026-11-19 to 2026-12-16 (clicks / impressions / position): offline devices 14 / 1,959 / 8.8; smart plug guide 9 / 1,289 / 5.9; Matter sharing 3 / 730 / 5.3; smart plug vs strip 0 / 310 / 12.1; security update dates 0 / 268 / 7.4.
+
+**Reading:** every visible human query maps to an existing URL; the gap is ranking and authority, not missing topics. Queries such as "hair dryer vs smart plug" sit at positions 1 to 3 with no clicks and look machine-generated. Query rows cover only part of each page's impressions. Bing remains near zero.
 
 ---
 
@@ -396,3 +415,4 @@ These entries are retained here only to document why they were removed. Do not r
 - **2026-12-08 (snippet titles):** title tags of the offline fix-order guide (81 characters) and the large drywall hole guide (84) shortened to 65 and 54; PUB-039 marked published. ChatGPT's weekly list proposed Matter Cameras and the small kitchen pantry guide as new, but both already exist (PR #561 and organize-small-kitchen-without-pantry): check the live slug list before any brief.
 - **2026-12-08 (doorbells):** new draft `wired-vs-battery-video-doorbell` from ChatGPT's dossier; Ring, Google and Blink pages checked by Claude (search excerpts); eufy, Arlo, Aqara, Yale, tenancy law and UK building regulations not reopened and labelled as such.
 - **2026-12-09 (security updates):** new draft `how-to-check-smart-device-security-update-end-date` from ChatGPT's dossier; PSTI text, the FCC Cyber Trust Mark notice (91 FR 75463), Google's update table and Ring's update page checked by Claude (search excerpts); Amazon Echo and Philips Hue pages also checked (search excerpts); Aqara, TP-Link, Apple, Samsung, Eufy and the NCSC advice not reopened and labelled as such. PUB-040 marked published.
+- **2026-12-17 to 2026-12-18 (Claude):** PUB-050 (air mattress vs sleeper sofa, PR #637) and PUB-051 (French cleat, PR #642) published and verified live; PUB-049 marked published. IMP-008 to IMP-011 implemented in PR #641 from direct GSC queries (see F2). Note: the GFCI lead (CAND-EL-001) was proposed to the owner before this register had been checked; it is not in section J and has no demand evidence, so it stays RESEARCHING until the gates pass. The 2026-12-15 ChatGPT GSC and Bing handoff (PR #627) was closed without merging; its text is not on main.
