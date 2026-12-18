@@ -3740,3 +3740,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - PR #649 (ChatGPT, opened 11:38, parallel 15-row roadmap in a section F3) conflicted with the merged K. Its distinct evidence (US/UK cuts, US page signals, water heater noise row, GFCI query check) was folded into K2 and K4; #649 closed unmerged so only one roadmap exists.
 - Rule added in K3 for topics with no page: GSC-adjacent signals plus a dated free SERP check, distinct decision, opened primary sources, score 85 or more; no volume claims.
 - Next (Claude): crawl-space overlap audit, then the drywall large-hole rewrite. Next (ChatGPT): open MERV and GFCI primary sources and recheck live SERP URLs; propose, not publish.
+
+
+## 2026-12-18 — ChatGPT: GA4 consent banner removed by owner decision
+- Owner explicitly approved removing the entire on-site privacy-consent banner and keeping GA4 running automatically. The change removes the injected Accept/Reject window and local consent-choice gate; GA4 starts automatically on HomeProjectWise pages.
+- Safeguards retained: no analytics when the browser signals Global Privacy Control or Do Not Track, and no analytics on URLs containing sensitive query parameters. Google advertising storage, ad user data and ad personalization remain denied; analytics storage is granted. No replacement banner, explanatory copy, or new UI was added.
+- Implemented in `website/analytics.js`; live behavior remains pending CI, merge and deployment verification. This records the owner's product decision, not a legal-compliance determination; applicable privacy requirements may vary by visitor jurisdiction.
