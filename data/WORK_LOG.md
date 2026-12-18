@@ -462,3 +462,5 @@ Format: date | what was done | what is next.
 2026-12-18 | Refined competitor screen: confirmed basement-seepage SERP is also strong (This Old House + Angi), withdrew its provisional #1 ranking and set water-heater noise #1 for further qualification, basement #2, slow sink #3/defer | Do not approve any topic until intent differentiation and overlap checks pass.
 
 2026-12-18 | Rechecked GSC sitemap.xml and feed.xml: both still pending with zero errors/warnings; live GitHub Pages Guides/sitemap could not be fetched in this pass, so no deployed URL count claimed | Recheck sitemap processing and live endpoints later; do not alter sitemap without evidence.
+
+2026-12-18 | Benchmarked This Old House breadth and added 2025 Houzz project-type context (home systems 63%, exterior 58%, outdoor 53% among renovating homeowners); explicitly not treated as search volume | Use as a strategic coverage signal, not a traffic forecast.
