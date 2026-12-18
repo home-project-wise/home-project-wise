@@ -192,11 +192,9 @@ def main():
         pg.evaluate("""() => {
           const a = document.querySelector('a[href^="../"], a[href^="https://home-project-wise.github.io/home-project-wise/"]');
           if (a) { a.addEventListener('click', e => e.preventDefault(), {once:true}); const e = new MouseEvent('click', {bubbles:true, cancelable:true}); a.dispatchEvent(e); }
-          window.scrollTo(0, document.documentElement.scrollHeight);
+          window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'});
         }""")
-        pg.wait_for_timeout(100)
-        pg.mouse.wheel(0, 5000)
-        pg.wait_for_timeout(100)
+        pg.wait_for_timeout(300)
         dl = datalayer(pg)
         check("article journey: internal link click is measured", len(events(dl, "internal_link_click")) >= 1)
         scroll_state = pg.evaluate("({scrollY: window.scrollY, viewport: window.innerHeight, documentHeight: document.documentElement.scrollHeight})")
