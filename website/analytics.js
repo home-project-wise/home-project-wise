@@ -51,7 +51,7 @@
     banner.setAttribute('aria-label', 'Privacy choices');
     banner.innerHTML =
       '<div class="hpw-consent__copy"><strong>Privacy choices</strong>' +
-      '<p>We use Google Analytics to understand site visits and measure affiliate-link clicks. It stays off unless you choose Accept. Reject means no Google Analytics requests or analytics cookies. <a href="privacy.html">Read our privacy policy</a>.</p></div>' +
+      '<p>We use Google Analytics to understand site visits and measure affiliate-link clicks. It stays off unless you choose Accept. Reject means no Google Analytics requests or analytics cookies. <a href="https://home-project-wise.github.io/home-project-wise/privacy.html">Read our privacy policy</a>.</p></div>' +
       '<div class="hpw-consent__actions"><button type="button" class="hpw-consent__reject">Reject</button>' +
       '<button type="button" class="hpw-consent__accept">Accept</button></div>';
     document.body.appendChild(banner);
