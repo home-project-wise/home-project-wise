@@ -3978,3 +3978,9 @@ Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom ex
 - Therefore, the earlier provisional ranking of basement seepage as the clear #1 is withdrawn. **Working research order is now: (1) water-heater noise, (2) basement seepage, (3) slow bathroom sink drain (defer unless a distinct long-tail intent is proven).** This is only an order for further qualification, not a publication decision or a claim that water-heater competition is low; Rheem and A. O. Smith also have strong, current manufacturer content.
 - The next decision gate is query-intent differentiation, not generic article coverage: water-heater noise needs a cross-brand/model-aware sound-to-cause matrix; basement seepage needs a safe timing/entry-point diagnostic not duplicating the existing immediate water-leak response; slow sink needs a narrow intent beyond generic unclogging.
 - Sources added: https://www.thisoldhouse.com/basements/drying-out-a-wet-basement ; https://www.angi.com/articles/causes-and-costs-flooded-basement.htm ; https://www.angi.com/articles/stop-water-basement-floor.htm
+
+
+### 2026-12-18 — GSC sitemap recheck and live-page access limitation
+- Rechecked both registered feeds in Search Console at the end of this audit: `sitemap.xml` and `feed.xml` remain `isPending=true`, each with **0 errors and 0 warnings**; last submitted 15 Dec 2026. Do not resubmit or alter the sitemap solely because processing is pending.
+- The live GitHub Pages Guides and sitemap URLs were not accessible through the current browser/fetch tools during this pass. Therefore the exact deployed Guides card count and live sitemap URL count remain unverified; the successful Pages workflow and generator behavior are known, but they do not replace a live-response check.
+- No sitemap, generated page, or deployment was changed.
