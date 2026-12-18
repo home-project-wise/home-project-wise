@@ -141,7 +141,7 @@ These files were found directly in the current main-branch tree and are not part
 
 | ID | Candidate | Status | Next gate |
 |---|---|---|---|
-| CAND-SH-001 | Do You Need a Thread Border Router? Check What You Already Own Before Buying | RESEARCHING — historical brief | Revalidate against latest owner direction, live SERP, current GSC and overlap |
+| CAND-SH-001 | Do You Need a Thread Border Router? Check What You Already Own Before Buying | ALREADY PUBLISHED as `do-you-need-a-thread-border-router` (SRC-002); not a new candidate. Correction 2026-12-18 | Improvement only: see K1 rank 11 |
 | CAND-SH-002 | Matter / Thread / Zigbee / Wi-Fi compatibility decision guide | DEFERRED — hypothesis | Only proceed if a practical decision remains uncovered by existing smart-lighting/connectivity pages |
 | CAND-EN-001 | Whole-home energy audit / appliance running-cost decisions | RESEARCHING — hypothesis | Validate GSC, ChatGPT keyword dossier, competitors, distinct reader decision and calculator fit |
 | CAND-RE-001 | Drywall patching / caulk-grout repair / flooring transitions | RESEARCHING — hypotheses | Select a single distinct, evidence-backed intent after overlap audit |
@@ -423,25 +423,33 @@ These entries are retained here only to document why they were removed. Do not r
 | 8 | `presence-sensor-vs-motion-sensor-smart-home` | 1 / 253 / 13.4; "occupancy sensor vs motion sensor" at 70 | Use the word "occupancy" where accurate | now |
 | 9 | `smart-thermostat-without-c-wire` | 0 / 191 / 25.3 | Tighten the answer and the title match | now |
 | 10 | `how-to-regrout-a-shower-without-rebuilding-it`, `stop-a-drafty-door-without-replacing-it` | 173 / 42.6 and 156 / 33.0 | Query wording only; low priority at these positions | later |
+| 11 | `do-you-need-a-thread-border-router` (published) | ChatGPT dossier 2026-12-18: five competitor guides; gap is device lists that change and guides that confuse a Matter controller with a Thread border router. No GSC rows of its own in the top pages | Refresh the device list from maker pages opened in full; state the controller versus border router difference | after maker sources are opened |
 
 **HOLD until about 2027-01-07 (measurement):** `smart-devices-keep-going-offline` (14 / 1,959 / 8.8, best page), `how-to-check-smart-device-security-update-end-date` (0 / 268 / 7.4), `smart-plug-vs-smart-power-strip` (0 / 310 / 12.1), `share-matter-device-apple-home-google-home-alexa` (3 / 730 / 5.3). `what-can-you-plug-into-a-smart-plug` (11 / 1,639 / 6.1): title review on 2026-12-21.
 
-## K2. New-article candidates — ranked, none qualified
+## K2. New-article candidates — ranked after ChatGPT's dossiers (none qualified)
 
-| Rank | Candidate | GSC evidence | Overlap risk | Next gate |
+**Correction (2026-12-18):** the first version of this table ranked "Thread border router" as the top new candidate. That was wrong: the guide already exists (`do-you-need-a-thread-border-router`, SRC-002). It moved to K1 rank 11. ChatGPT caught the overlap.
+
+| Rank | Candidate | Evidence | Overlap risk | Status and next gate |
 |---:|---|---|---|---|
-| 1 | CAND-SH-001 Thread border router: what you already own | Adjacent: 27 Matter and platform queries, 76 impressions, position 5.4; readers ask how to add devices across brands | Matter sharing page, Matter cameras page | ChatGPT dossier, SERP, overlap |
-| 2 | HIST-051 Choosing a MERV rating | Adjacent: 28 filter queries, 51 impressions, position 26; the size page has 2 / 242 / 8.8 | Filter size page, filter sizing | ChatGPT dossier; a distinct decision from sizing |
-| 3 | CAND-EN-001 / HIST-098 Appliance running cost before buying | Adjacent only: 27 queries, 119 impressions, mostly plug-versus-appliance wording | Space heater cost, idle power use drafts, power meter page, calculator | Dossier; calculator fit |
-| 4 | HIST-053 / HIST-094 Humidity and dehumidifier choice | 64 queries, 272 impressions at position 70, dominated by crawl space | Crawl-space cluster, condensation pages | Only after the K1 rank 2 audit; may be absorbed |
-| 5 | HIST-043 Air leaks around windows, doors and outlets | 23 queries, 79 impressions, position 44 | Drafty door, attic air sealing | Likely improve instead of adding |
-| 6 | CAND-EL-001 GFCI keeps tripping or will not reset | None: no outlet, breaker or tripping query beyond smart-plug wording | Extension cord, space heater, bathroom fan guides | Research only; demand must come from the ChatGPT dossier |
-| 7 | Water heater noise, slow drain, wallpaper, irrigation, smart blinds, AC not cooling | No page, no signal either way | Unknown | Dossier before any decision |
+| 1 | HIST-051 Choosing a MERV rating | GSC adjacent: 28 filter queries, 51 impressions, position 26; the filter size page has 2 / 242 / 8.8 and 81 US impressions at position 16.9. Dossier decision: which MERV fits my system without choking airflow; EPA advises the highest rating the fan and filter slot can handle | `how-to-measure-hvac-air-filter-size` already has a MERV section | RESEARCHING, promising. Needs: a distinct intent from sizing (rating versus airflow, filter depth, pets and dust), maker and EPA pages opened in full, SERP exact URLs rechecked |
+| 2 | CAND-EN-001 Compare running costs before buying | GSC adjacent only (27 queries, 119 impressions, plug-versus-appliance wording). Dossier gap: nameplate watts versus real draw, cycling, EnergyGuide annual kWh, local rate, running cost versus purchase price | Space heater cost, idle power cost, power meter page, existing calculators: high | RESEARCHING, overlap high. Likely a calculator or existing-page improvement rather than a new URL unless a purchase-comparison angle stays distinct |
+| 3 | CAND-EL-001 GFCI keeps tripping or will not reset | No direct GSC demand (a filter for GFCI, ground fault, outlet trip, reset, RCD returned one smart-strip query). Dossier gap: a diagnostic guide that separates appliance fault, moisture, another protected outlet on the circuit, supply loss and a failed unit, with clear electrician-only stop points | Extension cord, space heater, bathroom fan guides: low | RESEARCHING, NOT QUALIFIED. No instructions to open a receptacle or touch wiring. Needs maker and NFPA/CPSC pages opened in full |
+| 4 | HIST-053 / HIST-094 Humidity and dehumidifier choice | 64 queries, 272 impressions at position 70, dominated by crawl space | Crawl-space cluster, condensation pages | After the K1 rank 2 audit; may be absorbed |
+| 5 | HIST-043 Air leaks around windows, doors and outlets | 23 queries, 79 impressions, position 44; US drafty-door queries at 45.8 | Drafty door page, attic air sealing | Likely improve instead of adding |
+| 6 | HIST-002 Water heater noise | None in GSC; a maker guide (Rheem) appears in a free search | None on site | RESEARCHING, no demand evidence |
+| 7 | Topics with no page and no signal (slow drain, wallpaper, irrigation, smart blinds, AC not cooling) | None either way | Unknown | Dossier before any decision |
 
 ## K3. How ChatGPT and Claude split the work
 - **ChatGPT, per K2 candidate (1, 2, 3 and 6 first):** reader decision, intent, primary and variant keywords, autocomplete and People Also Ask, top five current US SERP URLs with what each misses, competitor angle, what looks most searched and most successful, and the differentiator. Dated and labelled.
 - **Claude:** pull and save GSC every Friday in `data/gsc/`; run the section H gate; improve K1 pages; write only qualified articles; log each step in the Operations Room.
+- **Demand proof for a topic with no page:** GSC cannot show it and no paid tool is used. A new topic may be QUALIFIED only with GSC-adjacent signals plus a dated free SERP, autocomplete and People Also Ask check by exact URLs, a distinct reader decision, opened primary sources and a Value Before Publishing score of 85 or more. Nobody states search volumes. ChatGPT's dossier questions are unverified until rechecked live.
 - **Refresh:** re-rank K1 and K2 after the 2027-01-07 measurement.
+
+## K4. US and UK evidence folded in from the closed parallel roadmap (PR #649, ChatGPT)
+
+PR #649 ranked 15 rows in a section F3 in parallel with K. K stays the one roadmap; #649 was closed unmerged after its distinct facts were added here. Window 2026-11-18 to 2026-12-15: 71 clicks / 11,010 impressions (previous 28 days: 5 / 1,330). USA 39 clicks / 6,110 impressions / position 14.07; UK 10 / 1,098 / 11.97. US page signals: large drywall hole query 75 impressions at position 27.7; large wall art 61 at 7.8; bathroom fan dripping 47 at 31.9; HVAC filter size 81 at 16.9; drafty door 47 at 45.8; leak sensors 38 at 22.5; wall stud 39 at 15.7. Its OpenSEO check found a 0-credit balance and nothing used, consistent with the owner's no-paid-tools decision.
 
 ---
 
@@ -461,3 +469,4 @@ These entries are retained here only to document why they were removed. Do not r
 - **2026-12-17 to 2026-12-18 (Claude):** PUB-050 (air mattress vs sleeper sofa, PR #637) and PUB-051 (French cleat, PR #642) published and verified live; PUB-049 marked published. IMP-008 to IMP-011 implemented in PR #641 from direct GSC queries (see F2). Note: the GFCI lead (CAND-EL-001) was proposed to the owner before this register had been checked; it is not in section J and has no demand evidence, so it stays RESEARCHING until the gates pass. The 2026-12-15 ChatGPT GSC and Bing handoff (PR #627) was closed without merging; its text is not on main.
 - **2026-12-18 (Claude, editorial lane):** ChatGPT's growth and SEO handoff (PR #644, GSC 2026-11-17 to 2026-12-14: 62 clicks / 10,244 impressions; generative-AI appearance 40 clicks / 3,571 impressions) read and sorted: IMP-012 implemented (security-update headings aligned); smart plug vs strip H1/schema alignment, Matter and the smart plug guide (title review 2026-12-21) held to protect the measurement window; IndexNow key ambiguity and GA4 setup belong to the technical lane, not changed here. No new topic adopted from the handoff; CAND-EL-001 (GFCI) still RESEARCHING.
 - **2026-12-18 (Claude, evening):** owner decision: OpenSEO is not used (paid); sections G, H3, REC-006 and the CAND-EN-001 gate updated. Added section K (Editorial Growth Roadmap) from direct GSC 2026-09-12 to 2026-12-16 with raw exports saved in `data/gsc/`: K1 ranks ten existing-page improvements (drywall large-hole page, crawl-space overlap audit, bathroom fan and condensation pages first) and lists the measurement HOLD pages; K2 ranks seven new-article candidates, none qualified; GFCI has no GSC evidence and stays research-only.
+- **2026-12-18 (Claude, night):** ChatGPT's four dossiers read. Correction: CAND-SH-001 (Thread border router) was already published (SRC-002), so K2 rank 1 was wrong; row B and K2 fixed, Thread moved to K1 rank 11 as a refresh. K2 re-ranked (MERV, running cost, GFCI first); demand-proof rule for topics with no page added to K3; K4 folds in the US/UK cuts of PR #649, which was closed unmerged to keep one roadmap.
