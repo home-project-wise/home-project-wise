@@ -4,11 +4,15 @@ import { getMaterial } from '../catalog.js';
 
 const MAX_PAGES = 8; // cost and politeness cap per request
 
+// OPTIONAL discovery path. Candidate URLs from a search API, then allowlisted merchant pages. National/online evidence only:
+// ZIP is never used here, so scope=local requests get no offers from this provider.
 export function createLiveProvider({ search, fetcher, apiKey, merchants = MERCHANTS }) {
+  const allowed = enabledMerchants(merchants);
   return {
-    name: 'live',
-    async find({ material, spec }, { now }) {
-      const allowed = enabledMerchants(merchants);
+    name: 'page-discovery',
+    sellers: allowed.map((m) => ({ id: m.id, label: m.label, hosts: [m.host] })),
+    async find({ material, spec }, { now, scope }) {
+      if (scope === 'local') return { offers: [], issues: [{ reason: 'local_scope_not_supported' }] };
       if (allowed.length === 0) return { offers: [], issues: [{ reason: 'no_merchants_enabled' }] };
       const label = getMaterial(material).label;
       const sites = allowed.map((m) => `site:${m.host}`).join(' OR ');
@@ -24,16 +28,16 @@ export function createLiveProvider({ search, fetcher, apiKey, merchants = MERCHA
       }
       const offers = [];
       const issues = [];
-      let blocked = 0;
+      let failed = 0;
       for (const { href, merchant } of picks) {
         let html;
         try { html = await fetcher.fetchPage(href); }
-        catch (e) { issues.push({ reason: `fetch_${(e && e.code) || 'failed'}` }); blocked += 1; if (e && e.code === 'rate_limited') break; continue; }
-        const r = extractOffers(html, { sellerLabel: merchant.label, pageUrl: href });
+        catch (e) { issues.push({ reason: `fetch_${(e && e.code) || 'failed'}` }); failed += 1; if (e && e.code === 'rate_limited') break; continue; }
+        const r = extractOffers(html, { sellerId: merchant.id, pageUrl: href });
         issues.push(...r.issues);
         for (const o of r.offers) offers.push({ ...o, retrievedAt: now.toISOString() });
       }
-      if (picks.length > 0 && blocked === picks.length && issues.every((i) => i.reason === 'fetch_rate_limited')) {
+      if (picks.length > 0 && failed === picks.length && issues.every((i) => i.reason === 'fetch_rate_limited')) {
         throw Object.assign(new Error('rate_limited'), { code: 'rate_limited' });
       }
       return { offers, issues };

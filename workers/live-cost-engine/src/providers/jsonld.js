@@ -1,6 +1,6 @@
 import { parsePrice } from '../units.js';
 
-const AVAIL = { instock: 'in_stock', outofstock: 'out_of_stock', discontinued: 'discontinued', preorder: 'preorder', limitedavailability: 'in_stock' };
+const AVAIL = { instock: 'in_stock', limitedavailability: 'limited_stock', outofstock: 'out_of_stock', discontinued: 'discontinued', soldout: 'out_of_stock' };
 const arr = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]);
 const isType = (node, t) => arr(node && node['@type']).some((x) => String(x).toLowerCase() === t);
 
@@ -12,8 +12,9 @@ function* nodes(value) {
   }
 }
 
-// Extract single-price Product offers from schema.org JSON-LD. AggregateOffer (a range) is NOT an offer.
-export function extractOffers(html, { sellerLabel, pageUrl }) {
+// Single-price schema.org Offers only. Tax basis is set ONLY when the page states it
+// (priceSpecification.valueAddedTaxIncluded); delivery basis is never inferred. Unknown basis => offer rejected downstream.
+export function extractOffers(html, { sellerId, pageUrl }) {
   const out = [];
   const issues = [];
   const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
@@ -27,16 +28,20 @@ export function extractOffers(html, { sellerLabel, pageUrl }) {
         if (isType(offer, 'aggregateoffer')) { issues.push({ reason: 'aggregate_offer_ignored' }); continue; }
         const price = parsePrice(offer.price);
         if (price == null) { issues.push({ reason: 'jsonld_price_invalid' }); continue; }
+        const vat = offer.priceSpecification && offer.priceSpecification.valueAddedTaxIncluded;
         const availKey = String(offer.availability || '').split('/').pop().toLowerCase();
         out.push({
-          seller: sellerLabel,
+          sellerId,
+          productId: String(node.sku || node.gtin13 || node.gtin || node.mpn || ''),
           url: offer.url || node.url || pageUrl,
           title: node.name,
           price,
           currency: offer.priceCurrency,
           availability: AVAIL[availKey] || 'unknown',
           priceValidUntil: offer.priceValidUntil,
-          verified: true,
+          taxBasis: vat === true ? 'included' : vat === false ? 'excluded' : undefined,
+          deliveryBasis: undefined,
+          scope: { kind: 'national_online' },
           sourceType: 'merchant_page_jsonld',
         });
       }

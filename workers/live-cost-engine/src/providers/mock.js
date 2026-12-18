@@ -1,5 +1,12 @@
-// SYNTHETIC fixtures. Fictional sellers on example.test. Never real prices; every offer is flagged synthetic.
-const SELLERS = ['Example Home Supply', 'Sample Lumber Co', 'Demo Builders Depot', 'Fixture Hardware'];
+// SYNTHETIC fixtures. Fictional sellers and stores on example.test. Never real prices; every offer is flagged synthetic.
+export const MOCK_SELLERS = ['a', 'b', 'c', 'd'].map((x) => ({ id: `mock-${x}`, label: `Example Seller ${x.toUpperCase()}`, hosts: ['example.test'] }));
+
+// Two fictional regions so tests can prove ZIP changes the stores used and therefore the prices.
+export const MOCK_STORES = [
+  ...['a', 'b', 'c', 'd', 'a'].map((x, i) => ({ sellerId: `mock-${x}`, storeId: `W${i + 1}`, zone: 'west' })),
+  ...['b', 'c', 'd', 'a', 'b'].map((x, i) => ({ sellerId: `mock-${x}`, storeId: `E${i + 1}`, zone: 'east' })),
+];
+const ZONE_FACTOR = { west: 1, east: 1.15 };
 
 const CATALOG = {
   'portland-cement': { title: (s) => `Portland Cement ${s.pack_lb || 94} lb. Bag`, ok: (s) => !s.pack_lb || s.pack_lb === '94', prices: [18.98, 19.48, 20.25, 21.0, 22.5, 23.9] },
@@ -9,25 +16,41 @@ const CATALOG = {
   'lumber-2x4': { title: (s) => `2 in. x 4 in. x ${s.length_ft || 8} ft. Framing Stud`, ok: (s) => !s.length_ft || s.length_ft === '8', prices: [3.1, 3.3, 3.55, 3.8, 4.1, 4.4] },
 };
 
+const common = (now) => ({
+  currency: 'USD', availability: 'in_stock', taxBasis: 'excluded', deliveryBasis: 'excluded',
+  sourceUpdatedAt: now.toISOString(), retrievedAt: now.toISOString(), sourceType: 'mock', synthetic: true,
+});
+
 export function createMockProvider() {
   return {
     name: 'mock',
-    async find({ material, spec }, { now }) {
+    sellers: MOCK_SELLERS,
+    async find({ material, spec }, { now, stores, scope }) {
       const c = CATALOG[material];
       if (!c || !c.ok(spec)) return { offers: [], issues: [] };
+      if (scope === 'local') {
+        const wanted = new Set((stores || []).map((s) => `${s.sellerId}|${s.storeId}`));
+        const offers = MOCK_STORES.filter((s) => wanted.has(`${s.sellerId}|${s.storeId}`)).map((s, i) => ({
+          ...common(now), sellerId: s.sellerId, productId: `MOCK-${material}-${s.storeId}`,
+          url: `https://example.test/${material}/${s.storeId}`, title: c.title(spec),
+          price: Math.round(c.prices[i % c.prices.length] * ZONE_FACTOR[s.zone] * 100) / 100,
+          scope: { kind: 'store', storeId: s.storeId },
+        }));
+        return { offers, issues: [] };
+      }
       const offers = c.prices.map((price, i) => ({
-        seller: SELLERS[i % SELLERS.length],
-        url: `https://example.test/${material}/${i + 1}`,
-        title: c.title(spec),
-        price,
-        currency: 'USD',
-        availability: 'in_stock',
-        retrievedAt: now.toISOString(),
-        verified: true,
-        synthetic: true,
-        sourceType: 'mock',
+        ...common(now), sellerId: MOCK_SELLERS[i % MOCK_SELLERS.length].id, productId: `MOCK-${material}-${i + 1}`,
+        url: `https://example.test/${material}/${i + 1}`, title: c.title(spec), price, scope: { kind: 'national_online' },
       }));
       return { offers, issues: [] };
     },
+  };
+}
+
+// Fictional ZIP -> stores: ZIPs starting 9 are "west", starting 1 are "east". Everything else has no stores.
+export function createMockLocator() {
+  return async (zip) => {
+    const zone = zip.startsWith('9') ? 'west' : zip.startsWith('1') ? 'east' : null;
+    return MOCK_STORES.filter((s) => s.zone === zone).map((s, i) => ({ sellerId: s.sellerId, storeId: s.storeId, distanceMi: 3 + i * 4 }));
   };
 }
