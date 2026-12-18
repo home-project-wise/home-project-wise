@@ -167,3 +167,43 @@ Under the owner's four-section taxonomy, these six belong in WEEKEND PROJECTS, n
 6. Do not use paid OpenSEO. Do not start a new article from a topic suggestion alone. Keep calculator work with its separate team.
 
 **Verification still required:** direct live-page census / sitemap count, URL Inspection status, and the actual current category output after the last successful Pages deployment. The repository's checked-in `website/guides.html` and `website/sitemap.xml` are generated artifacts and currently show only 24 article URLs; the Pages workflow rebuilds them from article source files at deploy time, so these checked-in snapshots are not proof of the live count.
+
+
+## 7. Demand and performance comparison using the latest committed GSC export
+
+**Export:** `data/gsc/2026-12-18-pages-2026-09-12_to_2026-12-16.csv` and `data/gsc/2026-12-18-query-page-2026-09-12_to_2026-12-16.csv`.
+
+- Page export: 76 rows, 78 clicks, 13,453 impressions, calculated CTR 0.58%. This is the committed export through 2026-12-16, not a live pull taken during this audit.
+- Query-page export: 275 rows. It contains no query text matching `MERV`, `GFCI` or `ground fault`. This export is not a complete search-demand universe, so absence here is not proof of zero demand.
+- Strongest existing pages by clicks: Smart Devices Keep Going Offline (14 clicks / 1,959 impressions / position 8.8); What Can You Plug Into a Smart Plug? (11 / 1,639 / 6.1); Large Drywall Hole (7 / 787 / 11.0); Large Wall Art (7 / 768 / 6.4); Bathroom Fan Dripping Water (6 / 632 / 14.5).
+- High-impression improvement candidates: Matter Device Sharing (730 / 3 / 5.3); Water Leak Sensors (493 / 2 / 13.2); Macerating Toilet (488 / 1 / 12.7); Bathroom Condensation (376 / 0 / 27.9); Find a Wall Stud (346 / 0 / 19.8); Smart Plug vs Power Strip (310 / 0 / 12.1); Damp Crawl Space (298 / 0 / 67.3); Smart Device Security Updates (268 / 0 / 7.4); HVAC Filter Size (242 / 2 / 8.8).
+
+### MERV candidate — do not create a separate article now
+
+The existing `how-to-measure-hvac-air-filter-size` already has a dedicated “Step 6: Choose MERV within your system's limits”, an original decision graphic, a comparison table row for MERV vs filter size/depth/pressure drop, and an FAQ asking “Should I use MERV 13?”. It explicitly warns against assuming a higher MERV suits every system and advises checking the manual or a technician. The page already has 242 impressions, 2 clicks and average position 8.8 in the GSC export. The query-page export contains five filter-related query rows but no MERV-specific query. A separate MERV page would have substantial intent overlap and cannibalization risk.
+
+Free web research found EPA guidance that recommends MERV 13 or the highest rating the system fan and filter slot can accommodate, with professional confirmation where needed; EPA's technical bulletin also explains the static-pressure, blower-limit and airflow trade-offs. Carrier's current guide covers much the same comparison of MERV 8/11/13, filtration needs and HVAC compatibility. Sources: EPA consumer guide, EPA Indoor airPLUS filtration bulletin, Carrier MERV guide. The correct next action is to keep MERV coverage inside the existing filter-size article and monitor its query data; only consider a new URL if a genuinely distinct query cluster appears.
+
+### GFCI candidate — keep RESEARCHING, not approved for writing
+
+The GSC query-page export has no `GFCI` or `ground fault` query rows and no dedicated GFCI page. Free web search shows a real troubleshooting topic, but the visible results include NFPA guidance, CPSC safety information, manufacturer guidance from Leviton, Fluke technical material and several local electrician pages. The potential value is a safe homeowner decision path, not DIY electrical repair.
+
+Safe editorial boundaries if the topic later qualifies: explain the difference between a GFCI trip and an ordinary breaker overload; safe checks only (unplug connected loads, look for an upstream GFCI, check the breaker, follow the exact device instructions); do not instruct readers to open the receptacle, move LINE/LOAD conductors, bypass protection or repeatedly reset a device that trips again. Refer persistent trips, no-power conditions, heat, moisture, damage or uncertain wiring to a licensed electrician. NFPA says to unplug devices and check nearby/upstream GFCIs and the panel; CPSC says to test GFCIs at least monthly and contact a qualified electrician when the test fails; Leviton instructions show that no incoming power, reversed LINE/LOAD and device lockout can prevent reset. Sources: NFPA, CPSC, Leviton.
+
+### Existing overlap confirmed: crawl-space pair
+
+The two current articles have distinguishable intended jobs:
+- `how-to-fix-damp-crawl-space-humidity`: find the water source, cover exposed soil, and add dehumidification only if humidity remains high.
+- `how-to-dry-out-a-wet-crawl-space`: acute water entry / standing water, safety, removal, wet insulation/wood, drying and mold/sewage escalation.
+
+However, the GSC query-page export sends overlapping “how to dry out a crawl space” phrases to both pages. The damp-space page has 298 impressions at position 67.3; the wet-space page 157 impressions at position 45.5; both have zero clicks in this export. This supports the already-planned intent-boundary and internal-link audit, not another crawl-space article. Consider making the titles and introductions distinguish chronic dampness/humidity from flooding/standing water after the content audit.
+
+### Updated priority order from this evidence
+
+1. Keep Claude's next task order: crawl-space overlap audit, then the large drywall-hole rewrite. The drywall page has 787 impressions / 7 clicks / position 11.0 and a direct large-hole query with 94 impressions at position 24.2.
+2. Review the Matter-sharing page's title/snippet and value proposition: 730 impressions, 3 clicks, position 5.3.
+3. Review Bathroom Fan Dripping Water (632 / 6 / 14.5) and Water Leak Sensors (493 / 2 / 13.2) for CTR and intent alignment.
+4. Keep MERV inside the existing HVAC filter-size article; no new MERV URL now.
+5. Keep GFCI in RESEARCHING; no writing approval yet.
+6. Compare thinner home-coverage areas (exterior/outdoor projects, kitchen repairs, broader electrical troubleshooting) against free keyword/SERP evidence before approving any new topic.
+
