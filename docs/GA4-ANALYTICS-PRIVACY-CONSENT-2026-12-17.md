@@ -1,66 +1,57 @@
 # Google Analytics 4 on HomeProjectWise: install, events, privacy and consent
 
-Date: 2026-12-17. Lane: technical analytics install (design / technical). No article, calculator, title, metadata or source was edited.
-Measurement ID: `G-TYJ3R1ZWNJ`. Google Tag Manager is **not** used.
+Date: 2026-12-18. Measurement ID: `G-TYJ3R1ZWNJ`. Google Tag Manager is not used.
 
-## What was installed and where
+## Installation
 
-| Piece | Purpose |
-|---|---|
-| `website/analytics.js` (new) | The only place that loads the Google tag, sets Consent Mode, and sends `affiliate_click`. |
-| `scripts/rebuild_site_indexes.py` (`ensure_head_tags`) | Adds `<script src="analytics.js" defer>` to every page at build time, exactly like the existing `header.js` and GoatCounter tags. 404.html gets the absolute URL because GitHub Pages serves it from any depth. `footer.html` (fragment) and `google-site-verification.html` are skipped. The pass is idempotent. |
-| `scripts/rebuild_site_indexes.py` (`write_search`) | Search page gets `<meta name="referrer" content="origin">` so typed search text does not leave through the Referer header. |
-| `scripts/qa_ga4_analytics.py` (new) | Browser checks (see "Tests"). Not wired into any workflow yet (workflows are protected). |
+- `website/analytics.js` is the only file that initializes GA4 and emits `affiliate_click`.
+- `scripts/rebuild_site_indexes.py` adds the deferred first-party loader to published HTML pages during the build. New articles receive it automatically; the source articles and calculators are not individually edited.
+- GoatCounter remains unchanged and operates independently.
+- The search-results page uses `referrer=origin`. GA4 is not initialized on URLs containing sensitive query keys.
 
-Because the tag is added by the build, no article or calculator source file changed, new articles get it automatically, and the IndexNow step (which follows the git diff) is not triggered for 80+ articles.
-GoatCounter is unchanged and keeps running next to GA4.
+## Consent behaviour — explicit opt-in everywhere
+
+The previous regional default (analytics granted outside the EEA/UK/Switzerland) has been removed.
+
+- A first-time visitor sees a privacy-choice notice with equally prominent **Reject** and **Accept** buttons.
+- Until the visitor accepts, the Google tag is not requested, no GA4 `dataLayer` is initialized, no Google Analytics event is sent, and no cookieless Consent Mode ping is sent.
+- Reject is the default when no choice has been made. A rejection is saved in local storage and persists across pages and reloads. No Google Analytics tag is loaded.
+- Accept is saved in local storage. Only then does the page initialize Consent Mode v2 and load the Google tag. Analytics storage is updated to granted; advertising storage, ad user data and ad personalisation remain denied.
+- The privacy page includes a **Change analytics choice** control. A visitor can reopen the notice. If they withdraw a previously granted choice, the page sends a denied consent update, removes GA4 click listeners, clears first-party `_ga` cookies where accessible, and reloads so the tag is no longer initialized.
+- Global Privacy Control and Do Not Track signals prevent GA4 from loading and suppress the notice.
+- Consent is stored in browser local storage, not in a new consent cookie. Clearing site data resets the choice.
+- This is a technical implementation, not a legal determination. The site owner should confirm the notice and policy wording against the jurisdictions and business practices that apply.
 
 ## Events
 
-* `page_view` (automatic, enhanced measurement): once per page load.
-* `scroll` (90 %) and outbound `click` (`outbound=true`): automatic. An Awin click therefore produces **two** events: the automatic outbound `click` and the custom `affiliate_click`. Use `affiliate_click` for affiliate reporting.
-* `affiliate_click` (custom). A confirmed Awin link is one whose host is `awin1.com` or a subdomain, path `/cread.php`, `/awclick.php` or `/pclick.php`, a numeric `awinmid` and `awinaffid=3113845`. Internal links, other external links, look-alike hosts and other publishers are ignored. Same-link clicks within one second count once; middle click counts.
+- `page_view`: automatic, once per page load after consent.
+- `scroll` (90%) and outbound `click`: if enabled in Enhanced Measurement. An Awin click can therefore also produce the automatic outbound `click`; use the custom event below for affiliate reporting.
+- `affiliate_click`: emitted once for a confirmed Awin tracking link with host `awin1.com` (or subdomain), path `/cread.php`, `/awclick.php` or `/pclick.php`, numeric `awinmid`, and publisher id `awinaffid=3113845`. Other publishers, look-alike hosts, ordinary external links and internal links are ignored. Same-link rapid double clicks are de-duplicated; middle clicks are recognised.
 
-| Parameter | Example | Note |
-|---|---|---|
-| `link_url` | `https://www.awin1.com/cread.php?awinmid=126513` | only the merchant id is kept |
-| `link_domain` | `www.awin1.com` | |
-| `merchant_id` | `126513` | |
-| `merchant_domain` | `www.example-shop.com` | host of the `ued` destination |
-| `destination_url` | `https://www.example-shop.com/products/thing` | origin + path, no query, max 100 chars |
-| `link_text` | `Buy now` | trimmed, max 80 chars |
-| `page_location`, `page_path` | article URL | utm_* kept, everything else removed |
+Custom event parameters: `link_url` (Awin host/path plus merchant id only), `link_domain`, `merchant_id`, `merchant_domain`, `destination_url` (origin + path only), `link_text`, `page_location` and `page_path`. Awin click-reference tokens and destination query strings are not sent. Sensitive URL parameters and fragments are not included in the custom page URL.
 
-`clickref`, `ued` queries, e-mail-like values and tokens are never sent. GA4 limits parameter values to 100 characters.
+**A click is not a sale.** Do not mark `affiliate_click` as a key event until the owner decides otherwise. Confirmed sales and commission remain measured in Awin.
 
-## GA4 admin actions that need the property owner (not done by this PR)
+## GA4 property-owner setup still required
 
-1. Register event-scoped custom dimensions if they are missing from reports: `merchant_id`, `merchant_domain`, `destination_url`, `link_text`.
-2. Optionally mark `affiliate_click` as a key event.
-3. Enhanced measurement (observed with the real tag on this stream): page views, scrolls, outbound clicks and **site search** are on. Keep the first three. Turn **site search** off: the search page is deliberately not measured (below) and the term would be personal data.
-4. Data retention: 14 months. Google signals and ad personalisation: off (the code also disables them). Data sharing settings: off. No User-ID.
-5. Data redaction (stream settings): add the query keys `q`, `s`, `search`, `email`, `name` as defence in depth.
+These are account-level settings; a repository change cannot perform them:
 
-## Privacy and consent
+1. Register event-scoped custom dimensions for `merchant_id`, `merchant_domain`, `destination_url` and `link_text`.
+2. Keep site-search measurement disabled. Search terms can contain personal information, and search-result URLs are intentionally excluded from GA4.
+3. Keep Google Signals and advertising personalisation off; do not configure User-ID.
+4. Set data retention to 14 months if that is the owner's chosen retention period; confirm the actual setting in the GA4 property.
+5. Add query-key redaction for `q`, `s`, `search`, `email` and `name` as defence in depth.
+6. Keep the automatic page-view, scroll and outbound-click settings as intended, and avoid a second page_view configuration.
 
-**What changes for visitors.** GoatCounter is cookie-free. GA4 sets first-party cookies (`_ga`, `_ga_*`, up to about 2 years) when analytics storage is granted, and Google receives the visitor's IP address and page data.
+## Performance and verification
 
-**Current privacy page (`website/privacy.html`) says** the site does not set its own cookies, has no consent pop-up and uses GoatCounter only. **That becomes untrue as soon as this PR is deployed.** It must be updated first. This PR does not edit the page (legal text, owner decision). Proposed content: GA4 is used for aggregated audience statistics and affiliate-click counts; cookies `_ga` and `_ga_*`; data is processed by Google; retention 14 months; no advertising features, no Google signals; how to opt out (browser Global Privacy Control or Do Not Track are honoured, or Google's opt-out add-on); GoatCounter remains.
+The original immediate-load version delayed LCP by roughly 0.35–0.43 seconds in the reported Slow-4G mobile test. The accepted-consent path continues to defer the Google tag until after page load/idle. A visitor who leaves before the tag is loaded may not be counted.
 
-**Behaviour implemented (owner can change it):**
-* Consent Mode v2. Ads storage, user data and personalisation: always denied. Analytics storage: **denied by default in the EEA, UK and Switzerland**, granted elsewhere. With no banner, denied-region visitors send only cookieless pings and no cookies are set.
-* Nothing is loaded on localhost, CI or preview hosts, or when the browser sends Global Privacy Control or Do Not Track.
-* The Google tag is fetched after the page has finished loading (`load`, then idle). Fetching it immediately delayed LCP by 0.35 to 0.43 s on a slow-4G phone profile because it competes with the page's own content; deferred, the cost is about 0.03 to 0.05 s. A visitor who leaves before the page finishes loading is not counted.
-* Nothing is loaded on a URL with a sensitive query key (`q`, `email`, `name`, `token`, ...). The real Google tag always reports the real URL for its automatic events and ignores `page_location` overrides, which was verified with the real library, so not loading it is the only reliable protection. Consequence: search-results page views are not measured by GA4.
-* Search page: referrer policy `origin`, so an article opened from search results does not receive the typed text as referrer.
+The Playwright QA script must test both consent states:
+- no stored choice: notice visible, no Google tag, no dataLayer and no collection request;
+- Reject: choice persists across reloads and no Google request is made;
+- Accept: GA4 initializes only after the click and sends one page_view;
+- GPC/DNT, sensitive query strings and non-production hosts: no GA4 tag or hits;
+- Awin classification, parameter scrubbing, no duplicate events, and real gtag.js with all collection requests intercepted.
 
-**Decision for the owner (consent).**
-* A: keep as implemented (no banner). Lowest effort; EEA/UK/CH data is limited to cookieless pings. Some legal readings still want consent before any Google request for these visitors.
-* B: add a consent banner (design work, needs approval) and call `window.hpwAnalytics.consent(true|false)`.
-* C: deny analytics storage for everyone until a banner exists (most conservative; weakest measurement).
-
-## Tests (run before merge)
-
-`python scripts/qa_ga4_analytics.py <built-site-dir>` (stub Google tag) and `... --real-gtag` (real library, every collection request intercepted, nothing reaches GA4). They cover: exactly one tag per page, one config, one `page_view` (URL and POST body), consent defaults, sensitive-URL skip, fragment removal, referrer policy, affiliate classification (own link, child element, middle click, double click, other publisher, look-alike hosts, internal links), a real article Awin link, Global Privacy Control and non-production hosts.
-
-Not testable before merge: GA4 Realtime and DebugView (they need the deployed site and access to the property). Plan after deploy: open the live site on mobile and desktop, confirm `page_view` in Realtime, click the Awin link on a live article and confirm `affiliate_click`, check DebugView with the Google Analytics Debugger extension.
+After merge and deployment, the owner must verify the live site in GA4 Realtime and test one real Awin click. DebugView needs the browser's Google Analytics Debugger or a manual check. No live-site or Realtime result should be claimed from pre-deployment tests.
