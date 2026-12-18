@@ -3837,7 +3837,12 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - No article content, calculators, sitemap, guide page, URLs or production code were changed in this audit. No article candidate was approved. OpenSEO was not used.
 
 
-### CLAIM — ChatGPT: reconcile the 32 missing article-register entries (2026-12-18)
-- Scope: `editorial/MASTER_ARTICLE_INDEX.md` only; add the 32 source-file titles absent from the register, add the missing slugs to PUB-031–PUB-033, preserve existing IDs/statuses, and mark new rows conservatively as source-present / live-and-index verification pending.
-- No article HTML, guides, sitemap, calculators, or publication content will change. No candidate topic will be promoted by this register repair.
-- A separate PR will be opened after confirming the current index format and checking the current open-PR file list. This claim is a documentation coordination note, not a merge authorization.
+### CLAIM — ChatGPT: Master Article Index reconciliation — COMPLETED IN PR #653 (2026-12-18)
+- The initial crosswalk found 27 existing SRC rows plus three PUB rows without slugs; only five content files were absent from every index section. PR #653 adds SRC-028–SRC-032, restores the three PUB slugs, updates GSC spot-check states for 12 SRC URLs, and corrects CAND-SH-001's Thread Border Router status.
+- Validation on the PR branch: 51 PUB rows + 32 SRC rows = 83 unique content slugs, matching all 83 non-redirect content files; no duplicate or index-only slugs. The one remaining file is the meta-refresh redirect stub.
+- Scope: `editorial/MASTER_ARTICLE_INDEX.md` only. No article HTML, guides, sitemap, calculators or production code changed. SRC records remain unpromoted until live/index evidence supports it.
+- PR #653 is open and its checks/merge are pending. After merge, re-check the sitemap and the five URLs currently unknown to Google.
+
+
+### Follow-up — index reconciliation submitted
+- PR #653: https://github.com/home-project-wise/home-project-wise/pull/653 — backfills five SRC records, restores PUB-031–033 slugs, updates 12 SRC inspection states, and fixes the Thread Border Router candidate label. Documentation/index-only; awaiting checks and merge.
