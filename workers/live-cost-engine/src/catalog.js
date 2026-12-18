@@ -41,7 +41,7 @@ export const MATERIALS = {
   'lumber-2x4': {
     id: 'lumber-2x4', label: '2x4 framing lumber', unit: 'lf', sanity: { min: 0.3, max: 6 },
     quantity(title, spec) {
-      if (!/\b2\s*(?:in\.?)?\s*[x\u00d7]\s*4\b/i.test(title) || /pressure|treated|cedar|redwood|ground\s+contact/i.test(title)) {
+      if (!/(?<![\d/.])2\s*(?:in\.?|")?\s*[x\u00d7]\s*4(?!\d)(?!\s*(?:ft|feet|foot|'))/i.test(title) || /pressure|treated|cedar|redwood|ground\s+contact|drywall|gypsum|osb|plywood|sheet|panel/i.test(title)) {
         return { error: 'wrong_product' };
       }
       const ft = parseLengthFt(title);
