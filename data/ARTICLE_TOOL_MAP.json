@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -253,6 +253,16 @@
       "prefill": {},
       "reason": "Existing calculator fits the later, explicitly conditional sizing decision after water sources are addressed; already linked.",
       "linkStatus": "already_linked"
+    },
+    {
+      "slug": "how-to-hang-a-french-cleat",
+      "path": "website/articles/how-to-hang-a-french-cleat.html",
+      "class": "C",
+      "decisionSentence": "Trust a French cleat only as far as its weakest link, because the cleat, the screws, the wall and the back of the object each have their own limit.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A mounting method that depends on the specific product and wall; no calculation tool is justified."
     },
     {
       "slug": "how-to-hang-a-heavy-mirror-on-drywall",
@@ -866,9 +876,9 @@
     }
   ],
   "summary": {
-    "articleCount": 83,
+    "articleCount": 84,
     "classCounts": {
-      "C": 69,
+      "C": 70,
       "A": 10,
       "B": 4
     },
@@ -910,7 +920,8 @@
       "Updated 2026-12-12: attic-air-sealing-before-insulation added as class C (order of work and safety; no calculation tool is justified).",
       "Updated 2026-12-12: heat-pump-vs-furnace-or-boiler added as class C (break-even COP method; a calculator could serve it but none exists, so none is linked).",
       "Updated 2026-12-14: choose-the-right-extension-cord added as class C (watts to amps and cord table; no calculation tool is justified).",
-      "Updated 2026-12-17: air-mattress-vs-sleeper-sofa added as class C (buying comparison; no calculation tool is justified)."
+      "Updated 2026-12-17: air-mattress-vs-sleeper-sofa added as class C (buying comparison; no calculation tool is justified).",
+      "Updated 2026-12-18: how-to-hang-a-french-cleat added as class C."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",

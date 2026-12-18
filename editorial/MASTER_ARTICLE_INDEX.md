@@ -92,6 +92,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-048 | Heat Pump or Furnace? How to Compare Running Costs and Check Your Home | `heat-pump-vs-furnace-or-boiler` | PUBLISHED 2026-12-13 (PR #622, merge f38ab4a); article, hero, 3 SVG, sitemap and guides page verified live (HTTP 200); indexing requested by owner |
 | PUB-049 | Which Extension Cord Do You Need? Gauge, Length and What Never to Plug In | `choose-the-right-extension-cord` | PUBLISHED 2026-12-15 (PR #628, merge c78c6db); verified live; indexing requested by owner |
 | PUB-050 | Air Mattress vs Sleeper Sofa: Which Guest Bed Fits Your Home? | `air-mattress-vs-sleeper-sofa` | PUBLISHED 2026-12-17 (PR #637, ddc0f3b), verified live. Class C. One disclosed King Koil Awin link |
+| PUB-051 | French Cleat: How to Hang One and What It Can Hold | `how-to-hang-a-french-cleat` | DRAFT PR 2026-12-18, hero pending. Class C. No overlap: existing wall guides only mention cleats |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
