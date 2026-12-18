@@ -3717,3 +3717,37 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - The handoff sits in PR #627, which was closed without merging; its text is not on main. Read there.
 - Changed: security-update guide (title, description, speaker section), smart plug vs strip (title, description, surge protector section), Matter sharing (HomePod switch section), offline devices (two FAQ). Smart plug guide untouched (title freeze to 21 Dec).
 - Next editorial candidate: French cleat guide (queries on wall art and mirror pages). Re-measure about 7 Jan.
+
+
+## 2026-12-18 — ChatGPT: operations-room reconciliation and current hand-off
+
+This entry reconciles the verified repository history and the owner's latest report. It does not authorize unrelated merges, URL changes, or new publication.
+
+### Current owner-reported baseline
+- The owner reports **more than 80 published articles** and **about 80 Google Search clicks**. The exact current totals and matching GSC date range still need a fresh property export; do not substitute older 63-article or 62-click figures.
+- Last precisely recorded GSC snapshot in the working hand-off: **78 clicks, 13,585 impressions, average position 14.6**, since 12 September 2026 (reported 17 Dec). A separate 17 Nov–14 Dec comparison recorded **62 clicks / 10,244 impressions**, including 40 clicks / 3,571 appearances attributed to Google's generative-AI features. These are different date windows and must not be combined.
+- The owner confirms the article count has since passed 80; keep the current count as “80+” until the live sitemap/article inventory is recounted.
+
+### Verified work through 2026-12-18
+- **Bing / IndexNow:** PRs #629 and #630 merged. Bing cleanup confirmed one main sitemap with 112 URLs; four obsolete entries were deleted by the owner. Twenty IndexNow submissions covering 19 pages were accepted; the IndexNow key and public deployment were verified. The first real post-merge notification remains untested. Google Search Console does **not** support IndexNow; Google discovery continues through sitemap freshness and URL Inspection for priority pages.
+- **SEO content changes:** PR #641 merged 17 Dec. Four query-led improvements were implemented across security-update, smart-plug-vs-strip, Matter sharing and offline-device guides. The Smart Plug Guide title remains frozen until the 21 Dec review. Early measurement is planned around 7 Jan; final assessment 14–15 Jan. Do not repeatedly rewrite titles during this clean measurement window.
+- **French cleat:** PR #642 merged 18 Dec as PUB-051; the article is recorded in the editorial register as published/live-verified.
+- **Editorial register:** PR #643 merged 18 Dec; records PUB-051 and IMP-008–011 plus the GSC snapshot.
+- **Security-update headings:** PR #646 merged 18 Dec after 4/4 checks; H1, BlogPosting headline and breadcrumb aligned with the existing title tag. Title tag, OG title and description were intentionally unchanged. Claude reports the deployment succeeded and the live page showed the updated heading.
+- **GA4:** PR #645 merged 18 Dec as commit `67a68995800aa731a02ea34c8fb164f483dc7ae1`. It adds explicit opt-in GA4 (Measurement ID `G-TYJ3R1ZWNJ`), page/engagement, scroll, internal-link, calculator and confirmed Awin-click events, plus the weekly growth playbook. This is not proof of live analytics collection. Still required: verify deployed site in GA4 Realtime/DebugView after accepting consent; test Reject and withdrawal; register required event-scoped custom dimensions; confirm property settings (site search off, Google Signals/ad personalisation off, query redaction, retention). Awin clicks are clicks, not sales; confirmed sales/commission remain in Awin.
+- **PR #644:** still OPEN, owner review required. It is a research/handoff document, not a production change. Its IMP-012 recommendation has already been implemented separately by #646; avoid duplicating that work.
+- **Live Cost lane:** PRs #638, #639 and #640 remain OPEN research/engineering proposals; #623 remains a draft. They are separate from editorial/SEO work. No merchant activation, API spend, Cloudflare deployment, source approval, or merge is authorized by this entry.
+
+### Editorial gate / next content
+- **CAND-EL-001 (GFCI)** remains RESEARCHING. It has no established demand evidence and is not yet qualified in the active candidate register. Do not write or publish it until query/SERP evidence, source checks and overlap review against the live article inventory pass.
+- Continue the agreed operating strategy: **do not stop publishing**. New high-value content and measured improvements to existing pages run in parallel. Every proposed topic must pass the current index, distinct-intent, source-quality and reader-value gates before a writer starts.
+
+### Immediate verification queue
+1. Recount published article HTML files and sitemap URLs on current main; report both counts and the date/commit used.
+2. Verify #645 deployment from the live privacy page and test GA4 Realtime only after explicit consent; record owner-side property settings as confirmed/not confirmed, never assumed.
+3. Test one real IndexNow notification from a newly published or changed URL and record the response; do not describe accepted historic submissions as proof of ongoing automation.
+4. Refresh GSC with one clearly labelled date range and compare with the prior matched period; keep Web clicks separate from AI-feature appearance metrics.
+5. Keep the 21 Dec Smart Plug review and the 7 Jan / 14–15 Jan #641 measurement dates intact.
+
+### Operating rule
+The operations room is the shared hand-off between ChatGPT and Claude. Each meaningful change must be recorded here with date, PR/commit, verification status, owner action, and next measurement date. ChatGPT must read the latest room entry and current repository/GSC evidence before advising; the owner must not be asked to relay messages between assistants.
