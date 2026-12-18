@@ -97,7 +97,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
 
-## A3. Additional article source files found on current main (27)
+## A3. Additional article source files found on current main (33)
 
 These files were found directly in the current main-branch tree and are not part of the original 30-slug inventory or the four later entries above. This is source-file evidence only; it does not prove that each URL is deployed or indexed. The sitemap currently contains fewer article URLs than the source tree, so Pages deployment and indexing need a separate check.
 
@@ -130,6 +130,12 @@ These files were found directly in the current main-branch tree and are not part
 | SRC-025 | `smart-plug-vs-smart-power-strip` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-026 | `what-to-do-first-when-you-discover-a-water-leak` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-027 | `why-is-my-toilet-running-or-refilling` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-028 | `hair-tool-storage-small-bathroom-safe-holders-cords` | Source file exists on main; source census 2026-12-18; live deployment/indexing not independently verified |
+| SRC-029 | `organize-small-kitchen-without-pantry` | Source file exists on main; source census 2026-12-18; live deployment/indexing not independently verified |
+| SRC-030 | `smart-home-away-mode-lights-heating-alerts` | Source file exists on main; source census 2026-12-18; live deployment/indexing not independently verified |
+| SRC-031 | `smart-locks-local-remote-no-internet` | Source file exists on main; source census 2026-12-18; live deployment/indexing not independently verified |
+| SRC-032 | `stacked-washer-dryer-in-a-closet-fit-venting-leaks` | Source file exists on main; source census 2026-12-18; live deployment/indexing not independently verified |
+| SRC-033 | `store-bathroom-cleaning-supplies-safely-no-closet` | Source file exists on main; source census 2026-12-18; live deployment/indexing not independently verified |
 
 **Redirect stub excluded from article count:** `stop-kitchen-counter-clutter` redirects to `kitchen-counter-zone-that-stays-clear`; it is not a separate article.
 
@@ -470,3 +476,16 @@ PR #649 ranked 15 rows in a section F3 in parallel with K. K stays the one roadm
 - **2026-12-18 (Claude, editorial lane):** ChatGPT's growth and SEO handoff (PR #644, GSC 2026-11-17 to 2026-12-14: 62 clicks / 10,244 impressions; generative-AI appearance 40 clicks / 3,571 impressions) read and sorted: IMP-012 implemented (security-update headings aligned); smart plug vs strip H1/schema alignment, Matter and the smart plug guide (title review 2026-12-21) held to protect the measurement window; IndexNow key ambiguity and GA4 setup belong to the technical lane, not changed here. No new topic adopted from the handoff; CAND-EL-001 (GFCI) still RESEARCHING.
 - **2026-12-18 (Claude, evening):** owner decision: OpenSEO is not used (paid); sections G, H3, REC-006 and the CAND-EN-001 gate updated. Added section K (Editorial Growth Roadmap) from direct GSC 2026-09-12 to 2026-12-16 with raw exports saved in `data/gsc/`: K1 ranks ten existing-page improvements (drywall large-hole page, crawl-space overlap audit, bathroom fan and condensation pages first) and lists the measurement HOLD pages; K2 ranks seven new-article candidates, none qualified; GFCI has no GSC evidence and stays research-only.
 - **2026-12-18 (Claude, night):** ChatGPT's four dossiers read. Correction: CAND-SH-001 (Thread border router) was already published (SRC-002), so K2 rank 1 was wrong; row B and K2 fixed, Thread moved to K1 rank 11 as a refresh. K2 re-ranked (MERV, running cost, GFCI first); demand-proof rule for topics with no page added to K3; K4 folds in the US/UK cuts of PR #649, which was closed unmerged to keep one roadmap.
+
+
+# L. Full source inventory and Home Coverage Map — 2026-12-18
+
+The complete 83-article source census, exact H1 titles, four-section classification, first portfolio coverage map, six missing index records, category-generator defect and verification limits are documented in [`docs/operations/HOME-COVERAGE-INVENTORY-2026-12-18.md`](../docs/operations/HOME-COVERAGE-INVENTORY-2026-12-18.md).
+
+**Census:** 84 HTML files in `website/articles/`; one redirect stub; 83 canonical article source files. The six source-only entries SRC-028 to SRC-033 have been added above. The 78 prior slug references included the redirect note; no stale canonical slug was found.
+
+**Four-section portfolio:** HOME DESIGN 8; STORAGE & ORGANIZATION 9; SMART HOME 24; WEEKEND PROJECTS 42. These are normalized from each article's eyebrow tag into the existing four navigation sections.
+
+**Build defect found, not yet changed:** `scripts/rebuild_site_indexes.py::category_key()` sends unrecognized primary tags to Storage. Six HOME CARE / HOME SAFETY / HEATING / ENERGY articles should map to WEEKEND PROJECTS. Prepare a small tested PR; do not silently change their descriptive eyebrow labels.
+
+**Limits:** this is a source-file census, not a Google indexing report or an independently re-opened live URL census. Generated `guides.html` and `sitemap.xml` in the checked-in source tree are stale snapshots; the Pages deployment workflow regenerates them from article files.
