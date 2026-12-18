@@ -192,13 +192,17 @@ def main():
         pg.evaluate("""() => {
           const a = document.querySelector('a[href^="../"], a[href^="https://home-project-wise.github.io/home-project-wise/"]');
           if (a) { a.addEventListener('click', e => e.preventDefault(), {once:true}); const e = new MouseEvent('click', {bubbles:true, cancelable:true}); a.dispatchEvent(e); }
-          window.scrollTo(0, document.body.scrollHeight);
-          window.dispatchEvent(new Event('scroll'));
+          window.scrollTo(0, document.documentElement.scrollHeight);
         }""")
+        pg.wait_for_timeout(100)
+        pg.mouse.wheel(0, 5000)
+        pg.wait_for_timeout(100)
         dl = datalayer(pg)
         check("article journey: internal link click is measured", len(events(dl, "internal_link_click")) >= 1)
+        scroll_state = pg.evaluate("({scrollY: window.scrollY, viewport: window.innerHeight, documentHeight: document.documentElement.scrollHeight})")
         check("article journey: scroll milestones are measured without page text", len(events(dl, "content_scroll")) >= 1
-              and all("text" not in str(e).lower() for e in events(dl, "content_scroll")))
+              and all("text" not in str(e).lower() for e in events(dl, "content_scroll")),
+              (scroll_state, events(dl, "content_scroll")))
         ctx.close()
 
         c, ctx = fresh(browser); pg = ctx.new_page()
