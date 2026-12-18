@@ -16,6 +16,10 @@
   var banner = null;
   var clickHandler = null;
   var auxHandler = null;
+  var scrollHandler = null;
+  var internalHandler = null;
+  var calcStartHandler = null;
+  var calcSubmitHandler = null;
 
   function optedOut() {
     var n = window.navigator || {};
@@ -136,6 +140,67 @@
     auxHandler = onClick;
     document.addEventListener('click', clickHandler, true);
     document.addEventListener('auxclick', auxHandler, true);
+
+    // First-party product analytics: measure useful journeys, never form values.
+    var pageType = location.pathname.indexOf('/articles/') === 0 ? 'article' :
+      (/calculator|planner|checkup|tool/i.test(location.pathname) ? 'tool' : 'site_page');
+    var eyebrow = document.querySelector('.eyebrow');
+    var category = eyebrow ? String(eyebrow.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60) : '';
+    var context = { page_type: pageType, content_category: category, page_path: location.pathname };
+    var scrollMarks = [25, 50, 75, 90];
+    var sentMarks = {};
+    scrollHandler = function () {
+      var doc = document.documentElement;
+      var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      var pct = Math.min(100, Math.round((window.scrollY || doc.scrollTop) / max * 100));
+      scrollMarks.forEach(function (mark) {
+        if (pct >= mark && !sentMarks[mark]) {
+          sentMarks[mark] = true;
+          gtag('event', 'content_scroll', Object.assign({}, context, { percent_scrolled: mark }));
+        }
+      });
+    };
+    window.addEventListener('scroll', scrollHandler, { passive: true });
+    scrollHandler();
+
+    internalHandler = function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      try {
+        var u = new URL(a.href, location.href);
+        if (u.origin !== location.origin || (u.pathname === location.pathname && !u.hash)) return;
+        gtag('event', 'internal_link_click', Object.assign({}, context, {
+          destination_path: u.pathname.slice(0, 160),
+          link_text: String(a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 80)
+        }));
+      } catch (_) {}
+    };
+    document.addEventListener('click', internalHandler, true);
+
+    var calc = document.querySelector('form#calc, form.calc');
+    if (calc) {
+      var calcId = location.pathname.split('/').pop().replace(/\\.html$/, '').slice(0, 80);
+      var calcStarted = false;
+      calcStartHandler = function () {
+        if (calcStarted) return;
+        calcStarted = true;
+        gtag('event', 'calculator_start', Object.assign({}, context, { calculator_id: calcId }));
+      };
+      calc.addEventListener('input', calcStartHandler, true);
+      calc.addEventListener('change', calcStartHandler, true);
+      calc.addEventListener('submit', function () {
+        calcStartHandler();
+        window.setTimeout(function () {
+          var out = document.querySelector('#calc-out');
+          var err = document.querySelector('#calc-err');
+          if (out && String(out.textContent || '').trim() && !(err && String(err.textContent || '').trim())) {
+            gtag('event', 'calculator_complete', Object.assign({}, context, { calculator_id: calcId }));
+          } else {
+            gtag('event', 'calculator_submit', Object.assign({}, context, { calculator_id: calcId }));
+          }
+        }, 0);
+      });
+    }
   }
   function revokeAnalytics() {
     if (window.dataLayer) window.dataLayer.push(['consent', 'update', {
@@ -143,7 +208,9 @@
     }]);
     if (clickHandler) document.removeEventListener('click', clickHandler, true);
     if (auxHandler) document.removeEventListener('auxclick', auxHandler, true);
-    clickHandler = null; auxHandler = null; ready = false;
+    if (scrollHandler) window.removeEventListener('scroll', scrollHandler);
+    if (internalHandler) document.removeEventListener('click', internalHandler, true);
+    clickHandler = null; auxHandler = null; scrollHandler = null; internalHandler = null; ready = false;
     try {
       document.cookie.split(';').forEach(function (part) {
         var name = part.split('=')[0].trim();
