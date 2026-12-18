@@ -3971,3 +3971,10 @@ The 12-branch map uses 11 exclusive primary subject groups plus a cross-cutting 
 
 **12. Buying and comparison intent — cross-cutting tag, not an extra page count**
 Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom exhaust fan choice; extension-cord selection; crawl-space dehumidifier sizing; macerating toilet; Thread border router; Matter cameras/platforms; presence vs motion sensor; smart plug vs power strip; plug-in meter vs smart plug; heat pump vs furnace; paint finish choice; security-camera subscription vs local storage; wired vs battery doorbell; smart locks local/remote; time-of-use cost decisions.
+
+
+### SERP competition correction — 2026-12-18
+- A deeper SERP check found that basement seepage is also highly competitive: This Old House has a dedicated wet-basement guide, and Angi has current guides on basement flooding (updated 4 Aug 2026) and water seeping through the basement floor (updated 8 Jul 2026), alongside UMN Extension and municipal MMSD guidance.
+- Therefore, the earlier provisional ranking of basement seepage as the clear #1 is withdrawn. **Working research order is now: (1) water-heater noise, (2) basement seepage, (3) slow bathroom sink drain (defer unless a distinct long-tail intent is proven).** This is only an order for further qualification, not a publication decision or a claim that water-heater competition is low; Rheem and A. O. Smith also have strong, current manufacturer content.
+- The next decision gate is query-intent differentiation, not generic article coverage: water-heater noise needs a cross-brand/model-aware sound-to-cause matrix; basement seepage needs a safe timing/entry-point diagnostic not duplicating the existing immediate water-leak response; slow sink needs a narrow intent beyond generic unclogging.
+- Sources added: https://www.thisoldhouse.com/basements/drying-out-a-wet-basement ; https://www.angi.com/articles/causes-and-costs-flooded-basement.htm ; https://www.angi.com/articles/stop-water-basement-floor.htm
