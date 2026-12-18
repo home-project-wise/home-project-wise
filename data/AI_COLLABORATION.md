@@ -3759,3 +3759,296 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - PR #655 was squash-merged successfully at 2026-12-18 21:33 UTC. Merge commit: `e9c86db81c78adcb3d0b73e13e2fbd435632dcc3`.
 - The merge-triggered `push` workflows were queued at the time of this note (Always-on visual QA, Editorial Quality Gate, Legacy calculator browser QA). Do not mark the change live until deployment and production behavior are verified.
 - Expected behavior: no privacy-consent banner; GA4 starts automatically; GPC/DNT and sensitive-URL exclusions remain; advertising storage/user data/personalization remain denied.
+
+## 2026-12-18 — ChatGPT: 84-file home coverage and search-gap audit — INITIAL AUDIT COMPLETE / FOLLOW-UP OPEN
+
+### Inventory reconciliation (main at 64214ffec4177d4e955188e5ff252c10fa14a269)
+- `website/articles/` contains **84 HTML files**; `data/ARTICLE_TOOL_MAP.json` independently lists **84 article records** and identifies `stop-kitchen-counter-clutter.html` as a meta-refresh redirect stub. This is **83 content pages plus one redirect file**, not 84 unique articles.
+- `editorial/MASTER_ARTICLE_INDEX.md` contains **51 PUB rows**. PUB-031 to PUB-033 have titles and PR references but no slug field; their titles map to the Smart Home Away Mode, Presence Sensor vs Motion Sensor, and Smart Locks pages. The other 48 PUB rows have slugs.
+- After matching the three un-slugged PUB records to their source slugs and excluding the redirect, **32 content pages are not in the PUB section; 27 are already tracked in A3 as SRC records, leaving five content pages absent from every index section**. The 32 titles below are a PUB-to-SRC crosswalk, not 32 entirely untracked pages. The five fully untracked files will be added as SRC records; the 27 existing SRC records need status reconciliation.
+- The committed copies of `website/guides.html` and `website/sitemap.xml` contain only 24 article links each. Important correction: `.github/workflows/pages.yml` runs `scripts/rebuild_site_indexes.py` before every Pages artifact upload, rebuilding Guides, hubs, sitemap, RSS and homepage cards from article files. Therefore those 24-link source copies do **not** establish the live deployed count.
+- Latest successful Pages deployment found: workflow run **50278986846**, commit **b6243295b07a11618c7b033d1704340af6078b6e** (PR #646). Main has advanced to the commit above via three commits that changed data/editorial/work-log files only; no `website/**` files changed after that deployment. The generated artifact was therefore built from the same website sources, but the exact number of generator-eligible articles and live sitemap URLs remains to be verified.
+- GSC currently lists `sitemap.xml` and `feed.xml`, both last submitted **15 Dec 2026**, with **0 errors / 0 warnings** but `isPending=true`. Do not call the sitemap processed/successful until that state changes or fresh counters are returned.
+
+### 32 content pages without PUB rows (27 already have SRC rows; five are untracked)
+1. DIY Home Energy Audit: A Room-by-Room Walkthrough to Find What to Fix First
+2. Do You Need a Thread Border Router? Check What You Already Own Before Buying
+3. Hair Tool Storage in a Small Bathroom: Safe Spots, Holders and Cords
+4. How Much Weight Can Drywall Anchors Hold? A Manufacturer-Based Guide
+5. How to Adjust Kitchen Cabinet Hinges (Gaps, Rubbing and Sag)
+6. How to Dry Out a Wet Crawl Space: What to Do First
+7. How to Find a Wall Stud Without a Stud Finder
+8. How to Find and Operate Your Main Water Shutoff
+9. How to Fix a Squeaky Wood Floor (Find the Cause First)
+10. How to Fix a Sticking Interior Door
+11. How to Hang a Heavy Mirror on Drywall
+12. How to Install a Floating Shelf on Drywall: Studs vs Anchors
+13. How to Install Flooring Transition Strips (T-Molding, Reducer, End Cap)
+14. What Size HVAC Air Filter Do I Need? Measure the Slot, Check the Fit and Choose MERV
+15. How to Mount a TV on Drywall: Studs, Limits and Wires
+16. How to Patch a Large Hole in Drywall (Check Behind the Wall First)
+17. How to Prepare a Subfloor for LVP (Flatness, Moisture, Concrete Tests)
+18. How to Read Your Water Meter to Find a Hidden Leak
+19. How to Regrout a Shower Without Rebuilding It
+20. How to Repair or Replace Kitchen Drawer Slides (Measure First)
+21. How to Replace One Cracked Floor Tile Without Redoing the Floor
+22. How to Replace Bathtub and Shower Caulk (Remove, Prep, Seal)
+23. How to Shut Off Water to a Toilet, Sink or Washing Machine
+24. Matter Cameras: Which Smart Home Platforms Support Them?
+25. How to Organize a Small Kitchen Without a Pantry
+26. Plug-In Power Meter vs Smart Plug Energy Monitor: Which to Buy?
+27. How to Protect Pipes From Freezing and Respond to a Burst Pipe
+28. Smart Plug or Smart Power Strip: Which Should You Buy?
+29. Stacked Washer and Dryer in a Closet: Fit, Venting and Leak Checks
+30. Where to Store Cleaning Supplies in a Bathroom With No Closet
+31. What to Do First When You Discover a Water Leak
+32. Why Your Toilet Keeps Running or Refilling: How to Find the Cause
+
+### Internal 12-branch coverage map (primary classification; comparison/buying intent is a cross-cutting tag)
+| Branch | Primary article count | Coverage signal |
+|---|---:|---|
+| Structure, envelope, walls and floors | 15 | Good on interior wall-hanging/fixing and selected floors; weak on roof, exterior walls and foundations |
+| Electrical and lighting | 8 | Smart plugs, lighting and extension-cord decisions; missing core outlet/breaker/GFCI troubleshooting |
+| Plumbing and water systems | 8 | Shutoffs, leaks, sensors and toilets; missing water heaters, slow drains, faucets and sump/foundation drainage |
+| HVAC and thermal comfort | 7 | Filters, bathroom fans, thermostat, heat-pump comparison and room-temperature diagnosis; missing AC-not-cooling and furnace-not-heating |
+| Moisture and indoor air | 6 | Crawl space and bathroom/window condensation; basement seepage and broader whole-home moisture remain gaps |
+| Repairs and maintenance | 5 | Furniture, cabinet hinges/drawers and bathroom surface repairs; limited appliance and exterior maintenance |
+| Safety and security | 4 | Smoke/CO, smart-home privacy and camera/doorbell decisions; limited general fire and home-safety coverage |
+| Energy and running costs | 4 | Energy walk-through, plug-in measurement and operating-cost topics; no comprehensive system-level maintenance coverage |
+| Smart home and connectivity | 10 | Strongest cluster: Matter, Thread, Wi-Fi, locks, sensors, away mode, security and compatibility |
+| Finishes, surfaces and room design | 5 | Paint, wallpaper, rugs and room layout; selective rather than broad renovation coverage |
+| Storage and space use | 11 | Strong practical cluster across kitchen, bathroom, entryway, laundry and small-room use |
+| Buying/comparison intent | Cross-cutting | Present across smart-home, energy, HVAC, safety, flooring and guest-bed topics; not an additional set of unique pages |
+
+*Counts above assign the 83 distinct content slugs (excluding the redirect stub) to one primary topic branch. Some articles also belong to secondary branches; the 12th buying/comparison branch is deliberately cross-cutting and is not added to the unique-page total.*
+
+### Main portfolio gaps
+- **Exterior/home envelope:** roof leaks and maintenance, gutters/downspouts, siding, foundation drainage/cracks, basement seepage, decks, outdoor faucets, landscaping drainage and pest prevention are absent or nearly absent.
+- **Plumbing:** no dedicated water-heater diagnosis/maintenance, slow sink/bath drain, faucet leak, sump-pump/foundation-drain or water-pressure troubleshooting.
+- **Electrical:** no dedicated GFCI won't-reset, breaker keeps tripping, dead outlet or safe circuit-overload diagnosis.
+- **HVAC:** no AC running-but-not-cooling or furnace-not-heating diagnosis; current cluster is mostly selection, filters, thermostat and thermal comfort.
+- **Appliances:** no substantial repair coverage for refrigerators, dishwashers, washers/dryers or garbage disposals; the laundry article is about closet fit/venting/leak checks.
+- This means the site does **not** yet cover everything a homeowner may need. It has meaningful niche clusters, not whole-home breadth.
+
+### Fresh GSC baseline (Google Search Console API, Web, final data, 12 Sep–15 Dec 2026)
+- Property: `https://home-project-wise.github.io/home-project-wise/`.
+- Property totals: **76 clicks, 12,489 impressions, 0.61% CTR, average position 14.94**. Page breakdown: 72 URLs. This is a final-data window ending 15 Dec because GSC data lags; do not compare it as if it were the owner's 18 Dec live estimate of about 80 clicks.
+- Leading pages: Smart Devices Offline **14 / 1,821 / pos. 8.8**; What Can You Plug Into a Smart Plug **11 / 1,584 / 6.1**; Large Wall Art **7 / 738 / 6.5**; Large Drywall Hole **7 / 707 / 11.6**; Bathroom Fan Dripping **6 / 539 / 14.3**; Small Kitchen Appliances Storage **5 / 296 / 7.0**; Plug-In Power Meter **3 / 162 / 7.9**; Matter Sharing **3 / 658 / 5.4**.
+- The complete query response contained 1,234 rows. Relevant existing signals include `wet crawl space` (56 impressions, pos. 90.2), `how to dry out a crawl space` (32, 71.4), `water leak` (26, 70.0), and `bathroom fan dripping water` (9, 38.7). No direct water-heater-noise, slow-bathroom-sink or basement-seepage query rows appeared in this window. Absence from this query report is not proof of zero demand.
+- **20 URL inspections** were completed across two samples. The first sample had **10/10 indexed** (eight PUB records and two SRC records); pages were mobile-crawled, fetched successfully, had matching Google/user canonicals, and Breadcrumbs rich results passed. The second sample (10 SRC/untracked URLs) had **5 indexed and 5 `URL is unknown to Google`**: Thread Border Router, Hair Tool Storage, Kitchen Cabinet Hinges, Squeaky Wood Floor, and Matter Cameras. Unknown means Google has no known inspection record; it is not a manual exclusion verdict. This confirms that indexing/discovery is mixed, not uniformly healthy.
+- Mobile Usability returned `VERDICT_UNSPECIFIED` in these inspections; do not report it as a pass or a failure.
+
+### Article quality sample (structural audit only; no rewrites)
+- A second eight-page sample (Energy Audit, Thread Border Router, Hair Tool Storage, Drywall Anchors, Cabinet Hinges, Main Water Shutoff, Water Meter Leak Test, Smart Device Security Updates) ranged from **1,457–2,928 words**, **13–17 H2s**, **1–16 internal article links**, and **2–11 external links**. All eight had a Sources section; 7/8 had a quick-answer section; 5/8 had FAQs; 4/8 had a clear professional/stop point. An earlier eight-page sample also showed consistent answer-first structure, steps, mistakes, FAQs and sources.
+- Overall signal: the sampled articles are structurally substantial and generally source-linked, but this is **not** an accuracy, originality, safety or competitor-quality audit of all 83 content pages. The Cabinet Hinges page is an outlier in this sample (one internal article link, no FAQ) and was also unknown to Google; do not rewrite it without a focused diagnosis of its discovery path.
+
+### Competitor and candidate research (screening only; no publication approval)
+- This Old House's current structure spans interior and exterior categories, lawn/garden, cost guides and contractor-finding; Family Handyman and Bob Vila also cover much broader repair and maintenance territory. HomeProjectWise is **not yet a strong broad home-improvement competitor**; its credible early strengths are Smart Home, selected wall/fixing repairs and practical storage.
+- **Water heater noise**: no matching HPW article. Rheem published a sound-by-sound guide on 10 Jun 2026; American Water Heater TA-1004 and A. O. Smith manuals provide technical support for sediment/scale-related rumbling and model-specific sounds. Opportunity: distinguish normal operation from urgent signals by sound, tank/tankless and gas/electric type; safety instructions must remain manufacturer-specific.
+- **Basement water seepage**: no matching HPW article. This is distinct from crawl-space moisture/drying, emergency leak response and the macerating-toilet buying guide. UMN Extension, PNNL Building America and MMSD provide strong primary/technical material on grading, roof drainage, groundwater, foundation entry points and safety. A differentiated diagnostic guide should identify the source before cosmetic sealing; do not recommend interior coatings as the main fix, and never tell a reader to enter standing water where electricity may be present.
+- **Slow bathroom sink drain**: no matching HPW article. SERP competition is strong: This Old House updated its guide 28 May 2026, Angi 9 Jul 2026 and Plumber.com Aug 2026. A generic unclogging article would be hard to differentiate; only pursue a narrower diagnostic angle if SERP/PAA evidence supports a distinct intent.
+- Provisional priority for further research: **1) water-heater noise, 2) basement seepage, 3) slow bathroom sink drain**. This is a gap/fit ranking, not a search-volume or traffic forecast. No candidate has passed the final demand, SERP, source and overlap gates.
+
+### Status and next actions
+- Initial inventory, branch classification, GSC refresh, 20 URL checks and three-topic SERP screen are complete. **Five untracked content files need SRC records; 27 existing SRC records need status reconciliation; three PUB rows need slug fields; exact deployed guide count/live sitemap verification and full candidate qualification remain open.**
+- Next: prepare a careful Master Article Index reconciliation for the five untracked content pages, 27 existing SRC records and the three existing PUB rows without slugs; re-check sitemap processing; investigate discovery paths for the four sampled unknown URLs; then expand the water-heater and basement-seepage dossiers before deciding whether to commission either article.
+- No article content, calculators, sitemap, guide page, URLs or production code were changed in this audit. No article candidate was approved. OpenSEO was not used.
+
+
+### CLAIM — ChatGPT: Master Article Index reconciliation — COMPLETED IN PR #653 (2026-12-18)
+- The initial crosswalk found 27 existing SRC rows plus three PUB rows without slugs; only five content files were absent from every index section. PR #653 adds SRC-028–SRC-032, restores the three PUB slugs, updates GSC spot-check states for 12 SRC URLs, and corrects CAND-SH-001's Thread Border Router status.
+- Validation on the PR branch: 51 PUB rows + 32 SRC rows = 83 unique content slugs, matching all 83 non-redirect content files; no duplicate or index-only slugs. The one remaining file is the meta-refresh redirect stub.
+- Scope: `editorial/MASTER_ARTICLE_INDEX.md` only. No article HTML, guides, sitemap, calculators or production code changed. SRC records remain unpromoted until live/index evidence supports it.
+- PR #653 is open and its checks/merge are pending. After merge, re-check the sitemap and the five URLs currently unknown to Google.
+
+
+### Follow-up — index reconciliation submitted
+- PR #653: https://github.com/home-project-wise/home-project-wise/pull/653 — backfills five SRC records, restores PUB-031–033 slugs, updates 12 SRC inspection states, and fixes the Thread Border Router candidate label. Documentation/index-only; awaiting checks and merge.
+
+
+### 2026-12-18 — ChatGPT: deeper SERP/source refinement for three gap candidates
+- **Re-ranked #1: basement water seepage / water in basement.** The intent is diagnosable by entry point and timing: foundation wall/floor/cove joint, rain runoff, groundwater, plumbing fixture, sewer backup, doors/windows or roof penetrations; distinguish actual leakage from summer condensation. MMSD gives a strong safety gate (do not enter standing water where electricity may be present) and distinguishes foundation seepage from sewer backup; UMN Extension explains rain/groundwater, interior moisture, humid-air condensation, capillary movement, grading/gutters and why source control comes before coatings; PNNL Building America reinforces removal of standing water and elimination of its source. This is distinct from HPW's crawl-space pages and immediate water-leak response.
+  Sources: https://www.mmsd.com/what-you-can-do/managing-water-on-your-property/water-in-my-basement ; https://extension.umn.edu/garden-and-home/home-maintenance/caring-for-a-home/moisture-in-basements-causes-and-solutions ; https://basc.pnnl.gov/information/pre-retrofit-assessment-crawlspaces-and-basements
+- **Re-ranked #2: water-heater noise.** No HPW page exists. The SERP is more competitive than the first screen suggested: Rheem published a detailed sound-by-sound guide on 10 Jun 2026; A. O. Smith has a current noise guide and technical-bulletin library (water hammer, heat traps, mineral buildup, aluminum hydroxide, condensation); American Water Heater TA-1004 explains tank sediment and element scale. The brief would need to distinguish normal expansion/heat-trap/condensation sounds from sediment, water hammer, vent/blower/element faults and leaks; separate tank from tankless and gas from electric; never prescribe a universal flush or valve action. Brand competition is strong, but model-specific primary sources are available.
+  Sources: https://www.rheem.com/water-heating/articles/the-ultimate-guide-to-water-heater-noises-whats-normal-and-what-isnt/ ; https://www.hotwater.com/info-center/water-heater-making-a-noise.html ; https://www.hotwater.com/info-center/technical-bulletins.html ; https://www.americanwaterheater.com/media/22666/ta_1004.pdf
+- **Re-ranked #3 / defer: slow bathroom sink drain.** No HPW page exists, but generic intent is saturated by This Old House (updated 28 May 2026), Angi (updated 9 Jul 2026) and Plumber.com. Existing coverage already explains hair/soap/toothpaste, pop-up stopper and P-trap checks, plunging and drain snakes. A generic unclogging guide is unlikely to differentiate; only revisit if a specific long-tail diagnostic intent is confirmed (for example, one sink vs multiple fixtures, stopper cleaned but still slow, or a vent/main-line symptom). Avoid unsafe chemical-mixing advice and boiling-water recommendations.
+  Sources: https://www.thisoldhouse.com/bathrooms/how-to-unclog-a-sink ; https://www.angi.com/articles/why-does-my-bathroom-sink-drain-slowly.htm ; https://www.plumber.com/how-to-guides/why-is-my-sink-draining-slowly
+- No search-volume or traffic forecast is available from this screen. These rankings are based on distinctness, authoritative source availability, SERP competition and overlap—not estimated clicks. None is approved for publication; next step is deeper SERP/PAA and overlap qualification for basement seepage first, then water-heater noise.
+
+- PR housekeeping: PR #647 was closed as superseded after its branch diverged from current main; PR #652 recreates its handoff on the current main base. No unique production changes were lost.
+
+
+### Full primary title allocation — 83 distinct content pages
+
+The 12-branch map uses 11 exclusive primary subject groups plus a cross-cutting Buying/Comparison tag. This keeps the unique-page total at 83; articles can have secondary tags.
+
+**1. Structure, envelope, walls and floors (15)**
+- Stop a drafty door without replacing it
+- How to Fix a Sticking Interior Door
+- How to Fix a Squeaky Wood Floor (Find the Cause First)
+- Attic Insulation or Air Sealing First? The Right Order and What to Check
+- How Much Weight Can Drywall Anchors Hold? A Manufacturer-Based Guide
+- How to Find a Wall Stud Without a Stud Finder
+- How to Hang a Heavy Mirror on Drywall
+- How to Install a Floating Shelf on Drywall: Studs vs Anchors
+- How to Mount a TV on Drywall: Studs, Limits and Wires
+- French Cleat: How to Hang One and What It Can Hold
+- How to hang large wall art without damage
+- How to Patch a Large Hole in Drywall (Check Behind the Wall First)
+- How to Prepare a Subfloor for LVP (Flatness, Moisture, Concrete Tests)
+- How to Install Flooring Transition Strips (T-Molding, Reducer, End Cap)
+- How to Replace One Cracked Floor Tile Without Redoing the Floor
+
+**2. Electrical and lighting (8)**
+- Smart lighting
+- Motion lighting that actually helps
+- Better evening home lighting without overcomplicating it
+- Smart Switch on a Three-Way Circuit: Check These Before You Buy
+- Which Extension Cord Do You Need? Gauge, Length and What Never to Plug In
+- What can you plug into a smart plug?
+- Smart Plug or Smart Power Strip: Which Should You Buy?
+- Reduce cable clutter
+
+**3. Plumbing and water systems (8)**
+- How to Find and Operate Your Main Water Shutoff
+- How to Shut Off Water to a Toilet, Sink or Washing Machine
+- How to Read Your Water Meter to Find a Hidden Leak
+- What to Do First When You Discover a Water Leak
+- Where to put water-leak sensors
+- Why Your Toilet Keeps Running or Refilling: How to Find the Cause
+- Macerating toilet for a basement bathroom
+- How to Protect Pipes From Freezing and Respond to a Burst Pipe
+
+**4. HVAC and thermal comfort (7)**
+- Choose bathroom exhaust fan
+- Bathroom exhaust fan dripping water
+- What Size HVAC Air Filter Do I Need? Measure the Slot, Check the Fit and Choose MERV
+- Smart thermostat without a C-wire
+- Heat Pump or Furnace? How to Compare Running Costs and Check Your Home
+- Why Is One Room Colder Than the Rest of the House? How to Find the Cause
+- How Much Does It Cost to Run a Space Heater? The Formula and Real Prices
+
+**5. Moisture and indoor air (6)**
+- Reduce bathroom condensation
+- Stop musty bathroom towels
+- Diagnose damp crawl-space humidity
+- How to Dry Out a Wet Crawl Space: What to Do First
+- Choose crawl-space dehumidifier capacity
+- Why Are My Windows Wet in Winter? Causes, the Right Humidity and Fixes
+
+**6. Repairs and maintenance (5)**
+- Fix wobbly furniture
+- How to Adjust Kitchen Cabinet Hinges (Gaps, Rubbing and Sag)
+- How to Repair or Replace Kitchen Drawer Slides (Measure First)
+- How to Regrout a Shower Without Rebuilding It
+- How to Replace Bathtub and Shower Caulk (Remove, Prep, Seal)
+
+**7. Safety and security (4)**
+- Smart Smoke and CO Alarms: What to Check Before You Buy
+- Smart-home privacy check
+- Do Security Cameras Need a Subscription? What You Get Without Paying
+- Wired or Battery Video Doorbell? What the Maker Specs Really Say
+
+**8. Energy and running costs (4)**
+- DIY Home Energy Audit: A Room-by-Room Walkthrough to Find What to Fix First
+- Plug-In Power Meter vs Smart Plug Energy Monitor: Which to Buy?
+- How Much Electricity Do Smart Home Devices Use When Idle?
+- Do Smart Plugs and Thermostats Save Money on Time-of-Use Rates?
+
+**9. Smart home and connectivity (10)**
+- Do You Need a Thread Border Router? Check What You Already Own Before Buying
+- Matter Cameras: Which Smart Home Platforms Support Them?
+- Share a Matter Device Across Apple Home, Google Home and Alexa
+- Presence Sensor vs Motion Sensor
+- Smart Home Away Mode: Lights, Heating and Alerts
+- Smart devices keep going offline
+- Smart-home Wi-Fi outage test
+- Smart Locks: What Works Locally, Remotely and Without Internet?
+- Can You Make Your Existing Garage Door Opener Smart? What to Check First
+- When Does Your Smart Device Stop Getting Security Updates?
+
+**10. Finishes, surfaces and room design (5)**
+- Choose paint finish for each room
+- Calculate wallpaper rolls and pattern repeat
+- Right rug size: painter’s-tape test
+- Make a small living room feel bigger
+- Calm room
+
+**11. Storage and space use (11)**
+- Air Mattress vs Sleeper Sofa: Which Guest Bed Fits Your Home?
+- Hair Tool Storage in a Small Bathroom: Safe Spots, Holders and Cords
+- How to Organize a Small Kitchen Without a Pantry
+- Where to Store Small Kitchen Appliances in a Small Kitchen
+- Stacked Washer and Dryer in a Closet: Fit, Venting and Leak Checks
+- Where to Store Cleaning Supplies in a Bathroom With No Closet
+- Make a small bathroom easier to clean
+- Quiet entryway storage
+- Kitchen counter zone that stays clear
+- Simple home reset that prevents weekend chaos
+- Stop mail and paper pile
+
+**12. Buying and comparison intent — cross-cutting tag, not an extra page count**
+Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom exhaust fan choice; extension-cord selection; crawl-space dehumidifier sizing; macerating toilet; Thread border router; Matter cameras/platforms; presence vs motion sensor; smart plug vs power strip; plug-in meter vs smart plug; heat pump vs furnace; paint finish choice; security-camera subscription vs local storage; wired vs battery doorbell; smart locks local/remote; time-of-use cost decisions.
+
+
+### SERP competition correction — 2026-12-18
+- A deeper SERP check found that basement seepage is also highly competitive: This Old House has a dedicated wet-basement guide, and Angi has current guides on basement flooding (updated 4 Aug 2026) and water seeping through the basement floor (updated 8 Jul 2026), alongside UMN Extension and municipal MMSD guidance.
+- Therefore, the earlier provisional ranking of basement seepage as the clear #1 is withdrawn. **Working research order is now: (1) water-heater noise, (2) basement seepage, (3) slow bathroom sink drain (defer unless a distinct long-tail intent is proven).** This is only an order for further qualification, not a publication decision or a claim that water-heater competition is low; Rheem and A. O. Smith also have strong, current manufacturer content.
+- The next decision gate is query-intent differentiation, not generic article coverage: water-heater noise needs a cross-brand/model-aware sound-to-cause matrix; basement seepage needs a safe timing/entry-point diagnostic not duplicating the existing immediate water-leak response; slow sink needs a narrow intent beyond generic unclogging.
+- Sources added: https://www.thisoldhouse.com/basements/drying-out-a-wet-basement ; https://www.angi.com/articles/causes-and-costs-flooded-basement.htm ; https://www.angi.com/articles/stop-water-basement-floor.htm
+
+
+### 2026-12-18 — GSC sitemap recheck and live-page access limitation
+- Rechecked both registered feeds in Search Console at the end of this audit: `sitemap.xml` and `feed.xml` remain `isPending=true`, each with **0 errors and 0 warnings**; last submitted 15 Dec 2026. Do not resubmit or alter the sitemap solely because processing is pending.
+- The live GitHub Pages Guides and sitemap URLs were not accessible through the current browser/fetch tools during this pass. Therefore the exact deployed Guides card count and live sitemap URL count remain unverified; the successful Pages workflow and generator behavior are known, but they do not replace a live-response check.
+- No sitemap, generated page, or deployment was changed.
+
+
+### 2026-12-18 — Broad competitor and homeowner-project context
+- This Old House's live Home Improvement A–Z spans bathrooms, electrical, flooring, heating/cooling, home finances, kitchens, landscaping, painting, plumbing and windows; its homepage also features roofing, decks, outdoor faucets, yards and lawns. This is a broad editorial competitor, while HPW's 83-page library is still concentrated in Smart Home, selected interior repairs and storage.
+- The 2025 U.S. Houzz & Home Study reports that, among renovating homeowners, 63% undertook home-system upgrades, 58% home-exterior upgrades and 53% outdoor upgrades in 2024. This is renovation-activity context, **not search-volume or traffic data**, but it reinforces that exterior and core-system gaps matter to whole-home usefulness.
+- Sources: https://www.thisoldhouse.com/ ; https://www.thisoldhouse.com/tools/tools-for-building-and-remodeling ; https://st.hzcdn.com/static/econ/2025-US-Houzz-and-Home.pdf (p.14)
+
+## 2026-12-18 (late) — ChatGPT: complete source census and first Home Coverage Map
+- Read this Operations Room and the Master Article Index before resuming. Inspected every HTML file under `website/articles/` on `main`, read each H1 and eyebrow category, compared source slugs against the Master Index, and inspected `scripts/rebuild_site_indexes.py` and the Pages deployment workflow.
+- Census: 84 HTML files; `stop-kitchen-counter-clutter.html` is a redirect stub; 83 canonical article source files. The Master Index was missing six canonical source files; added as SRC-028 to SRC-033 in the index on branch `chatgpt/full-inventory-coverage-2026-12-18`, without claiming live/indexed status. No stale canonical slug was found.
+- Normalized into the owner's four existing sections: HOME DESIGN 8; STORAGE & ORGANIZATION 9; SMART HOME 24; WEEKEND PROJECTS 42. Full H1/slug list and first home coverage map are in `docs/operations/HOME-COVERAGE-INVENTORY-2026-12-18.md`.
+- Defect found, not yet changed: `category_key()` in `scripts/rebuild_site_indexes.py` routes every unrecognized eyebrow label to Storage. Six HOME CARE / HOME SAFETY / HEATING / ENERGY articles should route to Weekend Projects; this affects hub membership, breadcrumbs and related-guide scoring. A separate small tested PR is required.
+- Generated `website/guides.html` and `website/sitemap.xml` in the checked-in tree show only 24 article URLs, but the Pages workflow rebuilds these at deploy from source files. They are stale generated snapshots, not proof of the live sitemap count. Direct live census and URL Inspection remain unverified.
+- Portfolio-level map: broad coverage in Smart Home, wall hanging/drywall, bathroom moisture, water response and basic room design; overlap risk in the two crawl-space guides; thinner coverage in electrical troubleshooting, kitchen repairs and exterior/outdoor projects. MERV remains research-only until separated from the existing filter-size guide. GFCI remains research-only and not qualified. No paid OpenSEO used.
+- Next: complete the cluster-by-cluster gap comparison against current GSC and dated free US SERPs; keep Claude's sequence (crawl-space overlap audit, then drywall large-hole rewrite) and do not start a new article from a suggestion alone.
+
+
+## 2026-12-18 (late, follow-up) — GSC and candidate-gap comparison
+- Parsed the latest committed GSC export (12 Sep–16 Dec): 76 page rows, 78 clicks, 13,453 impressions, calculated CTR 0.58%; query-page export has 275 rows. These are the latest repository exports, not a live pull.
+- Top click pages: Smart Devices Keep Going Offline (14 clicks), What Can You Plug Into a Smart Plug (11), Large Drywall Hole (7), Large Wall Art (7), Bathroom Fan Dripping Water (6). Highest-priority existing-page opportunities include Matter Sharing (730 impressions / 3 clicks / pos 5.3), Bathroom Fan Dripping (632 / 6 / 14.5), Water Leak Sensors (493 / 2 / 13.2), Macerating Toilet (488 / 1 / 12.7), Bathroom Condensation (376 / 0 / 27.9), Crawl Space (298 / 0 / 67.3), Smart Device Updates (268 / 0 / 7.4).
+- MERV: inspected the existing HVAC filter article in full. It already has a full MERV step, comparison table, decision graphic and MERV 13 FAQ. Page has 242 impressions / 2 clicks / position 8.8. No MERV query in the query-page export. EPA and Carrier results cover the same choice/compatibility intent. Decision: no separate MERV URL now; maintain and improve the existing article only if query evidence warrants.
+- GFCI: no GFCI/ground-fault query rows in this GSC export. Free search results show NFPA, CPSC and Leviton safety/manufacturer guidance plus local electrician pages. Decision: keep RESEARCHING; do not draft or publish. If later qualified, keep troubleshooting to no-tools checks, no opening outlets/wiring or bypassing protection, and clear electrician escalation.
+- Crawl-space pair: content roles are distinguishable (chronic damp/humidity vs acute wet/flooded crawl space), but query export shows both pages receiving overlapping “how to dry out a crawl space” queries. Damp page 298 impressions / pos 67.3; wet page 157 / pos 45.5; both zero clicks. Proceed with the already assigned intent-boundary audit, not a third article.
+- Next: crawl-space audit, then drywall large-hole rewrite; improve Matter-sharing and Bathroom Fan Dripping page snippets/content; investigate Water Leak Sensors and Smart Device Updates. Research thin exterior/outdoor and kitchen/electrical coverage only after demand/competition validation. Full detail is in the inventory audit report.
+
+
+## 2026-12-18 (late, follow-up 2) — exterior coverage and tool/article fit
+- Reviewed the 26-entry public tool registry: six tools have explicit class-A article associations; 20 have none. This is not automatically missing internal linking: the Article Tool Map only permits links when the tool genuinely supports a calculation/check. Do not bulk-link tools into unrelated guides.
+- Exterior/outdoor article coverage is thin relative to the existing deck, fence, pavers, roof-covering and siding/cladding calculators. Free web search shows established how-to coverage for vinyl siding repair (This Old House), leaning fence posts (HGTV/Home Depot/Angi), and deck maintenance/board replacement (HGTV), but that is not search-volume proof. No new topic approved.
+- Kitchen repair has two narrow guides (cabinet hinges, drawer slides); electrical safety beyond extension cords and smart-plug load checks is thin. Next research pass: validate US query demand and SERP quality for exterior/outdoor, roof/siding/fence/deck, kitchen repairs and electrical troubleshooting. Do not infer demand from calculator existence or competitor articles alone.
+- Full details appended to the coverage report.
+
+
+## 2026-12-18 (late, handoff prepared) — Claude next-task research packet
+- Prepared `docs/operations/RESEARCH-PACKET-CRAWLSPACE-DRYWALL-2026-12-18.md` for Claude. It distinguishes the chronic damp/musty crawl-space guide from the acute wet/flooded crawl-space guide, documents query overlap and provides PNNL/EPA/CDC safety/source guidance.
+- Confirmed the crawl-space pages have different jobs but overlapping “how to dry out a crawl space” query impressions; keep both URLs, clarify titles/intros/internal links, no third article.
+- Prepared a focused existing-URL rebuild brief for the large drywall-hole guide. GSC: 787 impressions / 7 clicks / position 11.0; exact main query 94 impressions / position 24.2. Competitor/primary source review includes USG, This Old House and Home Depot. The brief prioritizes a hole-size/location decision tree, support-method distinctions, hidden-service safety and finishing expectations.
+- No article HTML or URL was changed. The packet is a research handoff only and is linked from the coverage audit.
+
+## 2026-12-18 (late night) — Claude: review of ChatGPT's PRs #652, #653, #654 (PR #653 merged; #652 and #654 consolidated here)
+- Findings: the three PRs overlapped and conflicted (both #653 and #654 added SRC rows; #652 and #654 both appended to this room). #653 was correct and green, with one defect: PUB-031 to PUB-033 had a fifth table cell; fixed on its branch and merged (88f8d83). #654's index rows were wrong: SRC-030 and SRC-031 duplicate PUB-031 and PUB-033, and it missed `matter-cameras-which-platforms-support-them`; those rows were dropped. Its inventory document, research packet and section L are kept (counts corrected to SRC-028 to SRC-032). #652's room and work log text is kept as written. #652 and #654 are closed unmerged with comments; this PR carries their content so nothing is lost.
+- Decisions: (1) Crawl-space: keep both URLs, split chronic dampness from acute water, per the research packet; Claude does the editing next. (2) Drywall large hole: approved rebuild on the existing URL (decision tree by size, location, edge support and cause; stop signs). (3) MERV: stays INSIDE the existing filter-size page (its H1 already says "Choose MERV"); K2 rank 1 changed, no new URL. (4) GFCI stays research-only. (5) Gap topics research order from #652 (water-heater noise, basement seepage, slow sink drain) is only an order for qualification; none has GSC demand or approval.
+- Discovery gap (new K5): 5 of 10 sampled source-only URLs are unknown to Google, including the Thread guide. Sitemap and feed submitted 2026-12-15 still pending, 0 errors. Owner-only action, Search Console URL Inspection then Request indexing (about ten a day):
+  - https://home-project-wise.github.io/home-project-wise/articles/do-you-need-a-thread-border-router.html
+  - https://home-project-wise.github.io/home-project-wise/articles/how-to-adjust-kitchen-cabinet-hinges.html
+  - https://home-project-wise.github.io/home-project-wise/articles/how-to-fix-a-squeaky-wood-floor.html
+  - https://home-project-wise.github.io/home-project-wise/articles/hair-tool-storage-small-bathroom-safe-holders-cords.html
+  - https://home-project-wise.github.io/home-project-wise/articles/matter-cameras-which-platforms-support-them.html
+- Technical lane (not touched): `scripts/rebuild_site_indexes.py::category_key()` sends six articles with HOME CARE, HOME SAFETY, HEATING or ENERGY eyebrow tags to Storage (finding in section L); needs a small tested code PR.
+- Next (Claude): crawl-space pair edit and drywall large-hole rewrite per the research packet; re-inspect the five URLs on 2026-12-21.
