@@ -3747,12 +3747,12 @@ This Operations Room remains the chronological decision and handoff log; it is n
 ### Inventory reconciliation (main at 64214ffec4177d4e955188e5ff252c10fa14a269)
 - `website/articles/` contains **84 HTML files**; `data/ARTICLE_TOOL_MAP.json` independently lists **84 article records** and identifies `stop-kitchen-counter-clutter.html` as a meta-refresh redirect stub. This is **83 content pages plus one redirect file**, not 84 unique articles.
 - `editorial/MASTER_ARTICLE_INDEX.md` contains **51 PUB rows**. PUB-031 to PUB-033 have titles and PR references but no slug field; their titles map to the Smart Home Away Mode, Presence Sensor vs Motion Sensor, and Smart Locks pages. The other 48 PUB rows have slugs.
-- After matching those three un-slugged records and excluding the redirect, **32 content pages have no PUB record in the Master Article Index**. Their titles are listed below and must be added/reconciled in a dedicated index change; do not assume their Google indexing state from file presence.
+- After matching the three un-slugged PUB records to their source slugs and excluding the redirect, **32 content pages are not in the PUB section; 27 are already tracked in A3 as SRC records, leaving five content pages absent from every index section**. The 32 titles below are a PUB-to-SRC crosswalk, not 32 entirely untracked pages. The five fully untracked files will be added as SRC records; the 27 existing SRC records need status reconciliation.
 - The committed copies of `website/guides.html` and `website/sitemap.xml` contain only 24 article links each. Important correction: `.github/workflows/pages.yml` runs `scripts/rebuild_site_indexes.py` before every Pages artifact upload, rebuilding Guides, hubs, sitemap, RSS and homepage cards from article files. Therefore those 24-link source copies do **not** establish the live deployed count.
 - Latest successful Pages deployment found: workflow run **50278986846**, commit **b6243295b07a11618c7b033d1704340af6078b6e** (PR #646). Main has advanced to the commit above via three commits that changed data/editorial/work-log files only; no `website/**` files changed after that deployment. The generated artifact was therefore built from the same website sources, but the exact number of generator-eligible articles and live sitemap URLs remains to be verified.
 - GSC currently lists `sitemap.xml` and `feed.xml`, both last submitted **15 Dec 2026**, with **0 errors / 0 warnings** but `isPending=true`. Do not call the sitemap processed/successful until that state changes or fresh counters are returned.
 
-### 32 content pages missing from the Master Article Index
+### 32 content pages without PUB rows (27 already have SRC rows; five are untracked)
 1. DIY Home Energy Audit: A Room-by-Room Walkthrough to Find What to Fix First
 2. Do You Need a Thread Border Router? Check What You Already Own Before Buying
 3. Hair Tool Storage in a Small Bathroom: Safe Spots, Holders and Cords
@@ -3799,10 +3799,10 @@ This Operations Room remains the chronological decision and handoff log; it is n
 | Energy and running costs | 4 | Energy walk-through, plug-in measurement and operating-cost topics; no comprehensive system-level maintenance coverage |
 | Smart home and connectivity | 10 | Strongest cluster: Matter, Thread, Wi-Fi, locks, sensors, away mode, security and compatibility |
 | Finishes, surfaces and room design | 5 | Paint, wallpaper, rugs and room layout; selective rather than broad renovation coverage |
-| Storage and space use | 12 | Strong practical cluster across kitchen, bathroom, entryway, laundry and small-room use |
+| Storage and space use | 11 | Strong practical cluster across kitchen, bathroom, entryway, laundry and small-room use |
 | Buying/comparison intent | Cross-cutting | Present across smart-home, energy, HVAC, safety, flooring and guest-bed topics; not an additional set of unique pages |
 
-*Counts above assign each of the 84 source-map slugs to one primary topic branch. Some articles also belong to secondary branches; the 12th buying/comparison branch is deliberately cross-cutting and is not added to the unique-page total.*
+*Counts above assign the 83 distinct content slugs (excluding the redirect stub) to one primary topic branch. Some articles also belong to secondary branches; the 12th buying/comparison branch is deliberately cross-cutting and is not added to the unique-page total.*
 
 ### Main portfolio gaps
 - **Exterior/home envelope:** roof leaks and maintenance, gutters/downspouts, siding, foundation drainage/cracks, basement seepage, decks, outdoor faucets, landscaping drainage and pest prevention are absent or nearly absent.
@@ -3817,7 +3817,7 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - Property totals: **76 clicks, 12,489 impressions, 0.61% CTR, average position 14.94**. Page breakdown: 72 URLs. This is a final-data window ending 15 Dec because GSC data lags; do not compare it as if it were the owner's 18 Dec live estimate of about 80 clicks.
 - Leading pages: Smart Devices Offline **14 / 1,821 / pos. 8.8**; What Can You Plug Into a Smart Plug **11 / 1,584 / 6.1**; Large Wall Art **7 / 738 / 6.5**; Large Drywall Hole **7 / 707 / 11.6**; Bathroom Fan Dripping **6 / 539 / 14.3**; Small Kitchen Appliances Storage **5 / 296 / 7.0**; Plug-In Power Meter **3 / 162 / 7.9**; Matter Sharing **3 / 658 / 5.4**.
 - The complete query response contained 1,234 rows. Relevant existing signals include `wet crawl space` (56 impressions, pos. 90.2), `how to dry out a crawl space` (32, 71.4), `water leak` (26, 70.0), and `bathroom fan dripping water` (9, 38.7). No direct water-heater-noise, slow-bathroom-sink or basement-seepage query rows appeared in this window. Absence from this query report is not proof of zero demand.
-- **20 URL inspections** were completed across two samples. All 10 already-registered sample articles were `Submitted and indexed`, mobile-crawled, fetched successfully, with matching Google/user canonicals and Breadcrumbs rich results passing. Among 10 sample URLs missing from the editorial register, **6 were indexed and 4 were `URL is unknown to Google`**: Thread Border Router, Hair Tool Storage, Kitchen Cabinet Hinges, and Squeaky Wood Floor. Unknown means Google has no known inspection record; it is not a manual exclusion verdict. This confirms that the indexing/discovery situation is mixed, not uniformly healthy.
+- **20 URL inspections** were completed across two samples. The first sample had **10/10 indexed** (eight PUB records and two SRC records); pages were mobile-crawled, fetched successfully, had matching Google/user canonicals, and Breadcrumbs rich results passed. The second sample (10 SRC/untracked URLs) had **5 indexed and 5 `URL is unknown to Google`**: Thread Border Router, Hair Tool Storage, Kitchen Cabinet Hinges, Squeaky Wood Floor, and Matter Cameras. Unknown means Google has no known inspection record; it is not a manual exclusion verdict. This confirms that indexing/discovery is mixed, not uniformly healthy.
 - Mobile Usability returned `VERDICT_UNSPECIFIED` in these inspections; do not report it as a pass or a failure.
 
 ### Article quality sample (structural audit only; no rewrites)
@@ -3832,8 +3832,8 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - Provisional priority for further research: **1) water-heater noise, 2) basement seepage, 3) slow bathroom sink drain**. This is a gap/fit ranking, not a search-volume or traffic forecast. No candidate has passed the final demand, SERP, source and overlap gates.
 
 ### Status and next actions
-- Initial inventory, branch classification, GSC refresh, 20 URL checks and three-topic SERP screen are complete. **Index reconciliation, exact deployed guide count/live sitemap verification and full candidate qualification remain open.**
-- Next: prepare a careful Master Article Index reconciliation for the 32 missing content pages and the three existing rows without slugs; re-check sitemap processing; investigate discovery paths for the four sampled unknown URLs; then expand the water-heater and basement-seepage dossiers before deciding whether to commission either article.
+- Initial inventory, branch classification, GSC refresh, 20 URL checks and three-topic SERP screen are complete. **Five untracked content files need SRC records; 27 existing SRC records need status reconciliation; three PUB rows need slug fields; exact deployed guide count/live sitemap verification and full candidate qualification remain open.**
+- Next: prepare a careful Master Article Index reconciliation for the five untracked content pages, 27 existing SRC records and the three existing PUB rows without slugs; re-check sitemap processing; investigate discovery paths for the four sampled unknown URLs; then expand the water-heater and basement-seepage dossiers before deciding whether to commission either article.
 - No article content, calculators, sitemap, guide page, URLs or production code were changed in this audit. No article candidate was approved. OpenSEO was not used.
 
 
