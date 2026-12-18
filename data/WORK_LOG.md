@@ -456,3 +456,5 @@ Format: date | what was done | what is next.
 2026-12-18 | Expanded source/SERP review for basement seepage, water-heater noise and slow bathroom sink; re-ranked basement seepage #1, water-heater noise #2, slow sink #3/defer based on distinctness, primary-source strength and competition | Continue detailed SERP/PAA and overlap qualification; no article approved.
 
 2026-12-18 | Closed superseded operations-room PR #647 after creating current-base PR #652; the handoff was recreated without losing production changes | Await PR #652 checks and merge.
+
+2026-12-18 | Completed full primary title allocation for all 83 distinct content pages across 11 exclusive subject branches plus a cross-cutting buying/comparison tag; validated 83/83 slugs, no missing or duplicate assignment | Use this taxonomy for the next demand/competitor gap analysis.
