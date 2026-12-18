@@ -55,7 +55,7 @@
     banner.setAttribute('aria-label', 'Privacy choices');
     banner.innerHTML =
       '<div class="hpw-consent__copy"><strong>Privacy choices</strong>' +
-      '<p>We use Google Analytics to understand site visits and measure affiliate-link clicks. It stays off unless you choose Accept. Reject means no Google Analytics requests or analytics cookies. <a href="https://home-project-wise.github.io/home-project-wise/privacy.html">Read our privacy policy</a>.</p></div>' +
+      '<p>We use Google Analytics to understand where visitors come from, which guides and tools help them, and how people move around HomeProjectWise so we can improve it. We also measure affiliate-link clicks. Analytics stays off unless you choose Accept. Reject means no Google Analytics requests or analytics cookies. <a href="https://home-project-wise.github.io/home-project-wise/privacy.html">Read our privacy policy</a>.</p></div>' +
       '<div class="hpw-consent__actions"><button type="button" class="hpw-consent__reject">Reject</button>' +
       '<button type="button" class="hpw-consent__accept">Accept</button></div>';
     document.body.appendChild(banner);
@@ -171,6 +171,7 @@
         if (u.origin !== location.origin || (u.pathname === location.pathname && !u.hash)) return;
         gtag('event', 'internal_link_click', Object.assign({}, context, {
           destination_path: u.pathname.slice(0, 160),
+          transport_type: 'beacon',
           link_text: String(a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 80)
         }));
       } catch (_) {}
@@ -188,7 +189,7 @@
       };
       calc.addEventListener('input', calcStartHandler, true);
       calc.addEventListener('change', calcStartHandler, true);
-      calc.addEventListener('submit', function () {
+      calcSubmitHandler = function () {
         calcStartHandler();
         window.setTimeout(function () {
           var out = document.querySelector('#calc-out');
@@ -199,7 +200,8 @@
             gtag('event', 'calculator_submit', Object.assign({}, context, { calculator_id: calcId }));
           }
         }, 0);
-      });
+      };
+      calc.addEventListener('submit', calcSubmitHandler);
     }
   }
   function revokeAnalytics() {
@@ -210,7 +212,10 @@
     if (auxHandler) document.removeEventListener('auxclick', auxHandler, true);
     if (scrollHandler) window.removeEventListener('scroll', scrollHandler);
     if (internalHandler) document.removeEventListener('click', internalHandler, true);
-    clickHandler = null; auxHandler = null; scrollHandler = null; internalHandler = null; ready = false;
+    var calc = document.querySelector('form#calc, form.calc');
+    if (calc && calcStartHandler) { calc.removeEventListener('input', calcStartHandler, true); calc.removeEventListener('change', calcStartHandler, true); }
+    if (calc && calcSubmitHandler) calc.removeEventListener('submit', calcSubmitHandler);
+    clickHandler = null; auxHandler = null; scrollHandler = null; internalHandler = null; calcStartHandler = null; calcSubmitHandler = null; ready = false;
     try {
       document.cookie.split(';').forEach(function (part) {
         var name = part.split('=')[0].trim();
