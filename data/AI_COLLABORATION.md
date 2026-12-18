@@ -3858,3 +3858,116 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - No search-volume or traffic forecast is available from this screen. These rankings are based on distinctness, authoritative source availability, SERP competition and overlap—not estimated clicks. None is approved for publication; next step is deeper SERP/PAA and overlap qualification for basement seepage first, then water-heater noise.
 
 - PR housekeeping: PR #647 was closed as superseded after its branch diverged from current main; PR #652 recreates its handoff on the current main base. No unique production changes were lost.
+
+
+### Full primary title allocation — 83 distinct content pages
+
+The 12-branch map uses 11 exclusive primary subject groups plus a cross-cutting Buying/Comparison tag. This keeps the unique-page total at 83; articles can have secondary tags.
+
+**1. Structure, envelope, walls and floors (15)**
+- Stop a drafty door without replacing it
+- How to Fix a Sticking Interior Door
+- How to Fix a Squeaky Wood Floor (Find the Cause First)
+- Attic Insulation or Air Sealing First? The Right Order and What to Check
+- How Much Weight Can Drywall Anchors Hold? A Manufacturer-Based Guide
+- How to Find a Wall Stud Without a Stud Finder
+- How to Hang a Heavy Mirror on Drywall
+- How to Install a Floating Shelf on Drywall: Studs vs Anchors
+- How to Mount a TV on Drywall: Studs, Limits and Wires
+- French Cleat: How to Hang One and What It Can Hold
+- How to hang large wall art without damage
+- How to Patch a Large Hole in Drywall (Check Behind the Wall First)
+- How to Prepare a Subfloor for LVP (Flatness, Moisture, Concrete Tests)
+- How to Install Flooring Transition Strips (T-Molding, Reducer, End Cap)
+- How to Replace One Cracked Floor Tile Without Redoing the Floor
+
+**2. Electrical and lighting (8)**
+- Smart lighting
+- Motion lighting that actually helps
+- Better evening home lighting without overcomplicating it
+- Smart Switch on a Three-Way Circuit: Check These Before You Buy
+- Which Extension Cord Do You Need? Gauge, Length and What Never to Plug In
+- What can you plug into a smart plug?
+- Smart Plug or Smart Power Strip: Which Should You Buy?
+- Reduce cable clutter
+
+**3. Plumbing and water systems (8)**
+- How to Find and Operate Your Main Water Shutoff
+- How to Shut Off Water to a Toilet, Sink or Washing Machine
+- How to Read Your Water Meter to Find a Hidden Leak
+- What to Do First When You Discover a Water Leak
+- Where to put water-leak sensors
+- Why Your Toilet Keeps Running or Refilling: How to Find the Cause
+- Macerating toilet for a basement bathroom
+- How to Protect Pipes From Freezing and Respond to a Burst Pipe
+
+**4. HVAC and thermal comfort (7)**
+- Choose bathroom exhaust fan
+- Bathroom exhaust fan dripping water
+- What Size HVAC Air Filter Do I Need? Measure the Slot, Check the Fit and Choose MERV
+- Smart thermostat without a C-wire
+- Heat Pump or Furnace? How to Compare Running Costs and Check Your Home
+- Why Is One Room Colder Than the Rest of the House? How to Find the Cause
+- How Much Does It Cost to Run a Space Heater? The Formula and Real Prices
+
+**5. Moisture and indoor air (6)**
+- Reduce bathroom condensation
+- Stop musty bathroom towels
+- Diagnose damp crawl-space humidity
+- How to Dry Out a Wet Crawl Space: What to Do First
+- Choose crawl-space dehumidifier capacity
+- Why Are My Windows Wet in Winter? Causes, the Right Humidity and Fixes
+
+**6. Repairs and maintenance (5)**
+- Fix wobbly furniture
+- How to Adjust Kitchen Cabinet Hinges (Gaps, Rubbing and Sag)
+- How to Repair or Replace Kitchen Drawer Slides (Measure First)
+- How to Regrout a Shower Without Rebuilding It
+- How to Replace Bathtub and Shower Caulk (Remove, Prep, Seal)
+
+**7. Safety and security (4)**
+- Smart Smoke and CO Alarms: What to Check Before You Buy
+- Smart-home privacy check
+- Do Security Cameras Need a Subscription? What You Get Without Paying
+- Wired or Battery Video Doorbell? What the Maker Specs Really Say
+
+**8. Energy and running costs (4)**
+- DIY Home Energy Audit: A Room-by-Room Walkthrough to Find What to Fix First
+- Plug-In Power Meter vs Smart Plug Energy Monitor: Which to Buy?
+- How Much Electricity Do Smart Home Devices Use When Idle?
+- Do Smart Plugs and Thermostats Save Money on Time-of-Use Rates?
+
+**9. Smart home and connectivity (10)**
+- Do You Need a Thread Border Router? Check What You Already Own Before Buying
+- Matter Cameras: Which Smart Home Platforms Support Them?
+- Share a Matter Device Across Apple Home, Google Home and Alexa
+- Presence Sensor vs Motion Sensor
+- Smart Home Away Mode: Lights, Heating and Alerts
+- Smart devices keep going offline
+- Smart-home Wi-Fi outage test
+- Smart Locks: What Works Locally, Remotely and Without Internet?
+- Can You Make Your Existing Garage Door Opener Smart? What to Check First
+- When Does Your Smart Device Stop Getting Security Updates?
+
+**10. Finishes, surfaces and room design (5)**
+- Choose paint finish for each room
+- Calculate wallpaper rolls and pattern repeat
+- Right rug size: painter’s-tape test
+- Make a small living room feel bigger
+- Calm room
+
+**11. Storage and space use (11)**
+- Air Mattress vs Sleeper Sofa: Which Guest Bed Fits Your Home?
+- Hair Tool Storage in a Small Bathroom: Safe Spots, Holders and Cords
+- How to Organize a Small Kitchen Without a Pantry
+- Where to Store Small Kitchen Appliances in a Small Kitchen
+- Stacked Washer and Dryer in a Closet: Fit, Venting and Leak Checks
+- Where to Store Cleaning Supplies in a Bathroom With No Closet
+- Make a small bathroom easier to clean
+- Quiet entryway storage
+- Kitchen counter zone that stays clear
+- Simple home reset that prevents weekend chaos
+- Stop mail and paper pile
+
+**12. Buying and comparison intent — cross-cutting tag, not an extra page count**
+Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom exhaust fan choice; extension-cord selection; crawl-space dehumidifier sizing; macerating toilet; Thread border router; Matter cameras/platforms; presence vs motion sensor; smart plug vs power strip; plug-in meter vs smart plug; heat pump vs furnace; paint finish choice; security-camera subscription vs local storage; wired vs battery doorbell; smart locks local/remote; time-of-use cost decisions.
