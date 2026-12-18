@@ -3766,3 +3766,10 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - Exterior/outdoor article coverage is thin relative to the existing deck, fence, pavers, roof-covering and siding/cladding calculators. Free web search shows established how-to coverage for vinyl siding repair (This Old House), leaning fence posts (HGTV/Home Depot/Angi), and deck maintenance/board replacement (HGTV), but that is not search-volume proof. No new topic approved.
 - Kitchen repair has two narrow guides (cabinet hinges, drawer slides); electrical safety beyond extension cords and smart-plug load checks is thin. Next research pass: validate US query demand and SERP quality for exterior/outdoor, roof/siding/fence/deck, kitchen repairs and electrical troubleshooting. Do not infer demand from calculator existence or competitor articles alone.
 - Full details appended to the coverage report.
+
+
+## 2026-12-18 (late, handoff prepared) — Claude next-task research packet
+- Prepared `docs/operations/RESEARCH-PACKET-CRAWLSPACE-DRYWALL-2026-12-18.md` for Claude. It distinguishes the chronic damp/musty crawl-space guide from the acute wet/flooded crawl-space guide, documents query overlap and provides PNNL/EPA/CDC safety/source guidance.
+- Confirmed the crawl-space pages have different jobs but overlapping “how to dry out a crawl space” query impressions; keep both URLs, clarify titles/intros/internal links, no third article.
+- Prepared a focused existing-URL rebuild brief for the large drywall-hole guide. GSC: 787 impressions / 7 clicks / position 11.0; exact main query 94 impressions / position 24.2. Competitor/primary source review includes USG, This Old House and Home Depot. The brief prioritizes a hole-size/location decision tree, support-method distinctions, hidden-service safety and finishing expectations.
+- No article HTML or URL was changed. The packet is a research handoff only and is linked from the coverage audit.
