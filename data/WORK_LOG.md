@@ -454,3 +454,19 @@ Format: date | what was done | what is next.
 - 2026-12-18: PR #655 check diagnosis: two checks passed, GA4 browser QA failed because the test still expected the removed consent banner and reject button; Chromium visual QA was still running. Updated `scripts/qa_ga4_analytics.py` to verify banner-free automatic GA4 startup, no legacy stored choice, analytics storage granted and ad storage/user data/personalization denied. Commit `084b2435772201dc78f3ed7a79f17141c1980a8b`; new CI pending. PR not merged or deployed. | signed: ChatGPT.
 
 - 2026-12-18: PR #655 merged after all four PR checks passed (GA4 browser QA, legacy browser QA, Chromium visual QA, quality). Squash merge `e9c86db81c78adcb3d0b73e13e2fbd435632dcc3`. Merge-triggered push workflows were queued at log time; live Pages deployment and production behavior still require verification. | signed: ChatGPT.
+2026-12-18 | Initial 84-file inventory and 12-branch coverage audit; reconciled 51 PUB + 27 SRC rows against 84 source records (five content pages absent from all index sections; three PUB rows lack slugs); refreshed GSC to 15 Dec (76 clicks, 12,489 impressions), inspected 20 URLs (15 indexed, 5 unknown in sample), screened three new-topic SERPs and eight additional articles for structure | Reconcile Master Article Index, verify pending sitemap processing and unknown-URL discovery, then complete water-heater and basement-seepage research before commissioning content.
+
+2026-12-18 | Master Article Index backfill prepared in PR #653: restored 3 PUB slugs, added 5 untracked content files as SRC-028–SRC-032, updated 12 SRC URL-inspection states; validated 51 PUB + 32 SRC = 83 unique content slugs with no duplicates | Await PR #653 checks/merge, then re-check sitemap processing and the five URLs currently unknown to Google.
+
+2026-12-18 | Expanded source/SERP review for basement seepage, water-heater noise and slow bathroom sink; re-ranked basement seepage #1, water-heater noise #2, slow sink #3/defer based on distinctness, primary-source strength and competition | Continue detailed SERP/PAA and overlap qualification; no article approved.
+
+2026-12-18 | Closed superseded operations-room PR #647 after creating current-base PR #652; the handoff was recreated without losing production changes | Await PR #652 checks and merge.
+
+2026-12-18 | Completed full primary title allocation for all 83 distinct content pages across 11 exclusive subject branches plus a cross-cutting buying/comparison tag; validated 83/83 slugs, no missing or duplicate assignment | Use this taxonomy for the next demand/competitor gap analysis.
+
+2026-12-18 | Refined competitor screen: confirmed basement-seepage SERP is also strong (This Old House + Angi), withdrew its provisional #1 ranking and set water-heater noise #1 for further qualification, basement #2, slow sink #3/defer | Do not approve any topic until intent differentiation and overlap checks pass.
+
+2026-12-18 | Rechecked GSC sitemap.xml and feed.xml: both still pending with zero errors/warnings; live GitHub Pages Guides/sitemap could not be fetched in this pass, so no deployed URL count claimed | Recheck sitemap processing and live endpoints later; do not alter sitemap without evidence.
+
+2026-12-18 | Benchmarked This Old House breadth and added 2025 Houzz project-type context (home systems 63%, exterior 58%, outdoor 53% among renovating homeowners); explicitly not treated as search volume | Use as a strategic coverage signal, not a traffic forecast.
+- 2026-12-18: reviewed ChatGPT PRs #652 to #654: #653 merged after a table fix; #654 index rows dropped as duplicates, inventory, research packet and section L kept; #652 text kept; MERV stays inside the filter-size page; five URLs unknown to Google flagged for owner indexing requests. | signed: Claude.
