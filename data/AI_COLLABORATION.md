@@ -3746,3 +3746,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - Owner explicitly approved removing the entire on-site privacy-consent banner and keeping GA4 running automatically. The change removes the injected Accept/Reject window and local consent-choice gate; GA4 starts automatically on HomeProjectWise pages.
 - Safeguards retained: no analytics when the browser signals Global Privacy Control or Do Not Track, and no analytics on URLs containing sensitive query parameters. Google advertising storage, ad user data and ad personalization remain denied; analytics storage is granted. No replacement banner, explanatory copy, or new UI was added.
 - Implemented in `website/analytics.js`; live behavior remains pending CI, merge and deployment verification. This records the owner's product decision, not a legal-compliance determination; applicable privacy requirements may vary by visitor jurisdiction.
+
+
+## 2026-12-18 — ChatGPT: GA4 QA corrected for owner-approved automatic mode
+- PR #655 checks: `legacy-browser-qa` and `quality` passed; `chromium-visual-qa` was still running; `GA4 consent, privacy and visitor journey browser QA` failed because `scripts/qa_ga4_analytics.py` still attempted to locate and click the removed `.hpw-consent__reject` button. This is a stale test expectation, not evidence of a GA4 runtime defect.
+- Updated the GA4 QA script on the PR branch to assert no banner or stored legacy choice, automatic GA4 startup without a prior choice, `analytics_storage=granted`, and advertising storage signals denied. Sampled-page assertions now expect one default consent state and no consent update.
+- New commit: `084b2435772201dc78f3ed7a79f17141c1980a8b`. Fresh CI run and remaining visual check are pending; PR #655 remains unmerged and unpublished.
