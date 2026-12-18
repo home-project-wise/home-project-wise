@@ -145,7 +145,7 @@
     var pageType = location.pathname.indexOf('/articles/') === 0 ? 'article' :
       (/calculator|planner|checkup|tool/i.test(location.pathname) ? 'tool' : 'site_page');
     var eyebrow = document.querySelector('.eyebrow');
-    var category = eyebrow ? String(eyebrow.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60) : '';
+    var category = eyebrow ? String(eyebrow.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
     var context = { page_type: pageType, content_category: category, page_path: location.pathname };
     var scrollMarks = [25, 50, 75, 90];
     var sentMarks = {};
@@ -172,7 +172,7 @@
         gtag('event', 'internal_link_click', Object.assign({}, context, {
           destination_path: u.pathname.slice(0, 160),
           transport_type: 'beacon',
-          link_text: String(a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 80)
+          link_text: String(a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80)
         }));
       } catch (_) {}
     };
@@ -180,7 +180,7 @@
 
     var calc = document.querySelector('form#calc, form.calc');
     if (calc) {
-      var calcId = location.pathname.split('/').pop().replace(/\\.html$/, '').slice(0, 80);
+      var calcId = location.pathname.split('/').pop().replace(/\.html$/, '').slice(0, 80);
       var calcStarted = false;
       calcStartHandler = function () {
         if (calcStarted) return;
