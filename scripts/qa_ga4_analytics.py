@@ -121,7 +121,7 @@ def nothing_loaded(pg, c):
 
 def main():
     local_port = serve_local(0)
-    wait = 1800 if REAL else 400
+    wait = 2500 if REAL else 1500
     pages = ["index.html", "guides.html", "tools.html", "privacy.html", "articles/smart-devices-keep-going-offline.html",
              "bathroom-fan-size-calculator.html", "budget-planner.html", "concrete-slab-calculator.html"]
     with sync_playwright() as pw:
@@ -188,7 +188,7 @@ def main():
 
         # 4) affiliate_click classification
         c, ctx = fresh(browser); pg = ctx.new_page()
-        pg.goto(PROD + "articles/smart-devices-keep-going-offline.html", wait_until="load"); pg.wait_for_timeout(1200 if REAL else 300)
+        pg.goto(PROD + "articles/smart-devices-keep-going-offline.html", wait_until="load"); pg.wait_for_timeout(2500 if REAL else 1500)
         pg.evaluate("""() => { const d=document.createElement('div'); d.id='t'; d.innerHTML = [
           '<a id="ok" href="https://www.awin1.com/cread.php?awinmid=126513&awinaffid=3113845&clickref=SECRET&ued=https%3A%2F%2Fwww.example-shop.com%2Fproducts%2Fthing%3Femail%3Dme%40x.com%26token%3Dabc" target="_blank"><span id="inner"> Buy now </span></a>',
           '<a id="okpclick" href="https://www.awin1.com/pclick.php?awinmid=5&awinaffid=3113845&ued=https%3A%2F%2Fshop.test%2Fp">x</a>',
@@ -231,13 +231,13 @@ def main():
 
         # 5) a real Awin link from a real article (Awin itself is intercepted), and ordinary internal navigation
         c, ctx = fresh(browser); pg = ctx.new_page()
-        pg.goto(PROD + "articles/how-to-fix-damp-crawl-space-humidity.html", wait_until="load"); pg.wait_for_timeout(1200 if REAL else 300)
+        pg.goto(PROD + "articles/how-to-fix-damp-crawl-space-humidity.html", wait_until="load"); pg.wait_for_timeout(2500 if REAL else 1500)
         link = pg.locator("a[href*='awin1.com']").first
         check("the real article has an Awin link to test", link.count() == 1)
         if link.count():
             with ctx.expect_page() as popup:
                 link.click()
-            popup.value.close(); pg.wait_for_timeout(900 if REAL else 100)
+            popup.value.close(); pg.wait_for_timeout(1800 if REAL else 100)
             ev = events(datalayer(pg), "affiliate_click")
             check("real article Awin link produces one affiliate_click", len(ev) == 1 and ev[0][2]["merchant_id"].isdigit(), ev)
             if REAL:
@@ -250,7 +250,7 @@ def main():
                           bool(ac[0].get("ep.merchant_id")) and ac[0].get("ep.link_domain") == "www.awin1.com" and "ep.link_url" in ac[0], ac[0])
         ctx.close()
         c, ctx = fresh(browser); pg = ctx.new_page()
-        pg.goto(PROD + "articles/how-to-fix-damp-crawl-space-humidity.html", wait_until="load"); pg.wait_for_timeout(1000 if REAL else 300)
+        pg.goto(PROD + "articles/how-to-fix-damp-crawl-space-humidity.html", wait_until="load"); pg.wait_for_timeout(2500 if REAL else 1500)
         internal = pg.locator("a[href]:not([href^='http']):not([href^='#']):not([href^='mailto'])").nth(3)
         internal.evaluate("a => a.addEventListener('click', e => e.preventDefault())")
         internal.click()

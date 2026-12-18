@@ -50,6 +50,7 @@ GoatCounter is unchanged and keeps running next to GA4.
 **Behaviour implemented (owner can change it):**
 * Consent Mode v2. Ads storage, user data and personalisation: always denied. Analytics storage: **denied by default in the EEA, UK and Switzerland**, granted elsewhere. With no banner, denied-region visitors send only cookieless pings and no cookies are set.
 * Nothing is loaded on localhost, CI or preview hosts, or when the browser sends Global Privacy Control or Do Not Track.
+* The Google tag is fetched after the page has finished loading (`load`, then idle). Fetching it immediately delayed LCP by 0.35 to 0.43 s on a slow-4G phone profile because it competes with the page's own content; deferred, the cost is about 0.03 to 0.05 s. A visitor who leaves before the page finishes loading is not counted.
 * Nothing is loaded on a URL with a sensitive query key (`q`, `email`, `name`, `token`, ...). The real Google tag always reports the real URL for its automatic events and ignores `page_location` overrides, which was verified with the real library, so not loading it is the only reliable protection. Consequence: search-results page views are not measured by GA4.
 * Search page: referrer policy `origin`, so an article opened from search results does not receive the typed text as referrer.
 
