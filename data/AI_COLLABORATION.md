@@ -3984,3 +3984,9 @@ Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom ex
 - Rechecked both registered feeds in Search Console at the end of this audit: `sitemap.xml` and `feed.xml` remain `isPending=true`, each with **0 errors and 0 warnings**; last submitted 15 Dec 2026. Do not resubmit or alter the sitemap solely because processing is pending.
 - The live GitHub Pages Guides and sitemap URLs were not accessible through the current browser/fetch tools during this pass. Therefore the exact deployed Guides card count and live sitemap URL count remain unverified; the successful Pages workflow and generator behavior are known, but they do not replace a live-response check.
 - No sitemap, generated page, or deployment was changed.
+
+
+### 2026-12-18 — Broad competitor and homeowner-project context
+- This Old House's live Home Improvement A–Z spans bathrooms, electrical, flooring, heating/cooling, home finances, kitchens, landscaping, painting, plumbing and windows; its homepage also features roofing, decks, outdoor faucets, yards and lawns. This is a broad editorial competitor, while HPW's 83-page library is still concentrated in Smart Home, selected interior repairs and storage.
+- The 2025 U.S. Houzz & Home Study reports that, among renovating homeowners, 63% undertook home-system upgrades, 58% home-exterior upgrades and 53% outdoor upgrades in 2024. This is renovation-activity context, **not search-volume or traffic data**, but it reinforces that exterior and core-system gaps matter to whole-home usefulness.
+- Sources: https://www.thisoldhouse.com/ ; https://www.thisoldhouse.com/tools/tools-for-building-and-remodeling ; https://st.hzcdn.com/static/econ/2025-US-Houzz-and-Home.pdf (p.14)
