@@ -257,16 +257,16 @@ Country cut for 2026-11-18 to 2026-12-15: USA 39 clicks / 6,110 impressions / po
 | 13 | Improve existing | Drafty Door — `stop-a-drafty-door-without-replacing-it` | 1 / 154 / pos. 33.3; US: 47 impressions / pos. 45.8; US “drafty door(s)” queries present | Low current rank but a concrete query cluster. Improve the existing door-specific page first; keep broader window/door air-leak candidate gated for overlap with attic air sealing. | IMPROVE EXISTING — RESEARCH / REWRITE |
 | 14 | New article candidate | Water heater making noise — HIST-002 | No matching first-party demand established in the current GSC export. Free search surfaced a current Rheem manufacturer guide (seen 2026-12-18); this is SERP context, not volume proof. | Research only if maker manuals distinguish normal sounds from urgent warning signs and a live SERP gap can be demonstrated. | RESEARCHING — NO GSC DEMAND YET |
 | 15 | New article candidate | GFCI keeps tripping / will not reset — CAND-EL-001 | GSC query filter for GFCI / ground fault / outlet trip-reset / RCD / RCBO returned only “smart outlet strips” (1 impression, 0 clicks, pos. 24); no direct GFCI demand. Free SERP search surfaced Leviton guidance (seen 2026-12-18). | Keep the proposed dossier research-only. Re-check live SERP, primary manufacturer instructions and official safety/code sources; strictly distinguish safe homeowner observations from electrician-only work. | RESEARCHING — NOT QUALIFIED |
- 
+
 **Important exclusions / controls:** French cleat is already PUB-051 and live; it is not a new candidate. The space-heater running-cost, extension-cord and bathroom-fan topics already exist and must not be proposed as new URLs. Recent #641/#646 edits are in a measurement hold; do not repeatedly rewrite titles/headings before their agreed checkpoints. Water-heater noise and GFCI have not earned publication approval from this table.
 
 **Roadmap refresh rule:** refresh the direct GSC page/query export at the next measurement checkpoint; update this same table in place with dated evidence and retain its change history. Re-rank only when a new query/page signal or a verified SERP/content gap changes the decision. New article candidates must pass live-index overlap, US intent, free SERP review, primary-source review and a distinct reader-benefit gate before moving beyond RESEARCHING.
 
 ---
 
-# G. OpenSEO and competitor research — refresh required
+# G. OpenSEO and competitor research — paid research paused (2026-12-18)
 
-OpenSEO connection/project and last refresh date must be verified before using metrics. Keep its outputs separate from GSC. For each cluster record exact keyword, intent, country/device, returned volume/difficulty/trend (only if provided), current ranking URLs, competitor URLs, content gaps, overlap risk and date checked. Do not fabricate metrics or treat competitor traffic estimates as HomeProjectWise demand.
+HomeProjectWise's OpenSEO project and project-level Search Console connection were verified on 2026-12-18. The account balance is 0 credits and the saved keyword list is empty. Do not run paid keyword metrics, competitor research, Prompt Research, or AI visibility checks, and do not ask the owner to top up. Use direct GSC and free public SERP checks plus official/maker sources only, unless the owner explicitly changes the no-paid-tools rule. Keep any future OpenSEO metrics separate from direct GSC, with exact keyword, intent, country/device, returned metrics, current ranking URLs, competitor URLs, content gaps, overlap risk and date checked. Never fabricate volumes or treat competitor estimates as HomeProjectWise demand.
 
 ---
 
