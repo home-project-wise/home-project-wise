@@ -3751,3 +3751,25 @@ This entry reconciles the verified repository history and the owner's latest rep
 
 ### Operating rule
 The operations room is the shared hand-off between ChatGPT and Claude. Each meaningful change must be recorded here with date, PR/commit, verification status, owner action, and next measurement date. ChatGPT must read the latest room entry and current repository/GSC evidence before advising; the owner must not be asked to relay messages between assistants.
+
+
+## 2026-12-18 — ChatGPT: article inventory and discovery reconciliation — IN PROGRESS
+
+### Verified repository counts (main, tree SHA 64214ffec4177d4e955188e5ff252c10fa14a269)
+- `website/articles/` contains **84 HTML files**.
+- `editorial/MASTER_ARTICLE_INDEX.md` contains **51 PUB-xxx rows** (including records whose status still says EXISTING—VERIFY LIVE; this is not a count of 51 live pages).
+- `website/guides.html` contains **24 article-card links**.
+- `website/sitemap.xml` contains **24 article URLs** (plus non-article pages/tools).
+- All 24 guide links and all 24 sitemap article URLs match article HTML filenames in the same tree; there are no guide/sitemap links to missing article files.
+- **60 of the 84 article HTML filenames are absent from the current guides.html, and the same 60 are absent from website/sitemap.xml.** This is a source-tree comparison, not yet a live HTTP/indexing verification. Do not infer that all 84 are indexable or that all 60 are deployed/indexed.
+
+### Relevant generator evidence
+- `scripts/rebuild_site_indexes.py` scans `website/articles/*.html`, excludes files containing a meta-refresh redirect, and adds pages that have both a description meta tag and a title. It is designed to generate the Guides cards and sitemap from article source files.
+- The committed `guides.html` and `sitemap.xml` on main currently contain only 24 article URLs. Root cause not yet established: next verify generator eligibility for all article files, the Pages workflow/build step, and whether the deployed sitemap differs from the repository file. Do not manually patch generated output until the generation path is understood.
+- `data/CONTENT_INVENTORY.md` is an older inventory and cannot serve as the current 84-file source of truth. The Master Article Index currently has 51 PUB rows; its published-status reconciliation is incomplete relative to the 84-file tree.
+
+### Current status / next steps
+- Status: **IN PROGRESS — source inventory discrepancy confirmed; deployment and indexability not yet established.**
+- Next: determine redirect stubs and generator-eligible article count; inspect the Pages workflow and the latest successful deployment artifact; compare the actual deployed Guides page and sitemap with main; reconcile all article titles/slugs against the Master Article Index before classifying gaps.
+- No article files, guide pages, sitemap entries, calculator files, or production URLs have been changed. No new article has been approved.
+- Continue with free SERP/source research only after the inventory overlap gate is reliable. Candidate dossiers remain proposals, not publishing approvals.
