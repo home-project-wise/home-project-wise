@@ -3835,3 +3835,9 @@ This Operations Room remains the chronological decision and handoff log; it is n
 - Initial inventory, branch classification, GSC refresh, 20 URL checks and three-topic SERP screen are complete. **Index reconciliation, exact deployed guide count/live sitemap verification and full candidate qualification remain open.**
 - Next: prepare a careful Master Article Index reconciliation for the 32 missing content pages and the three existing rows without slugs; re-check sitemap processing; investigate discovery paths for the four sampled unknown URLs; then expand the water-heater and basement-seepage dossiers before deciding whether to commission either article.
 - No article content, calculators, sitemap, guide page, URLs or production code were changed in this audit. No article candidate was approved. OpenSEO was not used.
+
+
+### CLAIM — ChatGPT: reconcile the 32 missing article-register entries (2026-12-18)
+- Scope: `editorial/MASTER_ARTICLE_INDEX.md` only; add the 32 source-file titles absent from the register, add the missing slugs to PUB-031–PUB-033, preserve existing IDs/statuses, and mark new rows conservatively as source-present / live-and-index verification pending.
+- No article HTML, guides, sitemap, calculators, or publication content will change. No candidate topic will be promoted by this register repair.
+- A separate PR will be opened after confirming the current index format and checking the current open-PR file list. This claim is a documentation coordination note, not a merge authorization.
