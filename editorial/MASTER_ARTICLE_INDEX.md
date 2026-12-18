@@ -224,6 +224,46 @@ Daily clicks 2026-12-10 to 12-17: 3, 1, 2, 3, 5, 9, 2, 4. Pages 2026-11-19 to 20
 
 ---
 
+
+## F3. Editorial Growth Roadmap — 2026-12-18 (ChatGPT; free first-party evidence)
+
+**Purpose:** one ranked working roadmap, not a second registry. Existing-page improvements and new-article candidates are explicitly separated. Ranking is provisional and evidence-led; it is not a promise of traffic or publication approval.
+
+**Fresh direct Google Search Console snapshot (Composio; property `https://home-project-wise.github.io/home-project-wise/`; Web search; final data; no device filter):**
+
+| Window | Clicks | Impressions | CTR | Average position |
+|---|---:|---:|---:|---:|
+| 2026-11-18 to 2026-12-15 | 71 | 11,010 | 0.645% | 14.65 |
+| Previous 28 days, 2026-10-21 to 2026-11-17 | 5 | 1,330 | 0.376% | 16.02 |
+
+Country cut for 2026-11-18 to 2026-12-15: USA 39 clicks / 6,110 impressions / position 14.07; GBR 10 clicks / 1,098 impressions / position 11.97. Query export: 1,157 global rows after pagination; 656 US rows. Page export: 71 rows. GSC rows are actual site impressions/clicks, **not** keyword search-volume estimates. GSC query rows contain obvious irrelevant/noisy variants; only use query groups that map to a real homeowner decision and the correct URL.
+
+**OpenSEO cost boundary (checked 2026-12-18):** the connected HomeProjectWise project exists and its Search Console connection reports connected, but the account balance is **0 credits**. Saved keyword list is empty. The no-credit suggestion endpoint returned several noisy/non-actionable terms; they are not treated as demand evidence. No keyword-metric, competitor-research, or other paid OpenSEO calls were made. Use direct GSC, free public SERP checks, official sources and maker documents only unless the owner explicitly changes the no-paid-tools rule.
+
+| Rank | Lane | Topic / existing URL or candidate ID | Evidence available (28-day window unless noted) | Next action / reason for rank | Status |
+|---:|---|---|---|---|---|
+| 1 | Improve existing | Smart Devices Keep Going Offline — `smart-devices-keep-going-offline` | 14 clicks / 1,821 impressions / pos. 8.8; US: 51 impressions / pos. 15.9 | Strongest click-producing page and a striking-distance ranking opportunity. Do not make another edit now: measure the Dec 17 #641 changes first (early check about Jan 7). | IMPROVE EXISTING — MEASURE FIRST |
+| 2 | Improve existing | What Can You Plug Into a Smart Plug? — `what-can-you-plug-into-a-smart-plug` | 9 / 1,255 / pos. 5.9; US: 158 impressions / pos. 2.7 | High visibility and clicks. Review the title on the owner's Dec 21 date; inspect only valid, human query clusters. Do not create another smart-plug URL or overreact to odd appliance-comparison queries. | IMPROVE EXISTING — OWNER REVIEW 21 DEC |
+| 3 | Improve existing | Matter Device Sharing — `share-matter-device-apple-home-google-home-alexa` | 3 / 658 / pos. 5.4; US: 21 impressions / pos. 6.6 | Useful ranking position and clear platform-specific intent. Measure the recent #641 HomePod section change before further edits (about Jan 7). | IMPROVE EXISTING — MEASURE FIRST |
+| 4 | Improve existing | Large Drywall Hole — `how-to-patch-a-large-hole-in-drywall` | 7 / 707 / pos. 11.6; US query “how to patch a large hole in drywall”: 75 impressions / pos. 27.7 | A real US query cluster with room to improve. Audit the exact answer, method choice, materials and internal links; do not split into a duplicate drywall URL. | IMPROVE EXISTING — QUERY REVIEW |
+| 5 | Improve existing | Large Wall Art — `how-to-hang-large-wall-art-without-damage` | 6 / 533 / pos. 6.3; US: 61 impressions / pos. 7.8 | Already earns clicks and ranks near the top results. Contextually connect the new French cleat guide (#642) and Picture Hanging Planner; check whether the reader decision is fully answered. | IMPROVE EXISTING — LINK / CONTENT REVIEW |
+| 6 | Improve existing | Bathroom Exhaust Fan Dripping Water — `bathroom-exhaust-fan-dripping-water` | 6 / 539 / pos. 14.3; US: 47 impressions / pos. 31.9; US query “bathroom fan dripping water”: 8 impressions | Specific problem query, but weak US position. Review condensation vs roof/plumbing leak diagnosis and safe stop points; keep the existing URL. | IMPROVE EXISTING — DIAGNOSIS REVIEW |
+| 7 | Improve existing | Smart Plug vs Smart Power Strip — `smart-plug-vs-smart-power-strip` | 0 / 277 / pos. 12.7; US: 51 impressions / pos. 10.9 | Existing URL has relevant visibility but no clicks in the window. #641 already changed the page; hold H1/schema changes until the measurement window is read. | IMPROVE EXISTING — HOLD FOR MEASUREMENT |
+| 8 | Improve existing | Where to Put Water Leak Sensors — `where-to-put-water-leak-sensors` | 2 / 328 / pos. 13.6; US: 38 impressions / pos. 22.5 | A practical home-maintenance query area. Review appliance/location scenarios and contextual links to leak discovery and shutoff guides; no new leak-sensor URL yet. | IMPROVE EXISTING — QUERY REVIEW |
+| 9 | Improve existing | Smart Device Security Update Dates — `how-to-check-smart-device-security-update-end-date` | 0 / 235 / pos. 7.0; US: 36 impressions / pos. 6.4 | Promising position but recent heading/schema alignment (#646) is too new to judge. Preserve the current title/description and measure before editing again. | IMPROVE EXISTING — MEASURE FIRST |
+| 10 | Improve existing | Find a Wall Stud — `how-to-find-a-wall-stud-without-a-stud-finder` | 0 / 334 / pos. 20.1; US: 39 impressions / pos. 15.7 | Supports the wall-art, heavy-mirror and French-cleat journey. Check whether the guide answers stud-location methods and uncertainty without duplicating anchor/mirror pages. | IMPROVE EXISTING — CONTENT / LINK REVIEW |
+| 11 | Improve existing | HVAC Air Filter Size — `how-to-measure-hvac-air-filter-size` | 2 / 241 / pos. 8.9; US: 81 impressions / pos. 16.9 | Existing page has real impressions. Separate “find the filter location” from “measure the replacement size”; do not turn it into a broad MERV-rating article without distinct query evidence. | IMPROVE EXISTING — QUERY INTENT REVIEW |
+| 12 | Improve existing | Small Appliance Storage — `where-to-store-small-kitchen-appliances` | 5 / 296 / pos. 7.0; US: 4 impressions | Global clicks are encouraging, but US first-party evidence is currently thin. Improve only the existing page if query and internal-link review supports it; do not create another small-appliance-storage URL. | IMPROVE EXISTING — US VALIDATION |
+| 13 | Improve existing | Drafty Door — `stop-a-drafty-door-without-replacing-it` | 1 / 154 / pos. 33.3; US: 47 impressions / pos. 45.8; US “drafty door(s)” queries present | Low current rank but a concrete query cluster. Improve the existing door-specific page first; keep broader window/door air-leak candidate gated for overlap with attic air sealing. | IMPROVE EXISTING — RESEARCH / REWRITE |
+| 14 | New article candidate | Water heater making noise — HIST-002 | No matching first-party demand established in the current GSC export. Free search surfaced a current Rheem manufacturer guide (seen 2026-12-18); this is SERP context, not volume proof. | Research only if maker manuals distinguish normal sounds from urgent warning signs and a live SERP gap can be demonstrated. | RESEARCHING — NO GSC DEMAND YET |
+| 15 | New article candidate | GFCI keeps tripping / will not reset — CAND-EL-001 | GSC query filter for GFCI / ground fault / outlet trip-reset / RCD / RCBO returned only “smart outlet strips” (1 impression, 0 clicks, pos. 24); no direct GFCI demand. Free SERP search surfaced Leviton guidance (seen 2026-12-18). | Keep the proposed dossier research-only. Re-check live SERP, primary manufacturer instructions and official safety/code sources; strictly distinguish safe homeowner observations from electrician-only work. | RESEARCHING — NOT QUALIFIED |
+ 
+**Important exclusions / controls:** French cleat is already PUB-051 and live; it is not a new candidate. The space-heater running-cost, extension-cord and bathroom-fan topics already exist and must not be proposed as new URLs. Recent #641/#646 edits are in a measurement hold; do not repeatedly rewrite titles/headings before their agreed checkpoints. Water-heater noise and GFCI have not earned publication approval from this table.
+
+**Roadmap refresh rule:** refresh the direct GSC page/query export at the next measurement checkpoint; update this same table in place with dated evidence and retain its change history. Re-rank only when a new query/page signal or a verified SERP/content gap changes the decision. New article candidates must pass live-index overlap, US intent, free SERP review, primary-source review and a distinct reader-benefit gate before moving beyond RESEARCHING.
+
+---
+
 # G. OpenSEO and competitor research — refresh required
 
 OpenSEO connection/project and last refresh date must be verified before using metrics. Keep its outputs separate from GSC. For each cluster record exact keyword, intent, country/device, returned volume/difficulty/trend (only if provided), current ranking URLs, competitor URLs, content gaps, overlap risk and date checked. Do not fabricate metrics or treat competitor traffic estimates as HomeProjectWise demand.
