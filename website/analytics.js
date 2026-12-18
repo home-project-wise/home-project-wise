@@ -1,19 +1,17 @@
 /*
- * HomeProjectWise GA4. No Google request or analytics storage before an explicit
- * visitor choice. Consent is stored locally; reject means no Google tag or cookieless pings.
+ * HomeProjectWise GA4. Analytics starts automatically on the site unless the
+ * visitor sends a recognized privacy opt-out signal or the URL contains sensitive parameters.
  */
 (function () {
   'use strict';
   var ID = 'G-TYJ3R1ZWNJ';
   var HOST = 'home-project-wise.github.io';
-  var KEY = 'hpw_analytics_consent_v1';
   var PUBLISHER = '3113845';
   var PATHS = ['/cread.php', '/awclick.php', '/pclick.php'];
   var SENSITIVE = ['q','s','search','query','keyword','keywords','email','e-mail','mail','name','first_name',
     'last_name','phone','tel','token','key','password','pass','auth','session','sid','address','zip','postcode','postal'];
   var KEEP = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
   var ready = false;
-  var banner = null;
   var clickHandler = null;
   var auxHandler = null;
   var scrollHandler = null;
@@ -31,12 +29,6 @@
     p.forEach(function (_, k) { if (SENSITIVE.indexOf(String(k).toLowerCase()) !== -1) found = true; });
     return found;
   }
-  function readChoice() {
-    try { return localStorage.getItem(KEY); } catch (_) { return null; }
-  }
-  function saveChoice(value) {
-    try { localStorage.setItem(KEY, value); } catch (_) {}
-  }
   function cleanUrl(raw) {
     try {
       var u = new URL(raw, location.href), q = [];
@@ -47,41 +39,12 @@
       return u.origin + u.pathname + (q.length ? '?' + q.join('&') : '');
     } catch (_) { return location.origin + location.pathname; }
   }
-  function makeBanner() {
-    if (banner) { banner.hidden = false; return; }
-    banner = document.createElement('section');
-    banner.className = 'hpw-consent';
-    banner.setAttribute('role', 'region');
-    banner.setAttribute('aria-label', 'Privacy choices');
-    banner.innerHTML =
-      '<div class="hpw-consent__copy"><strong>Privacy choices</strong>' +
-      '<p>We use Google Analytics to understand where visitors come from, which guides and tools help them, and how people move around HomeProjectWise so we can improve it. We also measure affiliate-link clicks. Analytics stays off unless you choose Accept. Reject means no Google Analytics requests or analytics cookies. <a href="https://home-project-wise.github.io/home-project-wise/privacy.html">Read our privacy policy</a>.</p></div>' +
-      '<div class="hpw-consent__actions"><button type="button" class="hpw-consent__reject">Reject</button>' +
-      '<button type="button" class="hpw-consent__accept">Accept</button></div>';
-    document.body.appendChild(banner);
-    banner.querySelector('.hpw-consent__reject').addEventListener('click', function () {
-      var wasRunning = ready;
-      saveChoice('denied');
-      banner.hidden = true;
-      if (wasRunning) {
-        revokeAnalytics();
-        window.location.reload();
-      }
-    });
-    banner.querySelector('.hpw-consent__accept').addEventListener('click', function () {
-      saveChoice('granted'); banner.hidden = true; startAnalytics();
-    });
-  }
   function startAnalytics() {
     if (ready || location.hostname.toLowerCase() !== HOST || optedOut() || sensitiveUrl()) return;
     ready = true;
     window.dataLayer = window.dataLayer || [];
     function gtag() { window.dataLayer.push(arguments); }
     gtag('consent', 'default', {
-      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
-      analytics_storage: 'denied'
-    });
-    gtag('consent', 'update', {
       ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
       analytics_storage: 'granted'
     });
@@ -204,41 +167,6 @@
       calc.addEventListener('submit', calcSubmitHandler);
     }
   }
-  function revokeAnalytics() {
-    if (window.dataLayer) window.dataLayer.push(['consent', 'update', {
-      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied'
-    }]);
-    if (clickHandler) document.removeEventListener('click', clickHandler, true);
-    if (auxHandler) document.removeEventListener('auxclick', auxHandler, true);
-    if (scrollHandler) window.removeEventListener('scroll', scrollHandler);
-    if (internalHandler) document.removeEventListener('click', internalHandler, true);
-    var calc = document.querySelector('form#calc, form.calc');
-    if (calc && calcStartHandler) { calc.removeEventListener('input', calcStartHandler, true); calc.removeEventListener('change', calcStartHandler, true); }
-    if (calc && calcSubmitHandler) calc.removeEventListener('submit', calcSubmitHandler);
-    clickHandler = null; auxHandler = null; scrollHandler = null; internalHandler = null; calcStartHandler = null; calcSubmitHandler = null; ready = false;
-    try {
-      document.cookie.split(';').forEach(function (part) {
-        var name = part.split('=')[0].trim();
-        if (name === '_ga' || name.indexOf('_ga_') === 0) {
-          document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax';
-        }
-      });
-    } catch (_) {}
-  }
-  window.hpwAnalytics = {
-    showPreferences: function () { if (location.hostname.toLowerCase() === HOST && !optedOut()) makeBanner(); },
-    consent: function (granted) {
-      saveChoice(granted ? 'granted' : 'denied');
-      if (banner) banner.hidden = true;
-      if (granted) startAnalytics();
-      else if (ready) { revokeAnalytics(); window.location.reload(); }
-    }
-  };
   if (location.hostname.toLowerCase() !== HOST || optedOut()) return;
-  var choice = readChoice();
-  if (choice === 'granted') startAnalytics();
-  else if (choice !== 'denied') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', makeBanner);
-    else makeBanner();
-  }
+  startAnalytics();
 })();
