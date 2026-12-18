@@ -11,6 +11,8 @@ WEBSITE = ROOT / "website"
 ARTICLES = WEBSITE / "articles"
 BASE = "https://home-project-wise.github.io/home-project-wise"
 NL = chr(10)
+ANALYTICS_JS = "analytics.js"  # Google Analytics 4 loader (website/analytics.js); added once to every page by ensure_head_tags
+ANALYTICS_SKIP = {"footer.html", "google-site-verification.html"}
 GOAT = '<script data-goatcounter="https://homeprojectwise.goatcounter.com/count" async src="//gc.zgo.at/count.v5.js" crossorigin="anonymous"></script>'
 
 
@@ -310,7 +312,7 @@ def write_search(r):
     for t in TOOLS:
         index.append({"t": t["title"], "u": t["slug"] + ".html", "c": "Tools", "d": t["desc"], "k": t["kw"]})
     (WEBSITE / "search-index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
-    page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">'
+    page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="referrer" content="origin">'
             '<title>Search the guides | HomeProjectWise</title><meta name="description" content="Search HomeProjectWise guides on storage, home design, weekend projects and smart home.">'
             '<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#243238"><link rel="stylesheet" href="style.css">' + GOAT + '</head><body>'
             '<header class="nav"><a class="brand" href="./"><img class="brand-logo" src="logo.svg" alt="HomeProjectWise" width="220" height="33"></a><a class="nav-cta" href="guides.html">All guides</a></header>'
@@ -628,6 +630,8 @@ def ensure_head_tags(path, prefix):
             add += '<link rel="preload" href="' + prefix + 'fonts/' + font + '" as="font" type="font/woff2" crossorigin>'
     if 'header.js' not in html:
         add += '<script src="' + prefix + 'header.js" defer></script>'
+    if ANALYTICS_JS not in html and 'googletagmanager.com/gtag/js' not in html and Path(path).name not in ANALYTICS_SKIP:
+        add += '<script src="' + prefix + ANALYTICS_JS + '" defer></script>'
     if 'name="robots"' not in html and Path(path).name != "404.html":
         add += '<meta name="robots" content="max-image-preview:large">'
     if 'type="application/rss+xml"' not in html and (WEBSITE / "feed.xml").exists():
@@ -754,6 +758,12 @@ def main():
     for page in WEBSITE.glob("*.html"):
         if page.name != "404.html":
             ensure_head_tags(page, "")
+    # 404.html is skipped above and GitHub Pages serves it from any path depth, so it gets the absolute URL.
+    page404 = WEBSITE / "404.html"
+    if page404.exists():
+        h404 = page404.read_text(encoding="utf-8", errors="ignore")
+        if "</head>" in h404 and ANALYTICS_JS not in h404 and "googletagmanager.com/gtag/js" not in h404:
+            page404.write_text(h404.replace("</head>", '<script src="' + BASE + "/" + ANALYTICS_JS + '" defer></script></head>', 1), encoding="utf-8")
     print(f"Rebuilt guide library, homepage latest cards, sitemap and RSS from {len(r)} article files.")
 
 
