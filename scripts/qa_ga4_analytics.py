@@ -142,6 +142,12 @@ def main():
         pg.goto(PROD + "index.html", wait_until="load"); pg.wait_for_timeout(200)
         pg.locator(".hpw-consent__accept").click(); pg.wait_for_timeout(wait)
         check("accept: GA4 starts only after the explicit click", len([x for x in datalayer(pg) if x[0] == "config" and x[1] == ID]) == 1 and c["gtag_js"] == (0 if REAL else 1))
+        pg.evaluate("window.hpwAnalytics.consent(false)")
+        pg.wait_for_timeout(700)
+        check("withdrawal: choice is saved as denied and page reloads without GA4",
+              pg.evaluate("localStorage.getItem('hpw_analytics_consent_v1')") == "denied"
+              and pg.evaluate("document.querySelectorAll('script[src*=\\\"googletagmanager.com/gtag/js\\\"]').length") == 0
+              and len(datalayer(pg)) == 0)
         ctx.close()
 
         # 1) sampled pages: one tag, one config, explicit consent defaults
