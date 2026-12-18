@@ -70,9 +70,9 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 
 | ID | Title / work | PR record | Status |
 |---|---|---|---|
-| PUB-031 | Smart Home Away Mode: Lights, Heating and Alerts (143; includes 145) | PR #542 merged; follow-up #552 | EXISTING—VERIFY LIVE |
-| PUB-032 | Presence Sensor vs Motion Sensor (147) | PR #541 merged | EXISTING—VERIFY LIVE |
-| PUB-033 | Smart Locks: What Works Locally, Remotely and Without Internet? (144) | PR #548 merged; follow-up #552 | EXISTING—VERIFY LIVE |
+| PUB-031 | Smart Home Away Mode: Lights, Heating and Alerts (143; includes 145) | `smart-home-away-mode-lights-heating-alerts`; PR #542 merged; follow-up #552 | EXISTING—VERIFY LIVE |
+| PUB-032 | Presence Sensor vs Motion Sensor (147) | `presence-sensor-vs-motion-sensor-smart-home`; PR #541 merged | EXISTING—VERIFY LIVE |
+| PUB-033 | Smart Locks: What Works Locally, Remotely and Without Internet? (144) | `smart-locks-local-remote-no-internet`; PR #548 merged; follow-up #552 | EXISTING—VERIFY LIVE |
 | IMP-001 | Smart plug guide extension | PR #535 | IMPROVE EXISTING — PUB-011, not a new URL |
 | IMP-002 | Automatic water shutoff valve vs leak sensor (146) | PR #537 | IMPROVE EXISTING — PUB-030, not a new URL |
 | PUB-034 | Where to Store Small Kitchen Appliances in a Small Kitchen | `where-to-store-small-kitchen-appliances` | Source file confirmed on main; deployment/indexing not independently verified |
@@ -97,29 +97,29 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
 
-## A3. Additional article source files found on current main (27)
+## A3. Additional article source files found on current main (32)
 
-These files were found directly in the current main-branch tree and are not part of the original 30-slug inventory or the four later entries above. This is source-file evidence only; it does not prove that each URL is deployed or indexed. The sitemap currently contains fewer article URLs than the source tree, so Pages deployment and indexing need a separate check.
+These files were found directly in the current main-branch tree and are not yet confirmed as PUB records. This is source-file evidence only; it does not prove that each URL is live or indexed. The 32 SRC rows now reconcile the 83 non-redirect article files with the 51 PUB rows; verify each URL and Google indexing status before promoting any SRC record to PUB.
 
 | Source ID | Slug | Status |
 |---|---|---|
-| SRC-001 | `diy-home-energy-audit-walkthrough` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-002 | `do-you-need-a-thread-border-router` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-003 | `how-much-weight-can-drywall-anchors-hold` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-004 | `how-to-adjust-kitchen-cabinet-hinges` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-005 | `how-to-dry-out-a-wet-crawl-space` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-001 | `diy-home-energy-audit-walkthrough` | GSC inspection 2026-12-18: Submitted and indexed; mobile crawl, canonical matches; last crawl 2026-11-26 |
+| SRC-002 | `do-you-need-a-thread-border-router` | GSC inspection 2026-12-18: URL is unknown to Google; verify live response, internal links and sitemap discovery |
+| SRC-003 | `how-much-weight-can-drywall-anchors-hold` | GSC inspection 2026-12-18: Submitted and indexed; mobile crawl, canonical matches; last crawl 2026-11-24 |
+| SRC-004 | `how-to-adjust-kitchen-cabinet-hinges` | GSC inspection 2026-12-18: URL is unknown to Google; verify live response, internal links and sitemap discovery |
+| SRC-005 | `how-to-dry-out-a-wet-crawl-space` | GSC inspection 2026-12-18: Submitted and indexed; mobile crawl, canonical matches; last crawl 2026-12-01 |
 | SRC-006 | `how-to-find-a-wall-stud-without-a-stud-finder` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-007 | `how-to-find-and-operate-your-main-water-shutoff` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-008 | `how-to-fix-a-squeaky-wood-floor` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-007 | `how-to-find-and-operate-your-main-water-shutoff` | GSC inspection 2026-12-18: Submitted and indexed; mobile crawl, canonical matches; last crawl 2026-11-24 |
+| SRC-008 | `how-to-fix-a-squeaky-wood-floor` | GSC inspection 2026-12-18: URL is unknown to Google; verify live response, internal links and sitemap discovery |
 | SRC-009 | `how-to-fix-a-sticking-interior-door` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-010 | `how-to-hang-a-heavy-mirror-on-drywall` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-011 | `how-to-install-a-floating-shelf-on-drywall` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-012 | `how-to-install-flooring-transition-strips` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-013 | `how-to-measure-hvac-air-filter-size` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-013 | `how-to-measure-hvac-air-filter-size` | GSC inspection 2026-12-18: Submitted and indexed; mobile crawl, canonical matches; last crawl 2026-11-30 |
 | SRC-014 | `how-to-mount-a-tv-on-drywall` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-015 | `how-to-patch-a-large-hole-in-drywall` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-015 | `how-to-patch-a-large-hole-in-drywall` | GSC inspection 2026-12-18: Submitted and indexed; mobile crawl, canonical matches; last crawl 2026-11-26 |
 | SRC-016 | `how-to-prepare-a-subfloor-for-lvp` | Source file exists on main; deployment/indexing not independently verified |
-| SRC-017 | `how-to-read-your-water-meter-to-find-a-hidden-leak` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-017 | `how-to-read-your-water-meter-to-find-a-hidden-leak` | GSC inspection 2026-12-18: Submitted and indexed; mobile crawl, canonical matches; last crawl 2026-11-26 |
 | SRC-018 | `how-to-regrout-a-shower-without-rebuilding-it` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-019 | `how-to-repair-or-replace-kitchen-drawer-slides` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-020 | `how-to-replace-a-cracked-floor-tile` | Source file exists on main; deployment/indexing not independently verified |
@@ -130,6 +130,13 @@ These files were found directly in the current main-branch tree and are not part
 | SRC-025 | `smart-plug-vs-smart-power-strip` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-026 | `what-to-do-first-when-you-discover-a-water-leak` | Source file exists on main; deployment/indexing not independently verified |
 | SRC-027 | `why-is-my-toilet-running-or-refilling` | Source file exists on main; deployment/indexing not independently verified |
+| SRC-028 | `hair-tool-storage-small-bathroom-safe-holders-cords` | GSC inspection 2026-12-18: URL is unknown to Google; verify live response, internal links and sitemap discovery |
+| SRC-029 | `matter-cameras-which-platforms-support-them` | GSC inspection 2026-12-18: URL is unknown to Google; verify live response, internal links and sitemap discovery |
+| SRC-030 | `organize-small-kitchen-without-pantry` | Source file exists on main; live and Google indexing not individually verified |
+| SRC-031 | `stacked-washer-dryer-in-a-closet-fit-venting-leaks` | Source file exists on main; live and Google indexing not individually verified |
+| SRC-032 | `store-bathroom-cleaning-supplies-safely-no-closet` | Source file exists on main; live and Google indexing not individually verified |
+
+> Source status note (2026-12-18): GSC spot checks covered 12 SRC URLs. Seven returned `Submitted and indexed` (SRC-001, 003, 005, 007, 013, 015, 017); five returned `URL is unknown to Google` (SRC-002, 004, 008, 028, 029). The other SRC entries have not been individually inspected. An unknown URL is not a manual exclusion verdict.
 
 **Redirect stub excluded from article count:** `stop-kitchen-counter-clutter` redirects to `kitchen-counter-zone-that-stays-clear`; it is not a separate article.
 
@@ -141,7 +148,7 @@ These files were found directly in the current main-branch tree and are not part
 
 | ID | Candidate | Status | Next gate |
 |---|---|---|---|
-| CAND-SH-001 | Do You Need a Thread Border Router? Check What You Already Own Before Buying | ALREADY PUBLISHED as `do-you-need-a-thread-border-router` (SRC-002); not a new candidate. Correction 2026-12-18 | Improvement only: see K1 rank 11 |
+| CAND-SH-001 | Do You Need a Thread Border Router? Check What You Already Own Before Buying | EXISTING SOURCE FILE as `do-you-need-a-thread-border-router` (SRC-002); GSC inspection 2026-12-18 says URL is unknown to Google. Not a new topic; verify live deployment and discovery before any replacement or promotion | Improvement only: see K1 rank 11 |
 | CAND-SH-002 | Matter / Thread / Zigbee / Wi-Fi compatibility decision guide | DEFERRED — hypothesis | Only proceed if a practical decision remains uncovered by existing smart-lighting/connectivity pages |
 | CAND-EN-001 | Whole-home energy audit / appliance running-cost decisions | RESEARCHING — hypothesis | Validate GSC, ChatGPT keyword dossier, competitors, distinct reader decision and calculator fit |
 | CAND-RE-001 | Drywall patching / caulk-grout repair / flooring transitions | RESEARCHING — hypotheses | Select a single distinct, evidence-backed intent after overlap audit |
