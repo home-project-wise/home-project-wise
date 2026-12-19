@@ -194,6 +194,8 @@ def main():
         pg.wait_for_timeout(300)
         dl = datalayer(pg)
         check("article journey: internal link click is measured", len(events(dl, "internal_link_click")) >= 1)
+        article_events = events(dl, "internal_link_click")
+        check("article journey: page_type is article", any(e[2].get("page_type") == "article" for e in article_events), article_events)
         scroll_state = pg.evaluate("({scrollY: window.scrollY, viewport: window.innerHeight, documentHeight: document.documentElement.scrollHeight})")
         check("article journey: scroll milestones are measured without page text", len(events(dl, "content_scroll")) >= 1
               and all("text" not in str(e).lower() for e in events(dl, "content_scroll")),
@@ -211,6 +213,8 @@ def main():
               and "8" not in str(events(dl, "calculator_start"))
               and "10" not in str(events(dl, "calculator_start")))
         check("calculator: successful completion is measured", len(events(dl, "calculator_complete")) == 1)
+        calc_events = events(dl, "calculator_start")
+        check("calculator journey: page_type is tool", any(e[2].get("page_type") == "tool" for e in calc_events), calc_events)
         ctx.close()
 
         # 3) sensitive URLs: the Google tag is not loaded at all (it would report the real URL)
