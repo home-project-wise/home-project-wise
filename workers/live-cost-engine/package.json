@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Request-time price evidence engine for Live Cost (US vertical slice). No runtime dependencies.",
   "scripts": {
-    "test": "node --test test/engine.test.js test/providers.test.js test/feeds.test.js test/worker.test.js test/secrets.test.js",
+    "test": "node --test test/engine.test.js test/providers.test.js test/feeds.test.js test/bls-ppi.test.js test/worker.test.js test/secrets.test.js",
     "demo": "node cli.js portland-cement 94101"
   }
 }
