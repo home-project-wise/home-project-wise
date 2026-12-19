@@ -474,3 +474,4 @@ Format: date | what was done | what is next.
 - 2026-12-19: IMP-014 shipped: drywall large-hole guide refreshed (decision table, stud-gap section, FAQ); IMP-013 merged. Measure both after 2027-01-16. | signed: Claude.
 - 2026-12-19: category_key() fixed so six home care, safety, heating and energy guides leave Storage for Weekend Projects, with tests; IMP-013 and IMP-014 pages verified live. | signed: Claude.
 - 2026-12-19: operations room archived (entries 2026-10-30 to 2026-11-27 moved unchanged to docs/archive/, room now about 260 KB with a pointer at the top). | signed: Claude.
+- 2026-12-19: IMP-015 shipped: fan-dripping guide FAQ in readers' words (leaking, extractor fan); wall-art guide linked to the French cleat guide plus a plain-language FAQ; K1 ranks 4, 6 and 7 checked with no edit needed. Measure after 2027-01-16. | signed: Claude.
