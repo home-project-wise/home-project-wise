@@ -13,7 +13,7 @@ const mapping = { format: 'csv', fields: { productId: 'sku', title: 'name', pric
 const fixed = { currency: 'USD', taxBasis: 'excluded', deliveryBasis: 'excluded' };
 const src = (id, sellerId, extra = {}) => ({ id, kind: 'catalog_feed', sellerId, label: `Feed ${sellerId}`, hosts: [`${sellerId}.example.test`], enabled: true, mapping, fixed, basisDocRef: 'synthetic-contract-fixture', ...extra });
 const csv = (rows) => ['sku,name,price,link,stock,updated', ...rows].join('\n');
-const row = (sku, name, price, host, stock = 'In Stock', updated = iso(2)) => `${sku},"${name}",${price},https://${host}/p/${sku},${stock},${updated}`;
+const row = (sku, name, price, host, stock = 'In Stock', updated = iso(2)) => `${sku},\"${name}\",${price},https://${host}/p/${sku},${stock},${updated}`;
 
 test('delimited parsing: quotes, commas in fields, CRLF, TSV, JSONL', () => {
   assert.deepEqual(parseDelimited('a,b\r\n"x, y",2\r\n', ','), [{ a: 'x, y', b: '2' }]);
