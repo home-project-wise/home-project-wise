@@ -31,11 +31,12 @@ test('local synthetic store fixtures are never exposed as real local prices', as
 });
 
 test('live mode has no locator unless one is supplied: scope=local is unavailable, never faked', async () => {
-  const e = { ...env, LIVE_MODE: 'true', BRAVE_API_KEY: 'k12345678' };
-  const b = await (await call('/api/price?material=portland-cement&zip=94101&scope=local', {}, e, { sources: [] })).json();
+  const e = { ...env, FREE_DISCOVERY: 'true' };
+  const merchants = [{ id: 'shop', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true }];
+  const b = await (await call('/api/price?material=portland-cement&zip=94101&scope=local', {}, e, { sources: [], merchants, fetchImpl: async () => ({ status: 404, text: async () => '' }) })).json();
   assert.equal(b.status, 'local_unavailable');
   assert.equal(b.reason, 'no_store_locator');
-  assert.equal(buildProviders({ LIVE_MODE: 'true' }).mode, 'mock');
+  assert.equal(buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants: [{ id: 'shop', host: 'shop.test', enabled: true, termsReviewed: false }] }).mode, 'mock');
 });
 
 test('validation errors 400; unknown routes 404; non-GET 405; invalid scope 400', async () => {
