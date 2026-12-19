@@ -470,3 +470,4 @@ Format: date | what was done | what is next.
 
 2026-12-18 | Benchmarked This Old House breadth and added 2025 Houzz project-type context (home systems 63%, exterior 58%, outdoor 53% among renovating homeowners); explicitly not treated as search volume | Use as a strategic coverage signal, not a traffic forecast.
 - 2026-12-18: reviewed ChatGPT PRs #652 to #654: #653 merged after a table fix; #654 index rows dropped as duplicates, inventory, research packet and section L kept; #652 text kept; MERV stays inside the filter-size page; five URLs unknown to Google flagged for owner indexing requests. | signed: Claude.
+- 2026-12-19: IMP-013 shipped: crawl-space pair intent split (damp vs wet guide), FAQs, titles, early cross-links; both URLs kept; measure after 2027-01-16. | signed: Claude.
