@@ -26,7 +26,7 @@ test('local synthetic store fixtures are never exposed as real local prices', as
   assert.equal(west.confidence, 'none');
   assert.deepEqual(west.offers, []);
   const none = await (await call('/api/price?material=portland-cement&zip=60601&scope=local')).json();
-  assert.equal(none.status, 'insufficient_evidence');
+  assert.equal(none.status, 'local_unavailable');
   assert.deepEqual(none.offers, []);
 });
 
@@ -156,4 +156,14 @@ test('public market signal projection removes source names, links and series ide
   assert.equal(serialized.includes('private.test'), false);
   assert.equal(serialized.includes('WPU123'), false);
   assert.equal(serialized.includes('secret label'), false);
+});
+
+
+test('free sitemap discovery is available without paid search keys and fails closed without terms review', () => {
+  const merchants = [{ id: 'shop', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true }];
+  const live = buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants, fetchImpl: async () => ({ status: 404, text: async () => '' }) });
+  assert.equal(live.mode, 'live');
+  assert.equal(live.providers[0].name, 'page-discovery');
+  const blocked = buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants: [{ ...merchants[0], termsReviewed: false }] });
+  assert.equal(blocked.mode, 'mock');
 });
