@@ -35,7 +35,7 @@ test('live mode has no locator unless one is supplied: scope=local is unavailabl
   const merchants = [{ id: 'shop', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true }];
   const b = await (await call('/api/price?material=portland-cement&zip=94101&scope=local', {}, e, { sources: [], merchants, fetchImpl: async () => ({ status: 404, text: async () => '' }) })).json();
   assert.equal(b.status, 'local_unavailable');
-  assert.equal(b.reason, 'no_store_locator');
+  assert.match(b.message, /Local price coverage is not available/);
   assert.equal(buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants: [{ id: 'shop', host: 'shop.test', enabled: true, termsReviewed: false }] }).mode, 'mock');
 });
 
