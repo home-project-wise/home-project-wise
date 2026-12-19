@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { buildProviders, toPublicPriceResponse } from '../src/worker.js';
+import worker, { buildProviders, toPublicPriceResponse, toPublicMarketSignal } from '../src/worker.js';
 import { createMemoryStore } from '../src/store.js';
 import { NOW, iso } from './helpers.js';
 
@@ -119,6 +119,9 @@ test('public BLS market signal endpoint returns index context separately from re
   assert.equal(body.indicator.unit, 'index_points');
   assert.equal(body.range, undefined);
   assert.match(body.disclosure, /not a retail price/);
+  assert.equal(body.source, undefined);
+  assert.equal(body.indicator.seriesId, undefined);
+  assert.equal(JSON.stringify(body).includes('Bureau of Labor Statistics'), false);
   assert.equal((await call('/api/market-signal?material=not-a-material')).status, 400);
 });
 
@@ -143,4 +146,14 @@ test('public projection suppresses synthetic values even when internal engine ha
   assert.equal(body.confidence, 'none');
   assert.equal(body.range, undefined);
   assert.deepEqual(body.offers, []);
+});
+
+
+test('public market signal projection removes source names, links and series identifiers', () => {
+  const body = toPublicMarketSignal({ status: 'index_signal', market: 'US', material: { id: 'cement' }, indicator: { name: 'PPI', seriesId: 'WPU123', seriesLabel: 'secret label', unit: 'index_points', scope: 'US' }, latest: { period: '2026-10', value: 120 }, source: { name: 'Private Source', url: 'https://private.test' }, disclosure: 'raw' });
+  const serialized = JSON.stringify(body);
+  assert.equal(serialized.includes('Private Source'), false);
+  assert.equal(serialized.includes('private.test'), false);
+  assert.equal(serialized.includes('WPU123'), false);
+  assert.equal(serialized.includes('secret label'), false);
 });
