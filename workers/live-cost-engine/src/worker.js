@@ -33,8 +33,7 @@ const json = (body, status = 200, extra = {}) =>
 
 const storeFor = (env, deps) => deps.store || (env.OFFERS ? createKvStore(env.OFFERS) : null);
 
-// Official feeds/APIs are the PRIMARY live path. Page discovery (search + JSON-LD) is optional and national-only.
-// With nothing configured the Worker serves clearly labelled synthetic data.
+// Verified price evidence is the live path. Synthetic fixtures are never exposed as real public prices.
 export function buildProviders(env, deps = {}) {
   const sources = activeSources(deps.sources || SOURCES); // throws on an enabled but invalid source
   const providers = [];
@@ -49,6 +48,16 @@ export function buildProviders(env, deps = {}) {
       }
     }
   }
+  const merchants = deps.merchants || MERCHANTS;
+  if (env.FREE_DISCOVERY === 'true') {
+    const eligible = merchants.filter((m) => m.enabled === true && m.termsReviewed === true);
+    if (eligible.length) {
+      const fetcher = createFetcher({ fetchImpl: deps.fetchImpl });
+      const search = createSitemapCandidateSearch({ fetcher, merchants: eligible });
+      providers.push(createLiveProvider({ search, fetcher, apiKey: 'free-sitemap', merchants: eligible }));
+    }
+  }
+  // Paid search is legacy/optional and never required by the free launch path.
   if (env.LIVE_MODE === 'true' && env.BRAVE_API_KEY) {
     providers.push(createLiveProvider({ search: (a) => searchCandidates({ ...a, fetchImpl: deps.fetchImpl }), fetcher: createFetcher({ fetchImpl: deps.fetchImpl }), apiKey: env.BRAVE_API_KEY }));
   }
