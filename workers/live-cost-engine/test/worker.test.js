@@ -108,3 +108,22 @@ test('misconfiguration is a generic 500: enabled-but-invalid source, or a source
   assert.deepEqual(await r.json(), { error: 'misconfigured' });
   assert.equal((await call('/api/health', {}, env, { sources: [feedSource('feed_sa', 'sa')] })).status, 500);
 });
+
+test('public BLS market signal endpoint returns index context separately from retail price ranges', async () => {
+  const fetchImpl = async (url) => {
+    assert.match(String(url), /WPU1322$/);
+    return { status: 200, json: async () => ({ status: 'REQUEST_SUCCEEDED', Results: { series: [{ seriesID: 'WPU1322', data: [
+      { year: '2026', period: 'M01', value: '150', footnotes: [] },
+      { year: '2026', period: 'M02', value: '153', footnotes: [{ code: 'P' }] },
+    ] }] } }) };
+  };
+  const response = await call('/api/market-signal?material=portland-cement', {}, env, { fetchImpl });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, 'index_signal');
+  assert.equal(body.latest.value, 153);
+  assert.equal(body.indicator.unit, 'index_points');
+  assert.equal(body.range, undefined);
+  assert.match(body.disclosure, /not a retail price/);
+  assert.equal((await call('/api/market-signal?material=not-a-material')).status, 400);
+});
