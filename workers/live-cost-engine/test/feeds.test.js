@@ -22,16 +22,28 @@ test('delimited parsing: quotes, commas in fields, CRLF, TSV, JSONL', () => {
   assert.throws(() => parseFeed('x', 'xml'), { code: 'unsupported_feed_format' });
 });
 
-test('record mapping: basis comes only from the declared fixed block; feed Last-Modified fills the source timestamp', () => {
+test('record mapping: basis comes only from the declared fixed block; feed Last-Modified is not a price timestamp', () => {
   const s = src('f1', 'sa');
-  const o = mapRecord({ sku: 'SKU-1', name: 'Portland Cement 94 lb. Bag', price: '$19.98', link: 'https://sa.example.test/p/1', stock: 'in stock' }, s, '2026-12-17T05:00:00.000Z');
+  const o = mapRecord({ sku: 'SKU-1', name: 'Portland Cement 94 lb. Bag', price: '$19.98', link: 'https://sa.example.test/p/1', stock: 'in stock' }, s);
   assert.equal(o.price, 19.98);
   assert.equal(o.taxBasis, 'excluded');
   assert.equal(o.deliveryBasis, 'excluded');
   assert.equal(o.availability, 'in_stock');
-  assert.equal(o.sourceUpdatedAt, '2026-12-17T05:00:00.000Z');
+  assert.equal(o.sourceUpdatedAt, undefined);
   assert.equal(o.sourceType, 'feed');
   assert.equal(mapRecord({ sku: 'x', name: 'n', price: 'abc', link: '', stock: 'weird' }, s).availability, 'unknown');
+});
+
+test('feed-level Last-Modified cannot make a row with no source timestamp look fresh', async () => {
+  const store = createMemoryStore();
+  const s = src('f1', 'sa');
+  const text = csv(['SKU-1,"Portland Cement 94 lb. Bag",19.98,https://sa.example.test/p/1,In Stock,']);
+  await ingestFeed({ source: s, store, now: () => NOW, fetchFeed: async () => ({ text, lastModified: iso(0) }) });
+  const r = await getPrices({ material: 'portland-cement', zip: '94101' }, {
+    providers: [createFeedProvider({ source: s, store })], now: () => NOW,
+  });
+  assert.equal(r.status, 'insufficient_evidence');
+  assert.equal(r.rejected.freshness_unproven, 1);
 });
 
 test('ingestion keeps only catalogue-relevant records and stores small per-material slices', async () => {
