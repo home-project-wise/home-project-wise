@@ -4,6 +4,8 @@ import { createLiveProvider } from './providers/live.js';
 import { createFeedProvider, ingestFeed } from './providers/feed.js';
 import { createLocalPriceProvider, createHttpLookup } from './providers/localprice.js';
 import { searchCandidates } from './providers/brave.js';
+import { createSitemapCandidateSearch } from './providers/sitemap.js';
+import { MERCHANTS } from '../config/merchants.js';
 import { createFetcher } from './fetcher.js';
 import { createKvStore } from './store.js';
 import { activeSources, SOURCES } from '../config/sources.js';
