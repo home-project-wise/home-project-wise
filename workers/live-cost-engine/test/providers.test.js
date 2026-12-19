@@ -86,13 +86,17 @@ test('live provider: enabled hosts only, page cap, local scope unsupported', asy
   assert.equal(loc.issues[0].reason, 'local_scope_not_supported');
 });
 
-test('page-parsed offers with unknown tax/delivery or unproven freshness never reach a price', async () => {
+test('freshly fetched US retailer Product/Offer pages become timestamped observations', async () => {
   const merchants = [{ id: 's', label: 'Shop', host: 'shop.test', enabled: true }];
   const p = createLiveProvider({ search: async () => ['https://shop.test/p/1'], fetcher: { async fetchPage() { return page(product); } }, apiKey: 'k', merchants });
   const r = await getPrices({ material: 'portland-cement', zip: '94101' }, { providers: [p], now: () => NOW });
-  assert.equal(r.offers.length, 0);
-  assert.equal(r.status, 'insufficient_evidence');
-  assert.equal(r.rejected.freshness_unproven, 1);
+  assert.equal(r.offers.length, 1);
+  assert.equal(r.status, 'individual_offers');
+  assert.equal(r.offers[0].price, 19.98);
+  assert.equal(r.offers[0].taxBasis, 'excluded');
+  assert.equal(r.offers[0].deliveryBasis, 'excluded');
+  assert.equal(r.offers[0].retrievedAt, NOW.toISOString());
+  assert.equal(r.range, undefined); // One observed offer is not a market range.
 });
 
 test('live provider: all pages rate limited -> rate_limited; blocked pages reported', async () => {
