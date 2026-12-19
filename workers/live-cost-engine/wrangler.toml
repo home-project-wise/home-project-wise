@@ -8,7 +8,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://home-project-wise.github.io"
-LIVE_MODE = "false"   # only affects the OPTIONAL Brave page-discovery provider
+LIVE_MODE = "false"   # optional legacy search API path; never required for launch\nFREE_DISCOVERY = "false" # zero-cost sitemap path; enable only for merchants with reviewed permission
 
 # Daily catalogue ingestion (does nothing until a source is enabled in config/sources.js).
 [triggers]
