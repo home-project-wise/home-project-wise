@@ -105,7 +105,7 @@
     document.addEventListener('auxclick', auxHandler, true);
 
     // First-party product analytics: measure useful journeys, never form values.
-    var pageType = location.pathname.indexOf('/articles/') === 0 ? 'article' :
+    var pageType = /(?:^|\/)articles\//.test(location.pathname) ? 'article' :
       (/calculator|planner|checkup|tool/i.test(location.pathname) ? 'tool' : 'site_page');
     var eyebrow = document.querySelector('.eyebrow');
     var category = eyebrow ? String(eyebrow.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
