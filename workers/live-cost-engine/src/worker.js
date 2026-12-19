@@ -1,0 +1,113 @@
+import { getPrices, redact, validateRequest } from './engine.js';
+import { createMockProvider, createMockLocator } from './providers/mock.js';
+import { createLiveProvider } from './providers/live.js';
+import { createFeedProvider, ingestFeed } from './providers/feed.js';
+import { createLocalPriceProvider, createHttpLookup } from './providers/localprice.js';
+import { searchCandidates } from './providers/brave.js';
+import { createFetcher } from './fetcher.js';
+import { createKvStore } from './store.js';
+import { activeSources, SOURCES } from '../config/sources.js';
+
+const RATE = { limit: 20, windowMs: 60_000 };
+const MAX_FEED_BYTES = 40_000_000;
+const hits = new Map(); // best-effort, per isolate only. Use a Cloudflare rate-limiting rule for real enforcement.
+
+function rateLimited(ip, nowMs) {
+  const h = hits.get(ip);
+  if (!h || nowMs > h.resetAt) { hits.set(ip, { count: 1, resetAt: nowMs + RATE.windowMs }); return false; }
+  h.count += 1;
+  if (hits.size > 5000) hits.clear();
+  return h.count > RATE.limit;
+}
+
+function cors(env, origin) {
+  const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return allowed.includes(origin) ? { 'access-control-allow-origin': origin, vary: 'origin' } : null;
+}
+
+const json = (body, status = 200, extra = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
+
+const storeFor = (env, deps) => deps.store || (env.OFFERS ? createKvStore(env.OFFERS) : null);
+
+// Official feeds/APIs are the PRIMARY live path. Page discovery (search + JSON-LD) is optional and national-only.
+// With nothing configured the Worker serves clearly labelled synthetic data.
+export function buildProviders(env, deps = {}) {
+  const sources = activeSources(deps.sources || SOURCES); // throws on an enabled but invalid source
+  const providers = [];
+  if (sources.length) {
+    const store = storeFor(env, deps);
+    if (!store) throw Object.assign(new Error('offer store not bound'), { code: 'store_not_bound' });
+    for (const s of sources) {
+      if (s.kind === 'catalog_feed') providers.push(createFeedProvider({ source: s, store }));
+      if (s.kind === 'local_price_api') {
+        const lookup = deps.lookup || createHttpLookup({ source: s, fetchImpl: deps.fetchImpl, authValue: env[s.credentials && s.credentials.authEnv] });
+        providers.push(createLocalPriceProvider({ source: s, store, lookupStorePrices: lookup }));
+      }
+    }
+  }
+  if (env.LIVE_MODE === 'true' && env.BRAVE_API_KEY) {
+    providers.push(createLiveProvider({ search: (a) => searchCandidates({ ...a, fetchImpl: deps.fetchImpl }), fetcher: createFetcher({ fetchImpl: deps.fetchImpl }), apiKey: env.BRAVE_API_KEY }));
+  }
+  if (providers.length === 0) return { mode: 'mock', providers: [createMockProvider()], locator: deps.locator ?? createMockLocator(), maxAgeHours: 24 };
+  return { mode: 'live', providers, locator: deps.locator ?? null, maxAgeHours: 36 };
+}
+
+function defaultFetchFeed(env, fetchImpl = globalThis.fetch) {
+  return async (source) => {
+    const url = env[source.credentials.urlEnv];
+    const auth = env[source.credentials.authEnv];
+    if (!url || !auth) throw Object.assign(new Error('credentials_missing'), { code: 'credentials_missing' });
+    if (!url.startsWith('https://')) throw Object.assign(new Error('insecure_feed_url'), { code: 'insecure_feed_url' });
+    const res = await fetchImpl(url, { headers: { authorization: auth }, signal: AbortSignal.timeout(25_000) });
+    if (res.status === 401 || res.status === 403) throw Object.assign(new Error('feed_auth'), { code: 'feed_auth' });
+    if (res.status !== 200) throw Object.assign(new Error('feed_unavailable'), { code: 'feed_unavailable' });
+    const text = await res.text();
+    if (text.length > MAX_FEED_BYTES) throw Object.assign(new Error('feed_too_large'), { code: 'feed_too_large' });
+    return { text, lastModified: res.headers.get('last-modified') };
+  };
+}
+
+export default {
+  async fetch(request, env = {}, _ctx, deps = {}) {
+    const url = new URL(request.url);
+    const origin = request.headers.get('origin');
+    const corsHeaders = origin ? cors(env, origin) : {};
+    if (origin && !corsHeaders) return json({ error: 'origin_not_allowed' }, 403);
+
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...corsHeaders, 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-max-age': '600' } });
+    if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405, corsHeaders);
+
+    let built;
+    try { built = buildProviders(env, deps); } catch { return json({ error: 'misconfigured' }, 500, corsHeaders); }
+
+    if (url.pathname === '/api/health') return json({ ok: true, mode: built.mode }, 200, corsHeaders);
+    if (url.pathname !== '/api/price') return json({ error: 'not_found' }, 404, corsHeaders);
+
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    if (rateLimited(ip, (deps.nowMs ?? Date.now)())) return json({ error: 'rate_limited' }, 429, { ...corsHeaders, 'retry-after': '60' });
+
+    const q = Object.fromEntries(url.searchParams.entries());
+    const check = validateRequest(q);
+    if (!check.ok) return json({ status: 'invalid_request', errors: check.errors }, 400, corsHeaders);
+
+    const secrets = [env.BRAVE_API_KEY, env.HOMEDEPOT_FEED_AUTH, env.LOWES_FEED_AUTH, env.LOWES_API_KEY, env.WALMART_FEED_AUTH].filter(Boolean);
+    try {
+      const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets, now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
+      return json(result, 200, corsHeaders);
+    } catch (e) {
+      return json({ status: 'provider_error', error: redact(e && e.message, secrets) }, 502, corsHeaders);
+    }
+  },
+
+  // Cloudflare Cron Trigger: daily catalogue ingestion for enabled feed sources.
+  async scheduled(_event, env = {}, _ctx, deps = {}) {
+    const store = storeFor(env, deps);
+    const results = [];
+    for (const source of activeSources(deps.sources || SOURCES).filter((s) => s.kind === 'catalog_feed')) {
+      try { results.push({ id: source.id, ...(await ingestFeed({ source, store, fetchFeed: deps.fetchFeed || defaultFetchFeed(env, deps.fetchImpl), now: deps.now })) }); }
+      catch (e) { results.push({ id: source.id, error: (e && e.code) || 'ingest_failed' }); }
+    }
+    return results;
+  },
+};

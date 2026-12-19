@@ -1,0 +1,30 @@
+name: Live Cost engine tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'workers/live-cost-engine/**'
+      - '.github/workflows/live-cost-engine-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-cost-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Live Cost engine tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run engine tests
+        working-directory: workers/live-cost-engine
+        run: node --test test/engine.test.js test/providers.test.js test/feeds.test.js test/worker.test.js test/secrets.test.js
