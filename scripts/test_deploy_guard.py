@@ -14,6 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import deploy_guard as g  # noqa: E402
+import rebuild_site_indexes as rsi  # noqa: E402
 
 PAGES = (HERE.parent / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
 REPO = "home-project-wise/home-project-wise"
@@ -370,6 +371,30 @@ class WorkflowTests(unittest.TestCase):
             return out
 
         self.assertEqual(normalise(patterns), normalise(g.DEPLOY_PATHS))
+
+
+class CategoryKeyTests(unittest.TestCase):
+    """The guide library sorts each article by its eyebrow; six guides used to fall through to Storage."""
+
+    def key(self, eyebrow):
+        return rsi.category_key({"category": eyebrow})
+
+    def test_home_care_safety_heating_and_energy_guides_are_projects(self):
+        for eyebrow in ("HOME CARE · INSULATION", "HOME SAFETY · ELECTRICAL", "HEATING · COST", "HOME CARE · HEATING",
+                        "ENERGY · HEATING", "HOME CARE · MOISTURE"):
+            self.assertEqual(self.key(eyebrow), "projects", eyebrow)
+
+    def test_storage_guides_stay_in_storage_even_with_safety_or_home_words(self):
+        for eyebrow in ("STORAGE & ORGANIZATION · BATHROOM SAFETY", "STORAGE & ORGANIZATION · KITCHEN",
+                        "STORAGE & ORGANIZATION · PAPER AND MAIL", "STORAGE & ORGANIZATION · CABLES"):
+            self.assertEqual(self.key(eyebrow), "storage", eyebrow)
+
+    def test_existing_routes_are_unchanged(self):
+        self.assertEqual(self.key("SMART HOME · PLUGS"), "smart-home")
+        self.assertEqual(self.key("HOME DESIGN · LIGHT"), "design")
+        self.assertEqual(self.key("WEEKEND PROJECTS · BATHROOM"), "projects")
+        self.assertEqual(self.key("WEEKEND PROJECT"), "projects")
+        self.assertEqual(self.key("HOME PROJECTS"), "projects")
 
 
 if __name__ == "__main__":
