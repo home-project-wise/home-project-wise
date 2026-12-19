@@ -472,3 +472,4 @@ Format: date | what was done | what is next.
 - 2026-12-18: reviewed ChatGPT PRs #652 to #654: #653 merged after a table fix; #654 index rows dropped as duplicates, inventory, research packet and section L kept; #652 text kept; MERV stays inside the filter-size page; five URLs unknown to Google flagged for owner indexing requests. | signed: Claude.
 - 2026-12-19: IMP-013 shipped: crawl-space pair intent split (damp vs wet guide), FAQs, titles, early cross-links; both URLs kept; measure after 2027-01-16. | signed: Claude.
 - 2026-12-19: IMP-014 shipped: drywall large-hole guide refreshed (decision table, stud-gap section, FAQ); IMP-013 merged. Measure both after 2027-01-16. | signed: Claude.
+- 2026-12-19: category_key() fixed so six home care, safety, heating and energy guides leave Storage for Weekend Projects, with tests; IMP-013 and IMP-014 pages verified live. | signed: Claude.
