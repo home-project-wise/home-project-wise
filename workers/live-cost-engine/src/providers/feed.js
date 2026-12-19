@@ -41,7 +41,8 @@ const getPath = (obj, path) => String(path).split('.').reduce((o, k) => (o == nu
 
 // Maps one feed record to the engine's offer contract. Currency, tax and delivery basis come ONLY from the source's declared
 // `fixed` block (sourced to the partner's documentation); they are never inferred from the record.
-export function mapRecord(rec, source, feedUpdatedAt) {
+// A feed-level HTTP Last-Modified timestamp is deliberately NOT a price timestamp: only a record-level source field can prove freshness.
+export function mapRecord(rec, source) {
   const f = source.mapping.fields;
   const avail = String(getPath(rec, f.availability) ?? '').trim().toLowerCase();
   const raw = getPath(rec, f.price);
@@ -54,7 +55,7 @@ export function mapRecord(rec, source, feedUpdatedAt) {
     url: String(getPath(rec, f.url) ?? ''),
     currency: f.currency ? String(getPath(rec, f.currency) ?? '') : source.fixed.currency,
     availability: (source.mapping.availabilityMap || DEFAULT_AVAIL)[avail] || 'unknown',
-    sourceUpdatedAt: (f.sourceUpdatedAt && getPath(rec, f.sourceUpdatedAt)) || feedUpdatedAt || undefined,
+    sourceUpdatedAt: f.sourceUpdatedAt ? (getPath(rec, f.sourceUpdatedAt) || undefined) : undefined,
     taxBasis: source.fixed.taxBasis,
     deliveryBasis: source.fixed.deliveryBasis,
     scope: { kind: 'national_online' },
@@ -71,12 +72,10 @@ export async function ingestFeed({ source, fetchFeed, store, now = () => new Dat
   try { res = await fetchFeed(source); } catch (e) { throw err((e && e.code) || 'feed_unavailable'); }
   if (!res || typeof res.text !== 'string') throw err('feed_unavailable');
   const records = parseFeed(res.text, source.mapping.format);
-  const lm = res.lastModified ? Date.parse(res.lastModified) : NaN;
-  const feedUpdatedAt = Number.isFinite(lm) ? new Date(lm).toISOString() : undefined;
   const per = {};
   let kept = 0;
   for (const rec of records) {
-    const offer = mapRecord(rec, source, feedUpdatedAt);
+    const offer = mapRecord(rec, source);
     for (const id of relevant(offer.title)) {
       (per[id] ||= []);
       if (per[id].length < MAX_PER_MATERIAL) { per[id].push(offer); kept += 1; }
