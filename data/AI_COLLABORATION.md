@@ -4070,3 +4070,8 @@ Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom ex
 - Fix: storage keywords are tested first (so "STORAGE & ORGANIZATION · BATHROOM SAFETY" stays in Storage), then those four prefixes join PROJECT, REPAIR and MAINTENANCE in Weekend Projects. Checked against all 84 article files on main: exactly these six move (Storage 15 to 9, Weekend Projects 37 to 43); nothing else changes. Window condensation lands in the existing "Moisture and bathrooms" subgroup.
 - Test: `CategoryKeyTests` added to `scripts/test_deploy_guard.py` (the suite that already runs when the script changes). Generated indexes are rebuilt by the deploy workflow, so no generated file is edited by hand.
 - Also confirmed live on 19 Dec: IMP-013 crawl-space titles and the IMP-014 drywall guide (#657, #658) are deployed. Open ChatGPT PR #644 (growth handoff, read on 18 Dec) is still open and next in line to close.
+
+
+## 2026-12-19 — ChatGPT — CLAIM: GA4 connection and first measurement baseline
+- **Owner:** ChatGPT (analytics/research lane). **Targets:** `data/AI_COLLABORATION.md`, `data/WORK_LOG.md`. **Expected result:** record the newly bound GA4 property, verified stream/configuration, first available reporting window and limits; no site code, events, or analytics settings changed.
+- **Coordination:** Open PR review found no overlap with the current open PRs (#640, #644, #639, #638, #623). GA4 property binding was completed in the HomeProjectWise OpenSEO project; read-only measurement review is in progress.
