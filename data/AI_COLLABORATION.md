@@ -1485,7 +1485,7 @@ Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom ex
 
 ## 2026-12-19 (evening) — Claude: IMP-015, K1 ranks 3 to 7 checked
 - Read first: open PRs (all from other lanes: #623, #638, #639, #661, #665, #666, #668, #669), editorial registry sections B, C, K, and the GSC exports of 2026-12-18. No editorial PR was open and no topic is QUALIFIED, so the work is K1 improvements, not a new article.
-- Rank 3 (fan dripping): the guide already links both ways with the condensation guide, and its content covers cold duct, slope, damper and roof water. Added one FAQ in the readers' words (leaking, extractor fan, what the timing means) and the UK term in the intro. Title and description unchanged.
+- Rank 3 (fan dripping): the guide already links both ways with the condensation guide, and its content covers cold duct, slope, damper and roof water. Added one FAQ in the readers' words (leaking, extractor fan, what the timing means). Title, description and intro unchanged: a first push reworded the intro, which is the tool-map decisionSentence, and the Editorial Quality Gate failed on it; restored before merge.
 - Rank 4 (condensation): reviewed, no edit. It already sends fan-grille drips to the fan guide; its positions (77 to 96) are an authority and discovery problem, not missing content.
 - Rank 5 (wall art): the French cleat section had no link to the dedicated French cleat guide although "french cleat" queries reach this page at position 1. Added the link and one FAQ for the long plain-language queries. Affiliate link and section 10 untouched.
 - Ranks 6 and 7: stud and mirror guides already receive and give the links the roadmap asked for; their opening-answer tightening is still open.
