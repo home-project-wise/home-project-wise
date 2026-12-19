@@ -111,7 +111,11 @@ def category_key(x):
         return "smart-home"
     if "DESIGN" in value:
         return "design"
-    if "PROJECT" in value or "REPAIR" in value or "MAINTENANCE" in value:
+    # Storage first, so an eyebrow such as "STORAGE & ORGANIZATION · BATHROOM SAFETY" is not pulled into projects by "SAFETY".
+    if "STORAGE" in value or "ORGANIZ" in value:
+        return "storage"
+    # Home care, safety, heating and energy guides are practical house projects, not storage.
+    if any(word in value for word in ("PROJECT", "REPAIR", "MAINTENANCE", "HOME CARE", "HOME SAFETY", "HEATING", "ENERGY")):
         return "projects"
     return "storage"
 
