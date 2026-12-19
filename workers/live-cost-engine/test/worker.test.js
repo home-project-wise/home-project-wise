@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { buildProviders } from '../src/worker.js';
+import worker, { buildProviders, toPublicPriceResponse } from '../src/worker.js';
 import { createMemoryStore } from '../src/store.js';
 import { NOW, iso } from './helpers.js';
 
