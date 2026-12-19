@@ -38,6 +38,6 @@ export function createSitemapCandidateSearch({ fetcher, merchants, maxSitemapsPe
       if (found.length >= maxCandidates) break;
     }
     const seen = new Set();
-    return found.filter(({ href }) => !seen.has(href) && seen.add(href)).slice(0, maxCandidates);
+    return found.filter(({ href }) => !seen.has(href) && seen.add(href)).slice(0, maxCandidates).map(({ href }) => href);
   };
 }
