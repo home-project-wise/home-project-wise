@@ -66,6 +66,18 @@ export function buildProviders(env, deps = {}) {
 }
 
 // Public API projection: evidence URLs, merchant identities and parser diagnostics remain internal.
+export function toPublicMarketSignal(signal) {
+  if (!signal || signal.status !== 'index_signal') return { status: signal?.status || 'signal_unavailable' };
+  return {
+    status: 'index_signal', market: signal.market, material: signal.material,
+    indicator: { name: 'Producer Price Index', unit: 'index_points', scope: 'national' },
+    latest: signal.latest, previous: signal.previous,
+    monthOverMonthPercent: signal.monthOverMonthPercent, yearOverYearPercent: signal.yearOverYearPercent,
+    observations: signal.observations, history: signal.history,
+    disclosure: 'This is a broad market trend indicator, not a retail price or a local material quote.',
+  };
+}
+
 export function toPublicPriceResponse(result) {
   if (!result || typeof result !== 'object') return { status: 'insufficient_evidence', confidence: 'none' };
   const base = {
@@ -122,7 +134,7 @@ export default {
       const material = url.searchParams.get('material') || '';
       try {
         const signal = await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl });
-        return json(signal, signal.status === 'invalid_material' ? 400 : 200, corsHeaders);
+        return json(toPublicMarketSignal(signal), signal.status === 'invalid_material' ? 400 : 200, corsHeaders);
       } catch (e) {
         return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
       }
