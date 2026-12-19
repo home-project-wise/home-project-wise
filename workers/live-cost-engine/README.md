@@ -2,7 +2,7 @@
 
 A request-time price-evidence engine: material + ZIP + specification in, a verified price range with its evidence out, or an honest "no price". Runs as a Cloudflare Worker behind the GitHub Pages site. No runtime dependencies.
 
-**Status: working code with synthetic data. No real retailer price is returned until a partner feed or API is enabled (see "Owner actions").** In mock mode every result is labelled `"mode":"mock","synthetic":true` and uses fictional sellers on `example.test`.
+**Status: retailer-price range ingestion remains unconfigured; the engine also exposes a live public BLS producer-price index signal as separate market context.** Synthetic mock offers remain explicitly labelled and are never presented as real observations. In mock mode every result is labelled `"mode":"mock","synthetic":true` and uses fictional sellers on `example.test`.
 
 ## How a price is produced
 
@@ -12,7 +12,7 @@ A request-time price-evidence engine: material + ZIP + specification in, a verif
 4. **Then:** wrong product, wrong spec, wrong unit, implausible unit price and duplicates (same seller, product and store: freshest kept) are rejected with counted reasons.
 5. **A range is shown only with at least 5 comparable offers from at least 3 distinct sellers** (outliers beyond 3 scaled MAD removed). Otherwise individual offers, or nothing. With a single retailer feed, the best possible result is individual offers; a range needs several retailers.
 
-## ZIP and location (honest semantics)
+## Public market signal (available without retailer approval)\n\n`GET /api/market-signal?material=...` retrieves the latest public BLS Producer Price Index series for Portland cement, gypsum products (industry-level drywall proxy), or softwood framing lumber. It returns monthly index observations and month/year percentage movement. This is a **producer-price index, not a retail dollar price**: it is not converted into a unit price and never enters the retail range calculation. OSB and other unmapped materials return `signal_unavailable` rather than an invented proxy. The endpoint uses the BLS public API without retailer credentials.\n\n## ZIP and location (honest semantics)
 
 - `scope=national` (default): national online/catalogue prices. The response says so: `marketScope: "national_online"`, `locationApplied: false`, with a disclosure that prices are **not** specific to the ZIP.
 - `scope=local&radius_mi=25`: requires a **store locator** (ZIP to stores within the radius) and **store-level offers**. Only offers from those stores are used; national offers are rejected as `scope_mismatch`. If there is no locator, it fails, or no store is in range, the result is `status: "local_unavailable"` with **no price**: it never silently falls back to national. A ready locator (`src/location.js`) turns a ZIP-centroid table (e.g. the public-domain US Census ZCTA gazetteer) and a partner store directory into stores by distance; neither dataset is shipped yet.
@@ -22,7 +22,7 @@ A request-time price-evidence engine: material + ZIP + specification in, a verif
 
 ```
 GET /api/price?material=portland-cement&zip=94101[&scope=local&radius_mi=25][&pack_lb=94]
-GET /api/health
+GET /api/market-signal?material=portland-cement\nGET /api/health
 ```
 
 Materials: `portland-cement` and `concrete-mix` (per lb), `drywall-sheet` and `osb-sheet` (per sq ft, `thickness`), `lumber-2x4` (per linear ft, `length_ft`). Status: `range`, `individual_offers`, `insufficient_evidence`, `local_unavailable`, `provider_error`, `rate_limited`, `invalid_request` (HTTP 400). Only origins in `ALLOWED_ORIGINS` are served.

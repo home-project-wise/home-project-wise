@@ -7,6 +7,7 @@ import { searchCandidates } from './providers/brave.js';
 import { createFetcher } from './fetcher.js';
 import { createKvStore } from './store.js';
 import { activeSources, SOURCES } from '../config/sources.js';
+import { fetchBlsMarketSignal } from './providers/bls-ppi.js';
 
 const RATE = { limit: 20, windowMs: 60_000 };
 const MAX_FEED_BYTES = 40_000_000;
@@ -80,6 +81,16 @@ export default {
 
     let built;
     try { built = buildProviders(env, deps); } catch { return json({ error: 'misconfigured' }, 500, corsHeaders); }
+
+    if (url.pathname === '/api/market-signal') {
+      const material = url.searchParams.get('material') || '';
+      try {
+        const signal = await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl });
+        return json(signal, signal.status === 'invalid_material' ? 400 : 200, corsHeaders);
+      } catch (e) {
+        return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
+      }
+    }
 
     if (url.pathname === '/api/health') return json({ ok: true, mode: built.mode }, 200, corsHeaders);
     if (url.pathname !== '/api/price') return json({ error: 'not_found' }, 404, corsHeaders);
