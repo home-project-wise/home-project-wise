@@ -11,7 +11,7 @@ export function parseSitemap(xml, { host, maxUrls = 500 } = {}) {
     let u;
     try { u = new URL(raw); } catch { continue; }
     if (u.protocol !== 'https:' || u.hostname.toLowerCase() !== String(host).toLowerCase()) continue;
-    if (/\.xml(?:\.gz)?$/i.test(u.pathname)) sitemaps.push(u.href);
+    if (/\.xml$/i.test(u.pathname)) sitemaps.push(u.href);
     else if (/(?:\/p\/|\/product\/|\/products\/|\/item\/)/i.test(u.pathname)) productUrls.push(u.href);
   }
   return { sitemaps, productUrls };
