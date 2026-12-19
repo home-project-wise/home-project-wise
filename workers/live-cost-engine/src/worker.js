@@ -65,6 +65,31 @@ export function buildProviders(env, deps = {}) {
   return { mode: 'live', providers, locator: deps.locator ?? null, maxAgeHours: 36 };
 }
 
+// Public API projection: evidence URLs, merchant identities and parser diagnostics remain internal.
+export function toPublicPriceResponse(result) {
+  if (!result || typeof result !== 'object') return { status: 'insufficient_evidence', confidence: 'none' };
+  const base = {
+    status: result.synthetic ? 'insufficient_evidence' : result.status,
+    market: result.market, currency: result.currency, material: result.material, unit: result.unit,
+    marketScope: result.marketScope, locationApplied: result.locationApplied, radiusMi: result.radiusMi,
+    spec: result.spec, retrievedAt: result.retrievedAt,
+    confidence: result.synthetic ? 'none' : result.status === 'range' ? 'high' : result.status === 'individual_offers' ? 'limited' : 'none',
+  };
+  if (result.synthetic) return { ...base, status: 'insufficient_evidence', offers: [], message: 'No verified live market prices are available for this request yet.' };
+  if (result.range) base.range = {
+    low: result.range.low, high: result.range.high, median: result.range.median, mean: result.range.mean,
+    offerCount: result.range.offerCount, perUnit: result.range.perUnit, newestPriceTimestamp: result.range.newestSourceTimestamp,
+  };
+  if (Array.isArray(result.offers)) base.offers = result.offers.map((o) => ({
+    title: o.title, price: o.price, currency: o.currency, quantity: o.quantity, unit: o.unit,
+    unitPrice: o.unitPrice, availability: o.availability, outlier: o.outlier || undefined,
+  }));
+  if (result.status === 'individual_offers') base.message = 'Coverage is limited; these are individual observed prices, not a market range.';
+  if (result.status === 'insufficient_evidence') base.message = 'There is not enough verified market data to calculate a reliable price yet.';
+  if (result.status === 'local_unavailable') base.message = 'Local price coverage is not available for this location yet.';
+  return base;
+}
+
 function defaultFetchFeed(env, fetchImpl = globalThis.fetch) {
   return async (source) => {
     const url = env[source.credentials.urlEnv];
@@ -116,7 +141,7 @@ export default {
     const secrets = [env.BRAVE_API_KEY, env.HOMEDEPOT_FEED_AUTH, env.LOWES_FEED_AUTH, env.LOWES_API_KEY, env.WALMART_FEED_AUTH].filter(Boolean);
     try {
       const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets, now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
-      return json(result, 200, corsHeaders);
+      return json(toPublicPriceResponse(result), 200, corsHeaders);
     } catch (e) {
       return json({ status: 'provider_error', error: redact(e && e.message, secrets) }, 502, corsHeaders);
     }
