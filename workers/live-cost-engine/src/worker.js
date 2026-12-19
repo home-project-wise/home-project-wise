@@ -1,4 +1,4 @@
-import { getPrices, redact, validateRequest } from './engine.js';
+import { getPrices, validateRequest } from './engine.js';
 import { createMockProvider, createMockLocator } from './providers/mock.js';
 import { createLiveProvider } from './providers/live.js';
 import { createFeedProvider, ingestFeed } from './providers/feed.js';
@@ -145,12 +145,11 @@ export default {
     const check = validateRequest(q);
     if (!check.ok) return json({ status: 'invalid_request', errors: check.errors }, 400, corsHeaders);
 
-    const secrets = [env.HOMEDEPOT_FEED_AUTH, env.LOWES_FEED_AUTH, env.LOWES_API_KEY, env.WALMART_FEED_AUTH].filter(Boolean);
     try {
       const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets, now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
       return json(toPublicPriceResponse(result), 200, corsHeaders);
     } catch (e) {
-      return json({ status: 'provider_error', error: redact(e && e.message, secrets) }, 502, corsHeaders);
+      return json({ status: 'provider_error', error: 'price_data_temporarily_unavailable' }, 502, corsHeaders);
     }
   },
 
