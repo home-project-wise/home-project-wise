@@ -146,7 +146,7 @@ export default {
     if (!check.ok) return json({ status: 'invalid_request', errors: check.errors }, 400, corsHeaders);
 
     try {
-      const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets, now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
+      const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets: deps.secrets || [], now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
       return json(toPublicPriceResponse(result), 200, corsHeaders);
     } catch (e) {
       return json({ status: 'provider_error', error: 'price_data_temporarily_unavailable' }, 502, corsHeaders);
