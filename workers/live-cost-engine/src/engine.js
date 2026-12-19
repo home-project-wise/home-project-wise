@@ -37,11 +37,8 @@ export function redact(text, secrets = []) {
   return out;
 }
 
-const NATIONAL_DISCLOSURE = 'National online/catalogue prices. They are NOT specific to your ZIP code or any store; local store prices and stock may differ.';
-const COMMON = [
-  'Prices are read from the cited sources at the times shown. Pre-tax and excluding delivery.',
-  'Search snippets are never used as prices; only source-backed offers count.',
-];
+const NATIONAL_DISCLOSURE = 'National market estimate; actual local prices and availability may differ.';
+const COMMON = ['Market observations are estimates; actual prices may vary by location, specification, tax and purchase date.'];
 
 const bump = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 
@@ -116,7 +113,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     rejected,
     issues,
     providerErrors,
-    disclosures: [scope === 'local' ? `Prices from stores within ${radiusMi} miles of ZIP ${zip}.` : NATIONAL_DISCLOSURE, ...COMMON],
+    disclosures: [scope === 'local' ? `Local market estimate within ${radiusMi} miles.` : NATIONAL_DISCLOSURE, ...COMMON],
     storesInRadius: stores ? stores.length : undefined,
   };
 
