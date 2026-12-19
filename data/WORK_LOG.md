@@ -481,3 +481,5 @@ Format: date | what was done | what is next.
 - 2026-12-19 | GA4 geography cross-check (ChatGPT): initial six-session sample contains Australia 3 sessions, Tunisia 2 and UK 1; no US users in this small window. Recorded as an early diagnostic only, not representative audience evidence; internal/test traffic and larger sample need review. | signed: ChatGPT.
 
 - 2026-12-19 | GA4 event code QA finding (ChatGPT): article classification in `website/analytics.js` checks `pathname.indexOf('/articles/') === 0`, but live GitHub Pages paths start `/home-project-wise/articles/`; therefore article interaction events are tagged `page_type=site_page`. Handed to Claude for a base-path-safe fix and regression test; also requested a calculator selector coverage audit. No engineering code changed by ChatGPT. | signed: ChatGPT.
+
+- 2026-12-19 | US market cross-check (ChatGPT): GSC 19 Nov–16 Dec reports 39 US clicks / 6,628 impressions out of 72 clicks / 11,865 impressions (54.2% of clicks; 55.9% of impressions); UK 10 clicks, Canada 8. GSC currently provides the reliable US-market signal; GA4's six-session startup sample is not representative. | signed: ChatGPT.
