@@ -4,6 +4,8 @@ import { summarize, MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.
 import { MARKETS } from '../config/markets.js';
 
 const SPEC_RULES = { thickness: /^\d{1,2}\/\d{1,2}$/, pack_lb: /^\d{1,3}(\.\d{1,2})?$/, length_ft: /^\d{1,2}(\.\d{1,2})?$/ };
+export const DEFAULT_RADIUS_MI = 25;
+export const MAX_RADIUS_MI = 100;
 
 export function validateRequest(q = {}, markets = MARKETS) {
   const errors = [];
@@ -13,13 +15,20 @@ export function validateRequest(q = {}, markets = MARKETS) {
   if (!material) errors.push('unknown_material');
   const zip = String(q.zip ?? '').trim();
   if (market && !market.postal.test(zip)) errors.push(market.postalError);
+  const scope = q.scope == null || q.scope === '' ? 'national' : String(q.scope);
+  if (scope !== 'national' && scope !== 'local') errors.push('invalid_scope');
+  let radiusMi = DEFAULT_RADIUS_MI;
+  if (q.radius_mi != null && q.radius_mi !== '') {
+    radiusMi = Number(q.radius_mi);
+    if (!Number.isFinite(radiusMi) || radiusMi < 1 || radiusMi > MAX_RADIUS_MI) errors.push('invalid_radius');
+  }
   const spec = {};
   for (const [k, re] of Object.entries(SPEC_RULES)) {
     if (q[k] == null || q[k] === '') continue;
     if (!re.test(String(q[k]))) errors.push(`invalid_${k}`);
     else spec[k] = String(q[k]);
   }
-  return { ok: errors.length === 0, errors, value: { material, zip, spec, market } };
+  return { ok: errors.length === 0, errors, value: { material, zip, spec, market, scope, radiusMi } };
 }
 
 export function redact(text, secrets = []) {
@@ -28,26 +37,57 @@ export function redact(text, secrets = []) {
   return out;
 }
 
-const DISCLOSURES = [
-  'Prices are online listing prices read from the linked pages at the retrieval time shown.',
-  'Pre-tax and excluding delivery. Local store price and stock may differ.',
-  'Search snippets are never used as prices; only opened and parsed pages count.',
+const NATIONAL_DISCLOSURE = 'National online/catalogue prices. They are NOT specific to your ZIP code or any store; local store prices and stock may differ.';
+const COMMON = [
+  'Prices are read from the cited sources at the times shown. Pre-tax and excluding delivery.',
+  'Search snippets are never used as prices; only source-backed offers count.',
 ];
 
-export async function getPrices(request, { providers, now = () => new Date(), maxAgeHours = 24, mode = 'mock', secrets = [], markets = MARKETS }) {
+const bump = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+
+export async function getPrices(request, { providers, now = () => new Date(), maxAgeHours = 24, mode = 'mock', secrets = [], markets = MARKETS, locator = null }) {
   const v = validateRequest(request, markets);
   if (!v.ok) return { status: 'invalid_request', errors: v.errors };
-  const { material, zip, spec, market } = v.value;
+  const { material, zip, spec, market, scope, radiusMi } = v.value;
   const at = now();
-  const rawOffers = [];
-  const issueCounts = {};
-  const providerErrors = [];
 
+  const base = {
+    mode,
+    market: market.id,
+    currency: market.currency,
+    material: { id: material.id, label: material.label },
+    unit: material.unit,
+    requestedZip: zip,
+    marketScope: scope === 'local' ? 'zip_radius' : 'national_online',
+    locationApplied: scope === 'local',
+    radiusMi: scope === 'local' ? radiusMi : undefined,
+    spec,
+    retrievedAt: at.toISOString(),
+    thresholds: { minOffersForRange: MIN_OFFERS_FOR_RANGE, minSellersForRange: MIN_SELLERS_FOR_RANGE },
+  };
+
+  // Local pricing requires real store resolution. Never silently downgrade to national.
+  let stores = null;
+  if (scope === 'local') {
+    const unavailable = (reason) => ({ ...base, status: 'local_unavailable', reason, offers: [], disclosures: COMMON,
+      note: 'Local store pricing is not available for this request. No price is shown. Request scope=national for clearly labelled national prices.' });
+    if (!locator) return unavailable('no_store_locator');
+    try { stores = await locator(zip, radiusMi); } catch { return unavailable('store_locator_failed'); }
+    if (!Array.isArray(stores) || stores.length === 0) return unavailable('no_stores_in_radius');
+  }
+
+  const registry = new Map();
+  for (const p of providers) for (const s of p.sellers || []) registry.set(s.id, s);
+  const storeKeys = stores ? new Set(stores.map((s) => `${s.sellerId}|${s.storeId}`)) : null;
+
+  const rawOffers = [];
+  const issues = {};
+  const providerErrors = [];
   for (const p of providers) {
     try {
-      const r = await p.find({ material: material.id, zip, spec }, { now: at });
+      const r = await p.find({ material: material.id, zip, spec }, { now: at, stores, scope, radiusMi });
       rawOffers.push(...(r.offers || []));
-      for (const i of r.issues || []) issueCounts[i.reason] = (issueCounts[i.reason] || 0) + 1;
+      for (const i of r.issues || []) bump(issues, i.reason);
     } catch (e) {
       providerErrors.push({ provider: p.name, code: (e && e.code) || 'provider_failed' });
     }
@@ -56,41 +96,43 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
   const rejected = {};
   const accepted = [];
   for (const raw of rawOffers) {
-    const r = normalizeOffer(raw, material, { now: at, maxAgeHours, spec, market });
-    if (r.ok) accepted.push(r.offer);
-    else rejected[r.reason] = (rejected[r.reason] || 0) + 1;
+    const r = normalizeOffer(raw, material, { now: at, maxAgeHours, spec, market, sellers: registry });
+    if (!r.ok) { bump(rejected, r.reason); continue; }
+    const o = r.offer;
+    if (scope === 'national') {
+      if (o.scope.kind !== 'national_online') { bump(rejected, 'scope_mismatch'); continue; }
+    } else {
+      if (o.scope.kind !== 'store') { bump(rejected, 'scope_mismatch'); continue; }
+      if (!storeKeys.has(`${o.sellerId}|${o.scope.storeId}`)) { bump(rejected, 'store_not_in_radius'); continue; }
+    }
+    accepted.push(o);
   }
   const dd = dedupe(accepted);
   if (dd.duplicates) rejected.duplicate_offer = dd.duplicates;
 
-  const base = {
-    mode,
-    market: market.id,
-    currency: market.currency,
+  const out0 = {
+    ...base,
     synthetic: dd.offers.some((o) => o.synthetic),
-    material: { id: material.id, label: material.label },
-    unit: material.unit,
-    zip,
-    spec,
-    retrievedAt: at.toISOString(),
     rejected,
-    issues: issueCounts,
+    issues,
     providerErrors,
-    disclosures: DISCLOSURES,
-    thresholds: { minOffersForRange: MIN_OFFERS_FOR_RANGE, minSellersForRange: MIN_SELLERS_FOR_RANGE },
+    disclosures: [scope === 'local' ? `Prices from stores within ${radiusMi} miles of ZIP ${zip}.` : NATIONAL_DISCLOSURE, ...COMMON],
+    storesInRadius: stores ? stores.length : undefined,
   };
 
   if (dd.offers.length === 0 && providerErrors.length === providers.length && providers.length > 0) {
     const limited = providerErrors.every((e) => e.code === 'rate_limited');
-    return { ...base, status: limited ? 'rate_limited' : 'provider_error', offers: [] };
+    return { ...out0, status: limited ? 'rate_limited' : 'provider_error', offers: [] };
   }
 
   const s = summarize(dd.offers);
-  const sortedOffers = [...dd.offers].sort((a, b) => a.unitPrice - b.unitPrice)
-    .map((o) => ({ ...o, outlier: s.outliers.includes(o) || undefined }));
-  const out = { ...base, status: s.status, offers: sortedOffers };
+  const offers = [...dd.offers].sort((a, b) => a.unitPrice - b.unitPrice).map((o) => ({ ...o, outlier: s.outliers.includes(o) || undefined }));
+  const out = { ...out0, status: s.status, offers };
   if (s.status === 'range') {
-    out.range = { low: s.low, high: s.high, median: s.median, mean: s.mean, offerCount: s.offerCount, sellerCount: s.sellerCount, excludedOutliers: s.excludedOutliers, perUnit: material.unit };
+    const kept = dd.offers.filter((o) => !s.outliers.includes(o));
+    const newest = Math.max(...kept.map((o) => Date.parse(o.sourceUpdatedAt || o.retrievedAt)));
+    out.range = { low: s.low, high: s.high, median: s.median, mean: s.mean, offerCount: s.offerCount, sellerCount: s.sellerCount,
+      excludedOutliers: s.excludedOutliers, perUnit: material.unit, newestSourceTimestamp: new Date(newest).toISOString() };
   }
   if (s.status === 'individual_offers') out.note = `Fewer than ${MIN_OFFERS_FOR_RANGE} comparable offers or ${MIN_SELLERS_FOR_RANGE} sellers: showing individual offers, no range.`;
   if (s.status === 'insufficient_evidence') out.note = 'No verified comparable offers were found. No price is shown.';

@@ -27,4 +27,4 @@ jobs:
           node-version: '20'
       - name: Run engine tests
         working-directory: workers/live-cost-engine
-        run: node --test test/engine.test.js test/providers.test.js test/worker.test.js test/secrets.test.js
+        run: node --test test/engine.test.js test/providers.test.js test/feeds.test.js test/worker.test.js test/secrets.test.js

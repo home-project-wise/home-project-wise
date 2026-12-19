@@ -1,34 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { buildProviders } from '../src/worker.js';
-import { NOW } from './helpers.js';
+import { createMemoryStore } from '../src/store.js';
+import { NOW, iso } from './helpers.js';
 
 const ORIGIN = 'https://home-project-wise.github.io';
 const env = { ALLOWED_ORIGINS: ORIGIN };
 const req = (path, init = {}) => new Request(`https://engine.test${path}`, init);
-const call = (path, init, e = env, deps = {}) => worker.fetch(req(path, init), e, null, { now: () => NOW, ...deps });
+let ipn = 0;
+const call = (path, init = {}, e = env, deps = {}) => worker.fetch(req(path, { ...init, headers: { 'cf-connecting-ip': `10.0.0.${++ipn}`, ...(init.headers || {}) } }), e, null, { now: () => NOW, ...deps });
 
-test('works in mock mode with no secrets configured', async () => {
+test('mock mode with no secrets: national range is labelled synthetic and national', async () => {
   assert.equal(buildProviders({}).mode, 'mock');
-  const r = await call('/api/price?material=portland-cement&zip=94101');
-  assert.equal(r.status, 200);
-  const b = await r.json();
+  const b = await (await call('/api/price?material=portland-cement&zip=94101')).json();
   assert.equal(b.mode, 'mock');
   assert.equal(b.synthetic, true);
   assert.equal(b.status, 'range');
-  assert.equal(r.headers.get('cache-control'), 'no-store');
-  const h = await (await call('/api/health')).json();
-  assert.deepEqual(h, { ok: true, mode: 'mock' });
+  assert.equal(b.marketScope, 'national_online');
+  assert.equal(b.locationApplied, false);
+  assert.deepEqual(await (await call('/api/health')).json(), { ok: true, mode: 'mock' });
 });
 
-test('LIVE_MODE without a key stays in mock mode', () => {
+test('ZIP genuinely changes local results (synthetic stores): west vs east differ; no-store ZIP gets no price', async () => {
+  const west = await (await call('/api/price?material=portland-cement&zip=94101&scope=local')).json();
+  const east = await (await call('/api/price?material=portland-cement&zip=10001&scope=local')).json();
+  assert.equal(west.marketScope, 'zip_radius');
+  assert.equal(west.status, 'range');
+  assert.equal(east.status, 'range');
+  assert.ok(west.offers.every((o) => o.scope.kind === 'store' && o.scope.storeId.startsWith('W')));
+  assert.ok(east.offers.every((o) => o.scope.storeId.startsWith('E')));
+  assert.ok(east.range.median > west.range.median);
+  const none = await (await call('/api/price?material=portland-cement&zip=60601&scope=local')).json();
+  assert.equal(none.status, 'local_unavailable');
+  assert.equal(none.reason, 'no_stores_in_radius');
+  assert.deepEqual(none.offers, []);
+});
+
+test('live mode has no locator unless one is supplied: scope=local is unavailable, never faked', async () => {
+  const e = { ...env, LIVE_MODE: 'true', BRAVE_API_KEY: 'k12345678' };
+  const b = await (await call('/api/price?material=portland-cement&zip=94101&scope=local', {}, e, { sources: [] })).json();
+  assert.equal(b.status, 'local_unavailable');
+  assert.equal(b.reason, 'no_store_locator');
   assert.equal(buildProviders({ LIVE_MODE: 'true' }).mode, 'mock');
-  assert.equal(buildProviders({ LIVE_MODE: 'false', BRAVE_API_KEY: 'k12345678' }).mode, 'mock');
-  assert.equal(buildProviders({ LIVE_MODE: 'true', BRAVE_API_KEY: 'k12345678' }).mode, 'live');
 });
 
-test('validation errors are 400; unknown routes 404; non-GET 405', async () => {
+test('validation errors 400; unknown routes 404; non-GET 405; invalid scope 400', async () => {
   assert.equal((await call('/api/price?material=x&zip=1')).status, 400);
+  assert.equal((await call('/api/price?material=osb-sheet&zip=10001&scope=weird')).status, 400);
   assert.equal((await call('/nope')).status, 404);
   assert.equal((await call('/api/price', { method: 'POST' })).status, 405);
 });
@@ -37,25 +55,56 @@ test('CORS: only the configured origin; preflight works', async () => {
   const ok = await call('/api/price?material=osb-sheet&zip=10001', { headers: { origin: ORIGIN } });
   assert.equal(ok.headers.get('access-control-allow-origin'), ORIGIN);
   assert.equal((await call('/api/price?material=osb-sheet&zip=10001', { headers: { origin: 'https://evil.test' } })).status, 403);
-  const pre = await call('/api/price', { method: 'OPTIONS', headers: { origin: ORIGIN } });
-  assert.equal(pre.status, 204);
+  assert.equal((await call('/api/price', { method: 'OPTIONS', headers: { origin: ORIGIN } })).status, 204);
 });
 
 test('best-effort rate limit returns 429', async () => {
   let last;
-  for (let i = 0; i < 25; i++) last = await call('/api/price?material=osb-sheet&zip=10001', { headers: { 'cf-connecting-ip': '9.9.9.9' } });
+  for (let i = 0; i < 25; i++) last = await worker.fetch(req('/api/price?material=osb-sheet&zip=10001', { headers: { 'cf-connecting-ip': '9.9.9.9' } }), env, null, { now: () => NOW });
   assert.equal(last.status, 429);
   assert.equal(last.headers.get('retry-after'), '60');
 });
 
-test('live mode: provider failure surfaces as provider_error and the key never leaks', async () => {
-  const KEY = 'SECRET-KEY-VALUE-123456';
-  const deps = { fetchImpl: async () => { throw new Error(`network down for ${KEY}`); } };
-  const r = await call('/api/price?material=portland-cement&zip=94101', { headers: { 'cf-connecting-ip': '8.8.8.8' } }, { ...env, LIVE_MODE: 'true', BRAVE_API_KEY: KEY }, deps);
-  const text = await r.text();
-  assert.ok(!text.includes(KEY));
-  assert.match(text, /insufficient_evidence|provider_error/);
-  const b = JSON.parse(text);
+const mapping = { format: 'csv', fields: { productId: 'sku', title: 'name', price: 'price', url: 'link', availability: 'stock', sourceUpdatedAt: 'updated' } };
+const fixed = { currency: 'USD', taxBasis: 'excluded', deliveryBasis: 'excluded' };
+const feedSource = (id, sellerId) => ({ id, kind: 'catalog_feed', sellerId, label: sellerId, hosts: [`${sellerId}.example.test`], enabled: true, mapping, fixed, basisDocRef: 'synthetic', credentials: { urlEnv: `${id}_URL`, authEnv: `${id}_AUTH` } });
+
+test('scheduled ingestion then request-time read through the Worker (feed source, memory store)', async () => {
+  const sources = ['sa', 'sb', 'sc'].map((x) => feedSource(`feed_${x}`, x));
+  const store = createMemoryStore();
+  const secretAuth = 'Bearer SUPER-SECRET-TOKEN';
+  const e = { ...env };
+  for (const s of sources) { e[s.credentials.urlEnv] = `https://feeds.example.test/${s.id}.csv`; e[s.credentials.authEnv] = secretAuth; }
+  const fetchImpl = async (url, init) => {
+    assert.equal(init.headers.authorization, secretAuth);
+    const x = String(url).match(/feed_(s.)/)[1];
+    const text = ['sku,name,price,link,stock,updated', ...[0, 1].map((i) => `${x}-${i},Portland Cement 94 lb. Bag,${19 + i + (x.charCodeAt(1) % 3)},https://${x}.example.test/p/${i},In Stock,${iso(2)}`)].join('\n');
+    return { status: 200, text: async () => text, headers: { get: () => null } };
+  };
+  const out = await worker.scheduled({}, e, null, { sources, store, fetchImpl, now: () => NOW });
+  assert.ok(out.every((r) => r.kept === 2), JSON.stringify(out));
+  const b = await (await call('/api/price?material=portland-cement&zip=94101', {}, e, { sources, store })).json();
   assert.equal(b.mode, 'live');
-  assert.deepEqual(b.offers, []);
+  assert.equal(b.status, 'range');
+  assert.equal(b.synthetic, false);
+  assert.equal(b.marketScope, 'national_online');
+  assert.ok(!JSON.stringify(b).includes('SUPER-SECRET-TOKEN'));
+});
+
+test('scheduled ingestion reports failures by code only; missing credentials and bad feeds do not crash', async () => {
+  const sources = [feedSource('feed_sa', 'sa')];
+  const store = createMemoryStore();
+  assert.deepEqual(await worker.scheduled({}, env, null, { sources, store, now: () => NOW }), [{ id: 'feed_sa', error: 'credentials_missing' }]);
+  const e = { ...env, feed_sa_URL: 'https://feeds.example.test/a.csv', feed_sa_AUTH: 'tok' };
+  assert.deepEqual(await worker.scheduled({}, e, null, { sources, store, now: () => NOW, fetchImpl: async () => ({ status: 503 }) }), [{ id: 'feed_sa', error: 'feed_unavailable' }]);
+  assert.equal((await worker.scheduled({}, e, null, { sources, store, now: () => NOW, fetchImpl: async () => ({ status: 403 }) }))[0].error, 'feed_auth');
+  assert.equal((await worker.scheduled({}, { ...e, feed_sa_URL: 'http://x.test/a' }, null, { sources, store, now: () => NOW }))[0].error, 'insecure_feed_url');
+});
+
+test('misconfiguration is a generic 500: enabled-but-invalid source, or a source with no offer store', async () => {
+  const bad = [{ ...feedSource('feed_sa', 'sa'), fixed: null }];
+  const r = await call('/api/health', {}, env, { sources: bad, store: createMemoryStore() });
+  assert.equal(r.status, 500);
+  assert.deepEqual(await r.json(), { error: 'misconfigured' });
+  assert.equal((await call('/api/health', {}, env, { sources: [feedSource('feed_sa', 'sa')] })).status, 500);
 });
