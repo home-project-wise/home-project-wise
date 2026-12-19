@@ -3,7 +3,6 @@ import { createMockProvider, createMockLocator } from './providers/mock.js';
 import { createLiveProvider } from './providers/live.js';
 import { createFeedProvider, ingestFeed } from './providers/feed.js';
 import { createLocalPriceProvider, createHttpLookup } from './providers/localprice.js';
-import { searchCandidates } from './providers/brave.js';
 import { createSitemapCandidateSearch } from './providers/sitemap.js';
 import { MERCHANTS } from '../config/merchants.js';
 import { createFetcher } from './fetcher.js';
@@ -56,10 +55,6 @@ export function buildProviders(env, deps = {}) {
       const search = createSitemapCandidateSearch({ fetcher, merchants: eligible });
       providers.push(createLiveProvider({ search, fetcher, apiKey: 'free-sitemap', merchants: eligible }));
     }
-  }
-  // Paid search is legacy/optional and never required by the free launch path.
-  if (env.LIVE_MODE === 'true' && env.BRAVE_API_KEY) {
-    providers.push(createLiveProvider({ search: (a) => searchCandidates({ ...a, fetchImpl: deps.fetchImpl }), fetcher: createFetcher({ fetchImpl: deps.fetchImpl }), apiKey: env.BRAVE_API_KEY }));
   }
   if (providers.length === 0) return { mode: 'mock', providers: [createMockProvider()], locator: deps.locator ?? createMockLocator(), maxAgeHours: 24 };
   return { mode: 'live', providers, locator: deps.locator ?? null, maxAgeHours: 36 };
@@ -150,7 +145,7 @@ export default {
     const check = validateRequest(q);
     if (!check.ok) return json({ status: 'invalid_request', errors: check.errors }, 400, corsHeaders);
 
-    const secrets = [env.BRAVE_API_KEY, env.HOMEDEPOT_FEED_AUTH, env.LOWES_FEED_AUTH, env.LOWES_API_KEY, env.WALMART_FEED_AUTH].filter(Boolean);
+    const secrets = [env.HOMEDEPOT_FEED_AUTH, env.LOWES_FEED_AUTH, env.LOWES_API_KEY, env.WALMART_FEED_AUTH].filter(Boolean);
     try {
       const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets, now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
       return json(toPublicPriceResponse(result), 200, corsHeaders);
