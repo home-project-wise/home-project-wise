@@ -35,8 +35,8 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
   if (retrieved > now.getTime() + 60_000) return reject('future_timestamp');
   if (now.getTime() - retrieved > maxAgeHours * 3_600_000) return reject('stale_offer');
 
-  // Freshness of the PRICE itself: a source timestamp, or a still-valid price validity date.
-  // The time we fetched a page proves nothing about when the price was set.
+  // Prefer a retailer-supplied price timestamp/validity date. When absent, a fresh fetch of
+  // the retailer's own Product/Offer page is accepted as a time-stamped price observation.
   const srcRaw = raw.sourceUpdatedAt;
   const validRaw = raw.priceValidUntil;
   if (validRaw) {
