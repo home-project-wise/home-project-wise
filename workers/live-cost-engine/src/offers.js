@@ -61,7 +61,7 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
   // US shelf-price policy is configured as pre-sales-tax. A Product/Offer price is the
   // item price; delivery is separate unless the page explicitly says otherwise.
   const taxBasis = raw.taxBasis || (retailerPage && market.taxPolicy === 'exclude_tax' ? 'excluded' : undefined);
-  const deliveryBasis = raw.deliveryBasis || (retailerPage ? 'excluded' : undefined);
+  const deliveryBasis = raw.deliveryBasis || (retailerPage && market.id === 'US' ? 'excluded' : undefined);
   if (taxBasis !== 'excluded' && taxBasis !== 'included') return reject('tax_basis_unknown');
   if (market.taxPolicy === 'exclude_tax' && taxBasis !== 'excluded') return reject('tax_basis_mismatch');
   if (market.taxPolicy === 'include_tax' && taxBasis !== 'included') return reject('tax_basis_mismatch');
