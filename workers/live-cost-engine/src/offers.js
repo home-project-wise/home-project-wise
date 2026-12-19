@@ -47,7 +47,9 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
     if (s == null) return reject('malformed_timestamp');
     if (s > now.getTime() + 60_000) return reject('future_timestamp');
     if (now.getTime() - s > maxAgeHours * 3_600_000) return reject('stale_offer');
-  } else if (!(validRaw && ts(validRaw) != null)) {
+  } else if (!(validRaw && ts(validRaw) != null) && !retailerPage) {
+    // A live fetch of the retailer's own Product/Offer page is itself a timestamped
+    // observation of the displayed price. retrievedAt above is freshness-gated.
     return reject('freshness_unproven');
   }
 
@@ -55,11 +57,17 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
     return reject(raw.availability === 'out_of_stock' || raw.availability === 'discontinued' ? 'unavailable' : 'availability_unknown');
   }
 
-  if (raw.taxBasis !== 'excluded' && raw.taxBasis !== 'included') return reject('tax_basis_unknown');
-  if (market.taxPolicy === 'exclude_tax' && raw.taxBasis !== 'excluded') return reject('tax_basis_mismatch');
-  if (market.taxPolicy === 'include_tax' && raw.taxBasis !== 'included') return reject('tax_basis_mismatch');
-  if (!['excluded', 'included', 'not_applicable'].includes(raw.deliveryBasis)) return reject('delivery_basis_unknown');
-  if (raw.deliveryBasis === 'included') return reject('delivery_basis_mismatch');
+  // A fetched Product/Offer page is an observation of the displayed item price. For the US
+  // market, configured shelf prices are pre-sales-tax; the Product offer price is also the
+  // item price, with delivery handled separately. Other markets still require explicit tax data.
+  const retailerPage = raw.sourceType === 'merchant_page_jsonld';
+  const taxBasis = raw.taxBasis || (retailerPage && market.taxPolicy === 'exclude_tax' ? 'excluded' : undefined);
+  const deliveryBasis = raw.deliveryBasis || (retailerPage ? 'excluded' : undefined);
+  if (taxBasis !== 'excluded' && taxBasis !== 'included') return reject('tax_basis_unknown');
+  if (market.taxPolicy === 'exclude_tax' && taxBasis !== 'excluded') return reject('tax_basis_mismatch');
+  if (market.taxPolicy === 'include_tax' && taxBasis !== 'included') return reject('tax_basis_mismatch');
+  if (!['excluded', 'included', 'not_applicable'].includes(deliveryBasis)) return reject('delivery_basis_unknown');
+  if (deliveryBasis === 'included') return reject('delivery_basis_mismatch');
 
   const kind = raw.scope && raw.scope.kind;
   if (kind !== 'national_online' && kind !== 'store') return reject('scope_unknown');
