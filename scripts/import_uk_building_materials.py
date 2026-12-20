@@ -113,7 +113,7 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
     idx2 = t2.index(header2)
     for row in t2[idx2 + 1:]:
         if len(row) >= 2 and row[0] and isinstance(row[1], (int, float)):
-            material_changes.append({"name": str(row[0]), "reportedPercentChange": row[1], "periodLabel": str(header2[1])})
+            material_changes.append({"name": str(row[0]), "reportedPercentChange": row[1]})
     validate_observations(segments, material_changes)
     return {
         "schemaVersion": 1,
