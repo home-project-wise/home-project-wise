@@ -6,6 +6,8 @@ import json
 import re
 import sys
 from datetime import datetime, timezone
+import math
+from pathlib import Path
 from html.parser import HTMLParser
 from io import BytesIO
 from urllib.parse import urljoin, urlsplit
@@ -112,8 +114,7 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
     for row in t2[idx2 + 1:]:
         if len(row) >= 2 and row[0] and isinstance(row[1], (int, float)):
             material_changes.append({"name": str(row[0]), "reportedPercentChange": row[1], "periodLabel": str(header2[1])})
-    if not segments or not material_changes:
-        raise ValueError("no numeric price-change observations found")
+    validate_observations(segments, material_changes)
     return {
         "schemaVersion": 1,
         "market": "UK",
@@ -121,18 +122,40 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
         "datasetType": "official_material_price_change_signal",
         "notRetailPrice": True,
         "notLocalQuote": True,
+        "releasePeriod": release_url.rsplit("-", 2)[-2].title() + " " + release_url.rsplit("-", 1)[-1],
         "retrievedAt": retrieved_at,
         "releaseUrl": release_url,
+        "assetUrl": "",
         "licence": "Open Government Licence v3.0",
         "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
         "periods": {
             "yearOverYear": str(period_row[1]),
-            "monthOverMonth": str(period_row[2])
+            "monthOverMonth": str(period_row[2]),
+            "materialTable": "Comparison window not stated in the source table."
         },
         "constructionWorkSegments": segments,
         "materialChanges": material_changes,
         "disclosure": "National percentage-change indicators only. These are not currency prices, local retail quotes, or city-level ranges."
     }
+
+def validate_observations(segments, material_changes):
+    expected = {"All Work", "New Housing", "Other New Work", "Repair and Maintenance"}
+    names = {item.get("name") for item in segments}
+    if names != expected or len(segments) != 4:
+        raise ValueError("unexpected construction-work segments")
+    if len(material_changes) < 6 or len(material_changes) > 100:
+        raise ValueError("material observation count outside expected bounds")
+    for item in segments:
+        for key in ("yearOverYearPercent", "monthOverMonthPercent"):
+            value = item.get(key)
+            if not isinstance(value, (int, float)) or not math.isfinite(value) or abs(value) > 100:
+                raise ValueError("invalid construction-work percentage")
+    names = set()
+    for item in material_changes:
+        name, value = item.get("name"), item.get("reportedPercentChange")
+        if not name or name in names or not isinstance(value, (int, float)) or not math.isfinite(value) or abs(value) > 100:
+            raise ValueError("invalid or duplicate material percentage")
+        names.add(name)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -146,16 +169,27 @@ def main():
     ods_links = [urljoin(release, href) for href in parser.hrefs if ODS_RE.search(href)]
     if not ods_links:
         raise ValueError("No ODS asset link found on latest official release page")
-    payload = get(ods_links[0])
+    asset_url = ods_links[0]
+    if urlsplit(asset_url).hostname != "assets.publishing.service.gov.uk":
+        raise ValueError("unexpected ODS asset host")
+    payload = get(asset_url)
     retrieved = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     result = parse_ods(payload, release, retrieved)
+    result["assetUrl"] = asset_url
     encoded = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.check_only:
         print(json.dumps({"release": release, "segments": len(result["constructionWorkSegments"]), "materials": len(result["materialChanges"]), "periods": result["periods"]}, ensure_ascii=False))
         return
-    from pathlib import Path
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        previous = json.loads(target.read_text(encoding="utf-8"))
+        old_data, new_data = dict(previous), dict(result)
+        old_data.pop("retrievedAt", None)
+        new_data.pop("retrievedAt", None)
+        if old_data == new_data:
+            print("No data/schema change; preserving existing retrievedAt")
+            return
     target.write_text(encoded, encoding="utf-8")
     print(f"Wrote {target}: {len(result['constructionWorkSegments'])} segments, {len(result['materialChanges'])} material signals")
 
