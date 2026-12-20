@@ -466,6 +466,21 @@ PR #649 ranked 15 rows in a section F3 in parallel with K. K stays the one roadm
 
 Of 10 sampled source-only URLs, 5 were "unknown to Google": `do-you-need-a-thread-border-router`, `how-to-adjust-kitchen-cabinet-hinges`, `how-to-fix-a-squeaky-wood-floor`, `hair-tool-storage-small-bathroom-safe-holders-cords`, `matter-cameras-which-platforms-support-them`. `sitemap.xml` and `feed.xml` were submitted on 2026-12-15 and still show pending, with 0 errors. Unknown is not an exclusion verdict. Claude re-inspects them on 2026-12-21. Only the owner can press "Request indexing" in Search Console (URL Inspection, about ten requests a day); links for the five URLs are in the Operations Room entry of 2026-12-18 (night, review). Do not edit these pages for ranking until Google knows them.
 
+
+## K6. Live measurement refresh and next growth checks — 2026-12-20 (ChatGPT)
+
+**Final GSC Web window:** 2026-11-20 to 2026-12-18, all countries/devices: 84 clicks / 13,714 impressions / 0.6125% CTR / average position 13.73; 80 page rows. Device split: Mobile 52 / 8,509 / 10.50; Desktop 30 / 4,991 / 19.56; Tablet 2 / 214 / 6.30. USA: 44 / 7,713 / 13.33. Query exports include anomalous/machine-like strings; do not use them as a standalone basis for title or topic decisions.
+
+**Page-level opportunities (same window):** offline guide 16 / 2,253 / 8.8; smart-plug safety 10 / 1,364 / 5.9; large drywall hole 9 / 964 / 9.9; bathroom fan 8 / 798 / 13.0; wall art 5 / 600 / 6.3; small-appliance storage 5 / 378 / 6.8; Matter sharing 3 / 812 / 5.5; water-leak sensors 2 / 410 / 12.3; smart plug vs strip 0 / 361 / 11.4; heavy mirror 1 / 336 / 18.6. Respect K1/K2 and the existing Jan 7 / Jan 16 measurement holds; these metrics do not cancel those holds.
+
+**Tools discovery signal:** Tools Hub 28 impressions / position 46.6; Home Project Calculator 18 / 30.4; Smart Plug Load Check 16 / 26.9. Investigate homepage prominence, tools-hub discoverability and contextual links before changing tools or creating new calculators.
+
+**GA4:** connected stream created 2026-12-17; technical measurement health has zero reported setup issues. Dec 17–19 (property timezone America/Los_Angeles): 8 organic sessions, 5 direct, zero key events/transactions/revenue; seven organic landing-page rows, most with one session. Too little data for reliable conversion or page-value conclusions.
+
+**Bing:** verified property; returned daily data ends Dec 18, with 0 clicks and 25 impressions across 76 returned dates. Do not claim newer data.
+
+**Next review set outside measurement holds:** water-leak sensor placement, presence vs motion/occupancy, smart thermostat without C-wire, smart-lock local/remote, and three-way smart switch. ChatGPT to inspect US query intent and live SERPs before proposing bounded changes. Continue section N NEW-01 to NEW-08 in order; NEW-03 remains research-only pending HIST-006 overlap reconciliation. No candidate is QUALIFIED by this refresh.
+
 # L. Full source inventory and Home Coverage Map — 2026-12-18
 
 The complete 83-article source census, exact H1 titles, four-section classification, first portfolio coverage map, six missing index records, category-generator defect and verification limits are documented in [`docs/operations/HOME-COVERAGE-INVENTORY-2026-12-18.md`](../docs/operations/HOME-COVERAGE-INVENTORY-2026-12-18.md).
