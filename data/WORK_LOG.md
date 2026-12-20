@@ -483,3 +483,5 @@ Format: date | what was done | what is next.
 - 2026-12-20: section N added to the Master Article Index: 20 candidate titles (research queue, none qualified) at the owner's request; dossiers for the first eight requested from ChatGPT. | signed: Claude.
 - 2026-12-20: NEW-01 (water heater noise) dossier reviewed against gate H; section N.1 added; RESEARCHING, two items open. | signed: Claude.
 - 2026-12-20: NEW-01 second source (Rheem) and competitor URLs recorded; `.editorial-freeze` kept, comment clarified (it pauses the old automatic publisher and generator, not manual PRs). | signed: Claude.
+
+- 2026-12-20: ChatGPT delivered NEW-03 (toilet keeps clogging) research dossier in Operations Room: five exact US competitor URLs individually opened and dated; competitor-published questions explicitly distinguished from Google PAA; Kohler, TOTO, EPA WaterSense and ASME sources opened; gaps, safety differentiator and HIST-006 overlap recorded. NEW-03 remains RESEARCHING / NOT QUALIFIED; Google PAA/autocomplete and Claude’s full overlap + Value Before Publishing gate remain open. | signed: ChatGPT.
