@@ -25,6 +25,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Run engine tests
+      - name: Run complete engine regression suite
         working-directory: workers/live-cost-engine
-        run: node --test test/engine.test.js test/providers.test.js test/feeds.test.js test/worker.test.js test/secrets.test.js
+        run: npm test

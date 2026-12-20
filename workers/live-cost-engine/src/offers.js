@@ -18,9 +18,12 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
   const price = parsePrice(raw.price);
   if (price == null) return reject('malformed_price');
   if (raw.currency !== market.currency) return reject('currency_mismatch');
+  const retailerPage = raw.sourceType === 'merchant_page_jsonld';
 
   const seller = sellers.get(raw.sellerId);
   if (!seller) return reject('unknown_seller');
+  // Page-fetch freshness is valid only for merchants whose terms explicitly permit this collection.
+  if (retailerPage && (seller.termsReviewed !== true || seller.automatedUseAllowed !== true)) return reject('merchant_terms_not_eligible');
   let url;
   try { url = new URL(raw.url); } catch { return reject('malformed_url'); }
   if (url.protocol !== 'https:') return reject('insecure_url');
@@ -34,8 +37,8 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
   if (retrieved > now.getTime() + 60_000) return reject('future_timestamp');
   if (now.getTime() - retrieved > maxAgeHours * 3_600_000) return reject('stale_offer');
 
-  // Freshness of the PRICE itself: a source timestamp, or a still-valid price validity date.
-  // The time we fetched a page proves nothing about when the price was set.
+  // Prefer a retailer-supplied price timestamp/validity date. When absent, a fresh fetch of
+  // the retailer's own Product/Offer page is accepted as a time-stamped price observation.
   const srcRaw = raw.sourceUpdatedAt;
   const validRaw = raw.priceValidUntil;
   if (validRaw) {
@@ -47,7 +50,9 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
     if (s == null) return reject('malformed_timestamp');
     if (s > now.getTime() + 60_000) return reject('future_timestamp');
     if (now.getTime() - s > maxAgeHours * 3_600_000) return reject('stale_offer');
-  } else if (!(validRaw && ts(validRaw) != null)) {
+  } else if (!(validRaw && ts(validRaw) != null) && !retailerPage) {
+    // A live fetch of the retailer's own Product/Offer page is itself a timestamped
+    // observation of the displayed price. retrievedAt above is freshness-gated.
     return reject('freshness_unproven');
   }
 
@@ -55,11 +60,15 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
     return reject(raw.availability === 'out_of_stock' || raw.availability === 'discontinued' ? 'unavailable' : 'availability_unknown');
   }
 
-  if (raw.taxBasis !== 'excluded' && raw.taxBasis !== 'included') return reject('tax_basis_unknown');
-  if (market.taxPolicy === 'exclude_tax' && raw.taxBasis !== 'excluded') return reject('tax_basis_mismatch');
-  if (market.taxPolicy === 'include_tax' && raw.taxBasis !== 'included') return reject('tax_basis_mismatch');
-  if (!['excluded', 'included', 'not_applicable'].includes(raw.deliveryBasis)) return reject('delivery_basis_unknown');
-  if (raw.deliveryBasis === 'included') return reject('delivery_basis_mismatch');
+  // US shelf-price policy is configured as pre-sales-tax. A Product/Offer price is the
+  // item price; delivery is separate unless the page explicitly says otherwise.
+  const taxBasis = raw.taxBasis || (retailerPage && market.taxPolicy === 'exclude_tax' ? 'excluded' : undefined);
+  const deliveryBasis = raw.deliveryBasis || (retailerPage && market.id === 'US' ? 'excluded' : undefined);
+  if (taxBasis !== 'excluded' && taxBasis !== 'included') return reject('tax_basis_unknown');
+  if (market.taxPolicy === 'exclude_tax' && taxBasis !== 'excluded') return reject('tax_basis_mismatch');
+  if (market.taxPolicy === 'include_tax' && taxBasis !== 'included') return reject('tax_basis_mismatch');
+  if (!['excluded', 'included', 'not_applicable'].includes(deliveryBasis)) return reject('delivery_basis_unknown');
+  if (deliveryBasis === 'included') return reject('delivery_basis_mismatch');
 
   const kind = raw.scope && raw.scope.kind;
   if (kind !== 'national_online' && kind !== 'store') return reject('scope_unknown');
@@ -86,8 +95,8 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
       unit: q.unit,
       unitPrice,
       availability: raw.availability,
-      taxBasis: raw.taxBasis,
-      deliveryBasis: raw.deliveryBasis,
+      taxBasis,
+      deliveryBasis,
       scope: kind === 'store' ? { kind, storeId: raw.scope.storeId.trim() } : { kind },
       retrievedAt: new Date(retrieved).toISOString(),
       sourceUpdatedAt: srcRaw ? new Date(ts(srcRaw)).toISOString() : undefined,

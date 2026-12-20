@@ -1,14 +1,14 @@
 # Cloudflare Worker config. NO secrets belong in this file.
 # Secrets (names only; values via `npx wrangler secret put NAME`):
 #   HOMEDEPOT_FEED_URL, HOMEDEPOT_FEED_AUTH, LOWES_FEED_URL, LOWES_FEED_AUTH, LOWES_API_KEY,
-#   WALMART_FEED_URL, WALMART_FEED_AUTH, BRAVE_API_KEY (optional discovery only)
+#   WALMART_FEED_URL, WALMART_FEED_AUTH
 name = "live-cost-engine"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://home-project-wise.github.io"
-LIVE_MODE = "false"   # only affects the OPTIONAL Brave page-discovery provider
+FREE_DISCOVERY = "false" # zero-cost sitemap path; enable only for merchants with reviewed permission
 
 # Daily catalogue ingestion (does nothing until a source is enabled in config/sources.js).
 [triggers]

@@ -1,0 +1,67 @@
+name: UK building materials data probe
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/uk-building-materials-probe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-latest-publication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ODS reader
+        run: python -m pip install --disable-pip-version-check odfpy
+      - name: Download and inspect the official public ODS (no credentials)
+        run: |
+          python - <<'PY'
+          from urllib.request import Request, urlopen
+          from pathlib import Path
+          from odf.opendocument import load
+          from odf.table import Table, TableRow, TableCell
+          from odf.text import P
+          from zipfile import ZipFile
+          from io import BytesIO
+          import re
+
+          url = "https://assets.publishing.service.gov.uk/media/6b0eac88c777f11274c93348/construction_building_materials_-_data_for_charts_and_tables_November_2026__accessible_version_.ods"
+          request = Request(url, headers={"User-Agent": "HomeProjectWise-open-data-probe/1.0"})
+          with urlopen(request, timeout=30) as response:
+              payload = response.read(2_000_001)
+          if len(payload) > 2_000_000:
+              raise SystemExit("ODS exceeded the 2 MB safety limit")
+          if not payload.startswith(b"PK"):
+              raise SystemExit("Downloaded response is not an ODS/ZIP file")
+          doc = load(BytesIO(payload))
+          sheets = doc.spreadsheet.getElementsByType(Table)
+          print(f"Downloaded {len(payload)} bytes; sheets={len(sheets)}")
+          terms = re.compile(r"brick|concrete block|cement|sand|gravel|ready.?mixed concrete|price index", re.I)
+
+          def cell_text(cell):
+              return " ".join(str(p) for p in cell.getElementsByType(P)).strip()
+
+          hits = 0
+          for sheet in sheets:
+              name = sheet.getAttribute("name")
+              print(f"\n=== SHEET: {name} ===")
+              for row_no, row in enumerate(sheet.getElementsByType(TableRow), 1):
+                  cells = [cell_text(c) for c in row.getElementsByType(TableCell)]
+                  line = " | ".join(cells).strip()
+                  if line and (row_no <= 8 or terms.search(line)):
+                      print(f"{row_no}: {line[:1200]}")
+                      hits += 1
+                      if hits >= 100:
+                          print("Output capped at 100 matching rows.")
+                          raise SystemExit(0)
+          if not sheets:
+              raise SystemExit("No sheets found in ODS")
+          PY

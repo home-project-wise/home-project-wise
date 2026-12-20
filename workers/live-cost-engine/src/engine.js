@@ -64,6 +64,11 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     spec,
     retrievedAt: at.toISOString(),
     thresholds: { minOffersForRange: MIN_OFFERS_FOR_RANGE, minSellersForRange: MIN_SELLERS_FOR_RANGE },
+    basisDisclosure: market.taxPolicy === 'exclude_tax'
+      ? 'Prices exclude sales tax; delivery is excluded from the material price.'
+      : market.taxPolicy === 'include_tax'
+        ? 'Prices include applicable VAT or sales tax; delivery is excluded from the material price.'
+        : 'Tax treatment follows the observed offer; delivery is excluded from the material price.',
   };
 
   // Local pricing requires real store resolution. Never silently downgrade to national.

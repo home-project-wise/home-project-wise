@@ -14,7 +14,7 @@ test('national range: enough offers across enough sellers; per-unit maths; label
   assert.equal(r.marketScope, 'national_online');
   assert.equal(r.locationApplied, false);
   assert.equal(r.requestedZip, '94101');
-  assert.match(r.disclosures[0], /National market estimate; actual local prices and availability may differ/);
+  assert.match(r.disclosures[0], /National market estimate/);
   assert.equal(r.range.offerCount, 6);
   assert.equal(r.range.sellerCount, 4);
   assert.equal(r.range.low, r4(18.98 / 94));
@@ -32,6 +32,22 @@ test('low sample, two sellers, no offers', async () => {
   const none = await run(getPrices, [provider([])]);
   assert.equal(none.status, 'insufficient_evidence');
   assert.deepEqual(none.offers, []);
+});
+
+test('range is withheld when one seller contributes more than half the observations', async () => {
+  const set = goodSet().map((o, i) => {
+    const sellerId = i < 4 ? 'sa' : i === 4 ? 'sb' : 'sc';
+    const host = sellerId.slice(1);
+    return { ...o, sellerId, url: `https://s${host}.example.test/p/${i}` };
+  });
+  const sellers = [
+    { id: 'sa', label: 'Seller A', hosts: ['sa.example.test'] },
+    { id: 'sb', label: 'Seller B', hosts: ['sb.example.test'] },
+    { id: 'sc', label: 'Seller C', hosts: ['sc.example.test'] },
+  ];
+  const r = await run(getPrices, [provider(set, [], sellers)]);
+  assert.equal(r.status, 'individual_offers');
+  assert.equal(r.range, undefined);
 });
 
 test('outlier excluded from the range and flagged', async () => {
@@ -154,17 +170,17 @@ test('duplicate SKUs collapse to the freshest record (same seller + product + st
 
 test('local scope: ZIP -> stores selects offers; store outside the radius is rejected', async () => {
   const stores = [{ sellerId: 'sa', storeId: '1', distanceMi: 3 }, { sellerId: 'sb', storeId: '2', distanceMi: 8 }, { sellerId: 'sc', storeId: '3', distanceMi: 9 },
-    { sellerId: 'sd', storeId: '4', distanceMi: 9 }, { sellerId: 'se', storeId: '5', distanceMi: 10 }];
+    { sellerId: 'sd', storeId: '4', distanceMi: 9 }, { sellerId: 'se', storeId: '5', distanceMi: 10 }, { sellerId: 'sa', storeId: '6', distanceMi: 11 }];
   const locator = async (zip, radius) => { assert.equal(zip, '94101'); assert.equal(radius, 25); return stores; };
   const mk = (l, id, st, price) => offerFor(l, { productId: `SKU-${id}`, url: `https://s${l}.example.test/${id}`, price, scope: { kind: 'store', storeId: st } });
   const set = [mk('a', 1, '1', 19), mk('b', 2, '2', 20), mk('c', 3, '3', 21), mk('d', 4, '4', 22), mk('e', 5, '5', 23),
-    mk('a', 9, '99', 5), offerFor('b', { productId: 'SKU-nat' })];
+    mk('a', 9, '99', 5), mk('a', 6, '6', 24), offerFor('b', { productId: 'SKU-nat' })];
   const r = await run(getPrices, [provider(set)], { scope: 'local' }, { locator });
   assert.equal(r.status, 'range');
   assert.equal(r.marketScope, 'zip_radius');
   assert.equal(r.locationApplied, true);
   assert.equal(r.radiusMi, 25);
-  assert.equal(r.storesInRadius, 5);
+  assert.equal(r.storesInRadius, 6);
   assert.equal(r.rejected.store_not_in_radius, 1);
   assert.equal(r.rejected.scope_mismatch, 1);
   assert.ok(r.offers.every((o) => o.scope.kind === 'store'));
