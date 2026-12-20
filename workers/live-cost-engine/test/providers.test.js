@@ -80,7 +80,7 @@ test('live provider: enabled hosts only, page cap, local scope unsupported', asy
   assert.equal(opened.length, 8);
   assert.ok(opened.every((u) => u.startsWith('https://shop.test/')));
   assert.equal(r.offers.length, 8);
-  assert.deepEqual(p.sellers, [{ id: 's', label: 'Shop', hosts: ['shop.test'] }]);
+  assert.deepEqual(p.sellers, [{ id: 's', label: 'Shop', hosts: ['shop.test'], termsReviewed: true, automatedUseAllowed: true }]);
   const loc = await p.find({ material: 'portland-cement', spec: {} }, { now: NOW, scope: 'local' });
   assert.deepEqual(loc.offers, []);
   assert.equal(loc.issues[0].reason, 'local_scope_not_supported');
