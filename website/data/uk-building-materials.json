@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "market": "UK",
+  "geography": "national",
+  "datasetType": "official_material_price_change_signal",
+  "notRetailPrice": true,
+  "notLocalQuote": true,
+  "releasePeriod": "November 2026",
+  "retrievedAt": "2026-12-20T14:28:53Z",
+  "releaseUrl": "https://www.gov.uk/government/statistics/building-materials-and-components-statistics-november-2026",
+  "assetUrl": "https://assets.publishing.service.gov.uk/media/6b0eac88c777f11274c93348/construction_building_materials_-_data_for_charts_and_tables_November_2026__accessible_version_.ods",
+  "licence": "Open Government Licence v3.0",
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+  "periods": {
+    "yearOverYear": "October 2025 to October 2026 (% change)",
+    "monthOverMonth": "September 2026 to October 2026 (% change)",
+    "materialTable": "Percentage change as reported in the November 2026 bulletin; comparison window is not stated in the ODS table header."
+  },
+  "constructionWorkSegments": [
+    {
+      "name": "All Work",
+      "yearOverYearPercent": 7.2,
+      "monthOverMonthPercent": -0.1
+    },
+    {
+      "name": "New Housing",
+      "yearOverYearPercent": 5.5,
+      "monthOverMonthPercent": 0.2
+    },
+    {
+      "name": "Other New Work",
+      "yearOverYearPercent": 8.9,
+      "monthOverMonthPercent": 0.2
+    },
+    {
+      "name": "Repair and Maintenance",
+      "yearOverYearPercent": 6.3,
+      "monthOverMonthPercent": 0.4
+    }
+  ],
+  "materialChanges": [
+    {
+      "name": "Fabricated structural steel",
+      "reportedPercentChange": 20.6
+    },
+    {
+      "name": "Concrete reinforcing bars (steel)",
+      "reportedPercentChange": 18.5
+    },
+    {
+      "name": "Pipes and fittings (rigid)",
+      "reportedPercentChange": 16.1
+    },
+    {
+      "name": "Ready-mixed concrete",
+      "reportedPercentChange": -0.3
+    },
+    {
+      "name": "Cement",
+      "reportedPercentChange": -0.4
+    },
+    {
+      "name": "Imported sawn or planed wood",
+      "reportedPercentChange": -1.5
+    }
+  ],
+  "disclosure": "National percentage-change indicators only. These are not currency prices, local retail quotes, or city-level ranges."
+}
