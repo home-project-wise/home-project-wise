@@ -20,7 +20,7 @@ from odf.teletype import extractText
 SEARCH_URL = "https://www.gov.uk/government/collections/building-materials-and-components-monthly-statistics-2012"
 USER_AGENT = "HomeProjectWise-open-data-import/1.0 (public government statistics)"
 MAX_BYTES = 2_000_000
-PAGE_RE = re.compile(r"^/government/statistics/building-materials-and-components-statistics-[^/]+/?$")
+PAGE_RE = re.compile(r"^/government/statistics/building-materials-and-components-statistics-(.+)/?$")
 ODS_RE = re.compile(r"\.ods(?:\?|$)", re.I)
 
 class Links(HTMLParser):
@@ -41,21 +41,35 @@ def get(url: str) -> bytes:
         raise ValueError("response exceeded 2 MB safety limit")
     return data
 
+MONTH_NUMBERS = {
+    name.lower(): number for number, name in enumerate(
+        ("January", "February", "March", "April", "May", "June",
+         "July", "August", "September", "October", "November", "December"), 1
+    )
+}
+RELEASE_MONTH_RE = re.compile(r"(january|february|march|april|may|june|july|august|september|october|november|december)-(20\\d{2})", re.I)
+
+def release_period(release_url: str) -> str:
+    match = PAGE_RE.match(urlsplit(release_url).path)
+    period = RELEASE_MONTH_RE.search(match.group(1)) if match else None
+    if not period:
+        raise ValueError("cannot determine release month/year from " + release_url)
+    return period.group(1).title() + " " + period.group(2)
+
 def latest_release_page() -> str:
     parser = Links()
     parser.feed(get(SEARCH_URL).decode("utf-8", "replace"))
-    candidates = []
+    candidates = {}
     for href in parser.hrefs:
-        path = urlsplit(href).path
-        if PAGE_RE.match(path):
-            url = urljoin("https://www.gov.uk", href)
-            if url not in candidates:
-                candidates.append(url)
+        match = PAGE_RE.match(urlsplit(href).path)
+        period = RELEASE_MONTH_RE.search(match.group(1)) if match else None
+        if not period:
+            continue
+        key = (int(period.group(2)), MONTH_NUMBERS[period.group(1).lower()])
+        candidates[key] = urljoin("https://www.gov.uk", href)
     if not candidates:
-        raise ValueError("No matching official statistics release found in GOV.UK collection; matching hrefs=" + repr([h for h in parser.hrefs if "building-material" in h.lower()][:20]))
-    # Search is ordered newest first; preserve its ordering rather than guessing from slugs.
-    return candidates[0]
-
+        raise ValueError("No dated official statistics release found in GOV.UK collection")
+    return candidates[max(candidates)]
 def cell_value(cell):
     value = cell.getAttribute("value")
     if value is not None:
