@@ -15,7 +15,7 @@ from odf.opendocument import load
 from odf.table import Table, TableRow, TableCell
 from odf.teletype import extractText
 
-SEARCH_URL = "https://www.gov.uk/search/all?keywords=building%20materials%20and%20components%20statistics&order=updated-newest"
+SEARCH_URL = "https://www.gov.uk/government/collections/building-materials-and-components-monthly-statistics-2012"
 USER_AGENT = "HomeProjectWise-open-data-import/1.0 (public government statistics)"
 MAX_BYTES = 2_000_000
 PAGE_RE = re.compile(r"^/government/statistics/building-materials-and-components-statistics-[^/]+/?$")
@@ -50,7 +50,7 @@ def latest_release_page() -> str:
             if url not in candidates:
                 candidates.append(url)
     if not candidates:
-        raise ValueError("No matching official statistics release found in GOV.UK search; matching hrefs=" + repr([h for h in parser.hrefs if "building-material" in h.lower()][:20]))
+        raise ValueError("No matching official statistics release found in GOV.UK collection; matching hrefs=" + repr([h for h in parser.hrefs if "building-material" in h.lower()][:20]))
     # Search is ordered newest first; preserve its ordering rather than guessing from slugs.
     return candidates[0]
 
