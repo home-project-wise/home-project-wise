@@ -14,7 +14,7 @@ test('national range: enough offers across enough sellers; per-unit maths; label
   assert.equal(r.marketScope, 'national_online');
   assert.equal(r.locationApplied, false);
   assert.equal(r.requestedZip, '94101');
-  assert.match(r.disclosures[0], /NOT specific to your ZIP/);
+  assert.match(r.disclosures[0], /National market estimate/);
   assert.equal(r.range.offerCount, 6);
   assert.equal(r.range.sellerCount, 4);
   assert.equal(r.range.low, r4(18.98 / 94));
@@ -170,7 +170,7 @@ test('duplicate SKUs collapse to the freshest record (same seller + product + st
 
 test('local scope: ZIP -> stores selects offers; store outside the radius is rejected', async () => {
   const stores = [{ sellerId: 'sa', storeId: '1', distanceMi: 3 }, { sellerId: 'sb', storeId: '2', distanceMi: 8 }, { sellerId: 'sc', storeId: '3', distanceMi: 9 },
-    { sellerId: 'sd', storeId: '4', distanceMi: 9 }, { sellerId: 'se', storeId: '5', distanceMi: 10 }];
+    { sellerId: 'sd', storeId: '4', distanceMi: 9 }, { sellerId: 'se', storeId: '5', distanceMi: 10 }, { sellerId: 'sa', storeId: '6', distanceMi: 11 }];
   const locator = async (zip, radius) => { assert.equal(zip, '94101'); assert.equal(radius, 25); return stores; };
   const mk = (l, id, st, price) => offerFor(l, { productId: `SKU-${id}`, url: `https://s${l}.example.test/${id}`, price, scope: { kind: 'store', storeId: st } });
   const set = [mk('a', 1, '1', 19), mk('b', 2, '2', 20), mk('c', 3, '3', 21), mk('d', 4, '4', 22), mk('e', 5, '5', 23),
