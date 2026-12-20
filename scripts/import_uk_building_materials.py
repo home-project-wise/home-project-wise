@@ -92,13 +92,13 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
     header1 = next((r for r in t1 if len(r) >= 3 and str(r[0]).lower().startswith("material price")), None)
     if header1 is None:
         raise ValueError("Table_1 period header not found")
-    # The next non-empty row carries the two exact comparison-period labels.
+    # The header itself carries the exact comparison-period labels.
     idx = t1.index(header1)
-    period_row = t1[idx + 1] if idx + 1 < len(t1) else []
+    period_row = header1
     if len(period_row) < 3:
         raise ValueError("Table_1 comparison-period columns missing")
     segments = []
-    for row in t1[idx + 2:]:
+    for row in t1[idx + 1:]:
         if len(row) >= 3 and isinstance(row[1], (int, float)) and isinstance(row[2], (int, float)):
             segments.append({"name": str(row[0]), "yearOverYearPercent": row[1], "monthOverMonthPercent": row[2]})
     header2 = next((r for r in t2 if r and str(r[0]).lower().startswith("construction materials")), None)
