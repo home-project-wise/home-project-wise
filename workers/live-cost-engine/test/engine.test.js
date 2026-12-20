@@ -34,6 +34,22 @@ test('low sample, two sellers, no offers', async () => {
   assert.deepEqual(none.offers, []);
 });
 
+test('range is withheld when one seller contributes more than half the observations', async () => {
+  const set = goodSet().map((o, i) => {
+    const sellerId = i < 4 ? 'sa' : i === 4 ? 'sb' : 'sc';
+    const host = sellerId.slice(1);
+    return { ...o, sellerId, url: `https://s${host}.example.test/p/${i}` };
+  });
+  const sellers = [
+    { id: 'sa', label: 'Seller A', hosts: ['sa.example.test'] },
+    { id: 'sb', label: 'Seller B', hosts: ['sb.example.test'] },
+    { id: 'sc', label: 'Seller C', hosts: ['sc.example.test'] },
+  ];
+  const r = await run(getPrices, [provider(set, [], sellers)]);
+  assert.equal(r.status, 'individual_offers');
+  assert.equal(r.range, undefined);
+});
+
 test('outlier excluded from the range and flagged', async () => {
   const set = [...goodSet(), offerFor('e', { productId: 'SKU-x', url: 'https://se.example.test/p/x', price: 60 })];
   const r = await run(getPrices, [provider(set)]);
@@ -158,13 +174,13 @@ test('local scope: ZIP -> stores selects offers; store outside the radius is rej
   const locator = async (zip, radius) => { assert.equal(zip, '94101'); assert.equal(radius, 25); return stores; };
   const mk = (l, id, st, price) => offerFor(l, { productId: `SKU-${id}`, url: `https://s${l}.example.test/${id}`, price, scope: { kind: 'store', storeId: st } });
   const set = [mk('a', 1, '1', 19), mk('b', 2, '2', 20), mk('c', 3, '3', 21), mk('d', 4, '4', 22), mk('e', 5, '5', 23),
-    mk('a', 9, '99', 5), offerFor('b', { productId: 'SKU-nat' })];
+    mk('a', 9, '99', 5), mk('a', 6, '6', 24), offerFor('b', { productId: 'SKU-nat' })];
   const r = await run(getPrices, [provider(set)], { scope: 'local' }, { locator });
   assert.equal(r.status, 'range');
   assert.equal(r.marketScope, 'zip_radius');
   assert.equal(r.locationApplied, true);
   assert.equal(r.radiusMi, 25);
-  assert.equal(r.storesInRadius, 5);
+  assert.equal(r.storesInRadius, 6);
   assert.equal(r.rejected.store_not_in_radius, 1);
   assert.equal(r.rejected.scope_mismatch, 1);
   assert.ok(r.offers.every((o) => o.scope.kind === 'store'));
