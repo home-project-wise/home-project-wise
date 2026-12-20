@@ -1,12 +1,15 @@
-import { getPrices, redact, validateRequest } from './engine.js';
+import { getPrices, validateRequest } from './engine.js';
 import { createMockProvider, createMockLocator } from './providers/mock.js';
 import { createLiveProvider } from './providers/live.js';
 import { createFeedProvider, ingestFeed } from './providers/feed.js';
 import { createLocalPriceProvider, createHttpLookup } from './providers/localprice.js';
-import { searchCandidates } from './providers/brave.js';
+import { createSitemapCandidateSearch } from './providers/sitemap.js';
+import { MERCHANTS } from '../config/merchants.js';
 import { createFetcher } from './fetcher.js';
 import { createKvStore } from './store.js';
 import { activeSources, SOURCES } from '../config/sources.js';
+import { fetchBlsMarketSignal } from './providers/bls-ppi.js';
+import { MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 
 const RATE = { limit: 20, windowMs: 60_000 };
 const MAX_FEED_BYTES = 40_000_000;
@@ -30,8 +33,7 @@ const json = (body, status = 200, extra = {}) =>
 
 const storeFor = (env, deps) => deps.store || (env.OFFERS ? createKvStore(env.OFFERS) : null);
 
-// Official feeds/APIs are the PRIMARY live path. Page discovery (search + JSON-LD) is optional and national-only.
-// With nothing configured the Worker serves clearly labelled synthetic data.
+// Verified price evidence is the live path. Synthetic fixtures are never exposed as real public prices.
 export function buildProviders(env, deps = {}) {
   const sources = activeSources(deps.sources || SOURCES); // throws on an enabled but invalid source
   const providers = [];
@@ -46,11 +48,71 @@ export function buildProviders(env, deps = {}) {
       }
     }
   }
-  if (env.LIVE_MODE === 'true' && env.BRAVE_API_KEY) {
-    providers.push(createLiveProvider({ search: (a) => searchCandidates({ ...a, fetchImpl: deps.fetchImpl }), fetcher: createFetcher({ fetchImpl: deps.fetchImpl }), apiKey: env.BRAVE_API_KEY }));
+  const merchants = deps.merchants || MERCHANTS;
+  if (env.FREE_DISCOVERY === 'true') {
+    const eligible = merchants.filter((m) => m.enabled === true && m.termsReviewed === true && m.automatedUseAllowed === true);
+    if (eligible.length) {
+      const fetcher = createFetcher({ fetchImpl: deps.fetchImpl });
+      const search = createSitemapCandidateSearch({ fetcher, merchants: eligible });
+      providers.push(createLiveProvider({ search, fetcher, apiKey: 'free-sitemap', merchants: eligible }));
+    }
   }
   if (providers.length === 0) return { mode: 'mock', providers: [createMockProvider()], locator: deps.locator ?? createMockLocator(), maxAgeHours: 24 };
   return { mode: 'live', providers, locator: deps.locator ?? null, maxAgeHours: 36 };
+}
+
+// Public API projection: evidence URLs, merchant identities and parser diagnostics remain internal.
+export function toPublicMarketSignal(signal) {
+  if (!signal || signal.status !== 'index_signal') return { status: signal?.status || 'signal_unavailable' };
+  return {
+    status: 'index_signal', market: signal.market, material: signal.material,
+    indicator: { name: 'Producer Price Index', unit: 'index_points', scope: 'national' },
+    latest: signal.latest, previous: signal.previous,
+    monthOverMonthPercent: signal.monthOverMonthPercent, yearOverYearPercent: signal.yearOverYearPercent,
+    observations: signal.observations, history: signal.history,
+    disclosure: 'This is a broad market trend indicator, not a retail price or a local material quote.',
+  };
+}
+
+export function toPublicPriceResponse(result) {
+  if (!result || typeof result !== 'object') return { status: 'insufficient_evidence', confidence: 'none' };
+  const observed = Array.isArray(result.offers) ? result.offers : [];
+  const retained = observed.filter((o) => !o.outlier);
+  const counts = new Map();
+  for (const offer of retained) {
+    const seller = String(offer.sellerId || offer.seller || 'unknown').toLowerCase();
+    counts.set(seller, (counts.get(seller) || 0) + 1);
+  }
+  const sellerCount = counts.size;
+  const maxShare = retained.length ? Math.max(...counts.values()) / retained.length : 1;
+  const trustedRange = !result.synthetic && result.status === 'range' && result.range
+    && result.range.offerCount >= MIN_OFFERS_FOR_RANGE
+    && result.range.sellerCount >= MIN_SELLERS_FOR_RANGE
+    && retained.length >= MIN_OFFERS_FOR_RANGE
+    && sellerCount >= MIN_SELLERS_FOR_RANGE
+    && maxShare <= 0.5;
+  const publicStatus = result.synthetic ? 'insufficient_evidence'
+    : result.status === 'range' && !trustedRange ? 'individual_offers' : result.status;
+  const base = {
+    status: publicStatus, market: result.market, currency: result.currency,
+    material: result.material, unit: result.unit, marketScope: result.marketScope,
+    locationApplied: result.locationApplied, radiusMi: result.radiusMi, spec: result.spec,
+    retrievedAt: result.retrievedAt, basisDisclosure: result.basisDisclosure,
+    confidence: trustedRange ? 'high' : publicStatus === 'individual_offers' ? 'limited' : 'none',
+  };
+  if (result.synthetic) return { ...base, offers: [], message: 'No verified live market prices are available for this request yet.' };
+  if (trustedRange) base.range = {
+    low: result.range.low, high: result.range.high, median: result.range.median, mean: result.range.mean,
+    offerCount: result.range.offerCount, perUnit: result.range.perUnit, newestPriceTimestamp: result.range.newestSourceTimestamp,
+  };
+  if (Array.isArray(result.offers)) base.offers = result.offers.map((o) => ({
+    price: o.price, currency: o.currency, quantity: o.quantity, unit: o.unit,
+    unitPrice: o.unitPrice, availability: o.availability, outlier: o.outlier || undefined,
+  }));
+  if (publicStatus === 'individual_offers') base.message = 'Coverage is limited; these are individual observed prices, not a market range.';
+  if (publicStatus === 'insufficient_evidence') base.message = 'There is not enough verified market data to calculate a reliable price yet.';
+  if (publicStatus === 'local_unavailable') base.message = 'Local price coverage is not available for this location yet.';
+  return base;
 }
 
 function defaultFetchFeed(env, fetchImpl = globalThis.fetch) {
@@ -81,6 +143,16 @@ export default {
     let built;
     try { built = buildProviders(env, deps); } catch { return json({ error: 'misconfigured' }, 500, corsHeaders); }
 
+    if (url.pathname === '/api/market-signal') {
+      const material = url.searchParams.get('material') || '';
+      try {
+        const signal = await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl });
+        return json(toPublicMarketSignal(signal), signal.status === 'invalid_material' ? 400 : 200, corsHeaders);
+      } catch (e) {
+        return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
+      }
+    }
+
     if (url.pathname === '/api/health') return json({ ok: true, mode: built.mode }, 200, corsHeaders);
     if (url.pathname !== '/api/price') return json({ error: 'not_found' }, 404, corsHeaders);
 
@@ -91,12 +163,11 @@ export default {
     const check = validateRequest(q);
     if (!check.ok) return json({ status: 'invalid_request', errors: check.errors }, 400, corsHeaders);
 
-    const secrets = [env.BRAVE_API_KEY, env.HOMEDEPOT_FEED_AUTH, env.LOWES_FEED_AUTH, env.LOWES_API_KEY, env.WALMART_FEED_AUTH].filter(Boolean);
     try {
-      const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets, now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
-      return json(result, 200, corsHeaders);
+      const result = await getPrices(q, { providers: built.providers, mode: built.mode, secrets: deps.secrets || [], now: deps.now, locator: built.locator, maxAgeHours: built.maxAgeHours });
+      return json(toPublicPriceResponse(result), 200, corsHeaders);
     } catch (e) {
-      return json({ status: 'provider_error', error: redact(e && e.message, secrets) }, 502, corsHeaders);
+      return json({ status: 'provider_error', error: 'price_data_temporarily_unavailable' }, 502, corsHeaders);
     }
   },
 
