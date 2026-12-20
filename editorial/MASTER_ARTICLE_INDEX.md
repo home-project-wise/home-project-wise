@@ -500,3 +500,22 @@ The complete 83-article source census, exact H1 titles, four-section classificat
 - **2026-12-19 (Claude):** IMP-013 shipped: crawl-space pair split into chronic dampness (damp guide) and acute water (wet guide) per the research packet; both URLs kept. K1 rank 2 closed pending measurement.
 - **2026-12-19 (Claude):** IMP-014 shipped: drywall large-hole guide refreshed on its own URL (decision table, stud-gap section, FAQ). K1 rank 1 closed pending measurement.
 - **2026-12-19 (Claude, evening):** IMP-015 shipped: bathroom fan dripping guide gets a "leaking / extractor fan" FAQ (K1 rank 3); wall-art guide links to the French cleat guide and gets a plain-language FAQ (K1 rank 5). K1 rank 4 reviewed with no edit (intents already separated and cross-linked). Stud and mirror rows annotated. Titles and descriptions unchanged on both edited pages; measure after 2027-01-16.
+
+
+---
+
+# M. Growth handoff — 2026-12-20 (ChatGPT, direct Google/Bing/GA4)
+
+Full implementation brief: [editorial/CLAUDE_GROWTH_HANDOFF_2026-12-20.md](CLAUDE_GROWTH_HANDOFF_2026-12-20.md).
+
+**Fresh GSC baseline:** 2026-11-19 to 2026-12-16, Web, all countries/devices: 72 clicks, 11,865 impressions, 0.61% CTR, average position 14.38. Leading pages: offline devices 14/1,959/8.78; smart plug safety 9/1,289/5.88; large drywall hole 7/787/10.99; bathroom fan dripping 6/632/14.51; wall art 5/548/6.21; appliance storage 5/325/6.95; Matter sharing 3/730/5.31.
+
+**Bing:** 76 daily rows from 2026-10-04 to 2026-12-18 show 0 clicks and 25 impressions. Comparable 2026-11-19 to 2026-12-16: 0 clicks and 23 impressions.
+
+**GA4:** stream G-TYJ3R1ZWNJ created 2026-12-17; measurement health has 0 issues and enhanced measurement enabled. First complete window 2026-12-17 to 2026-12-18: 4 Organic Search sessions and 2 Direct sessions. Too little data for performance conclusions; no data exists for the pre-installation period.
+
+**Competitor sample:** Amazon and Google support pages for smart-device connectivity; This Old House, Lowe's and Ace for drywall; Fine Homebuilding and Lasko for bath-fan condensation; Google and TP-Link for Matter sharing; The Kitchn, Apartment Therapy and IKEA for appliance storage; Amazon and Google for security-update dates. Exact URLs and competitive lessons are in the handoff.
+
+**Action order:** finish wall-stud and heavy-mirror opening improvements; extend MERV choice inside the existing HVAC filter-size guide; improve appliance-storage decision utility; protect the Jan 7 and Jan 16 measurement holds; research water-heater noise first, basement seepage second, slow sink drain deferred. No new topic is qualified. GFCI remains research-only. No article drafting/publication is authorized by this handoff.
+
+- 2026-12-20: ChatGPT read the current article index and Operations Room, refreshed direct GSC/Bing and GA4, sampled current competitor pages, and prepared the Claude handoff. Claude to read the handoff before implementation. All new topics remain subject to section H.
