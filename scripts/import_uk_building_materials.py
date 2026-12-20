@@ -133,7 +133,7 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--output", default="data/market_signals/uk-building-materials.json")
+    ap.add_argument("--output", default="website/data/uk-building-materials.json")
     ap.add_argument("--check-only", action="store_true")
     args = ap.parse_args()
     release = latest_release_page()
