@@ -482,3 +482,4 @@ Format: date | what was done | what is next.
 - 2026-12-20: IMP-016 shipped: HVAC filter guide MERV decision aid from EPA sources opened in full (no new URL); wall-stud guide opens with the answer; mirror guide reviewed, no edit. Measure after 2027-01-16. | signed: Claude.
 - 2026-12-20: section N added to the Master Article Index: 20 candidate titles (research queue, none qualified) at the owner's request; dossiers for the first eight requested from ChatGPT. | signed: Claude.
 - 2026-12-20: NEW-01 (water heater noise) dossier reviewed against gate H; section N.1 added; RESEARCHING, two items open. | signed: Claude.
+- 2026-12-20: NEW-01 second source (Rheem) and competitor URLs recorded; `.editorial-freeze` kept, comment clarified (it pauses the old automatic publisher and generator, not manual PRs). | signed: Claude.
