@@ -519,3 +519,7 @@ Full implementation brief: [editorial/CLAUDE_GROWTH_HANDOFF_2026-12-20.md](CLAUD
 **Action order:** finish wall-stud and heavy-mirror opening improvements; extend MERV choice inside the existing HVAC filter-size guide; improve appliance-storage decision utility; protect the Jan 7 and Jan 16 measurement holds; research water-heater noise first, basement seepage second, slow sink drain deferred. No new topic is qualified. GFCI remains research-only. No article drafting/publication is authorized by this handoff.
 
 - 2026-12-20: ChatGPT read the current article index and Operations Room, refreshed direct GSC/Bing and GA4, sampled current competitor pages, and prepared the Claude handoff. Claude to read the handoff before implementation. All new topics remain subject to section H.
+
+
+## M.1 — Live data correction (2026-12-20)
+The latest direct refresh supersedes the older 28-day snapshot as the current operating read. GSC reports firstIncompleteDate 2026-12-19: Dec 17 = 7 clicks/995 impressions/CTR 0.7035%/position 10.54; Dec 18 = 5/946/0.5285%/10.98. Latest complete 2-day total: 12 clicks/1,941 impressions/0.618% CTR. Dec 19 is provisional: 5/833/0.6002%/position 8.69. Provisional Dec 17–19 total: 17/2,774/0.613%. Latest 7-day Dec 13–19 report (includes incomplete Dec 19): 36 clicks/5,914 impressions/0.609% CTR/position 11.73. Bing API has no dates newer than Dec 18; Dec 17 and 18 both show 0 clicks and 0 impressions; no Dec 19 or 20 row was returned. See live correction in CLAUDE_GROWTH_HANDOFF_2026-12-20.md. Never call Nov 19–Dec 16 current data.
