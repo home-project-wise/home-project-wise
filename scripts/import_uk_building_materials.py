@@ -47,7 +47,7 @@ MONTH_NUMBERS = {
          "July", "August", "September", "October", "November", "December"), 1
     )
 }
-RELEASE_MONTH_RE = re.compile(r"(january|february|march|april|may|june|july|august|september|october|november|december)-(20\\d{2})", re.I)
+RELEASE_MONTH_RE = re.compile(r"(january|february|march|april|may|june|july|august|september|october|november|december)-(20\d{2})", re.I)
 
 def release_period(release_url: str) -> str:
     match = PAGE_RE.match(urlsplit(release_url).path)
@@ -91,8 +91,7 @@ def sheet_rows(sheet):
             values.extend([value] * count)
         while values and values[-1] is None:
             values.pop()
-        if any(v is not None for v in values):
-            rows.append(values)
+        rows.append(values)
     return rows
 
 def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
@@ -118,6 +117,8 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
         raise ValueError("Table_1 comparison-period columns missing")
     segments = []
     for row in t1[idx + 1:]:
+        if not any(value is not None for value in row):
+            break
         if len(row) >= 3 and isinstance(row[1], (int, float)) and isinstance(row[2], (int, float)):
             segments.append({"name": str(row[0]), "yearOverYearPercent": row[1], "monthOverMonthPercent": row[2]})
     header2 = next((r for r in t2 if r and str(r[0]).lower().startswith("construction materials")), None)
@@ -126,6 +127,8 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
     material_changes = []
     idx2 = t2.index(header2)
     for row in t2[idx2 + 1:]:
+        if not any(value is not None for value in row):
+            break
         if len(row) >= 2 and row[0] and isinstance(row[1], (int, float)):
             material_changes.append({"name": str(row[0]), "reportedPercentChange": row[1]})
     validate_observations(segments, material_changes)
