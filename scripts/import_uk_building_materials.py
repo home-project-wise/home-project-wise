@@ -140,7 +140,7 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
         "notRetailPrice": True,
         "notLocalQuote": True,
         "releasePeriod": release_url.rsplit("-", 2)[-2].title() + " " + release_url.rsplit("-", 1)[-1],
-        "retrievedAt": retrieved_at,
+        "dataChangedAt": retrieved_at,
         "releaseUrl": release_url,
         "assetUrl": "",
         "licence": "Open Government Licence v3.0",
@@ -202,10 +202,10 @@ def main():
     if target.exists():
         previous = json.loads(target.read_text(encoding="utf-8"))
         old_data, new_data = dict(previous), dict(result)
-        old_data.pop("retrievedAt", None)
-        new_data.pop("retrievedAt", None)
+        old_data.pop("dataChangedAt", None)
+        new_data.pop("dataChangedAt", None)
         if old_data == new_data:
-            print("No data/schema change; preserving existing retrievedAt")
+            print("No data/schema change; preserving existing dataChangedAt")
             return
     target.write_text(encoded, encoding="utf-8")
     print(f"Wrote {target}: {len(result['constructionWorkSegments'])} segments, {len(result['materialChanges'])} material signals")
