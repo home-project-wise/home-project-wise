@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { buildProviders } from '../src/worker.js';
+import worker, { buildProviders, toPublicPriceResponse, toPublicMarketSignal } from '../src/worker.js';
 import { createMemoryStore } from '../src/store.js';
 import { NOW, iso } from './helpers.js';
 
@@ -10,38 +10,33 @@ const req = (path, init = {}) => new Request(`https://engine.test${path}`, init)
 let ipn = 0;
 const call = (path, init = {}, e = env, deps = {}) => worker.fetch(req(path, { ...init, headers: { 'cf-connecting-ip': `10.0.0.${++ipn}`, ...(init.headers || {}) } }), e, null, { now: () => NOW, ...deps });
 
-test('mock mode with no secrets: national range is labelled synthetic and national', async () => {
+test('mock fixtures are never exposed as real public market prices', async () => {
   assert.equal(buildProviders({}).mode, 'mock');
   const b = await (await call('/api/price?material=portland-cement&zip=94101')).json();
-  assert.equal(b.mode, 'mock');
-  assert.equal(b.synthetic, true);
-  assert.equal(b.status, 'range');
-  assert.equal(b.marketScope, 'national_online');
-  assert.equal(b.locationApplied, false);
+  assert.equal(b.status, 'insufficient_evidence');
+  assert.equal(b.confidence, 'none');
+  assert.deepEqual(b.offers, []);
+  assert.equal(b.range, undefined);
   assert.deepEqual(await (await call('/api/health')).json(), { ok: true, mode: 'mock' });
 });
 
-test('ZIP genuinely changes local results (synthetic stores): west vs east differ; no-store ZIP gets no price', async () => {
+test('local synthetic store fixtures are never exposed as real local prices', async () => {
   const west = await (await call('/api/price?material=portland-cement&zip=94101&scope=local')).json();
-  const east = await (await call('/api/price?material=portland-cement&zip=10001&scope=local')).json();
-  assert.equal(west.marketScope, 'zip_radius');
-  assert.equal(west.status, 'range');
-  assert.equal(east.status, 'range');
-  assert.ok(west.offers.every((o) => o.scope.kind === 'store' && o.scope.storeId.startsWith('W')));
-  assert.ok(east.offers.every((o) => o.scope.storeId.startsWith('E')));
-  assert.ok(east.range.median > west.range.median);
+  assert.equal(west.status, 'insufficient_evidence');
+  assert.equal(west.confidence, 'none');
+  assert.deepEqual(west.offers, []);
   const none = await (await call('/api/price?material=portland-cement&zip=60601&scope=local')).json();
   assert.equal(none.status, 'local_unavailable');
-  assert.equal(none.reason, 'no_stores_in_radius');
   assert.deepEqual(none.offers, []);
 });
 
 test('live mode has no locator unless one is supplied: scope=local is unavailable, never faked', async () => {
-  const e = { ...env, LIVE_MODE: 'true', BRAVE_API_KEY: 'k12345678' };
-  const b = await (await call('/api/price?material=portland-cement&zip=94101&scope=local', {}, e, { sources: [] })).json();
+  const e = { ...env, FREE_DISCOVERY: 'true' };
+  const merchants = [{ id: 'shop', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true, automatedUseAllowed: true }];
+  const b = await (await call('/api/price?material=portland-cement&zip=94101&scope=local', {}, e, { sources: [], merchants, fetchImpl: async () => ({ status: 404, text: async () => '' }) })).json();
   assert.equal(b.status, 'local_unavailable');
-  assert.equal(b.reason, 'no_store_locator');
-  assert.equal(buildProviders({ LIVE_MODE: 'true' }).mode, 'mock');
+  assert.match(b.message, /Local price coverage is not available/);
+  assert.equal(buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants: [{ id: 'shop', host: 'shop.test', enabled: true, termsReviewed: false }] }).mode, 'mock');
 });
 
 test('validation errors 400; unknown routes 404; non-GET 405; invalid scope 400', async () => {
@@ -84,11 +79,11 @@ test('scheduled ingestion then request-time read through the Worker (feed source
   const out = await worker.scheduled({}, e, null, { sources, store, fetchImpl, now: () => NOW });
   assert.ok(out.every((r) => r.kept === 2), JSON.stringify(out));
   const b = await (await call('/api/price?material=portland-cement&zip=94101', {}, e, { sources, store })).json();
-  assert.equal(b.mode, 'live');
   assert.equal(b.status, 'range');
-  assert.equal(b.synthetic, false);
   assert.equal(b.marketScope, 'national_online');
   assert.ok(!JSON.stringify(b).includes('SUPER-SECRET-TOKEN'));
+  assert.ok(!JSON.stringify(b).includes('sa.example.test'));
+  assert.ok(!JSON.stringify(b).includes('sellerId'));
 });
 
 test('scheduled ingestion reports failures by code only; missing credentials and bad feeds do not crash', async () => {
@@ -125,5 +120,68 @@ test('public BLS market signal endpoint returns index context separately from re
   assert.equal(body.indicator.unit, 'index_points');
   assert.equal(body.range, undefined);
   assert.match(body.disclosure, /not a retail price/);
+  assert.equal(body.source, undefined);
+  assert.equal(body.indicator.seriesId, undefined);
+  assert.equal(JSON.stringify(body).includes('Bureau of Labor Statistics'), false);
   assert.equal((await call('/api/market-signal?material=not-a-material')).status, 400);
+});
+
+
+test('public price projection hides merchant names, URLs, product IDs and parser diagnostics', () => {
+  const body = toPublicPriceResponse({
+    status: 'range', market: 'US', currency: 'USD', material: { id: 'cement', label: 'Cement' }, unit: 'lb',
+    marketScope: 'national_online', locationApplied: false, retrievedAt: iso(0),
+    range: { low: 0.18, high: 0.24, median: 0.21, mean: 0.21, offerCount: 6, sellerCount: 3, perUnit: 'lb', newestSourceTimestamp: iso(0) },
+    offers: Array.from({ length: 6 }, (_, i) => ({ seller: 'Private Store', sellerId: ['a', 'b', 'c'][i % 3], url: 'https://private.test/item', productId: 'SKU-SECRET', title: 'Cement 80 lb bag', price: 18, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.225, availability: 'in_stock', sourceType: 'merchant_page_jsonld' })),
+    rejected: { unknown_seller: 1 }, issues: { parser: 1 }, providerErrors: [{ provider: 'private', code: 'blocked' }], disclosures: ['sources'],
+  });
+  const serialized = JSON.stringify(body);
+  for (const forbidden of ['Private Store', 'private.test', 'SKU-SECRET', 'merchant_page_jsonld', 'sources', 'sellerId', 'rejected', 'providerErrors']) assert.equal(serialized.includes(forbidden), false);
+  assert.equal(body.range.median, 0.21);
+  assert.equal(body.offers[0].unitPrice, 0.225);
+  assert.equal(body.offers[0].title, undefined);
+});
+
+test('public confidence requires six observations, three sellers and no seller above half', () => {
+  const offers = Array.from({ length: 6 }, (_, i) => ({
+    sellerId: i < 4 ? 'seller-a' : i === 4 ? 'seller-b' : 'seller-c',
+    price: 20, currency: 'USD', quantity: 94, unit: 'lb', unitPrice: 20 / 94,
+    availability: 'in_stock',
+  }));
+  const body = toPublicPriceResponse({
+    status: 'range', market: 'US', currency: 'USD', material: { id: 'cement', label: 'Cement' }, unit: 'lb',
+    range: { low: 0.2, high: 0.3, median: 0.25, mean: 0.25, offerCount: 6, sellerCount: 3, perUnit: 'lb' },
+    offers,
+  });
+  assert.equal(body.status, 'individual_offers');
+  assert.equal(body.confidence, 'limited');
+  assert.equal(body.range, undefined);
+});
+
+test('public projection suppresses synthetic values even when internal engine has a range', () => {
+  const body = toPublicPriceResponse({ status: 'range', synthetic: true, market: 'US', currency: 'USD', range: { low: 1, high: 2 }, offers: [{ price: 1 }] });
+  assert.equal(body.status, 'insufficient_evidence');
+  assert.equal(body.confidence, 'none');
+  assert.equal(body.range, undefined);
+  assert.deepEqual(body.offers, []);
+});
+
+
+test('public market signal projection removes source names, links and series identifiers', () => {
+  const body = toPublicMarketSignal({ status: 'index_signal', market: 'US', material: { id: 'cement' }, indicator: { name: 'PPI', seriesId: 'WPU123', seriesLabel: 'secret label', unit: 'index_points', scope: 'US' }, latest: { period: '2026-10', value: 120 }, source: { name: 'Private Source', url: 'https://private.test' }, disclosure: 'raw' });
+  const serialized = JSON.stringify(body);
+  assert.equal(serialized.includes('Private Source'), false);
+  assert.equal(serialized.includes('private.test'), false);
+  assert.equal(serialized.includes('WPU123'), false);
+  assert.equal(serialized.includes('secret label'), false);
+});
+
+
+test('free sitemap discovery is available without paid search keys and fails closed without terms review', () => {
+  const merchants = [{ id: 'shop', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true, automatedUseAllowed: true }];
+  const live = buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants, fetchImpl: async () => ({ status: 404, text: async () => '' }) });
+  assert.equal(live.mode, 'live');
+  assert.equal(live.providers[0].name, 'page-discovery');
+  const blocked = buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants: [{ ...merchants[0], termsReviewed: false }] });
+  assert.equal(blocked.mode, 'mock');
 });

@@ -71,7 +71,7 @@ test('all merchants ship disabled; live provider fetches nothing when none enabl
 });
 
 test('live provider: enabled hosts only, page cap, local scope unsupported', async () => {
-  const merchants = [{ id: 's', label: 'Shop', host: 'shop.test', enabled: true }, { id: 'o', label: 'Off', host: 'off.test', enabled: false }];
+  const merchants = [{ id: 's', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true, automatedUseAllowed: true }, { id: 'o', label: 'Off', host: 'off.test', enabled: false }];
   const opened = [];
   const fetcher = { async fetchPage(u) { opened.push(u); return page(product); } };
   const urls = ['https://off.test/p/1', 'http://shop.test/p/2', ...Array.from({ length: 20 }, (_, i) => `https://shop.test/p/${i}`)];
@@ -86,17 +86,42 @@ test('live provider: enabled hosts only, page cap, local scope unsupported', asy
   assert.equal(loc.issues[0].reason, 'local_scope_not_supported');
 });
 
-test('page-parsed offers with unknown tax/delivery or unproven freshness never reach a price', async () => {
-  const merchants = [{ id: 's', label: 'Shop', host: 'shop.test', enabled: true }];
+test('unreviewed or terms-disallowed merchants yield no candidates and no offers', async () => {
+  for (const merchant of [
+    { id: 'unreviewed', label: 'Unreviewed', host: 'unreviewed.test', enabled: true, termsReviewed: false, automatedUseAllowed: true },
+    { id: 'prohibited', label: 'Prohibited', host: 'prohibited.test', enabled: true, termsReviewed: true, automatedUseAllowed: false },
+  ]) {
+    let searched = 0;
+    let fetched = 0;
+    const p = createLiveProvider({
+      search: async () => { searched += 1; return [`https://${merchant.host}/p/1`]; },
+      fetcher: { async fetchPage() { fetched += 1; return page(product); } },
+      merchants: [merchant],
+    });
+    const r = await p.find({ material: 'portland-cement', spec: {} }, { now: NOW, scope: 'national' });
+    assert.equal(searched, 0);
+    assert.equal(fetched, 0);
+    assert.deepEqual(p.sellers, []);
+    assert.deepEqual(r.offers, []);
+    assert.deepEqual(r.issues, [{ reason: 'no_merchants_enabled' }]);
+  }
+});
+
+test('freshly fetched US retailer Product/Offer pages become timestamped observations', async () => {
+  const merchants = [{ id: 's', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true, automatedUseAllowed: true }];
   const p = createLiveProvider({ search: async () => ['https://shop.test/p/1'], fetcher: { async fetchPage() { return page(product); } }, apiKey: 'k', merchants });
   const r = await getPrices({ material: 'portland-cement', zip: '94101' }, { providers: [p], now: () => NOW });
-  assert.equal(r.offers.length, 0);
-  assert.equal(r.status, 'insufficient_evidence');
-  assert.equal(r.rejected.freshness_unproven, 1);
+  assert.equal(r.offers.length, 1);
+  assert.equal(r.status, 'individual_offers');
+  assert.equal(r.offers[0].price, 19.98);
+  assert.equal(r.offers[0].taxBasis, 'excluded');
+  assert.equal(r.offers[0].deliveryBasis, 'excluded');
+  assert.equal(r.offers[0].retrievedAt, NOW.toISOString());
+  assert.equal(r.range, undefined); // One observed offer is not a market range.
 });
 
 test('live provider: all pages rate limited -> rate_limited; blocked pages reported', async () => {
-  const merchants = [{ id: 's', label: 'Shop', host: 'shop.test', enabled: true }];
+  const merchants = [{ id: 's', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true, automatedUseAllowed: true }];
   const mk = (code) => createLiveProvider({ search: async () => ['https://shop.test/p/1'], fetcher: { async fetchPage() { throw Object.assign(new Error(code), { code }); } }, apiKey: 'k', merchants });
   await assert.rejects(() => mk('rate_limited').find({ material: 'portland-cement', spec: {} }, { now: NOW, scope: 'national' }), { code: 'rate_limited' });
   const b = await mk('blocked').find({ material: 'portland-cement', spec: {} }, { now: NOW, scope: 'national' });

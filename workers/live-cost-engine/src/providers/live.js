@@ -10,7 +10,7 @@ export function createLiveProvider({ search, fetcher, apiKey, merchants = MERCHA
   const allowed = enabledMerchants(merchants);
   return {
     name: 'page-discovery',
-    sellers: allowed.map((m) => ({ id: m.id, label: m.label, hosts: [m.host] })),
+    sellers: allowed.map((m) => ({ id: m.id, label: m.label, hosts: [m.host], termsReviewed: m.termsReviewed, automatedUseAllowed: m.automatedUseAllowed })),
     async find({ material, spec }, { now, scope }) {
       if (scope === 'local') return { offers: [], issues: [{ reason: 'local_scope_not_supported' }] };
       if (allowed.length === 0) return { offers: [], issues: [{ reason: 'no_merchants_enabled' }] };
