@@ -24,8 +24,9 @@ test('no credential-looking strings or secret files in the engine tree', () => {
   }
 });
 
-test('wrangler.toml holds no secret values and live mode is off by default', () => {
+test('wrangler.toml holds no secret values and free discovery is off by default', () => {
   const toml = readFileSync(join(root, 'wrangler.toml'), 'utf8');
-  assert.match(toml, /LIVE_MODE = "false"/);
+  assert.match(toml, /FREE_DISCOVERY = "false"/);
+  assert.ok(!/LIVE_MODE\s*=/.test(toml.replace(/#.*$/gm, "")));
   assert.ok(!/BRAVE_API_KEY\s*=/.test(toml.replace(/#.*$/gm, '')));
 });
