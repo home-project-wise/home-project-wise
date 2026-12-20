@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from io import BytesIO
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile
 from odf.opendocument import load
@@ -18,7 +18,7 @@ from odf.teletype import extractText
 SEARCH_URL = "https://www.gov.uk/search/all?keywords=building%20materials%20and%20components%20statistics&order=updated-newest"
 USER_AGENT = "HomeProjectWise-open-data-import/1.0 (public government statistics)"
 MAX_BYTES = 2_000_000
-PAGE_RE = re.compile(r"^/government/statistics/building-materials-and-components-statistics-[^/]+$")
+PAGE_RE = re.compile(r"^/government/statistics/building-materials-and-components-statistics-[^/]+/?$")
 ODS_RE = re.compile(r"\.ods(?:\?|$)", re.I)
 
 class Links(HTMLParser):
@@ -44,10 +44,13 @@ def latest_release_page() -> str:
     parser.feed(get(SEARCH_URL).decode("utf-8", "replace"))
     candidates = []
     for href in parser.hrefs:
-        if PAGE_RE.match(href):
-            candidates.append(urljoin("https://www.gov.uk", href))
+        path = urlsplit(href).path
+        if PAGE_RE.match(path):
+            url = urljoin("https://www.gov.uk", href)
+            if url not in candidates:
+                candidates.append(url)
     if not candidates:
-        raise ValueError("No matching official statistics release found in GOV.UK search")
+        raise ValueError("No matching official statistics release found in GOV.UK search; matching hrefs=" + repr([h for h in parser.hrefs if "building-material" in h.lower()][:20]))
     # Search is ordered newest first; preserve its ordering rather than guessing from slugs.
     return candidates[0]
 
