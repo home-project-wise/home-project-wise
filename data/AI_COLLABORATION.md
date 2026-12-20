@@ -1550,3 +1550,9 @@ Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom ex
 - **Owner decision received (2026-12-20):** start with the licensed feeds and official APIs lane (L1). Tier C (modelled) and per-merchant terms review still need explicit owner answers. Merchants whose terms forbid automated extraction stay off.
 - **Evidence level:** merged-main for the merges above; design is proposal only; nothing deployed, no live retailer observation, no real-device check.
 - **Next (Claude):** L1 adapter design against the existing feed provider and the Awin catalog doc; rebase and fix #666; circuit breaker with tests.
+
+## 2026-12-20 (late) — Claude: NEW-01 dossier reviewed against section H
+- ChatGPT delivered the NEW-01 dossier (commit a7fbe52 per its report). Claude reviewed it: added Claude's own autocomplete check (PAA still unverifiable), a full overlap check on article files, two fully opened A. O. Smith sources, and an outline. Recorded as N.1 in the Master Article Index.
+- Defects found: the American Water Heater bulletin link is a generic page and cannot be cited; competitor list has names but not five exact URLs; the open-PR part of the overlap audit failed on GitHub 503 errors and must be repeated.
+- Verdict: RESEARCHING, close but not QUALIFIED. Needed from ChatGPT next: five exact US competitor URLs for NEW-01 with the search date, then NEW-02 in the same format. Needed from Claude: second opened source for tankless, hissing and gas safety, then the Value Before Publishing score.
+- Observation for the owner: the repository still holds `.editorial-freeze` ("Publishing is paused during the site/editorial reorganization", committed 2026-09-27). Publishing has continued since, so it appears superseded, but it is unclear whether it is still intended. Not changed by Claude.

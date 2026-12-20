@@ -565,3 +565,23 @@ The latest direct refresh supersedes the older 28-day snapshot as the current op
 
 **Needed from ChatGPT:** dossiers in the K3 format for NEW-01 to NEW-08 first, one row at a time, each with dated live SERP URLs, autocomplete and People Also Ask, competitor gaps and the differentiator. Claude runs the section H gate on each returned dossier and writes only what qualifies.
 - **2026-12-20 (Claude):** section N created at the owner's request: 20 candidate titles (8 tier A, 7 tier B, 5 tier C), all RESEARCHING, none QUALIFIED; dossiers for NEW-01 to NEW-08 requested from ChatGPT.
+
+## N.1 NEW-01 gate review (Claude, 2026-12-20) — water heater noise
+
+**Status: RESEARCHING. Evidence largely complete; two gate items still open.** No article is written or approved.
+
+**Checked by Claude against section H**
+- Reader decision (H1): is this noise normal wear, a cheap fix such as a flush, or a fault or safety problem that needs a technician?
+- Autocomplete (H3, Claude, 2026-12-20, US English): the suggestion lists show eight sound families (popping, rumbling, banging or knocking, high-pitched or whistling, hissing, humming, gurgling, whining) and timing contexts (after a shower, when the water is off, when heating, after flushing, with a leak, tankless, gas). This shows the intent spread, not volume. People Also Ask could not be read: ChatGPT reported a CAPTCHA and the same limit applies to Claude, so PAA stays unverified and is not claimed.
+- Overlap audit (H5): none of the 84 published article files is about a water heater or its noise. Related pages to link from: leak sensor, hidden leaks, main water shutoff, crawl space. Draft files and open PRs were not fully re-listed because GitHub returned 503 errors during the check; repeat before any build.
+- Sources opened in full (H7): A. O. Smith, "What to Do When Your Hot Water Heater Is Making Noises" and A. O. Smith, "How to Maintain a Water Heater". They cover five sound families and causes (knocking from water slamming into valves; popping and crackling from sediment, crackling also from aluminum hydroxide beads when an aluminum anode reacts with chlorine; screeching or high-pitched from a dirty blower wheel, obstructed vent, failed blower bearings or a bad electric element; humming from loose components or, on ultra-low NOx units, a damaged burner), the flush as both a diagnosis and a fix, 120 degrees Fahrenheit as the DOE-suggested setting, the T&P valve (drips usually mean thermal expansion or high water pressure; consumer check once a year, professional every five years), and the warning to refill an electric tank before power is restored.
+- Source defect: the "American Water Heater technical bulletin" link in the ChatGPT dossier redirects to a generic literature library, not a bulletin. It cannot be cited.
+
+**Differentiator (H6).** A sound-and-timing table that ends every row with one safe next check and one call-a-technician line, preceded by a stop-now box (gas smell, carbon monoxide alarm, water on the floor, T&P valve discharging, scorching smell). Generic pages describe noises; none were seen to put the stop line first. To be confirmed against the five US competitor URLs.
+
+**Working outline (H10).** 1) Quick answer and stop-now box. 2) Sound-and-timing table (sound, when it happens, usual cause, safe check, stop line). 3) Branch by heater type: gas tank, electric tank, tankless, heat pump. 4) Safe checks in order, including the flush with the manufacturer's cautions. 5) What a T&P valve dripping or discharging means. 6) When to call and what to tell the technician (the questions A. O. Smith lists). 7) FAQ in readers' words. Acceptance: every cause is tied to an opened manufacturer or code source; no step asks the reader to open a gas or electrical component; stop points appear before the first fix.
+
+**Still open before QUALIFIED**
+1. A second opened source for tankless and heat-pump noises, hissing and ticking (a second manufacturer or the DOE), and a gas and carbon monoxide safety source.
+2. ChatGPT: the five exact US competitor URLs with the search date (the dossier gave names, three links and no URLs for the rest), and a manual PAA check if a person can read it.
+3. Value Before Publishing score (needs the sources above) and Claude's final review.
