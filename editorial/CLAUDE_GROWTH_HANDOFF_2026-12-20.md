@@ -206,3 +206,27 @@ After each task, update the Master Article Index when status changes, and append
 - IKEA appliance storage: https://www.ikea.com/us/en/rooms/kitchen/how-to/small-kitchen-appliance-storage-ideas-pxm2LSptOJEsDBihLAO4YbaUc/
 - Amazon Echo security updates: https://digprjsurvey.amazon.com/csad/help/node/GMZQWNQRVENX4GTQ
 - Google Nest security updates: https://support.google.com/product-documentation/answer/10231940
+
+
+## LIVE DATA CORRECTION — 2026-12-20 (supersedes the older 28-day snapshot above)
+Direct refresh from Google Search Console and Bing Webmaster Tools on 2026-12-20:
+
+### Google Search Console — latest available days
+- GSC explicitly reports firstIncompleteDate = 2026-12-19. Therefore 2026-12-17 and 2026-12-18 are the latest complete daily rows; 2026-12-19 is provisional/incomplete. There is no daily row for 2026-12-20 yet.
+- 2026-12-17: 7 clicks, 995 impressions, CTR 0.7035%, average position 10.54.
+- 2026-12-18: 5 clicks, 946 impressions, CTR 0.5285%, average position 10.98.
+- Latest complete 2-day total: 12 clicks / 1,941 impressions / 0.618% CTR. Impression-weighted average position approximately 10.75.
+- Provisional 2026-12-19: 5 clicks / 833 impressions / 0.6002% CTR / average position 8.69.
+- Provisional 3-day total (Dec 17–19): 17 clicks / 2,774 impressions / 0.613% CTR. Do not treat Dec 19 as final.
+- Latest 7-day report (Dec 13–19, including incomplete Dec 19): 36 clicks / 5,914 impressions / 0.609% CTR / average position 11.73.
+
+### GSC pages, Dec 17–19 (provisional range)
+Top observed page rows: Smart Devices Keep Going Offline 3 clicks / 383 impressions / position 8.87; Large Drywall Hole 3 / 248 / 4.55; Bathroom Fan Dripping 2 / 200 / 8.09; French Cleat 2 / 126 / 5.16; Macerating Toilet 2 / 69 / 9.10; Smart Plug Safety 1 / 127 / 5.91; Toilet Running 1 / 75 / 6.39; Security Update End Date 1 / 71 / 7.35. Several pages have zero clicks despite fresh impressions, including Extension Cord 197 impressions, Matter Sharing 126, Squeaky Floor 106, Large Wall Art 80, Appliance Storage 76, Water Leak Sensors 75, Smart Plug vs Power Strip 71. These are three-day provisional rows, not stable CTR evidence.
+
+### Bing — newest data available from the connected API
+- The Bing daily_totals endpoint still returns 76 daily rows only, ending 2026-12-18. Its latest two dates, Dec 17 and Dec 18, both report 0 clicks and 0 impressions.
+- The connected endpoint returned no Dec 19 or Dec 20 row, so Bing cannot yet provide a verified today/Dec 19–20 result. Do not describe the absence of rows as proof of zero impressions on those dates.
+- Bing's latest query/page sample is stale (latest visible date Dec 11), so it is not suitable for today's keyword decisions.
+
+### Reporting rule
+For current status, use the latest complete GSC daily rows (Dec 17–18) plus clearly labelled provisional Dec 19. State the data freshness limitation for Bing. The older Nov 19–Dec 16 window remains historical context only and must not be called today's performance.
