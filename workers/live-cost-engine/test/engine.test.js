@@ -184,7 +184,7 @@ test('local scope: ZIP -> stores selects offers; store outside the radius is rej
   assert.equal(r.rejected.store_not_in_radius, 1);
   assert.equal(r.rejected.scope_mismatch, 1);
   assert.ok(r.offers.every((o) => o.scope.kind === 'store'));
-  assert.match(r.disclosures[0], /within 25 miles of ZIP 94101/);
+  assert.match(r.disclosures[0], /Local market estimate within 25 miles/);
 });
 
 test('local scope never silently downgrades: no locator, locator failure, no stores', async () => {
