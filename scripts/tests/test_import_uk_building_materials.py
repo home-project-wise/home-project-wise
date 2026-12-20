@@ -42,5 +42,62 @@ class ImportValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.validate_observations(self.segments, bad)
 
+from io import BytesIO
+from odf.opendocument import OpenDocumentSpreadsheet
+from odf.table import Table, TableRow, TableCell
+from odf.text import P
+
+def make_cell(row, value):
+    cell = TableCell()
+    if isinstance(value, (int, float)):
+        cell.setAttribute("valuetype", "float")
+        cell.setAttribute("value", str(value))
+    p = P(text=str(value))
+    cell.addElement(p)
+    row.addElement(cell)
+
+def make_sheet(doc, name, rows):
+    sheet = Table(name=name)
+    for values in rows:
+        row = TableRow()
+        for value in values:
+            make_cell(row, value)
+        sheet.addElement(row)
+    doc.spreadsheet.addElement(sheet)
+    return sheet
+
+class ParseOdsFixtureTests(unittest.TestCase):
+    def test_parse_ods_matches_committed_snapshot(self):
+        doc = OpenDocumentSpreadsheet()
+        make_sheet(doc, "Table_1", [
+            ["Material price changes", "October 2025 to October 2026 (% change)", "September 2026 to October 2026 (% change)"],
+            ["All Work", 7.2, -0.1],
+            ["New Housing", 5.5, 0.2],
+            ["Other New Work", 8.9, 0.2],
+            ["Repair and Maintenance", 6.3, 0.4],
+        ])
+        make_sheet(doc, "Table_2", [
+            ["Construction materials", "Reported change"],
+            ["Fabricated structural steel", 20.6],
+            ["Concrete reinforcing bars (steel)", 18.5],
+            ["Pipes and fittings (rigid)", 16.1],
+            ["Ready-mixed concrete", -0.3],
+            ["Cement", -0.4],
+            ["Imported sawn or planed wood", -1.5],
+        ])
+        stream = BytesIO()
+        doc.write(stream)
+        parsed = MODULE.parse_ods(
+            stream.getvalue(),
+            "https://www.gov.uk/government/statistics/building-materials-and-components-statistics-november-2026",
+            "2026-12-20T00:00:00Z",
+        )
+        snapshot_path = pathlib.Path(__file__).resolve().parents[2] / "website/data/uk-building-materials.json"
+        snapshot = __import__("json").loads(snapshot_path.read_text(encoding="utf-8"))
+        self.assertEqual(parsed["releasePeriod"], snapshot["releasePeriod"])
+        self.assertEqual(parsed["periods"], snapshot["periods"])
+        self.assertEqual(parsed["constructionWorkSegments"], snapshot["constructionWorkSegments"])
+        self.assertEqual(parsed["materialChanges"], snapshot["materialChanges"])
+
 if __name__ == "__main__":
     unittest.main()
