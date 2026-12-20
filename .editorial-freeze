@@ -1,2 +1,4 @@
-# Editorial freeze
-# Publishing is paused during the site/editorial reorganization.
+# Automation freeze
+# While this file exists, the automatic article generator (automation/editorial_orchestrator.py) and the Daily Editorial Publisher (.github/workflows/daily.yml) stay paused.
+# Manual editorial pull requests are not affected.
+# Delete this file only to switch the automation back on, and review content/queue/ first.
