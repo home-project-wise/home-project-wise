@@ -1500,3 +1500,10 @@ Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom ex
 - Competitor sample reviewed: Amazon and Google device troubleshooting, This Old House/Lowe's/Ace drywall, Fine Homebuilding/Lasko bath-fan condensation, Google/TP-Link Matter, The Kitchn/Apartment Therapy/IKEA appliance storage, Amazon/Google security update policies. Findings and source URLs are in the handoff.
 - Claude handoff created: editorial/CLAUDE_GROWTH_HANDOFF_2026-12-20.md. Index updated with section M. Immediate tasks: finish wall-stud and mirror opening improvements; extend MERV within the existing filter-size guide; improve appliance-storage decision utility; protect Jan 7 and Jan 16 measurement holds. Research water-heater noise first, basement seepage second, slow sink deferred. No new article authorized. GFCI remains RESEARCHING.
 - Claude must read the handoff, Master Article Index and this room before implementation. Log each implementation, PR, checks, deployment verification and measurement date here.
+
+
+## 2026-12-20 — ChatGPT correction: same-day direct refresh (supersedes older GSC/Bing snapshot)
+- Requeried Google Search Console and Bing Webmaster Tools directly on Dec 20. GSC metadata firstIncompleteDate=2026-12-19, so Dec 17–18 are latest complete daily rows: Dec 17 7 clicks/995 impressions/0.7035% CTR/position 10.54; Dec 18 5/946/0.5285%/10.98. Latest complete 2-day sum 12 clicks/1,941 impressions/0.618% CTR.
+- Dec 19 GSC row is provisional: 5 clicks/833 impressions/0.6002% CTR/position 8.69. Dec 17–19 provisional sum 17/2,774/0.613%. Latest 7-day Dec 13–19 report (including incomplete Dec 19): 36 clicks/5,914 impressions/0.609% CTR/position 11.73. No Dec 20 GSC row yet.
+- Bing daily_totals endpoint returned rows only through Dec 18. Dec 17 and 18 both 0 clicks and 0 impressions. No Dec 19/20 rows; therefore today's Bing data is not available from the connected endpoint yet. Latest query/page samples are older (Dec 11) and should not be used for today's query analysis.
+- Updated handoff and Master Article Index with this freshness correction. The Nov 19–Dec 16 snapshot is historical only, not current performance.
