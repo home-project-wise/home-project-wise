@@ -76,6 +76,9 @@
   function init(doc, win, fetcher) {
     var region = doc.getElementById("region-root");
     if (!region || !win || typeof fetcher !== "function") return null;
+    var style = doc.createElement("style");
+    style.textContent = ".uk-material-signals{margin:18px 0 26px;padding:18px;border:1px solid var(--cp-line,#d9dfdc);border-radius:16px;background:var(--cp-surface,#fff);color:var(--cp-ink,inherit)}.uk-material-signals h2{margin:0 0 8px;font-size:1.25rem}.uk-material-signals h3{margin:16px 0 8px;font-size:1rem}.uk-signals-disclosure,.uk-signals-attribution,.uk-signals-period{font-size:.88rem;line-height:1.5;color:var(--cp-muted,#59666a)}.uk-signals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}.uk-signal-card{padding:12px;border:1px solid var(--cp-line,#d9dfdc);border-radius:12px}.uk-signal-card h3{margin:0 0 8px}.uk-signal-values{margin:4px 0;font-variant-numeric:tabular-nums}.uk-material-signal-list{margin:0;padding-left:20px;line-height:1.8}";
+    doc.head.appendChild(style);
     var host = doc.createElement("div");
     host.id = "uk-material-signals-root";
     host.hidden = true;
