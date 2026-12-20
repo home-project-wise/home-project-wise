@@ -14,7 +14,7 @@ test('national range: enough offers across enough sellers; per-unit maths; label
   assert.equal(r.marketScope, 'national_online');
   assert.equal(r.locationApplied, false);
   assert.equal(r.requestedZip, '94101');
-  assert.match(r.disclosures[0], /NOT specific to your ZIP/);
+  assert.match(r.disclosures[0], /National market estimate; actual local prices and availability may differ/);
   assert.equal(r.range.offerCount, 6);
   assert.equal(r.range.sellerCount, 4);
   assert.equal(r.range.low, r4(18.98 / 94));
@@ -168,7 +168,7 @@ test('local scope: ZIP -> stores selects offers; store outside the radius is rej
   assert.equal(r.rejected.store_not_in_radius, 1);
   assert.equal(r.rejected.scope_mismatch, 1);
   assert.ok(r.offers.every((o) => o.scope.kind === 'store'));
-  assert.match(r.disclosures[0], /within 25 miles of ZIP 94101/);
+  assert.match(r.disclosures[0], /Local market estimate within 25 miles/);
 });
 
 test('local scope never silently downgrades: no locator, locator failure, no stores', async () => {
