@@ -107,3 +107,24 @@ test('Worker enables web search only when a server-side Tavily secret is present
   const disabled = buildProviders({});
   assert.equal(disabled.mode, 'mock');
 });
+
+test('parseTavilyResults rejects misleading stock, price and currency signals', () => {
+  const cases = [
+    ['In Stock', 'Not in stock'],
+    ['Price: $14.99', 'Price match guarantee on orders over $50'],
+    ['Price: $14.99', 'Price per pallet: $499.00'],
+    ['Price: $14.99', 'Price: C$18.99'],
+  ];
+  for (const [from, to] of cases) {
+    const p = page('https://shop.example/products/cement-94lb');
+    p.raw_content = p.raw_content.replace(from, to);
+    assert.equal(parseTavilyResults({ results: [p] }, { now: () => now }).offers.length, 0, to);
+  }
+  const foreign = page('https://shop.example.ca/products/cement-94lb');
+  assert.equal(parseTavilyResults({ results: [foreign] }, { now: () => now }).offers.length, 0);
+});
+
+test('parseTavilyResults counts subdomains of one site as one seller', () => {
+  const results = ['www', 'store'].map((s) => page(`https://${s}.seller.com/products/cement-${s}`));
+  assert.equal(parseTavilyResults({ results }, { now: () => now }).sellers.length, 1);
+});
