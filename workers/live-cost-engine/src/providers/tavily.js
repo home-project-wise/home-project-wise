@@ -10,26 +10,31 @@ const BLOCKED_HOSTS = new Set([
 const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
 
+// Only a whole line that is exactly a labelled unit price counts. Anything else
+// (price match, per pallet, was/now, foreign currency symbols) is ignored.
+const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current)\s+)?price[\s*_]*[:：][\s*_]*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*USD)?(?:\s*(?:\/|per\s+)\s*(?:bag|sheet|each|ea))?[\s*_.]*$/i;
+const FOREIGN_CURRENCY = /\b(?:CAD|AUD|NZD|SGD|HKD|MXN)\b|(?:CA|AU|NZ|HK|C|A)\$/;
+const UNAVAILABLE = /\b(?:not (?:currently )?(?:in stock|available)|out[ -]of[ -]stock|sold out|unavailable|back-?order(?:ed)?)\b/i;
+
 function priceFromPage(raw) {
-  const lines = String(raw || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-  const pricePattern = /(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)/g;
-  const labelled = lines.filter((line) => /(?:our\s+)?(?:sale\s+)?price\s*[:：-]?/i.test(line));
-  if (labelled.length === 0) return null;
-  const scan = labelled;
-  const found = [];
-  for (const line of scan) {
-    for (const match of line.matchAll(pricePattern)) {
-      const value = parsePrice(match[1]);
-      if (value != null) found.push(value);
-    }
-  }
+  const text = String(raw || '');
+  if (FOREIGN_CURRENCY.test(text)) return null;
+  const found = text.split(/\r?\n/).map((line) => PRICE_LINE.exec(line.trim())).filter(Boolean)
+    .map((m) => parsePrice(m[1])).filter((v) => v != null);
   const unique = [...new Set(found)];
   return unique.length === 1 ? unique[0] : null;
 }
 
 function isAvailable(raw) {
-  return /\b(in stock|available online|available to ship|ready for pickup|ships today)\b/i.test(String(raw || ''));
+  const text = String(raw || '');
+  if (UNAVAILABLE.test(text)) return false;
+  return /\b(in stock|available online|available to ship|ready for pickup|ships today)\b/i.test(text);
 }
+
+// Country-code domains (other than .us) are not treated as US sellers.
+const foreignHost = (host) => /\.[a-z]{2}$/.test(host) && !host.endsWith('.us');
+// Subdomains of one site are one seller, not independent sellers.
+const siteOf = (host) => host.split('.').slice(-2).join('.');
 
 function productIdFromUrl(href) {
   try {
@@ -64,7 +69,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     if (typeof result.score === 'number' && result.score < minScore) continue;
     let url;
     try { url = new URL(result.url); } catch { continue; }
-    if (url.protocol !== 'https:' || hostBlocked(url.hostname.toLowerCase())) continue;
+    if (url.protocol !== 'https:' || hostBlocked(url.hostname.toLowerCase()) || foreignHost(url.hostname.toLowerCase())) continue;
     const title = String(result.title || '').trim();
     const raw = result.raw_content;
     if (!title || raw.length < 80) continue;
@@ -72,11 +77,12 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     if (price == null || !isAvailable(raw)) continue;
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
-    const sellerId = `web:${url.hostname.toLowerCase()}`;
+    const site = siteOf(url.hostname.toLowerCase());
+    const sellerId = `web:${site}`;
     const key = `${sellerId}|${productId}|${price}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    sellers.set(sellerId, { id: sellerId, label: url.hostname.toLowerCase(), hosts: [url.hostname.toLowerCase()] });
+    sellers.set(sellerId, { id: sellerId, label: site, hosts: [site] });
     offers.push({
       sellerId, productId, title, price, currency: 'USD', url: url.href,
       availability: 'in_stock', taxBasis: 'excluded', deliveryBasis: 'excluded',
