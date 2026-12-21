@@ -15,7 +15,7 @@
     if (!data || data.schemaVersion !== 1 || data.market !== "UK" || data.geography !== "national") return false;
     if (data.datasetType !== "official_material_price_change_signal" || data.notRetailPrice !== true || data.notLocalQuote !== true) return false;
     if (!Array.isArray(data.constructionWorkSegments) || !Array.isArray(data.materialChanges)) return false;
-    if (!data.constructionWorkSegments.length || !data.materialChanges.length || !data.releasePeriod || !data.releaseUrl) return false;
+    if (!data.constructionWorkSegments.length || !data.materialChanges.length || !data.releasePeriod || typeof data.releaseUrl !== "string" || !/^https:\/\/www\\.gov\\.uk\//.test(data.releaseUrl)) return false;
     return data.constructionWorkSegments.every(function (row) {
       return row && typeof row.name === "string" && Number.isFinite(row.yearOverYearPercent) && Number.isFinite(row.monthOverMonthPercent);
     }) && data.materialChanges.every(function (row) {
@@ -24,7 +24,7 @@
   }
 
   function signed(value) {
-    return (value > 0 ? "+" : "") + value.toFixed(1) + "%";
+    var rounded = Math.round(value * 10) / 10;\n    if (Object.is(rounded, -0)) rounded = 0;\n    return (rounded > 0 ? "+" : "") + rounded.toFixed(1) + "%";
   }
 
   function element(doc, tag, className, value) {
@@ -91,7 +91,7 @@
       host.hidden = !isUK;
       if (!isUK || loaded) return;
       var token = ++requestToken;
-      host.textContent = "Loading official UK national indicators…";
+      host.setAttribute("role", "status");\n      host.setAttribute("aria-live", "polite");\n      host.textContent = "Loading official UK national indicators…";
       fetcher(DATA_URL, { credentials: "same-origin" }).then(function (response) {
         if (!response || !response.ok) throw new Error("UK indicators are temporarily unavailable.");
         return response.json();
@@ -102,7 +102,7 @@
         loaded = true;
       }).catch(function () {
         if (token !== requestToken || win.hpwRegion !== "UK") return;
-        host.textContent = "UK national indicators could not be loaded right now. Your calculator and manual prices are unaffected.";
+        host.setAttribute("role", "status");\n        host.setAttribute("aria-live", "polite");\n        host.textContent = "UK national indicators could not be loaded right now. Your calculator and manual prices are unaffected.";
       });
     }
 
