@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -883,12 +883,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The article diagnoses a sound by type, timing and heater type, with stop lines and a tank flush. It contains no calculation or sizing decision that the Home Project Calculator can answer."
+    },
+    {
+      "slug": "why-does-my-toilet-keep-clogging",
+      "path": "website/articles/why-does-my-toilet-keep-clogging.html",
+      "class": "C",
+      "decisionSentence": "The first question is whether one toilet or the whole house is affected, because that decides whether you need a plunger or a plumber.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article diagnoses a repeating toilet clog by symptom, location and stop line. It contains no calculation or sizing decision that the Home Project Calculator can answer."
     }
   ],
   "summary": {
-    "articleCount": 85,
+    "articleCount": 86,
     "classCounts": {
-      "C": 71,
+      "C": 72,
       "A": 10,
       "B": 4
     },
