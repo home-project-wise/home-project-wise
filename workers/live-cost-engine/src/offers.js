@@ -2,7 +2,7 @@ import { parsePrice, round4 } from './units.js';
 
 const reject = (reason) => ({ ok: false, reason });
 const ACCEPT_AVAILABILITY = new Set(['in_stock', 'limited_stock']);
-const SOURCE_TYPES = new Set(['feed', 'partner_api', 'merchant_page_jsonld', 'mock']);
+const SOURCE_TYPES = new Set(['feed', 'partner_api', 'merchant_page_jsonld', 'search_api_observed', 'mock']);
 
 export const hostMatches = (host, hosts) => hosts.some((h) => host === h || host.endsWith(`.${h}`));
 
@@ -19,6 +19,7 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
   if (price == null) return reject('malformed_price');
   if (raw.currency !== market.currency) return reject('currency_mismatch');
   const retailerPage = raw.sourceType === 'merchant_page_jsonld';
+  const livePageObservation = retailerPage || raw.sourceType === 'search_api_observed';
 
   const seller = sellers.get(raw.sellerId);
   if (!seller) return reject('unknown_seller');
@@ -50,7 +51,7 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
     if (s == null) return reject('malformed_timestamp');
     if (s > now.getTime() + 60_000) return reject('future_timestamp');
     if (now.getTime() - s > maxAgeHours * 3_600_000) return reject('stale_offer');
-  } else if (!(validRaw && ts(validRaw) != null) && !retailerPage) {
+  } else if (!(validRaw && ts(validRaw) != null) && !livePageObservation) {
     // A live fetch of the retailer's own Product/Offer page is itself a timestamped
     // observation of the displayed price. retrievedAt above is freshness-gated.
     return reject('freshness_unproven');
@@ -62,8 +63,8 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
 
   // US shelf-price policy is configured as pre-sales-tax. A Product/Offer price is the
   // item price; delivery is separate unless the page explicitly says otherwise.
-  const taxBasis = raw.taxBasis || (retailerPage && market.taxPolicy === 'exclude_tax' ? 'excluded' : undefined);
-  const deliveryBasis = raw.deliveryBasis || (retailerPage && market.id === 'US' ? 'excluded' : undefined);
+  const taxBasis = raw.taxBasis || (livePageObservation && market.taxPolicy === 'exclude_tax' ? 'excluded' : undefined);
+  const deliveryBasis = raw.deliveryBasis || (livePageObservation && market.id === 'US' ? 'excluded' : undefined);
   if (taxBasis !== 'excluded' && taxBasis !== 'included') return reject('tax_basis_unknown');
   if (market.taxPolicy === 'exclude_tax' && taxBasis !== 'excluded') return reject('tax_basis_mismatch');
   if (market.taxPolicy === 'include_tax' && taxBasis !== 'included') return reject('tax_basis_mismatch');

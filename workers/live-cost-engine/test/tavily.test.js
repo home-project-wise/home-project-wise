@@ -1,0 +1,136 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildSearchQuery, parseTavilyResults, searchTavily } from '../src/providers/tavily.js';
+import { getPrices } from '../src/engine.js';
+import { buildProviders } from '../src/worker.js';
+
+const now = new Date('2026-12-21T10:00:00.000Z');
+const page = (url, title = 'Portland Cement 94 lb Bag') => ({
+  url, title, score: 0.91,
+  // This represents page-level extracted content. Search snippets are intentionally not accepted.
+  raw_content: [
+    title,
+    'Product details and specifications for this building material.',
+    'Price: $14.99',
+    'Availability: In Stock',
+    'Online ordering is available for this product.',
+  ].join('\n'),
+});
+
+test('buildSearchQuery includes material, requested specification and market', () => {
+  const q = buildSearchQuery('portland-cement', { pack_lb: '94' }, 'US');
+  assert.match(q, /Portland cement/);
+  assert.match(q, /94 lb/);
+  assert.match(q, /United States USD/);
+});
+
+test('parseTavilyResults accepts one clear current page price, not search snippets', () => {
+  const parsed = parseTavilyResults({ results: [page('https://shop.example/products/portland-cement-94lb')] }, { now: () => now });
+  assert.equal(parsed.offers.length, 1);
+  assert.equal(parsed.offers[0].price, 14.99);
+  assert.equal(parsed.offers[0].currency, 'USD');
+  assert.equal(parsed.offers[0].availability, 'in_stock');
+  assert.equal(parsed.sellers[0].id, 'web:shop.example');
+  assert.equal(parsed.offers[0].retrievedAt, now.toISOString());
+});
+
+test('parseTavilyResults rejects snippet-only, ambiguous-price and unavailable pages', () => {
+  const snippet = { url: 'https://shop.example/p/abc', title: 'Portland Cement 94 lb Bag', content: 'Price $14.99 in stock' };
+  const ambiguous = page('https://shop.example/p/def');
+  ambiguous.raw_content += '\nSale Price: $19.99';
+  const unavailable = page('https://shop.example/p/ghi');
+  unavailable.raw_content = unavailable.raw_content.replace('In Stock', 'Out of Stock');
+  const parsed = parseTavilyResults({ results: [snippet, ambiguous, unavailable] }, { now: () => now });
+  assert.equal(parsed.offers.length, 0);
+});
+
+test('parseTavilyResults excludes known blocked retailer domains and low relevance results', () => {
+  const blocked = page('https://www.homedepot.com/p/portland-cement-94lb');
+  const low = { ...page('https://shop.example/p/low'), score: 0.1 };
+  const parsed = parseTavilyResults({ results: [blocked, low] }, { now: () => now });
+  assert.equal(parsed.offers.length, 0);
+});
+
+test('searchTavily uses the free basic-search path and forces a live refresh request', async () => {
+  let sent;
+  const fetchImpl = async (_url, options) => {
+    sent = options;
+    return { status: 200, json: async () => ({ results: [page('https://shop.example/products/cement-94lb')] }) };
+  };
+  const result = await searchTavily({ apiKey: 'test-key', query: 'Portland cement price', fetchImpl, now: () => now });
+  assert.equal(result.offers.length, 1);
+  assert.equal(sent.headers.authorization, 'Bearer test-key');
+  const body = JSON.parse(sent.body);
+  assert.equal(body.search_depth, 'basic');
+  assert.equal(body.max_age_hours, 0);
+  assert.equal(body.include_raw_content, true);
+});
+
+test('searchTavily maps rate limits and authentication errors without leaking details', async () => {
+  await assert.rejects(() => searchTavily({ apiKey: 'x', query: 'cement', fetchImpl: async () => ({ status: 429 }) }), (e) => e.code === 'rate_limited');
+  await assert.rejects(() => searchTavily({ apiKey: 'x', query: 'cement', fetchImpl: async () => ({ status: 401 }) }), (e) => e.code === 'search_auth');
+});
+
+test('engine combines independent public-search sellers into a trusted range', async () => {
+  const provider = {
+    name: 'test-search',
+    async find() {
+      const offers = [];
+      const sellers = [];
+      for (let s = 1; s <= 3; s++) {
+        const host = `seller${s}.example`;
+        sellers.push({ id: `web:${host}`, label: host, hosts: [host] });
+        for (let i = 1; i <= 2; i++) offers.push({
+          sellerId: `web:${host}`, productId: `cement-${s}-${i}`,
+          title: 'Portland Cement 94 lb Bag', price: 14 + s + i / 10,
+          currency: 'USD', url: `https://${host}/products/cement-${s}-${i}`,
+          availability: 'in_stock', taxBasis: 'excluded', deliveryBasis: 'excluded',
+          scope: { kind: 'national_online' }, retrievedAt: now.toISOString(),
+          sourceType: 'search_api_observed',
+        });
+      }
+      return { offers, sellers, issues: [] };
+    },
+  };
+  const result = await getPrices({ material: 'portland-cement', zip: '10001', scope: 'national' }, {
+    providers: [provider], mode: 'live', now: () => now, maxAgeHours: 1,
+  });
+  assert.equal(result.status, 'range');
+  assert.equal(result.range.offerCount, 6);
+  assert.equal(result.range.sellerCount, 3);
+});
+
+test('Worker enables web search only when a server-side Tavily secret is present', () => {
+  const enabled = buildProviders({ TAVILY_API_KEY: 'secret' });
+  assert.equal(enabled.mode, 'live');
+  assert.ok(enabled.providers.some((p) => p.name === 'public-web-search'));
+  const disabled = buildProviders({});
+  assert.equal(disabled.mode, 'mock');
+});
+
+test('parseTavilyResults rejects misleading stock, price and currency signals', () => {
+  const cases = [
+    ['In Stock', 'Not in stock'],
+    ['Price: $14.99', 'Price match guarantee on orders over $50'],
+    ['Price: $14.99', 'Price per pallet: $499.00'],
+    ['Price: $14.99', 'Price: C$18.99'],
+  ];
+  for (const [from, to] of cases) {
+    const p = page('https://shop.example/products/cement-94lb');
+    p.raw_content = p.raw_content.replace(from, to);
+    assert.equal(parseTavilyResults({ results: [p] }, { now: () => now }).offers.length, 0, to);
+  }
+  const foreign = page('https://shop.example.ca/products/cement-94lb');
+  assert.equal(parseTavilyResults({ results: [foreign] }, { now: () => now }).offers.length, 0);
+});
+
+test('parseTavilyResults counts subdomains of one site as one seller', () => {
+  const results = ['www', 'store'].map((s) => page(`https://${s}.seller.com/products/cement-${s}`));
+  assert.equal(parseTavilyResults({ results }, { now: () => now }).sellers.length, 1);
+});
+
+test('parseTavilyResults keeps separate shops on a shared platform as separate sellers', () => {
+  const results = ['alpha', 'beta'].map((s) => page(`https://${s}.myshopify.com/products/cement-${s}`));
+  const ids = parseTavilyResults({ results }, { now: () => now }).sellers.map((s) => s.id);
+  assert.deepEqual(ids, ['web:alpha.myshopify.com', 'web:beta.myshopify.com']);
+});
