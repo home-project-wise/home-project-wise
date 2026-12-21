@@ -1,6 +1,6 @@
 import base, { toPublicPriceResponse } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
-import { createTavilyProvider } from './providers/tavily.js';
+import { createTavilyProvider, parseTavilyResults } from './providers/tavily.js';
 import snapshot from '../data/reference/us-materials-snapshot-2026-12-21.json' with { type: 'json' };
 import ukSnapshot from '../data/reference/uk-materials-snapshot-2026-12-21.json' with { type: 'json' };
 import { MARKETS as DISCOVERY_MARKETS, MONTHLY_SEARCH_CAP } from '../config/discovery-plan.js';
@@ -155,28 +155,68 @@ export async function collectNext(env, deps = {}) {
     return !Number.isFinite(at) || now - at >= wait;
   });
   if (!job) return null;
+
+  // Re-parse already stored pages after parser changes before spending another search credit.
+  // Their original observation time is retained; replay is not a new price observation.
+  const previous = state[job.key];
+  const storedPages = await env.PRICES.get('raw:' + job.key, 'json');
+  const replay = Boolean(previous && previous.parserVersion !== PARSER_VERSION
+    && Array.isArray(storedPages) && storedPages.length > 0);
+
   const budget = deps.budget || await loadSearchBudget(env, now);
-  if (!await reserveSearchCredit(env, now, job.market, budget)) return { status: 'budget_exhausted', market: job.market, key: job.key };
-  state[job.key] = { at: now.toISOString(), status: 'started' };
+  if (!replay && !await reserveSearchCredit(env, now, job.market, budget)) {
+    return { status: 'budget_exhausted', market: job.market, key: job.key };
+  }
+
+  state[job.key] = { at: now.toISOString(), status: 'started', replayed: replay || undefined };
   await env.PRICES.put('state', JSON.stringify(state));
 
   let body = null;
-  const fetchImpl = async (url, options) => {
-    const res = await (deps.fetchImpl || fetch)(url, options);
-    body = res.status === 200 ? await res.json() : null;
-    return { status: res.status, json: async () => body };
-  };
-  const provider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl });
-  const result = await getPrices({ material: job.material, zip: job.zip, market: job.market, scope: 'national', [job.field]: job.value },
-    { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 });
+  let result;
+  if (replay) {
+    const observedAt = new Date(previous.at);
+    const parsed = parseTavilyResults({
+      results: storedPages.map((page) => ({
+        url: page.url, title: page.title, score: page.score, raw_content: page.raw,
+      })),
+    }, { now: () => observedAt, market: job.market });
+    const provider = {
+      name: 'stored-evidence-replay',
+      sellers: parsed.sellers,
+      async find() { return { offers: parsed.offers, sellers: parsed.sellers, issues: [] }; },
+    };
+    result = await getPrices(
+      { material: job.material, zip: job.zip, market: job.market, scope: 'national', [job.field]: job.value },
+      { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 },
+    );
+  } else {
+    const fetchImpl = async (url, options) => {
+      const res = await (deps.fetchImpl || fetch)(url, options);
+      body = res.status === 200 ? await res.json() : null;
+      return { status: res.status, json: async () => body };
+    };
+    const provider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl });
+    result = await getPrices(
+      { material: job.material, zip: job.zip, market: job.market, scope: 'national', [job.field]: job.value },
+      { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 },
+    );
+  }
 
-  const pages = (body?.results || []).map((r) => ({ url: r.url, title: r.title, score: r.score, raw: String(r.raw_content || '').slice(0, 20000) }));
+  const pages = replay ? storedPages : (body?.results || []).map((r) => ({
+    url: r.url, title: r.title, score: r.score, raw: String(r.raw_content || '').slice(0, 20000),
+  }));
   const providerFailed = Boolean(result.providerErrors?.length);
   if (pages.length) await env.PRICES.put('raw:' + job.key, JSON.stringify(pages));
   else if (!providerFailed && env.PRICES.delete) await env.PRICES.delete('raw:' + job.key);
   if (result.offers?.length) await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
   else if (!providerFailed && env.PRICES.delete) await env.PRICES.delete('price:' + job.key);
-  state[job.key] = { at: now.toISOString(), parserVersion: PARSER_VERSION, status: providerFailed ? 'error' : result.status, pages: pages.length, offers: result.offers?.length || 0, rejected: result.rejected, errors: result.providerErrors };
+  state[job.key] = {
+    at: now.toISOString(), parserVersion: PARSER_VERSION,
+    status: providerFailed ? 'error' : result.status,
+    pages: pages.length, offers: result.offers?.length || 0,
+    rejected: result.rejected, errors: result.providerErrors,
+    replayed: replay || undefined,
+  };
   await env.PRICES.put('state', JSON.stringify(state));
   return state[job.key];
 }
