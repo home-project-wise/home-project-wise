@@ -90,7 +90,8 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
   const providerErrors = [];
   for (const p of providers) {
     try {
-      const r = await p.find({ material: material.id, zip, spec }, { now: at, stores, scope, radiusMi });
+      const r = await p.find({ material: material.id, zip, spec }, { now: at, stores, scope, radiusMi, market: market.id });
+      for (const seller of r.sellers || []) registry.set(seller.id, seller);
       rawOffers.push(...(r.offers || []));
       for (const i of r.issues || []) bump(issues, i.reason);
     } catch (e) {
