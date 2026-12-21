@@ -36,6 +36,7 @@ const REFERENCE_BATCH_SIZE = 5;
 const REFERENCE_REFRESH_MS = 30 * 86_400_000;
 const ERROR_RETRY_MS = 24 * 60 * 60_000;
 const REFRESH_MS = 7 * 86_400_000;
+export const PARSER_VERSION = 'live-cost-parser-v2';
 const STALE_MS = 9 * 86_400_000;
 
 const MARKET_CAPS = {
