@@ -15,7 +15,7 @@
     if (!data || data.schemaVersion !== 1 || data.market !== "UK" || data.geography !== "national") return false;
     if (data.datasetType !== "official_material_price_change_signal" || data.notRetailPrice !== true || data.notLocalQuote !== true) return false;
     if (!Array.isArray(data.constructionWorkSegments) || !Array.isArray(data.materialChanges)) return false;
-    if (!data.constructionWorkSegments.length || !data.materialChanges.length || !data.releasePeriod || typeof data.releaseUrl !== "string" || !/^https:\/\/www\\.gov\\.uk\//.test(data.releaseUrl)) return false;
+    if (!data.constructionWorkSegments.length || !data.materialChanges.length || !data.releasePeriod || typeof data.releaseUrl !== "string" || !/^https:\/\/www\.gov\.uk\//.test(data.releaseUrl)) return false;
     return data.constructionWorkSegments.every(function (row) {
       return row && typeof row.name === "string" && Number.isFinite(row.yearOverYearPercent) && Number.isFinite(row.monthOverMonthPercent);
     }) && data.materialChanges.every(function (row) {
