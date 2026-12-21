@@ -106,7 +106,7 @@
 
     // First-party product analytics: measure useful journeys, never form values.
     var pageType = /(?:^|\/)articles\//.test(location.pathname) ? 'article' :
-      (/calculator|planner|checkup|tool/i.test(location.pathname) ? 'tool' : 'site_page');
+      (/calculator|planner|check|tool/i.test(location.pathname) ? 'tool' : 'site_page');
     var eyebrow = document.querySelector('.eyebrow');
     var category = eyebrow ? String(eyebrow.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
     var context = { page_type: pageType, content_category: category, page_path: location.pathname };
@@ -141,31 +141,63 @@
     };
     document.addEventListener('click', internalHandler, true);
 
-    var calc = document.querySelector('form#calc, form.calc');
-    if (calc) {
-      var calcId = location.pathname.split('/').pop().replace(/\.html$/, '').slice(0, 80);
-      var calcStarted = false;
-      calcStartHandler = function () {
-        if (calcStarted) return;
-        calcStarted = true;
-        gtag('event', 'calculator_start', Object.assign({}, context, { calculator_id: calcId }));
-      };
-      calc.addEventListener('input', calcStartHandler, true);
-      calc.addEventListener('change', calcStartHandler, true);
+    // Tool and calculator journeys. On tool pages every real tool form is measured
+    // on its own (several tools have more than one form). Only static form ids are
+    // sent, never anything a visitor types.
+    var toolForms = [];
+    var calcId = location.pathname.split('/').pop().replace(/\.html$/, '').slice(0, 80);
+    if (pageType === 'tool') {
+      if (!/^(tools|search|guides)$/.test(calcId)) {
+        Array.prototype.forEach.call(document.querySelectorAll('form'), function (f) {
+          if (f.closest('header, footer, nav, [role="search"]')) return;
+          if (f.querySelector('input[type="email"], input[type="search"]')) return;
+          if (!f.querySelector('input, select, textarea')) return;
+          toolForms.push(f);
+        });
+      }
+    } else {
+      var legacyForm = document.querySelector('form#calc, form.calc');
+      if (legacyForm) toolForms.push(legacyForm);
+    }
+    function boxText(el) { return el ? String(el.textContent || '').trim() : ''; }
+    function resultBox(f) {
+      var id = f.id || '';
+      var ids = (!id || id === 'calc') ? ['calc-out'] : [id.replace(/-?form$/, '') + '-result', id + '-result'];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el) return el;
+      }
+      return null;
+    }
+    toolForms.forEach(function (f, n) {
+      var formId = String(f.id || ('form-' + (n + 1))).slice(0, 40);
+      var isCalc = !f.id || f.id === 'calc';
+      var started = false;
+      var seen = boxText(resultBox(f));
+      function params() { return Object.assign({}, context, { calculator_id: calcId, form_id: formId }); }
+      function markStart() {
+        if (started) return;
+        started = true;
+        gtag('event', 'calculator_start', params());
+      }
+      calcStartHandler = function () { seen = boxText(resultBox(f)); markStart(); };
       calcSubmitHandler = function () {
-        calcStartHandler();
+        markStart();
         window.setTimeout(function () {
-          var out = document.querySelector('#calc-out');
+          var text = boxText(resultBox(f));
           var err = document.querySelector('#calc-err');
-          if (out && String(out.textContent || '').trim() && !(err && String(err.textContent || '').trim())) {
-            gtag('event', 'calculator_complete', Object.assign({}, context, { calculator_id: calcId }));
-          } else {
-            gtag('event', 'calculator_submit', Object.assign({}, context, { calculator_id: calcId }));
-          }
+          var failed = isCalc && err && String(err.textContent || '').trim();
+          // calc forms: a filled result without an error. Other forms have no error
+          // box, so a result that changed since the visitor last edited counts.
+          var done = text && !failed && (isCalc || text !== seen);
+          gtag('event', done ? 'calculator_complete' : 'calculator_submit', params());
+          seen = text;
         }, 0);
       };
-      calc.addEventListener('submit', calcSubmitHandler);
-    }
+      f.addEventListener('input', calcStartHandler, true);
+      f.addEventListener('change', calcStartHandler, true);
+      f.addEventListener('submit', calcSubmitHandler);
+    });
   }
   if (location.hostname.toLowerCase() !== HOST || optedOut()) return;
   startAnalytics();
