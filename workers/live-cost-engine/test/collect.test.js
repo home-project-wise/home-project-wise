@@ -8,7 +8,8 @@ const now = () => new Date('2026-12-21T12:00:00.000Z');
 test('each verified-price job is searched once per week and visitors never trigger a search', async () => {
   let calls = 0;
   const fetchImpl = async () => { calls += 1; return { status: 200, json: async () => ({ results: [{ url: 'https://shop.com/products/cement', title: 'Portland Cement 94 lb Bag', score: 0.9, raw_content: 'Portland Cement 94 lb Bag\\nA long enough product description for this page.\\nPrice: $14.99\\nIn Stock' }] }) }; };
-  const env = { PRICES: kv(), TAVILY_API_KEY: 'k', ALLOWED_ORIGINS: '' };
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'k', ALLOWED_ORIGINS: '' };
   for (let i = 0; i < JOBS.length + 3; i++) await collectNext(env, { fetchImpl, now });
   assert.equal(calls, JOBS.length);
   const used = await store.get('search-budget:2026-12', 'json');
