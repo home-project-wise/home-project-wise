@@ -217,6 +217,43 @@ def main():
         check("calculator journey: page_type is tool", any(e[2].get("page_type") == "tool" for e in calc_events), calc_events)
         ctx.close()
 
+        # 2b) every tool form is measured on its own. Dispatch a submit event on the form
+        # rather than clicking its button: several legitimate calculator panels are hidden
+        # until their tab is selected, and this QA is specifically testing listener coverage.
+        tool_form_cases = [
+            ("smart-plug-load-check.html", "energy-cost-form", ["calc"]),
+            ("smart-plug-load-check.html", "calc", ["energy-cost-form"]),
+            ("home-project-calculator.html", "measure-form", ["paint-form", "material-form", "energy-form", "project-form", "wp-form"]),
+            ("home-project-calculator.html", "paint-form", ["measure-form", "material-form", "energy-form", "project-form", "wp-form"]),
+            ("home-project-calculator.html", "material-form", ["measure-form", "paint-form", "energy-form", "project-form", "wp-form"]),
+            ("home-project-calculator.html", "energy-form", ["measure-form", "paint-form", "material-form", "project-form", "wp-form"]),
+            ("home-project-calculator.html", "project-form", ["measure-form", "paint-form", "material-form", "energy-form", "wp-form"]),
+            ("home-project-calculator.html", "wp-form", ["measure-form", "paint-form", "material-form", "energy-form", "project-form"]),
+            ("bulb-brightness-check.html", "brightness-form", []),
+            ("picture-hanging-planner.html", "planner", []),
+            ("room-lighting-planner.html", "rl-form", []),
+        ]
+        for rel, form_id, other_forms in tool_form_cases:
+            c, ctx = fresh(browser); pg = ctx.new_page()
+            pg.goto(PROD + rel, wait_until="load"); pg.wait_for_timeout(wait)
+            form = pg.locator(f"#{form_id}")
+            form.evaluate("""f => {
+                const field = f.querySelector('input, select, textarea');
+                if (field) field.dispatchEvent(new Event('input', {bubbles: true}));
+                f.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+            }""")
+            pg.wait_for_timeout(250)
+            dl = datalayer(pg)
+            starts = events(dl, "calculator_start")
+            outcomes = events(dl, "calculator_complete") + events(dl, "calculator_submit")
+            check(f"tool forms: {rel} measures the form that was used ({form_id})",
+                  len(starts) == 1 and starts[0][2].get("form_id") == form_id and starts[0][2].get("page_type") == "tool", starts)
+            check(f"tool forms: {rel} does not measure forms that were not used",
+                  all(all(e[2].get("form_id") != other for e in starts + outcomes) for other in other_forms), starts + outcomes)
+            check(f"tool forms: {rel} sends exactly one outcome event for the form",
+                  len(outcomes) == 1 and outcomes[0][2].get("form_id") == form_id, outcomes)
+            ctx.close()
+
         # 3) sensitive URLs: the Google tag is not loaded at all (it would report the real URL)
         c, ctx = fresh(browser); pg = ctx.new_page()
         pg.goto(PROD + "search.html?q=jane+doe+555-1234&email=a@b.co&utm_source=news#room=abc", wait_until="load"); pg.wait_for_timeout(wait)
