@@ -217,6 +217,29 @@ def main():
         check("calculator journey: page_type is tool", any(e[2].get("page_type") == "tool" for e in calc_events), calc_events)
         ctx.close()
 
+        # 2b) every tool form is measured on its own: the home calculator has six forms, the smart plug
+        # check two, and several tools use form ids other than "calc". Only static ids are sent.
+        for rel, form_id, other_form in [
+            ("smart-plug-load-check.html", "energy-cost-form", "calc"),
+            ("home-project-calculator.html", "paint-form", "measure-form"),
+            ("bulb-brightness-check.html", "brightness-form", None),
+        ]:
+            c, ctx = fresh(browser); pg = ctx.new_page()
+            pg.goto(PROD + rel, wait_until="load"); pg.wait_for_timeout(wait)
+            pg.locator(f"#{form_id}").evaluate("f => f.dispatchEvent(new Event('input', {bubbles: true}))")
+            pg.locator(f"#{form_id} button[type=submit]").click()
+            pg.wait_for_timeout(250)
+            dl = datalayer(pg)
+            starts = events(dl, "calculator_start")
+            outcomes = events(dl, "calculator_complete") + events(dl, "calculator_submit")
+            check(f"tool forms: {rel} measures the form that was used ({form_id})",
+                  len(starts) == 1 and starts[0][2].get("form_id") == form_id and starts[0][2].get("page_type") == "tool", starts)
+            check(f"tool forms: {rel} does not measure forms that were not used",
+                  other_form is None or all(e[2].get("form_id") != other_form for e in starts + outcomes), starts + outcomes)
+            check(f"tool forms: {rel} sends exactly one outcome event for the form",
+                  len(outcomes) == 1 and outcomes[0][2].get("form_id") == form_id, outcomes)
+            ctx.close()
+
         # 3) sensitive URLs: the Google tag is not loaded at all (it would report the real URL)
         c, ctx = fresh(browser); pg = ctx.new_page()
         pg.goto(PROD + "search.html?q=jane+doe+555-1234&email=a@b.co&utm_source=news#room=abc", wait_until="load"); pg.wait_for_timeout(wait)
