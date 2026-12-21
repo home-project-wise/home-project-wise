@@ -148,7 +148,7 @@ def parse_ods(payload: bytes, release_url: str, retrieved_at: str):
         "periods": {
             "yearOverYear": str(period_row[1]),
             "monthOverMonth": str(period_row[2]),
-            "materialTable": f"Percentage change as reported in the {release_period(release_url)} bulletin; comparison window is not stated in the ODS table header."
+            "materialTable": f"Percentage change as reported in the {release_period(release_url)} bulletin; 12-month percentage changes as described in the official bulletin commentary; the ODS table header does not repeat the comparison window."
         },
         "constructionWorkSegments": segments,
         "materialChanges": material_changes,
