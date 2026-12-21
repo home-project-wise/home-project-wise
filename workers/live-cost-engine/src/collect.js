@@ -46,17 +46,35 @@ const MARKET_CAPS = {
 
 export async function loadSearchBudget(env, now = new Date()) {
   const month = now.toISOString().slice(0, 7);
-  const saved = (await env.PRICES.get('search-budget:' + month, 'json')) || {};
-  return {
-    month,
-    total: Number(saved.total || 0),
-    markets: {
-      US: Number(saved.markets?.US || 0),
-      GB: Number(saved.markets?.GB || 0),
-      CA: Number(saved.markets?.CA || 0),
-    },
-    updatedAt: saved.updatedAt || null,
-  };
+  const key = 'search-budget:' + month;
+  const saved = await env.PRICES.get(key, 'json');
+  if (saved) {
+    return {
+      month, total: Number(saved.total || 0),
+      markets: {
+        US: Number(saved.markets?.US || 0),
+        GB: Number(saved.markets?.GB || 0),
+        CA: Number(saved.markets?.CA || 0),
+      },
+      updatedAt: saved.updatedAt || null,
+    };
+  }
+
+  // One-time migration: count current-month searches already recorded by the
+  // pre-budget Worker state, so deployment does not reset the month's allowance.
+  const state = (await env.PRICES.get('state', 'json')) || {};
+  const monthStart = Date.parse(month + '-01T00:00:00.000Z');
+  const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).getTime();
+  const markets = { US: 0, GB: 0, CA: 0 };
+  for (const [jobKey, record] of Object.entries(state)) {
+    const at = Date.parse(record?.at || '');
+    if (!Number.isFinite(at) || at < monthStart || at >= nextMonth || record?.status === 'budget_exhausted') continue;
+    const market = record.market || (jobKey.startsWith('GB:') ? 'GB' : 'US');
+    if (Object.hasOwn(markets, market) && MARKET_CAPS[market]) markets[market] += 1;
+  }
+  const migrated = { month, total: Object.values(markets).reduce((sum, count) => sum + count, 0), markets, updatedAt: now.toISOString() };
+  await env.PRICES.put(key, JSON.stringify(migrated));
+  return migrated;
 }
 
 function hasSearchCredit(budget, market) {
