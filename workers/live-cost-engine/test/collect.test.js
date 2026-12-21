@@ -227,7 +227,7 @@ test('parser upgrades replay stored raw pages without another Tavily search or b
       'Product specifications: Type I/II Portland cement, 94 lb bag.',
       'Price: $14.99',
       'In Stock',
-    ].join('\\n'),
+    ].join('\n'),
   }]));
   const env = { PRICES: store, ALLOWED_ORIGINS: '' };
   const fetchImpl = async () => { calls += 1; throw new Error('unexpected_search'); };
