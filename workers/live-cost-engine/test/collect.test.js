@@ -206,6 +206,43 @@ test('new parser version immediately rechecks legacy jobs instead of waiting a w
   assert.equal(saved[US_JOBS[0].key].parserVersion, PARSER_VERSION);
 });
 
+test('parser upgrades replay stored raw pages without another Tavily search or budget charge', async () => {
+  let calls = 0;
+  const store = kv();
+  const timestamp = now().toISOString();
+  const state = Object.fromEntries(JOBS.map((job) => [job.key, {
+    at: timestamp, status: 'insufficient_evidence', parserVersion: PARSER_VERSION,
+  }]));
+  state[US_JOBS[0].key] = { at: timestamp, status: 'insufficient_evidence' };
+  await store.put('state', JSON.stringify(state));
+  await store.put('search-budget:2026-12', JSON.stringify({
+    month: '2026-12', total: 1, markets: { US: 1, GB: 0, CA: 0 },
+  }));
+  await store.put('raw:' + US_JOBS[0].key, JSON.stringify([{
+    url: 'https://merchant.com/products/portland-cement-94lb',
+    title: 'Portland Cement 94 lb Bag',
+    score: 0.96,
+    raw: [
+      '# Portland Cement 94 lb Bag',
+      'Product specifications: Type I/II Portland cement, 94 lb bag.',
+      'Price: $14.99',
+      'In Stock',
+    ].join('\\n'),
+  }]));
+  const env = { PRICES: store, ALLOWED_ORIGINS: '' };
+  const fetchImpl = async () => { calls += 1; throw new Error('unexpected_search'); };
+
+  const result = await collectNext(env, { fetchImpl, now });
+  assert.equal(calls, 0);
+  assert.equal(result.replayed, true);
+  assert.equal(result.offers, 1);
+  assert.equal(result.status, 'individual_offers');
+  const saved = await store.get('price:' + US_JOBS[0].key, 'json');
+  assert.equal(saved.offers[0].price, 14.99);
+  assert.equal((await store.get('search-budget:2026-12', 'json')).total, 1);
+  assert.equal((await store.get('state', 'json'))[US_JOBS[0].key].parserVersion, PARSER_VERSION);
+});
+
 test('successful empty reference refresh removes stale raw discovery pages', async () => {
   const store = kv();
   await store.put('raw:US:reference:001', JSON.stringify([{ url: 'https://old.example/product', raw: 'old page' }]));
