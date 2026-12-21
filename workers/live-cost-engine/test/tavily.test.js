@@ -128,3 +128,9 @@ test('parseTavilyResults counts subdomains of one site as one seller', () => {
   const results = ['www', 'store'].map((s) => page(`https://${s}.seller.com/products/cement-${s}`));
   assert.equal(parseTavilyResults({ results }, { now: () => now }).sellers.length, 1);
 });
+
+test('parseTavilyResults keeps separate shops on a shared platform as separate sellers', () => {
+  const results = ['alpha', 'beta'].map((s) => page(`https://${s}.myshopify.com/products/cement-${s}`));
+  const ids = parseTavilyResults({ results }, { now: () => now }).sellers.map((s) => s.id);
+  assert.deepEqual(ids, ['web:alpha.myshopify.com', 'web:beta.myshopify.com']);
+});
