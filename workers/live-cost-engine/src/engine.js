@@ -3,7 +3,7 @@ import { normalizeOffer, dedupe } from './offers.js';
 import { summarize, MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 import { MARKETS } from '../config/markets.js';
 
-const SPEC_RULES = { thickness: /^\d{1,2}\/\d{1,2}$/, pack_lb: /^\d{1,3}(\.\d{1,2})?$/, length_ft: /^\d{1,2}(\.\d{1,2})?$/ };
+const SPEC_RULES = { thickness: /^\d{1,2}\/\d{1,2}$/, pack_lb: /^\d{1,3}(\.\d{1,2})?$/, length_ft: /^\d{1,2}(\.\d{1,2})?$/, thickness_mm: /^\d{1,3}(\.\d{1,2})?$/, pack_kg: /^\d{1,3}(\.\d{1,2})?$/, length_m: /^\d{1,2}(\.\d{1,2})?$/ };
 export const DEFAULT_RADIUS_MI = 25;
 export const MAX_RADIUS_MI = 100;
 
