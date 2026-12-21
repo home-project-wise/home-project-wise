@@ -260,3 +260,32 @@ test('markets are configuration: unsupported market rejected; a config-only VAT-
   const excl = await getPrices(req, { providers: [provider([{ ...gb(offer()), taxBasis: 'excluded' }])], now: () => NOW, markets });
   assert.equal(excl.rejected.tax_basis_mismatch, 1);
 });
+
+
+test('UK market validates postcodes and produces a VAT-inclusive per-sheet range', async () => {
+  const offers = goodSet().map((o, i) => ({
+    ...o,
+    title: 'Standard plasterboard 12.5mm 2400 x 1200mm',
+    price: [10.2, 11.05, 10.75, 12.0, 9.99, 10.5][i],
+    currency: 'GBP',
+    taxBasis: 'included',
+    deliveryBasis: 'excluded',
+  }));
+  const result = await getPrices({
+    material: 'uk-plasterboard-125mm', market: 'GB', zip: 'SW1A 1AA',
+    scope: 'national', thickness_mm: '12.5',
+  }, { providers: [provider(offers)], mode: 'live', now: () => NOW });
+  assert.equal(result.status, 'range');
+  assert.equal(result.currency, 'GBP');
+  assert.equal(result.unit, 'sheet');
+  assert.equal(result.range.offerCount, 6);
+  assert.equal(result.range.sellerCount, 4);
+  assert.match(result.disclosures.join(' '), /include VAT/i);
+  assert.equal(result.locationApplied, false);
+
+  const invalidPostcode = await getPrices({
+    material: 'uk-plasterboard-125mm', market: 'GB', zip: '10001',
+    scope: 'national', thickness_mm: '12.5',
+  }, { providers: [provider(offers)], mode: 'live', now: () => NOW });
+  assert.equal(invalidPostcode.error, 'invalid_postcode');
+});
