@@ -15,12 +15,8 @@ export const JOBS = [
 // These searches store raw evidence for later SKU-aware parsing; they are NOT offers.
 export const REFERENCE_JOBS = snapshot.records.map((record, index) => ({
   key: `US:reference:${String(index + 1).padStart(3, '0')}`,
-  material: record.material,
-  category: record.category,
-  unit: record.unit,
-  snapshotLow: record.low,
-  snapshotHigh: record.high,
-  observedAt: record.observedAt,
+  category: record[0], material: record[1], unit: record[2],
+  snapshotLow: record[3], snapshotHigh: record[4], observedAt: record[5],
 }));
 const REFERENCE_BATCH_SIZE = 5;
 const REFERENCE_REFRESH_MS = 30 * 86_400_000;
