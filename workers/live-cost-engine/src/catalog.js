@@ -7,7 +7,7 @@ function exactMetricMaterial(id, label, unit, include, exclude, validate, sanity
     id, label, unit, sanity,
     quantity(title, spec) {
       if (!include.test(title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
-      if (!validate(title, spec)) return { error: 'spec_mismatch' };
+      if (!validate(title, spec)) return { error: 'wrong_product' };
       return { qty: 1, unit };
     },
   };
