@@ -14,6 +14,9 @@ const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.
 // "Regular price $18.99" and "$3.95 /each", but never arbitrary prices in prose.
 const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular|original)\s+)?price[\s*_]*[:：]?\s*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
 const SIMPLE_PRICE_LINE = /^[\s*_#>-]*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
+const GBP_PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular|original)\s+)?price[\s*_]*[:：]?\s*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
+const SIMPLE_GBP_PRICE_LINE = /^[\s*_#>-]*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
+const DELIVERY_EXCLUDED = /\b(?:delivery charges apply|delivery costs? (?:apply|extra|separate|calculated)|plus delivery|delivery calculated at checkout|delivery charged separately|delivery not included)\b/i;
 const FOREIGN_CURRENCY = /\b(?:CAD|AUD|NZD|SGD|HKD|MXN)\b|(?:CA|AU|NZ|HK|C|A)\$/;
 const UNAVAILABLE = /\b(?:not (?:currently )?(?:in stock|available)|out[ -]of[ -]stock|sold out|unavailable|back-?order(?:ed)?)\b/i;
 
@@ -42,32 +45,56 @@ function productSection(raw, title) {
   return text;
 }
 
-function priceFromPage(raw, title) {
+function priceFromPage(raw, title, market) {
   const text = productSection(raw, title);
-  if (FOREIGN_CURRENCY.test(text)) return null;
-  const found = text.split(/\r?\n/).map((line) => {
-    const match = PRICE_LINE.exec(line.trim()) || SIMPLE_PRICE_LINE.exec(line.trim());
-    return match ? parsePrice(match[1]) : null;
-  }).filter((value) => value != null);
-  const unique = [...new Set(found)];
-  return unique.length === 1 ? unique[0] : null;
+  const lines = text.split(/\r?\n/);
+  if (market === 'US') {
+    if (FOREIGN_CURRENCY.test(text)) return null;
+    const found = lines.map((line) => {
+      const match = PRICE_LINE.exec(line.trim()) || SIMPLE_PRICE_LINE.exec(line.trim());
+      return match ? parsePrice(match[1]) : null;
+    }).filter((value) => value != null);
+    const unique = [...new Set(found)];
+    return unique.length === 1 ? unique[0] : null;
+  }
+  if (market === 'GB') {
+    if (/\b(?:USD|CAD|AUD|EUR|NZD)\b|\$|€/i.test(text)) return null;
+    const found = lines.map((line) => {
+      const match = GBP_PRICE_LINE.exec(line.trim()) || SIMPLE_GBP_PRICE_LINE.exec(line.trim());
+      return match ? parsePrice(match[1]) : null;
+    }).filter((value) => value != null);
+    if (!found.length && /\b(?:all prices|prices) include VAT\b/i.test(text)) {
+      const fallback = lines.map((line) => /^\s*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*$/.exec(line.trim()))
+        .filter(Boolean).map((match) => parsePrice(match[1])).filter((value) => value != null);
+      found.push(...fallback);
+    }
+    const unique = [...new Set(found)];
+    return unique.length === 1 ? unique[0] : null;
+  }
+  return null;
 }
 
-function isAvailable(raw, title) {
+function isAvailable(raw, title, market) {
   const text = productSection(raw, title);
   if (UNAVAILABLE.test(text)) return false;
+  if (market === 'GB') return /\b(?:in stock|available for collection|available for pickup|click\s*(?:&|and)\s*collect available|ready for collection)\b/i.test(text);
   return /\b(?:in stock|available online|available to ship|ready for pickup|ships today|available for collection|available for pickup|pickup available)\b/i.test(text);
 }
 
-// Country-code domains (other than .us) are not treated as US sellers.
-const foreignHost = (host) => /\.[a-z]{2}$/.test(host) && !host.endsWith('.us');
-// Subdomains of one site are one seller, not independent sellers.
-// On shared hosting platforms each subdomain is a separate shop, so keep one more label.
+function foreignHost(host, market) {
+  if (!/\.[a-z]{2}$/.test(host)) return false;
+  if (market === 'US') return !host.endsWith('.us');
+  if (market === 'GB') return !(host.endsWith('.uk') || host.endsWith('.com'));
+  return true;
+}
+
 const SHARED_PLATFORMS = new Set(['myshopify.com', 'square.site', 'wixsite.com', 'mybigcommerce.com', 'ecwid.com', 'company.site', 'godaddysites.com', 'weebly.com', 'wordpress.com', 'blogspot.com', 'github.io']);
+const MULTI_LABEL_SUFFIXES = new Set(['co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'net.uk', 'ltd.uk', 'plc.uk', 'me.uk']);
 const siteOf = (host) => {
   const labels = host.split('.');
-  const base = labels.slice(-2).join('.');
-  return SHARED_PLATFORMS.has(base) ? labels.slice(-3).join('.') : base;
+  const suffix = labels.slice(-2).join('.');
+  if (MULTI_LABEL_SUFFIXES.has(suffix)) return labels.slice(-3).join('.');
+  return SHARED_PLATFORMS.has(suffix) ? labels.slice(-3).join('.') : suffix;
 };
 
 function productIdFromUrl(href) {
@@ -87,8 +114,11 @@ export function buildSearchQuery(material, spec = {}, market = 'US') {
     spec.thickness && String(spec.thickness) + ' inch',
     spec.pack_lb && String(spec.pack_lb) + ' lb',
     spec.length_ft && String(spec.length_ft) + ' ft',
+    spec.thickness_mm && String(spec.thickness_mm) + ' mm',
+    spec.pack_kg && String(spec.pack_kg) + ' kg',
+    spec.length_m && String(spec.length_m) + ' m',
     'price buy online',
-    market === 'US' ? 'United States USD' : market,
+    market === 'US' ? 'United States USD' : market === 'GB' ? 'United Kingdom GBP including VAT' : market,
   ].filter(Boolean);
   return details.join(' ');
 }
@@ -103,12 +133,14 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     if (typeof result.score === 'number' && result.score < minScore) continue;
     let url;
     try { url = new URL(result.url); } catch { continue; }
-    if (url.protocol !== 'https:' || hostBlocked(url.hostname.toLowerCase()) || foreignHost(url.hostname.toLowerCase())) continue;
+    if (url.protocol !== 'https:' || hostBlocked(url.hostname.toLowerCase()) || foreignHost(url.hostname.toLowerCase(), market)) continue;
     const title = String(result.title || '').trim();
     const raw = result.raw_content;
     if (!title || raw.length < 80) continue;
-    const price = market === 'US' ? priceFromPage(raw, title) : null;
-    if (price == null || !isAvailable(raw, title)) continue;
+    const price = priceFromPage(raw, title, market);
+    const section = productSection(raw, title);
+    if (price == null || !isAvailable(raw, title, market)) continue;
+    if (market === 'GB' && !DELIVERY_EXCLUDED.test(section)) continue;
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
     const site = siteOf(url.hostname.toLowerCase());
@@ -118,8 +150,9 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     seen.add(key);
     sellers.set(sellerId, { id: sellerId, label: site, hosts: [site] });
     offers.push({
-      sellerId, productId, title, price, currency: 'USD', url: url.href,
-      availability: 'in_stock', taxBasis: 'excluded', deliveryBasis: 'excluded',
+      sellerId, productId, title, price, currency: market === 'GB' ? 'GBP' : 'USD', url: url.href,
+      availability: /\blimited stock\b/i.test(section) ? 'limited_stock' : 'in_stock',
+      taxBasis: market === 'GB' ? 'included' : 'excluded', deliveryBasis: 'excluded',
       scope: { kind: 'national_online' }, retrievedAt: now().toISOString(),
       sourceType: 'search_api_observed',
     });
@@ -137,6 +170,7 @@ export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch
       body: JSON.stringify({
         query, search_depth: 'basic', max_results: Math.min(20, Math.max(1, maxResults)),
         include_raw_content: true, max_age_hours: 0,
+        ...(market === 'US' ? { country: 'us' } : market === 'GB' ? { country: 'uk' } : {}),
       }),
       signal: AbortSignal.timeout(12_000),
     });
