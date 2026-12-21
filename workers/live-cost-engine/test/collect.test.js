@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import entry, { collectNext, collectReferenceBatch, JOBS, REFERENCE_JOBS, US_JOBS, GB_JOBS, US_REFERENCE_JOBS, GB_REFERENCE_JOBS, loadSearchBudget, reserveSearchCredit } from '../src/collect.js';
+import entry, { collectNext, collectReferenceBatch, JOBS, REFERENCE_JOBS, US_JOBS, GB_JOBS, US_REFERENCE_JOBS, GB_REFERENCE_JOBS, PARSER_VERSION, loadSearchBudget, reserveSearchCredit } from '../src/collect.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } }; };
 const now = () => new Date('2026-12-21T12:00:00.000Z');
