@@ -15,6 +15,9 @@ test('each verified-price job is searched once per week and visitors never trigg
   const used = await store.get('search-budget:2026-12', 'json');
   assert.equal(used.total, JOBS.length);
   assert.equal(used.markets.US, JOBS.length);
+  const collectedState = await store.get('state', 'json');
+  assert.equal(collectedState['US:portland-cement:94'].offers, 1, JSON.stringify(collectedState['US:portland-cement:94']));
+  assert.ok(await store.get('price:US:portland-cement:94', 'json'));
   const res = await entry.fetch(new Request('https://x/api/price?material=portland-cement&zip=10001&scope=national'), env, null, { now });
   const data = await res.json();
   assert.equal(data.offers[0].price, 14.99);
