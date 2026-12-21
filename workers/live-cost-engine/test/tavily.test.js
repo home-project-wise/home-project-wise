@@ -195,3 +195,80 @@ test('product-section parser still rejects conflicting prices and explicit unava
   const parsed = parseTavilyResults({ results: [conflicting, soldOut] }, { now: () => now });
   assert.equal(parsed.offers.length, 0);
 });
+
+
+test('parses UK product prices only when VAT and separate delivery are explicit', () => {
+  const sheet = {
+    url: 'https://sheetmaterialswholesale.co.uk/12-5mm-standard-plasterboard-square-edge-2400-x-1200mm',
+    title: '12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+    score: 0.96,
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'In Stock',
+      'Delivery charges apply',
+      'Related product',
+      '£12.30 Inc VAT',
+      'In Stock',
+    ].join('\n'),
+  };
+  const second = {
+    url: 'https://northernbuildingmaterials.co.uk/products/standard-plasterboard-12-5mm-2400x1200',
+    title: 'Standard Plasterboard 12.5mm 2400 x 1200mm',
+    score: 0.94,
+    raw_content: [
+      '# Standard Plasterboard 12.5mm 2400 x 1200mm',
+      'Regular price £11.05 inc VAT',
+      'In stock',
+      'Delivery costs calculated at checkout',
+    ].join('\n'),
+  };
+  const exVatOnly = {
+    ...sheet,
+    url: 'https://trade.example.co.uk/products/plasterboard-ex-vat',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£8.50 ex VAT',
+      'In Stock',
+      'Delivery charges apply',
+    ].join('\n'),
+  };
+  const noDeliveryBasis = {
+    ...sheet,
+    url: 'https://another.example.co.uk/products/plasterboard',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'In Stock',
+    ].join('\n'),
+  };
+  const soldOut = {
+    ...sheet,
+    url: 'https://soldout.example.co.uk/products/plasterboard',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'Sold out',
+      'Delivery charges apply',
+    ].join('\n'),
+  };
+  const foreign = {
+    ...sheet,
+    url: 'https://merchant.ca/products/plasterboard',
+  };
+  const parsed = parseTavilyResults({ results: [sheet, second, exVatOnly, noDeliveryBasis, soldOut, foreign] }, { now: () => now, market: 'GB' });
+  assert.equal(parsed.offers.length, 2);
+  assert.deepEqual(parsed.offers.map((offer) => offer.price), [10.2, 11.05]);
+  assert.deepEqual(parsed.offers.map((offer) => offer.currency), ['GBP', 'GBP']);
+  assert.deepEqual(parsed.offers.map((offer) => offer.taxBasis), ['included', 'included']);
+  assert.deepEqual(parsed.sellers.map((seller) => seller.id), [
+    'web:sheetmaterialswholesale.co.uk',
+    'web:northernbuildingmaterials.co.uk',
+  ]);
+});
+
+test('UK search queries include metric specification and GBP VAT context', () => {
+  const query = buildSearchQuery('uk-plasterboard-125mm', { thickness_mm: 12.5 }, 'GB');
+  assert.match(query, /12\.5 mm/);
+  assert.match(query, /United Kingdom GBP including VAT/);
+});
