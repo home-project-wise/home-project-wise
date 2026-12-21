@@ -10,25 +10,53 @@ const BLOCKED_HOSTS = new Set([
 const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
 
-// Only a whole line that is exactly a labelled unit price counts. Anything else
-// (price match, per pallet, was/now, foreign currency symbols) is ignored.
-const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current)\s+)?price[\s*_]*[:：][\s*_]*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*USD)?(?:\s*(?:\/|per\s+)\s*(?:bag|sheet|each|ea))?[\s*_.]*$/i;
+// Only explicit product-price lines count. Accept common retailer formats such as
+// "Regular price $18.99" and "$3.95 /each", but never arbitrary prices in prose.
+const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular|original)\s+)?price[\s*_]*[:：]?\s*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
+const SIMPLE_PRICE_LINE = /^[\s*_#>-]*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
 const FOREIGN_CURRENCY = /\b(?:CAD|AUD|NZD|SGD|HKD|MXN)\b|(?:CA|AU|NZ|HK|C|A)\$/;
 const UNAVAILABLE = /\b(?:not (?:currently )?(?:in stock|available)|out[ -]of[ -]stock|sold out|unavailable|back-?order(?:ed)?)\b/i;
 
-function priceFromPage(raw) {
+// Restrict parsing to the product's own section. Search-provider extraction often
+// appends related products, each with its own price and stock status.
+function productSection(raw, title) {
   const text = String(raw || '');
+  const heading = String(title || '').trim();
+  if (!heading) return text;
+  const candidates = [
+    heading,
+    heading.split(/\s+(?:[-–—|])\s+|\s+at\s+/i)[0].trim(),
+  ].filter((value, index, all) => value.length >= 8 && all.indexOf(value) === index);
+  const lower = text.toLowerCase();
+  for (const candidate of candidates) {
+    const index = lower.indexOf(candidate.toLowerCase());
+    if (index >= 0) {
+      const start = text.lastIndexOf('\n', index);
+      const window = text.slice(Math.max(0, start), Math.min(text.length, index + 2600));
+      const related = /^\s*(?:#{1,6}\s*)?(?:related products?|you may also like|similar items|frequently bought together|related items)\b/im.exec(window);
+      return related ? window.slice(0, related.index) : window;
+    }
+  }
+  // If the title is not repeated in extracted content, fail conservatively:
+  // only a single unambiguous price across the whole page can be considered.
+  return text;
+}
+
+function priceFromPage(raw, title) {
+  const text = productSection(raw, title);
   if (FOREIGN_CURRENCY.test(text)) return null;
-  const found = text.split(/\r?\n/).map((line) => PRICE_LINE.exec(line.trim())).filter(Boolean)
-    .map((m) => parsePrice(m[1])).filter((v) => v != null);
+  const found = text.split(/\r?\n/).map((line) => {
+    const match = PRICE_LINE.exec(line.trim()) || SIMPLE_PRICE_LINE.exec(line.trim());
+    return match ? parsePrice(match[1]) : null;
+  }).filter((value) => value != null);
   const unique = [...new Set(found)];
   return unique.length === 1 ? unique[0] : null;
 }
 
-function isAvailable(raw) {
-  const text = String(raw || '');
+function isAvailable(raw, title) {
+  const text = productSection(raw, title);
   if (UNAVAILABLE.test(text)) return false;
-  return /\b(in stock|available online|available to ship|ready for pickup|ships today)\b/i.test(text);
+  return /\b(?:in stock|available online|available to ship|ready for pickup|ships today|available for collection|available for pickup|pickup available)\b/i.test(text);
 }
 
 // Country-code domains (other than .us) are not treated as US sellers.
@@ -56,9 +84,9 @@ export function buildSearchQuery(material, spec = {}, market = 'US') {
   if (!item) throw err('unknown_material');
   const details = [
     item.label,
-    spec.thickness && `${spec.thickness} inch`,
-    spec.pack_lb && `${spec.pack_lb} lb`,
-    spec.length_ft && `${spec.length_ft} ft`,
+    spec.thickness && String(spec.thickness) + ' inch',
+    spec.pack_lb && String(spec.pack_lb) + ' lb',
+    spec.length_ft && String(spec.length_ft) + ' ft',
     'price buy online',
     market === 'US' ? 'United States USD' : market,
   ].filter(Boolean);
@@ -79,13 +107,13 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     const title = String(result.title || '').trim();
     const raw = result.raw_content;
     if (!title || raw.length < 80) continue;
-    const price = market === 'US' ? priceFromPage(raw) : null;
-    if (price == null || !isAvailable(raw)) continue;
+    const price = market === 'US' ? priceFromPage(raw, title) : null;
+    if (price == null || !isAvailable(raw, title)) continue;
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
     const site = siteOf(url.hostname.toLowerCase());
-    const sellerId = `web:${site}`;
-    const key = `${sellerId}|${productId}|${price}`;
+    const sellerId = 'web:' + site;
+    const key = sellerId + '|' + productId + '|' + price;
     if (seen.has(key)) continue;
     seen.add(key);
     sellers.set(sellerId, { id: sellerId, label: site, hosts: [site] });
@@ -105,7 +133,7 @@ export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch
   try {
     response = await fetchImpl('https://api.tavily.com/search', {
       method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', accept: 'application/json' },
+      headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         query, search_depth: 'basic', max_results: Math.min(20, Math.max(1, maxResults)),
         include_raw_content: true, max_age_hours: 0,
