@@ -14,7 +14,7 @@ const page = (url, title = 'Portland Cement 94 lb Bag') => ({
     'Price: $14.99',
     'Availability: In Stock',
     'Online ordering is available for this product.',
-  ].join('\\n'),
+  ].join('\n'),
 });
 
 test('buildSearchQuery includes material, requested specification and market', () => {
@@ -37,7 +37,7 @@ test('parseTavilyResults accepts one clear current page price, not search snippe
 test('parseTavilyResults rejects snippet-only, ambiguous-price and unavailable pages', () => {
   const snippet = { url: 'https://shop.example/p/abc', title: 'Portland Cement 94 lb Bag', content: 'Price $14.99 in stock' };
   const ambiguous = page('https://shop.example/p/def');
-  ambiguous.raw_content += '\\nSale Price: $19.99';
+  ambiguous.raw_content += '\nSale Price: $19.99';
   const unavailable = page('https://shop.example/p/ghi');
   unavailable.raw_content = unavailable.raw_content.replace('In Stock', 'Out of Stock');
   const parsed = parseTavilyResults({ results: [snippet, ambiguous, unavailable] }, { now: () => now });
