@@ -78,3 +78,25 @@ All merchants in `config/merchants.js` ship disabled. robots.txt check on 2026-1
 **Proven (synthetic contract fixtures, 50 tests):** parsing and per-unit maths; spec, unit and product matching (including a regression where "1/2 in. x 4 ft." drywall matched the 2x4 pattern); tax, delivery, availability, seller-host, product-ID and freshness proof; duplicates; scope separation; ZIP-driven store selection; `local_unavailable` instead of fake local prices; feed parsing and ingestion, outage and stale-feed handling; config-driven API lookups and status handling; source validation; scheduled ingestion through the Worker; CORS, rate limit, misconfiguration, secret absence and redaction.
 
 **Not proven:** live Tavily extraction quality against real product pages until the Worker secret is configured and a real smoke test is run; any real retailer feed or API (the field names in the tests are ours, not any retailer's schema), real catalogue coverage of the five materials, real store directories or ZIP data, JSON-LD coverage on real pages, KV behaviour and memory limits on Cloudflare, deployment.
+
+
+## US and UK discovery queue (21 December 2026)
+
+The scheduled collector now keeps separate discovery evidence for the 63-row US snapshot and the 41-row UK snapshot. It searches five targets per scheduled run, completing the US queue before moving to GB/UK. UK discovery requests are country-filtered and ask for GBP prices including VAT.
+
+**Discovery pages are not price observations.** They are retained internally in KV for later product/specification parsing. They do not create price records, count toward public ranges, or appear in visitor responses.
+
+### Search budget
+
+All Tavily search requests made by scheduled discovery and verified-price collection share one persisted UTC-calendar-month budget:
+
+- Global ceiling: 250 requests.
+- US allocation: 125.
+- GB/UK allocation: 75.
+- Canada allocation reserved for the later phase: 50.
+
+Each attempted search consumes one credit, including failed requests and retries. The collector stops at the global or market allocation limit and resets the counter at the next UTC month. A market that reaches its allocation does not block another market's remaining allocation.
+
+### Current verified-price scope
+
+The verified-price collector still has nine US jobs covering five material families. The 63 US and 41 UK discovery records do not expand the verified-price catalogue by themselves. UK public ranges remain disabled until GBP/VAT parsing, UK unit/specification mappings, postcode handling, and live-offer tests are implemented and pass the normal evidence threshold.
