@@ -1,44 +1,44 @@
 import base, { toPublicPriceResponse } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
-import { createTavilyProvider } from './providers/tavily.js';
+import { createFetcher } from './fetcher.js';
+import { extractOffers } from './providers/jsonld.js';
+import { PRODUCTS, SELLERS } from '../config/verified-products.js';
 
-// US first. Each job costs one basic-search credit per refresh.
-export const JOBS = [
-  ['portland-cement', 'pack_lb', '94'], ['concrete-mix', 'pack_lb', '80'], ['concrete-mix', 'pack_lb', '60'],
-  ['drywall-sheet', 'thickness', '1/2'], ['drywall-sheet', 'thickness', '5/8'],
-  ['osb-sheet', 'thickness', '7/16'], ['osb-sheet', 'thickness', '1/2'],
-  ['lumber-2x4', 'length_ft', '8'], ['lumber-2x4', 'length_ft', '10'],
-].map(([material, field, value]) => ({ material, field, value, key: `US:${material}:${value}` }));
+const STALE_MS = 36 * 3_600_000;
+const BULK = /pallet|skid|case of|pack of|bulk|\b\d+\s*bags\b/i;
 
-const REFRESH_MS = 7 * 86_400_000;
-const STALE_MS = 9 * 86_400_000;
+export const JOBS = [...new Map(PRODUCTS.map((p) => [`US:${p.material}:${p.value}`,
+  { key: `US:${p.material}:${p.value}`, material: p.material, field: p.field, value: p.value }])).values()];
 
-// One job per tick keeps CPU low. A failed attempt also waits a week, so credits cannot drain.
-export async function collectNext(env, deps = {}) {
+// One page, one unambiguous single-unit price, or nothing.
+export async function observe(product, fetcher, now) {
+  const html = await fetcher.fetchPage(product.url);
+  const offers = extractOffers(html, { sellerId: product.sellerId, pageUrl: product.url }).offers
+    .filter((o) => !BULK.test(String(o.title || '')));
+  if (new Set(offers.map((o) => `${o.price}|${o.availability}`)).size !== 1) throw new Error('missing_or_ambiguous_price');
+  return { ...offers[0], url: product.url, productId: product.id, retrievedAt: now.toISOString() };
+}
+
+export async function collectAll(env, deps = {}) {
   const now = deps.now ? deps.now() : new Date();
-  const state = (await env.PRICES.get('state', 'json')) || {};
-  const job = JOBS.find((j) => !state[j.key] || now - Date.parse(state[j.key].at) >= REFRESH_MS);
-  if (!job) return null;
-  state[job.key] = { at: now.toISOString(), status: 'started' };
-  await env.PRICES.put('state', JSON.stringify(state));
-
-  let body = null;
-  const fetchImpl = async (url, options) => {
-    const res = await (deps.fetchImpl || fetch)(url, options);
-    body = res.status === 200 ? await res.json() : null;
-    return { status: res.status, json: async () => body };
-  };
-  const provider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl });
-  const result = await getPrices({ material: job.material, zip: '10001', scope: 'national', [job.field]: job.value },
-    { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 });
-
-  const pages = (body?.results || []).map((r) => ({ url: r.url, title: r.title, score: r.score, raw: String(r.raw_content || '').slice(0, 20000) }));
-  if (pages.length) await env.PRICES.put(`raw:${job.key}`, JSON.stringify(pages));
-  // Never overwrite the last good prices with an empty collection.
-  if (result.offers?.length) await env.PRICES.put(`price:${job.key}`, JSON.stringify(toPublicPriceResponse(result)));
-  state[job.key] = { at: now.toISOString(), status: result.status, pages: pages.length, offers: result.offers?.length || 0, rejected: result.rejected, errors: result.providerErrors };
-  await env.PRICES.put('state', JSON.stringify(state));
-  return state[job.key];
+  const fetcher = createFetcher({ fetchImpl: deps.fetchImpl || ((...a) => fetch(...a)) });
+  const report = {};
+  for (const job of JOBS) {
+    const offers = [];
+    const failures = {};
+    for (const product of PRODUCTS.filter((p) => p.material === job.material && p.value === job.value)) {
+      try { offers.push(await observe(product, fetcher, now)); }
+      catch (error) { failures[product.sellerId] = error.message; }
+    }
+    const provider = { name: 'verified-pages', sellers: SELLERS, find: async () => ({ offers, sellers: SELLERS, issues: [] }) };
+    const result = await getPrices({ material: job.material, zip: '10001', scope: 'national', [job.field]: job.value },
+      { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 });
+    // A failed run keeps the last good record; it expires through STALE_MS.
+    if (result.offers?.length) await env.PRICES.put(`price:${job.key}`, JSON.stringify(toPublicPriceResponse(result)));
+    report[job.key] = { status: result.status, offers: result.offers?.length || 0, failures, rejected: result.rejected };
+  }
+  await env.PRICES.put('verified-state', JSON.stringify({ at: now.toISOString(), report }));
+  return report;
 }
 
 async function stored(request, env, deps) {
@@ -54,14 +54,14 @@ async function stored(request, env, deps) {
   const q = Object.fromEntries(url.searchParams.entries());
   const check = validateRequest(q);
   if (!check.ok) return reply({ status: 'invalid_request', errors: check.errors }, 400);
-  const first = JOBS.find((j) => j.material === q.material);
-  const key = first && `US:${q.material}:${q[first.field] || first.value}`;
-  const saved = key && q.scope !== 'local' && (!q.market || q.market === 'US') ? await env.PRICES.get(`price:${key}`, 'json') : null;
+  const job = JOBS.find((j) => j.material === q.material && (!q[j.field] || q[j.field] === j.value));
+  const saved = job && q.scope !== 'local' && (!q.market || q.market === 'US') ? await env.PRICES.get(`price:${job.key}`, 'json') : null;
   const now = deps.now ? deps.now() : new Date();
   if (!saved || now - Date.parse(saved.retrievedAt) > STALE_MS) {
     return reply({ status: 'insufficient_evidence', confidence: 'none', offers: [], message: 'There is not enough verified market data to calculate a reliable price yet.' });
   }
-  return reply(saved);
+  const { requestedZip, ...data } = saved;
+  return reply(data);
 }
 
 export default {
@@ -70,6 +70,6 @@ export default {
     return base.fetch(request, env, ctx, deps);
   },
   async scheduled(event, env = {}, ctx, deps = {}) {
-    if (env.PRICES && env.TAVILY_API_KEY) await collectNext(env, deps);
+    if (env.PRICES) await collectAll(env, deps);
   },
 };
