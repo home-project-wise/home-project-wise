@@ -2,6 +2,7 @@ import base, { toPublicPriceResponse } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
 import { createFetcher } from './fetcher.js';
 import { extractOffers } from './providers/jsonld.js';
+import { parseWeightLb } from './units.js';
 import { PRODUCTS, SELLERS } from '../config/verified-products.js';
 
 const STALE_MS = 36 * 3_600_000;
@@ -16,7 +17,10 @@ export async function observe(product, fetcher, now) {
   const offers = extractOffers(html, { sellerId: product.sellerId, pageUrl: product.url }).offers
     .filter((o) => !BULK.test(String(o.title || '')));
   if (new Set(offers.map((o) => `${o.price}|${o.availability}`)).size !== 1) throw new Error('missing_or_ambiguous_price');
-  return { ...offers[0], url: product.url, productId: product.id, retrievedAt: now.toISOString() };
+  // The pack size of each listed SKU was checked by hand; add it when the page name omits it.
+  const name = String(offers[0].title || '');
+  const title = parseWeightLb(name) ? name : `${name} ${product.value} lb`;
+  return { ...offers[0], title, url: product.url, productId: product.id, retrievedAt: now.toISOString() };
 }
 
 export async function collectAll(env, deps = {}) {
