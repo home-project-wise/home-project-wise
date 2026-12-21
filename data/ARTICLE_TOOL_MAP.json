@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-20",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -873,12 +873,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
+    },
+    {
+      "slug": "water-heater-making-noise-what-it-means",
+      "path": "website/articles/water-heater-making-noise-what-it-means.html",
+      "class": "C",
+      "decisionSentence": "Most water heater noises are sediment, water hammer or loose parts, but a few sounds mean you should switch it off and call a professional.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article diagnoses a sound by type, timing and heater type, with stop lines and a tank flush. It contains no calculation or sizing decision that the Home Project Calculator can answer."
     }
   ],
   "summary": {
-    "articleCount": 84,
+    "articleCount": 85,
     "classCounts": {
-      "C": 70,
+      "C": 71,
       "A": 10,
       "B": 4
     },
