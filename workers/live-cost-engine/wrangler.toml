@@ -12,7 +12,7 @@ FREE_DISCOVERY = "false" # zero-cost sitemap path; enable only for merchants wit
 
 # Daily catalogue ingestion (does nothing until a source is enabled in config/sources.js).
 [triggers]
-crons = ["*/10 * * * *"]
+crons = ["17 */6 * * *"]
 
 # Offer store for ingested catalogue slices. Create with `npx wrangler kv namespace create OFFERS`,
 # then uncomment and paste the returned id:
