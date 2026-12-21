@@ -49,7 +49,7 @@ export function createSitemapCandidateSearch({ fetcher, merchants, maxSitemapsPe
   return async ({ query = '' } = {}) => {
     const terms = queryTerms(query), found = [];
     for (const merchant of enabled) {
-      const queue = [{ href: \`https://\${merchant.host}/sitemap.xml\`, depth: 0 }];
+      const queue = [{ href: 'https://' + merchant.host + '/sitemap.xml', depth: 0 }];
       const visited = new Set(); let mapsRead = 0;
       while (queue.length && mapsRead < maxSitemapsPerMerchant) {
         const current = queue.shift();
