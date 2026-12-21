@@ -1,8 +1,6 @@
-import { parseWeightLb, parseSheetSqFt, parseThickness, parseLengthFt } from './units.js';
+import { parseWeightLb, parseSheetSqFt, parseThickness, parseLengthFt, parseWeightKg, parseThicknessMm, hasMetricDimensions } from './units.js';
 
 const must = (re, title) => re.test(title);
-
-import { parseWeightKg, parseThicknessMm, hasMetricDimensions } from './units.js';
 
 function exactMetricMaterial(id, label, unit, include, exclude, validate, sanity) {
   return {
@@ -64,7 +62,6 @@ export const MATERIALS = {
       return { qty: ft, unit: 'lf' };
     },
   },
-  ,
   'uk-cement-25kg': exactMetricMaterial('uk-cement-25kg', 'General purpose cement 25kg bag', 'bag',
     /cement/i, [/mortar|concrete mix|rapid set|white cement/i],
     (title, spec) => parseWeightKg(title) === 25 && (!spec.pack_kg || Number(spec.pack_kg) === 25),
