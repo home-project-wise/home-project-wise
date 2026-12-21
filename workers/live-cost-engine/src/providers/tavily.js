@@ -140,7 +140,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     const price = priceFromPage(raw, title, market);
     const section = productSection(raw, title);
     if (price == null || !isAvailable(raw, title, market)) continue;
-    if (market === 'GB' && !DELIVERY_EXCLUDED.test(section)) continue;
+    if (market === 'GB' && !DELIVERY_EXCLUDED.test(section) && !DELIVERY_EXCLUDED.test(raw)) continue;
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
     const site = siteOf(url.hostname.toLowerCase());
