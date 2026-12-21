@@ -275,7 +275,7 @@ test('parses UK product prices only when VAT and separate delivery are explicit'
   assert.deepEqual(parsed.sellers.map((seller) => seller.id), [
     'web:sheetmaterialswholesale.co.uk',
     'web:northernbuildingmaterials.co.uk',
-    'web:sitewide.example.co.uk',
+    'web:example.co.uk',
   ]);
 });
 
