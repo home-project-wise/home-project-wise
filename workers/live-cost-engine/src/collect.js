@@ -69,8 +69,9 @@ export async function loadSearchBudget(env, now = new Date()) {
   for (const [jobKey, record] of Object.entries(state)) {
     const at = Date.parse(record?.at || '');
     if (!Number.isFinite(at) || at < monthStart || at >= nextMonth || record?.status === 'budget_exhausted') continue;
-    const market = record.market || (jobKey.startsWith('GB:') ? 'GB' : 'US');
-    if (Object.hasOwn(markets, market) && MARKET_CAPS[market]) markets[market] += 1;
+    const inferredMarket = jobKey.startsWith('GB:') ? 'GB' : jobKey.startsWith('US:') ? 'US' : null;
+    const market = record.market || inferredMarket;
+    if (market && Object.hasOwn(markets, market) && MARKET_CAPS[market]) markets[market] += 1;
   }
   const migrated = { month, total: Object.values(markets).reduce((sum, count) => sum + count, 0), markets, updatedAt: now.toISOString() };
   await env.PRICES.put(key, JSON.stringify(migrated));
