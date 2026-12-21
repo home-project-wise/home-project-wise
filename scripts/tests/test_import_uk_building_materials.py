@@ -96,6 +96,7 @@ class ParseOdsFixtureTests(unittest.TestCase):
         snapshot = __import__("json").loads(snapshot_path.read_text(encoding="utf-8"))
         self.assertEqual(parsed["releasePeriod"], snapshot["releasePeriod"])
         self.assertEqual(parsed["periods"], snapshot["periods"])
+        self.assertIn("12-month percentage changes as described in the official bulletin commentary", parsed["periods"]["materialTable"])
         self.assertEqual(parsed["constructionWorkSegments"], snapshot["constructionWorkSegments"])
         self.assertEqual(parsed["materialChanges"], snapshot["materialChanges"])
 
