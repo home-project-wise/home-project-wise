@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import entry, { collectNext, collectReferenceBatch, JOBS, REFERENCE_JOBS, US_REFERENCE_JOBS, GB_REFERENCE_JOBS, loadSearchBudget, reserveSearchCredit } from '../src/collect.js';
+import entry, { collectNext, collectReferenceBatch, JOBS, REFERENCE_JOBS, US_JOBS, GB_JOBS, US_REFERENCE_JOBS, GB_REFERENCE_JOBS, loadSearchBudget, reserveSearchCredit } from '../src/collect.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
 const now = () => new Date('2026-12-21T12:00:00.000Z');
@@ -14,7 +14,8 @@ test('each verified-price job is searched once per week and visitors never trigg
   assert.equal(calls, JOBS.length);
   const used = await store.get('search-budget:2026-12', 'json');
   assert.equal(used.total, JOBS.length);
-  assert.equal(used.markets.US, JOBS.length);
+  assert.equal(used.markets.US, US_JOBS.length);
+  assert.equal(used.markets.GB, GB_JOBS.length);
   const collectedState = await store.get('state', 'json');
   assert.equal(collectedState['US:portland-cement:94'].offers, 1, JSON.stringify(collectedState['US:portland-cement:94']));
   assert.ok(await store.get('price:US:portland-cement:94', 'json'));
@@ -129,4 +130,39 @@ test('monthly search budget resets by UTC month', async () => {
   const saved = await store.get('search-budget:2027-01', 'json');
   assert.equal(saved.total, 1);
   assert.equal(saved.markets.GB, 1);
+});
+
+
+test('UK verified-price collection uses GBP with VAT included and hides the collector postcode', async () => {
+  let calls = 0;
+  const store = kv();
+  const state = Object.fromEntries(US_JOBS.map((job) => [job.key, { at: now().toISOString(), status: 'individual_offers' }]));
+  await store.put('state', JSON.stringify(state));
+  const env = { PRICES: store, TAVILY_API_KEY: 'k', ALLOWED_ORIGINS: '' };
+  const fetchImpl = async (_url, options) => {
+    calls += 1;
+    assert.equal(JSON.parse(options.body).country, 'uk');
+    return { status: 200, json: async () => ({ results: [{
+      url: 'https://example.co.uk/products/general-purpose-cement-25kg',
+      title: 'General purpose cement 25kg bag',
+      score: 0.96,
+      raw_content: [
+        '# General purpose cement 25kg bag',
+        'Regular price £8.49 inc VAT',
+        'In Stock',
+        'Delivery charges apply',
+      ].join('\n'),
+    }] }) };
+  };
+  await collectNext(env, { fetchImpl, now });
+  const collected = await store.get('state', 'json');
+  assert.equal(collected['GB:uk-cement-25kg:25'].offers, 1);
+  assert.ok(await store.get('price:GB:uk-cement-25kg:25', 'json'));
+  const response = await entry.fetch(new Request('https://x/api/price?material=uk-cement-25kg&market=GB&zip=SW1A%201AA&scope=national&pack_kg=25'), env, null, { now });
+  const data = await response.json();
+  assert.equal(data.offers[0].price, 8.49);
+  assert.equal(data.currency, 'GBP');
+  assert.equal(data.requestedZip, undefined);
+  assert.equal(JSON.stringify(data).includes('example.co.uk'), false);
+  assert.equal(calls, 1);
 });
