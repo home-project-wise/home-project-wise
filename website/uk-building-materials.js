@@ -24,7 +24,9 @@
   }
 
   function signed(value) {
-    var rounded = Math.round(value * 10) / 10;\n    if (Object.is(rounded, -0)) rounded = 0;\n    return (rounded > 0 ? "+" : "") + rounded.toFixed(1) + "%";
+    var rounded = Math.round(value * 10) / 10;
+    if (Object.is(rounded, -0)) rounded = 0;
+    return (rounded > 0 ? "+" : "") + rounded.toFixed(1) + "%";
   }
 
   function element(doc, tag, className, value) {
@@ -91,7 +93,9 @@
       host.hidden = !isUK;
       if (!isUK || loaded) return;
       var token = ++requestToken;
-      host.setAttribute("role", "status");\n      host.setAttribute("aria-live", "polite");\n      host.textContent = "Loading official UK national indicators…";
+      host.setAttribute("role", "status");
+      host.setAttribute("aria-live", "polite");
+      host.textContent = "Loading official UK national indicators…";
       fetcher(DATA_URL, { credentials: "same-origin" }).then(function (response) {
         if (!response || !response.ok) throw new Error("UK indicators are temporarily unavailable.");
         return response.json();
@@ -102,7 +106,9 @@
         loaded = true;
       }).catch(function () {
         if (token !== requestToken || win.hpwRegion !== "UK") return;
-        host.setAttribute("role", "status");\n        host.setAttribute("aria-live", "polite");\n        host.textContent = "UK national indicators could not be loaded right now. Your calculator and manual prices are unaffected.";
+        host.setAttribute("role", "status");
+        host.setAttribute("aria-live", "polite");
+        host.textContent = "UK national indicators could not be loaded right now. Your calculator and manual prices are unaffected.";
       });
     }
 
