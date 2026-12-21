@@ -287,5 +287,6 @@ test('UK market validates postcodes and produces a VAT-inclusive per-sheet range
     material: 'uk-plasterboard-125mm', market: 'GB', zip: '10001',
     scope: 'national', thickness_mm: '12.5',
   }, { providers: [provider(offers)], mode: 'live', now: () => NOW });
-  assert.equal(invalidPostcode.error, 'invalid_postcode');
+  assert.equal(invalidPostcode.status, 'invalid_request');
+  assert.ok(invalidPostcode.errors.includes('invalid_postcode'));
 });
