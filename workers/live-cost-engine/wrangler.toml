@@ -3,7 +3,7 @@
 #   HOMEDEPOT_FEED_URL, HOMEDEPOT_FEED_AUTH, LOWES_FEED_URL, LOWES_FEED_AUTH, LOWES_API_KEY,
 #   WALMART_FEED_URL, WALMART_FEED_AUTH, TAVILY_API_KEY
 name = "live-cost-engine"
-main = "src/worker.js"
+main = "src/collect.js"
 compatibility_date = "2026-12-01"
 
 [vars]
@@ -12,7 +12,7 @@ FREE_DISCOVERY = "false" # zero-cost sitemap path; enable only for merchants wit
 
 # Daily catalogue ingestion (does nothing until a source is enabled in config/sources.js).
 [triggers]
-crons = ["17 5 * * *"]
+crons = ["*/10 * * * *"]
 
 # Offer store for ingested catalogue slices. Create with `npx wrangler kv namespace create OFFERS`,
 # then uncomment and paste the returned id:
