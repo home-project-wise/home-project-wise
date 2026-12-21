@@ -1,0 +1,22 @@
+name: UK material signal UI tests
+on:
+  pull_request:
+    paths:
+      - "website/uk-building-materials.js"
+      - "tests/uk-building-materials.test.js"
+      - ".github/workflows/uk-material-signals-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "website/uk-building-materials.js"
+      - "tests/uk-building-materials.test.js"
+      - ".github/workflows/uk-material-signals-tests.yml"
+jobs:
+  uk-material-signals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/uk-building-materials.test.js
