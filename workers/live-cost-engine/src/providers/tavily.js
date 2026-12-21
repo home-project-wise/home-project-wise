@@ -32,7 +32,9 @@ function productSection(raw, title) {
     const index = lower.indexOf(candidate.toLowerCase());
     if (index >= 0) {
       const start = text.lastIndexOf('\n', index);
-      return text.slice(Math.max(0, start), Math.min(text.length, index + 2600));
+      const window = text.slice(Math.max(0, start), Math.min(text.length, index + 2600));
+      const related = /^\s*(?:#{1,6}\s*)?(?:related products?|you may also like|similar items|frequently bought together|related items)\b/im.exec(window);
+      return related ? window.slice(0, related.index) : window;
     }
   }
   // If the title is not repeated in extracted content, fail conservatively:
