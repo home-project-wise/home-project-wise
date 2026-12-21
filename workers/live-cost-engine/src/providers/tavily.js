@@ -11,9 +11,9 @@ const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
 
 function priceFromPage(raw) {
-  const lines = String(raw || '').split(/\\r?\\n/).map((x) => x.trim()).filter(Boolean);
-  const pricePattern = /(?:USD\\s*)?\\$\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d{2})?)/g;
-  const labelled = lines.filter((line) => /(?:our\\s+)?(?:sale\\s+)?price\\s*[:：-]?/i.test(line));
+  const lines = String(raw || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const pricePattern = /(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)/g;
+  const labelled = lines.filter((line) => /(?:our\s+)?(?:sale\s+)?price\s*[:：-]?/i.test(line));
   const scan = labelled.length ? labelled : lines;
   const found = [];
   for (const line of scan) {
@@ -27,7 +27,7 @@ function priceFromPage(raw) {
 }
 
 function isAvailable(raw) {
-  return /\\b(in stock|available online|available to ship|ready for pickup|ships today)\\b/i.test(String(raw || ''));
+  return /\b(in stock|available online|available to ship|ready for pickup|ships today)\b/i.test(String(raw || ''));
 }
 
 function productIdFromUrl(href) {
