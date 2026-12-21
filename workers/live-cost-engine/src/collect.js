@@ -127,6 +127,7 @@ export async function collectReferenceBatch(env, deps = {}) {
         raw: String(r.raw_content || r.content || '').slice(0, 20000),
       })).filter((r) => r.url && r.raw);
       if (pages.length) await env.PRICES.put('raw:' + job.key, JSON.stringify(pages));
+      else if (env.PRICES.delete) await env.PRICES.delete('raw:' + job.key);
       state[job.key] = {
         at: now.toISOString(), market: job.market, currency: job.currency,
         status: pages.length ? 'reference_pages_collected' : 'no_pages', pages: pages.length, offers: 0,
@@ -145,7 +146,13 @@ export async function collectReferenceBatch(env, deps = {}) {
 export async function collectNext(env, deps = {}) {
   const now = deps.now ? deps.now() : new Date();
   const state = (await env.PRICES.get('state', 'json')) || {};
-  const job = JOBS.find((j) => !state[j.key] || now - Date.parse(state[j.key].at) >= REFRESH_MS);
+  const job = JOBS.find((j) => {
+    const previous = state[j.key];
+    if (!previous || previous.parserVersion !== PARSER_VERSION) return true;
+    const wait = previous.status === 'error' ? ERROR_RETRY_MS : REFRESH_MS;
+    const at = Date.parse(previous.at);
+    return !Number.isFinite(at) || now - at >= wait;
+  });
   if (!job) return null;
   const budget = deps.budget || await loadSearchBudget(env, now);
   if (!await reserveSearchCredit(env, now, job.market, budget)) return { status: 'budget_exhausted', market: job.market, key: job.key };
@@ -163,9 +170,12 @@ export async function collectNext(env, deps = {}) {
     { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 });
 
   const pages = (body?.results || []).map((r) => ({ url: r.url, title: r.title, score: r.score, raw: String(r.raw_content || '').slice(0, 20000) }));
+  const providerFailed = Boolean(result.providerErrors?.length);
   if (pages.length) await env.PRICES.put('raw:' + job.key, JSON.stringify(pages));
+  else if (!providerFailed && env.PRICES.delete) await env.PRICES.delete('raw:' + job.key);
   if (result.offers?.length) await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
-  state[job.key] = { at: now.toISOString(), status: result.status, pages: pages.length, offers: result.offers?.length || 0, rejected: result.rejected, errors: result.providerErrors };
+  else if (!providerFailed && env.PRICES.delete) await env.PRICES.delete('price:' + job.key);
+  state[job.key] = { at: now.toISOString(), parserVersion: PARSER_VERSION, status: providerFailed ? 'error' : result.status, pages: pages.length, offers: result.offers?.length || 0, rejected: result.rejected, errors: result.providerErrors };
   await env.PRICES.put('state', JSON.stringify(state));
   return state[job.key];
 }
