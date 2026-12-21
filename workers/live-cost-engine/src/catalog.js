@@ -2,6 +2,20 @@ import { parseWeightLb, parseSheetSqFt, parseThickness, parseLengthFt } from './
 
 const must = (re, title) => re.test(title);
 
+import { parseWeightKg, parseThicknessMm, hasMetricDimensions } from './units.js';
+
+function exactMetricMaterial(id, label, unit, include, exclude, validate, sanity) {
+  return {
+    id, label, unit, sanity,
+    quantity(title, spec) {
+      if (!include.test(title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
+      if (!validate(title, spec)) return { error: 'spec_mismatch' };
+      return { qty: 1, unit };
+    },
+  };
+}
+
+
 function weightMaterial(id, label, include, exclude, sanity) {
   return {
     id, label, unit: 'lb', sanity,
@@ -50,6 +64,32 @@ export const MATERIALS = {
       return { qty: ft, unit: 'lf' };
     },
   },
+  ,
+  'uk-cement-25kg': exactMetricMaterial('uk-cement-25kg', 'General purpose cement 25kg bag', 'bag',
+    /cement/i, [/mortar|concrete mix|rapid set|white cement/i],
+    (title, spec) => parseWeightKg(title) === 25 && (!spec.pack_kg || Number(spec.pack_kg) === 25),
+    { min: 2, max: 40 }),
+  'uk-plasterboard-125mm': exactMetricMaterial('uk-plasterboard-125mm', 'Standard plasterboard 12.5mm 2400x1200mm', 'sheet',
+    /plasterboard|gypsum board/i, [/joint compound|tape|screw|ceiling tile/i],
+    (title, spec) => parseThicknessMm(title) === 12.5 && (!spec.thickness_mm || Number(spec.thickness_mm) === 12.5)
+      && (hasMetricDimensions(title, 2400, 1200) || /2\.88\s*m(?:²|2)/i.test(title)),
+    { min: 3, max: 100 }),
+  'uk-osb3-18mm': exactMetricMaterial('uk-osb3-18mm', 'OSB3 18mm 2440x1220mm', 'sheet',
+    /\bOSB\s*3\b/i, [/plywood|treated/i],
+    (title, spec) => parseThicknessMm(title) === 18 && (!spec.thickness_mm || Number(spec.thickness_mm) === 18)
+      && hasMetricDimensions(title, 2440, 1220),
+    { min: 5, max: 180 }),
+  'uk-cls-75x50-24m': exactMetricMaterial('uk-cls-75x50-24m', 'CLS 75x50mm 2.4m', 'length',
+    /\bCLS\b/i, [/treated|pressure/i],
+    (title, spec) => /75\s*[x×]\s*50\s*mm/i.test(title) && /2\.4\s*m\b/i.test(title)
+      && (!spec.length_m || Number(spec.length_m) === 2.4),
+    { min: 1, max: 30 }),
+  'uk-loft-roll-100mm-11m2': exactMetricMaterial('uk-loft-roll-100mm-11m2', 'Knauf mineral wool loft roll 100mm 11.08m²', 'pack',
+    /knauf/i, [/acoustic partition/i],
+    (title, spec) => parseThicknessMm(title) === 100 && (!spec.thickness_mm || Number(spec.thickness_mm) === 100)
+      && /11[.,]0?8\d?\s*m(?:²|2)/i.test(title),
+    { min: 10, max: 180 })
+
 };
 
 export const getMaterial = (id) => (typeof id === 'string' && Object.hasOwn(MATERIALS, id) ? MATERIALS[id] : null);
