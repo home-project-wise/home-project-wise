@@ -280,7 +280,7 @@ test('UK market validates postcodes and produces a VAT-inclusive per-sheet range
   assert.equal(result.unit, 'sheet');
   assert.equal(result.range.offerCount, 6);
   assert.equal(result.range.sellerCount, 4);
-  assert.match(result.disclosures.join(' '), /include VAT/i);
+  assert.match(result.basisDisclosure, /include applicable VAT/i);
   assert.equal(result.locationApplied, false);
 
   const invalidPostcode = await getPrices({
