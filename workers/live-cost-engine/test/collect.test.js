@@ -166,3 +166,21 @@ test('UK verified-price collection uses GBP with VAT included and hides the coll
   assert.equal(JSON.stringify(data).includes('example.co.uk'), false);
   assert.equal(calls, 1);
 });
+
+
+test('first monthly budget load migrates prior Worker searches from current-month state', async () => {
+  const store = kv();
+  await store.put('state', JSON.stringify({
+    'US:portland-cement:94': { at: '2026-12-21T12:00:00.000Z', status: 'insufficient_evidence' },
+    'US:concrete-mix:80': { at: '2026-12-21T12:10:00.000Z', status: 'insufficient_evidence' },
+    'US:concrete-mix:60': { at: '2026-12-21T12:20:00.000Z', status: 'insufficient_evidence' },
+    'US:drywall-sheet:1/2': { at: '2026-12-21T12:30:00.000Z', status: 'insufficient_evidence' },
+    'US:drywall-sheet:5/8': { at: '2026-12-21T12:40:00.000Z', status: 'insufficient_evidence' },
+    'US:old-month': { at: '2026-11-30T23:59:00.000Z', status: 'insufficient_evidence' },
+  }));
+  const budget = await loadSearchBudget({ PRICES: store }, now());
+  assert.equal(budget.total, 5);
+  assert.equal(budget.markets.US, 5);
+  assert.equal(budget.markets.GB, 0);
+  assert.equal((await store.get('search-budget:2026-12', 'json')).total, 5);
+});
