@@ -271,7 +271,7 @@ test('parses UK product prices only when VAT and separate delivery are explicit'
   assert.equal(parsed.offers.length, 3);
   assert.deepEqual(parsed.offers.map((offer) => offer.price), [10.2, 11.05, 10.2]);
   assert.deepEqual(parsed.offers.map((offer) => offer.currency), ['GBP', 'GBP', 'GBP']);
-  assert.deepEqual(parsed.offers.map((offer) => offer.taxBasis), ['included', 'included']);
+  assert.deepEqual(parsed.offers.map((offer) => offer.taxBasis), ['included', 'included', 'included']);
   assert.deepEqual(parsed.sellers.map((seller) => seller.id), [
     'web:sheetmaterialswholesale.co.uk',
     'web:northernbuildingmaterials.co.uk',
