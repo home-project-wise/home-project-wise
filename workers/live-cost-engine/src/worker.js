@@ -4,6 +4,7 @@ import { createLiveProvider } from './providers/live.js';
 import { createFeedProvider, ingestFeed } from './providers/feed.js';
 import { createLocalPriceProvider, createHttpLookup } from './providers/localprice.js';
 import { createSitemapCandidateSearch } from './providers/sitemap.js';
+import { createTavilyProvider } from './providers/tavily.js';
 import { MERCHANTS } from '../config/merchants.js';
 import { createFetcher } from './fetcher.js';
 import { createKvStore } from './store.js';
@@ -37,6 +38,7 @@ const storeFor = (env, deps) => deps.store || (env.OFFERS ? createKvStore(env.OF
 export function buildProviders(env, deps = {}) {
   const sources = activeSources(deps.sources || SOURCES); // throws on an enabled but invalid source
   const providers = [];
+  if (env.TAVILY_API_KEY) providers.push(createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl }));
   if (sources.length) {
     const store = storeFor(env, deps);
     if (!store) throw Object.assign(new Error('offer store not bound'), { code: 'store_not_bound' });
