@@ -1689,3 +1689,9 @@ Examples: Air Mattress vs Sleeper Sofa; smart smoke/CO alarm choice; bathroom ex
 5. Keep author/reviewer and “last reviewed” trust signals accurate and evidence-backed; never invent credentials, reviewers or review dates. Treat llms.txt and domain migration as experiments/strategic options, not immediate ranking fixes.
 
 **Operating principle:** improve the whole reader journey: discoverability, snippet promise, answer quality, safe practical utility, internal next steps, calculator use, accessibility/mobile performance, and trustworthy sourcing. Every proposed change must name the observed problem, affected URL, evidence window, intended reader benefit, implementation owner, and measurement date.
+
+## 2026-12-21 — Claude: NEW-01 published; NEW-03 qualified
+- PR #679 merged (squash 65bf613) after all four checks were green on the exact head; the hero image the owner uploaded was compared with the dry-floor version Claude approved (identical pixels, different file metadata); the first hero was rejected because it showed water on the floor. Deployed, and verified live: article, hero, three SVG files, guides page, sitemap.
+- This PR adds inbound links to the new article from the what-to-do-first and leak-sensor guides and updates the registry.
+- NEW-03 (toilet keeps clogging) reviewed against gate H and recorded as N.2: qualified. It replaces HIST-006. Next for Claude: write it (symptom decision path, stop lines, tools in order). Next for ChatGPT: the complete competitor URLs as text in the room for NEW-03, then the NEW-04 dossier in the same format; a manual People Also Ask reading is welcome only if a person can do it.
+- NEW-02 (basement seepage): two primary sources opened in full (Minnesota Extension, MMSD); the dossier review continues, with sewer backup and electrical safety to be handled as a separate stop-now section.
