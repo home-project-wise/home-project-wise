@@ -134,3 +134,64 @@ test('parseTavilyResults keeps separate shops on a shared platform as separate s
   const ids = parseTavilyResults({ results }, { now: () => now }).sellers.map((s) => s.id);
   assert.deepEqual(ids, ['web:alpha.myshopify.com', 'web:beta.myshopify.com']);
 });
+
+
+test('parses common live US retailer price formats within the matching product section', () => {
+  const shell = {
+    url: 'https://www.shelllumber.com/products/drywall-5-8-in-reg-type-x-4-ft-x-8-ft',
+    title: 'Drywall 5/8 In. Reg Type-X 4 Ft. x 8 Ft. – Shell Lumber and Hardware',
+    score: 0.96,
+    raw_content: [
+      '# Drywall 5/8 In. Reg Type-X 4 Ft. x 8 Ft.',
+      'Our Item #: VSHE5848RD',
+      'Store Pickup Today',
+      '317 in stock',
+      'Regular price $18.99',
+      'Unit: EA',
+      'Related product',
+      'Regular price $12.99',
+      'In stock',
+    ].join('\n'),
+  };
+  const lumber = {
+    url: 'https://mbspbs.com/p/2-in-x-4-in-x-8-ft-2-btr-douglas-fir/2408FL',
+    title: '2 in. x 4 in. x 8 ft. #2 & btr. Douglas Fir at Moscow & Pullman Building Supply | Framing Lumber',
+    score: 0.95,
+    raw_content: [
+      '# 2 in. x 4 in. x 8 ft. #2 & btr. Douglas Fir',
+      'SKU: 2408FL',
+      '## $3.95 /each',
+      '3342 In Stock',
+      'In-Store Pick-Up',
+      'Delivery Available',
+      'Related product',
+      '$18.99',
+    ].join('\n'),
+  };
+  const parsed = parseTavilyResults({ results: [shell, lumber] }, { now: () => now });
+  assert.equal(parsed.offers.length, 2);
+  assert.deepEqual(parsed.offers.map((offer) => offer.price), [18.99, 3.95]);
+  assert.deepEqual(parsed.sellers.map((seller) => seller.id), ['web:shelllumber.com', 'web:mbspbs.com']);
+});
+
+test('product-section parser still rejects conflicting prices and explicit unavailable status', () => {
+  const conflicting = {
+    ...page('https://shop.example/products/cement-94lb'),
+    raw_content: [
+      'Portland Cement 94 lb Bag',
+      'Regular price $14.99',
+      'Sale price $12.99',
+      'In Stock',
+    ].join('\n'),
+  };
+  const soldOut = {
+    ...page('https://shop.example/products/cement-94lb-sold'),
+    raw_content: [
+      'Portland Cement 94 lb Bag',
+      'Regular price $14.99',
+      'Currently unavailable',
+    ].join('\n'),
+  };
+  const parsed = parseTavilyResults({ results: [conflicting, soldOut] }, { now: () => now });
+  assert.equal(parsed.offers.length, 0);
+});
