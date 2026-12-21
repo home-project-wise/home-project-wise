@@ -242,6 +242,17 @@ test('parses UK product prices only when VAT and separate delivery are explicit'
       'In Stock',
     ].join('\n'),
   };
+  const sitewideDelivery = {
+    ...sheet,
+    url: 'https://sitewide.example.co.uk/products/plasterboard',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'In Stock',
+      'Related product',
+      'Delivery charges apply across the site.',
+    ].join('\n'),
+  };
   const soldOut = {
     ...sheet,
     url: 'https://soldout.example.co.uk/products/plasterboard',
@@ -256,14 +267,15 @@ test('parses UK product prices only when VAT and separate delivery are explicit'
     ...sheet,
     url: 'https://merchant.ca/products/plasterboard',
   };
-  const parsed = parseTavilyResults({ results: [sheet, second, exVatOnly, noDeliveryBasis, soldOut, foreign] }, { now: () => now, market: 'GB' });
-  assert.equal(parsed.offers.length, 2);
-  assert.deepEqual(parsed.offers.map((offer) => offer.price), [10.2, 11.05]);
+  const parsed = parseTavilyResults({ results: [sheet, second, exVatOnly, noDeliveryBasis, sitewideDelivery, soldOut, foreign] }, { now: () => now, market: 'GB' });
+  assert.equal(parsed.offers.length, 3);
+  assert.deepEqual(parsed.offers.map((offer) => offer.price), [10.2, 11.05, 10.2]);
   assert.deepEqual(parsed.offers.map((offer) => offer.currency), ['GBP', 'GBP']);
   assert.deepEqual(parsed.offers.map((offer) => offer.taxBasis), ['included', 'included']);
   assert.deepEqual(parsed.sellers.map((seller) => seller.id), [
     'web:sheetmaterialswholesale.co.uk',
     'web:northernbuildingmaterials.co.uk',
+    'web:sitewide.example.co.uk',
   ]);
 });
 
