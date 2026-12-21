@@ -39,8 +39,8 @@ export function redact(text, secrets = []) {
 
 const NATIONAL_DISCLOSURE = 'National market estimate; actual local prices and availability may differ.';
 const COMMON = [
-  'Prices are read from the cited sources at the times shown. Pre-tax and excluding delivery.',
-  'Search snippets are never used as prices; only source-backed offers count.',
+  'Prices are observed from public product pages at retrieval time; search snippets are never treated as prices.',
+  'Delivery charges are excluded from the material price unless explicitly stated otherwise.',
 ];
 
 const bump = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
