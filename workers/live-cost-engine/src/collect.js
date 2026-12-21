@@ -2,6 +2,8 @@ import base, { toPublicPriceResponse } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
 import { createTavilyProvider } from './providers/tavily.js';
 import snapshot from '../data/reference/us-materials-snapshot-2026-12-21.json' with { type: 'json' };
+import ukSnapshot from '../data/reference/uk-materials-snapshot-2026-12-21.json' with { type: 'json' };
+import { MARKETS as DISCOVERY_MARKETS, MONTHLY_SEARCH_CAP } from '../config/discovery-plan.js';
 
 // Verified-price jobs currently supported by the normalised offer engine.
 export const JOBS = [
@@ -13,36 +15,82 @@ export const JOBS = [
 
 // The 63-row snapshot expands discovery beyond the initial five material types.
 // These searches store raw evidence for later SKU-aware parsing; they are NOT offers.
-export const REFERENCE_JOBS = snapshot.records.map((record, index) => ({
-  key: `US:reference:${String(index + 1).padStart(3, '0')}`,
+const referenceJobs = (records, market, country, currency) => records.map((record, index) => ({
+  key: market + ':reference:' + String(index + 1).padStart(3, '0'),
+  market, country, currency,
   category: record[0], material: record[1], unit: record[2],
   snapshotLow: record[3], snapshotHigh: record[4], observedAt: record[5],
 }));
+export const US_REFERENCE_JOBS = referenceJobs(snapshot.records, 'US', 'us', 'USD');
+export const GB_REFERENCE_JOBS = referenceJobs(ukSnapshot.records, 'GB', 'uk', 'GBP');
+export const REFERENCE_JOBS = [...US_REFERENCE_JOBS, ...GB_REFERENCE_JOBS];
 const REFERENCE_BATCH_SIZE = 5;
 const REFERENCE_REFRESH_MS = 30 * 86_400_000;
 const ERROR_RETRY_MS = 24 * 60 * 60_000;
 const REFRESH_MS = 7 * 86_400_000;
 const STALE_MS = 9 * 86_400_000;
 
+const MARKET_CAPS = {
+  US: DISCOVERY_MARKETS.US.monthlyBudget,
+  GB: DISCOVERY_MARKETS.GB.monthlyBudget,
+  CA: DISCOVERY_MARKETS.CA.monthlyBudget,
+};
+
+export async function loadSearchBudget(env, now = new Date()) {
+  const month = now.toISOString().slice(0, 7);
+  const saved = (await env.PRICES.get('search-budget:' + month, 'json')) || {};
+  return {
+    month,
+    total: Number(saved.total || 0),
+    markets: {
+      US: Number(saved.markets?.US || 0),
+      GB: Number(saved.markets?.GB || 0),
+      CA: Number(saved.markets?.CA || 0),
+    },
+    updatedAt: saved.updatedAt || null,
+  };
+}
+
+function hasSearchCredit(budget, market) {
+  const marketCap = MARKET_CAPS[market] || 0;
+  return budget.total < MONTHLY_SEARCH_CAP && (budget.markets[market] || 0) < marketCap;
+}
+
+// Cron collection is sequential and each upstream request has a 12-second timeout.
+// The in-memory budget object is shared across both collectors in one scheduled event;
+// the monthly KV record persists the counter between events.
+export async function reserveSearchCredit(env, now, market, budget = null) {
+  const current = budget || await loadSearchBudget(env, now);
+  if (current.month !== now.toISOString().slice(0, 7) || !hasSearchCredit(current, market)) return false;
+  current.total += 1;
+  current.markets[market] = (current.markets[market] || 0) + 1;
+  current.updatedAt = now.toISOString();
+  await env.PRICES.put('search-budget:' + current.month, JSON.stringify(current));
+  return true;
+}
+
 export async function collectReferenceBatch(env, deps = {}) {
   const now = deps.now ? deps.now() : new Date();
   const state = (await env.PRICES.get('state', 'json')) || {};
+  const budget = deps.budget || await loadSearchBudget(env, now);
   const fetchImpl = deps.fetchImpl || fetch;
-  const selected = [];
+  const results = [];
   for (const job of REFERENCE_JOBS) {
+    if (results.length >= REFERENCE_BATCH_SIZE) break;
     const previous = state[job.key];
     const wait = previous?.status === 'error' ? ERROR_RETRY_MS : REFERENCE_REFRESH_MS;
-    if (!previous || now - Date.parse(previous.at) >= wait) selected.push(job);
-    if (selected.length >= REFERENCE_BATCH_SIZE) break;
-  }
-  const results = [];
-  for (const job of selected) {
-    const query = `${job.material} ${job.unit} price buy online United States USD`;
+    if (previous && now - Date.parse(previous.at) < wait) continue;
+    if (!hasSearchCredit(budget, job.market)) continue;
+    if (!await reserveSearchCredit(env, now, job.market, budget)) continue;
+    const marketLabel = job.market === 'US'
+      ? 'United States USD'
+      : 'United Kingdom GBP including VAT';
+    const query = job.material + ' ' + job.unit + ' price buy online ' + marketLabel;
     try {
       const response = await fetchImpl('https://api.tavily.com/search', {
         method: 'POST',
-        headers: { authorization: `Bearer ${env.TAVILY_API_KEY}`, 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ query, search_depth: 'basic', max_results: 10, include_raw_content: true, max_age_hours: 0 }),
+        headers: { authorization: 'Bearer ' + env.TAVILY_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ query, country: job.country, search_depth: 'basic', max_results: 10, include_raw_content: true, max_age_hours: 0 }),
         signal: AbortSignal.timeout(12_000),
       });
       if (response.status !== 200) throw new Error(response.status === 429 ? 'rate_limited' : 'search_failed');
@@ -51,24 +99,29 @@ export async function collectReferenceBatch(env, deps = {}) {
         url: r.url, title: r.title, score: r.score,
         raw: String(r.raw_content || r.content || '').slice(0, 20000),
       })).filter((r) => r.url && r.raw);
-      if (pages.length) await env.PRICES.put(`raw:${job.key}`, JSON.stringify(pages));
-      state[job.key] = { at: now.toISOString(), status: pages.length ? 'reference_pages_collected' : 'no_pages', pages: pages.length, offers: 0 };
-      results.push({ key: job.key, pages: pages.length, status: state[job.key].status });
+      if (pages.length) await env.PRICES.put('raw:' + job.key, JSON.stringify(pages));
+      state[job.key] = {
+        at: now.toISOString(), market: job.market, currency: job.currency,
+        status: pages.length ? 'reference_pages_collected' : 'no_pages', pages: pages.length, offers: 0,
+      };
+      results.push({ key: job.key, market: job.market, pages: pages.length, status: state[job.key].status });
     } catch (error) {
-      state[job.key] = { at: now.toISOString(), status: 'error', pages: 0, offers: 0, error: error?.message || 'search_failed' };
-      results.push({ key: job.key, pages: 0, status: 'error' });
+      state[job.key] = { at: now.toISOString(), market: job.market, currency: job.currency, status: 'error', pages: 0, offers: 0, error: error?.message || 'search_failed' };
+      results.push({ key: job.key, market: job.market, pages: 0, status: 'error' });
     }
     await env.PRICES.put('state', JSON.stringify(state));
   }
   return results;
 }
 
-// One verified-price job per tick; a failed attempt waits a week to protect the credit budget.
+// One verified-price job per tick; the shared monthly credit budget covers both searches and retries.
 export async function collectNext(env, deps = {}) {
   const now = deps.now ? deps.now() : new Date();
   const state = (await env.PRICES.get('state', 'json')) || {};
   const job = JOBS.find((j) => !state[j.key] || now - Date.parse(state[j.key].at) >= REFRESH_MS);
   if (!job) return null;
+  const budget = deps.budget || await loadSearchBudget(env, now);
+  if (!await reserveSearchCredit(env, now, 'US', budget)) return { status: 'budget_exhausted', market: 'US', key: job.key };
   state[job.key] = { at: now.toISOString(), status: 'started' };
   await env.PRICES.put('state', JSON.stringify(state));
 
@@ -83,13 +136,12 @@ export async function collectNext(env, deps = {}) {
     { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 });
 
   const pages = (body?.results || []).map((r) => ({ url: r.url, title: r.title, score: r.score, raw: String(r.raw_content || '').slice(0, 20000) }));
-  if (pages.length) await env.PRICES.put(`raw:${job.key}`, JSON.stringify(pages));
-  if (result.offers?.length) await env.PRICES.put(`price:${job.key}`, JSON.stringify(toPublicPriceResponse(result)));
+  if (pages.length) await env.PRICES.put('raw:' + job.key, JSON.stringify(pages));
+  if (result.offers?.length) await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
   state[job.key] = { at: now.toISOString(), status: result.status, pages: pages.length, offers: result.offers?.length || 0, rejected: result.rejected, errors: result.providerErrors };
   await env.PRICES.put('state', JSON.stringify(state));
   return state[job.key];
 }
-
 async function stored(request, env, deps) {
   const url = new URL(request.url);
   const origin = request.headers.get('origin');
@@ -120,8 +172,11 @@ export default {
   },
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (env.PRICES && env.TAVILY_API_KEY) {
-      await collectReferenceBatch(env, deps);
-      await collectNext(env, deps);
+      const now = deps.now ? deps.now() : new Date();
+      const budget = await loadSearchBudget(env, now);
+      const runDeps = { ...deps, now: () => now, budget };
+      await collectReferenceBatch(env, runDeps);
+      await collectNext(env, runDeps);
     }
   },
 };
