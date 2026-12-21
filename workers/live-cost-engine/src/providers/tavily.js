@@ -34,7 +34,13 @@ function isAvailable(raw) {
 // Country-code domains (other than .us) are not treated as US sellers.
 const foreignHost = (host) => /\.[a-z]{2}$/.test(host) && !host.endsWith('.us');
 // Subdomains of one site are one seller, not independent sellers.
-const siteOf = (host) => host.split('.').slice(-2).join('.');
+// On shared hosting platforms each subdomain is a separate shop, so keep one more label.
+const SHARED_PLATFORMS = new Set(['myshopify.com', 'square.site', 'wixsite.com', 'mybigcommerce.com', 'ecwid.com', 'company.site', 'godaddysites.com', 'weebly.com', 'wordpress.com', 'blogspot.com', 'github.io']);
+const siteOf = (host) => {
+  const labels = host.split('.');
+  const base = labels.slice(-2).join('.');
+  return SHARED_PLATFORMS.has(base) ? labels.slice(-3).join('.') : base;
+};
 
 function productIdFromUrl(href) {
   try {
