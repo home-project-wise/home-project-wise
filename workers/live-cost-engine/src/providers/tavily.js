@@ -14,7 +14,8 @@ function priceFromPage(raw) {
   const lines = String(raw || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
   const pricePattern = /(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)/g;
   const labelled = lines.filter((line) => /(?:our\s+)?(?:sale\s+)?price\s*[:：-]?/i.test(line));
-  const scan = labelled.length ? labelled : lines;
+  if (labelled.length === 0) return null;
+  const scan = labelled;
   const found = [];
   for (const line of scan) {
     for (const match of line.matchAll(pricePattern)) {
