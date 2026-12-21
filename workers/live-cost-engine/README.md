@@ -99,4 +99,16 @@ Each attempted search consumes one credit, including failed requests and retries
 
 ### Current verified-price scope
 
-The verified-price collector still has nine US jobs covering five material families. The 63 US and 41 UK discovery records do not expand the verified-price catalogue by themselves. UK public ranges remain disabled until GBP/VAT parsing, UK unit/specification mappings, postcode handling, and live-offer tests are implemented and pass the normal evidence threshold.
+The scheduled verified-price collector now has nine US jobs and five GB/UK jobs. The UK national path is enabled only for five tightly specified products:
+
+- General-purpose cement, 25kg bag.
+- Standard plasterboard, 12.5mm, 2400×1200mm.
+- OSB3, 18mm, 2440×1220mm.
+- CLS timber, 75×50mm, 2.4m length.
+- Knauf mineral-wool loft roll, 100mm, approximately 11.08m² pack.
+
+UK offers are accepted only when the product page gives a GBP price explicitly including VAT, a current stock/collection signal, and evidence that delivery is charged separately. UK seller identity uses the registrable domain (for example, separate .co.uk merchants remain separate sellers). The five UK jobs use a valid representative postcode for national collection; that postcode is removed from the public response.
+
+The 63 US and 41 UK snapshot rows remain discovery targets, not price observations. The US verified catalogue still covers only five material families/nine jobs; the remaining US targets and 36 remaining UK targets are not yet price-enabled. A range is still withheld until the evidence threshold is met (at least six comparable offers from three independent sellers, with no seller contributing more than half). Otherwise the API returns individual observations or insufficient evidence.
+
+This release provides national online prices only. A valid ZIP/postcode is checked, but local store-level pricing and city-specific availability are not yet implemented; the response marks location as not applied. Public responses omit seller names, URLs, and internal discovery evidence.
