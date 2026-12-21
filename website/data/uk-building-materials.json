@@ -14,7 +14,7 @@
   "periods": {
     "yearOverYear": "October 2025 to October 2026 (% change)",
     "monthOverMonth": "September 2026 to October 2026 (% change)",
-    "materialTable": "Percentage change as reported in the November 2026 bulletin; comparison window is not stated in the ODS table header."
+    "materialTable": "Percentage change as reported in the November 2026 bulletin; 12-month percentage changes as described in the official bulletin commentary; the ODS table header does not repeat the comparison window."
   },
   "constructionWorkSegments": [
     {
