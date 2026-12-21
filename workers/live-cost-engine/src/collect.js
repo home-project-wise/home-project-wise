@@ -6,12 +6,20 @@ import ukSnapshot from '../data/reference/uk-materials-snapshot-2026-12-21.json'
 import { MARKETS as DISCOVERY_MARKETS, MONTHLY_SEARCH_CAP } from '../config/discovery-plan.js';
 
 // Verified-price jobs currently supported by the normalised offer engine.
-export const JOBS = [
+export const US_JOBS = [
   ['portland-cement', 'pack_lb', '94'], ['concrete-mix', 'pack_lb', '80'], ['concrete-mix', 'pack_lb', '60'],
   ['drywall-sheet', 'thickness', '1/2'], ['drywall-sheet', 'thickness', '5/8'],
   ['osb-sheet', 'thickness', '7/16'], ['osb-sheet', 'thickness', '1/2'],
   ['lumber-2x4', 'length_ft', '8'], ['lumber-2x4', 'length_ft', '10'],
-].map(([material, field, value]) => ({ material, field, value, key: `US:${material}:${value}` }));
+].map(([material, field, value]) => ({ material, field, value, market: 'US', zip: '10001', key: 'US:' + material + ':' + value }));
+
+export const GB_JOBS = [
+  ['uk-cement-25kg', 'pack_kg', '25'], ['uk-plasterboard-125mm', 'thickness_mm', '12.5'],
+  ['uk-osb3-18mm', 'thickness_mm', '18'], ['uk-cls-75x50-24m', 'length_m', '2.4'],
+  ['uk-loft-roll-100mm-11m2', 'thickness_mm', '100'],
+].map(([material, field, value]) => ({ material, field, value, market: 'GB', zip: 'SW1A 1AA', key: 'GB:' + material + ':' + value }));
+
+export const JOBS = [...US_JOBS, ...GB_JOBS];
 
 // The 63-row snapshot expands discovery beyond the initial five material types.
 // These searches store raw evidence for later SKU-aware parsing; they are NOT offers.
@@ -121,7 +129,7 @@ export async function collectNext(env, deps = {}) {
   const job = JOBS.find((j) => !state[j.key] || now - Date.parse(state[j.key].at) >= REFRESH_MS);
   if (!job) return null;
   const budget = deps.budget || await loadSearchBudget(env, now);
-  if (!await reserveSearchCredit(env, now, 'US', budget)) return { status: 'budget_exhausted', market: 'US', key: job.key };
+  if (!await reserveSearchCredit(env, now, job.market, budget)) return { status: 'budget_exhausted', market: job.market, key: job.key };
   state[job.key] = { at: now.toISOString(), status: 'started' };
   await env.PRICES.put('state', JSON.stringify(state));
 
@@ -132,7 +140,7 @@ export async function collectNext(env, deps = {}) {
     return { status: res.status, json: async () => body };
   };
   const provider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl });
-  const result = await getPrices({ material: job.material, zip: '10001', scope: 'national', [job.field]: job.value },
+  const result = await getPrices({ material: job.material, zip: job.zip, market: job.market, scope: 'national', [job.field]: job.value },
     { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36 });
 
   const pages = (body?.results || []).map((r) => ({ url: r.url, title: r.title, score: r.score, raw: String(r.raw_content || '').slice(0, 20000) }));
@@ -155,14 +163,17 @@ async function stored(request, env, deps) {
   const q = Object.fromEntries(url.searchParams.entries());
   const check = validateRequest(q);
   if (!check.ok) return reply({ status: 'invalid_request', errors: check.errors }, 400);
-  const first = JOBS.find((j) => j.material === q.material);
-  const key = first && `US:${q.material}:${q[first.field] || first.value}`;
-  const saved = key && q.scope !== 'local' && (!q.market || q.market === 'US') ? await env.PRICES.get(`price:${key}`, 'json') : null;
+  const market = q.market || 'US';
+  const job = JOBS.find((j) => j.material === q.material && j.market === market
+    && (!q[j.field] || String(q[j.field]) === j.value));
+  const saved = job && q.scope !== 'local' ? await env.PRICES.get('price:' + job.key, 'json') : null;
   const now = deps.now ? deps.now() : new Date();
   if (!saved || now - Date.parse(saved.retrievedAt) > STALE_MS) {
     return reply({ status: 'insufficient_evidence', confidence: 'none', offers: [], message: 'There is not enough verified market data to calculate a reliable price yet.' });
   }
-  return reply(saved);
+  // Cron uses a representative valid postcode for national collection; do not leak it to visitors.
+  const { requestedZip, ...publicSaved } = saved;
+  return reply(publicSaved);
 }
 
 export default {
