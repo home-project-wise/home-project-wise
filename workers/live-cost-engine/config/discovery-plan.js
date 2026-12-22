@@ -1,12 +1,12 @@
 // Monthly discovery policy for the Live Cost Intelligence engine.
-// Search calls are a hard budget, not a goal. Only the primary three markets are active
-// until their coverage gates are met; EU markets are preconfigured for the next phase.
+// Hard cap shared by all markets. US and GB are phase one; Canada and Europe stay queued
+// until both primary markets pass their live evidence and freshness gates.
 export const MONTHLY_SEARCH_CAP = 250;
 
 export const MARKETS = {
-  US: { name: 'United States', locale: 'en-US', currency: 'USD', language: 'en', searchCountry: 'us', priority: 1, monthlyBudget: 125, enabled: true, units: 'imperial' },
-  GB: { name: 'United Kingdom', locale: 'en-GB', currency: 'GBP', language: 'en', searchCountry: 'uk', priority: 2, monthlyBudget: 75, enabled: true, units: 'metric_and_imperial' },
-  CA: { name: 'Canada', locale: 'en-CA', currency: 'CAD', language: 'en', searchCountry: 'ca', priority: 3, monthlyBudget: 50, enabled: true, units: 'metric_and_imperial' },
+  US: { name: 'United States', locale: 'en-US', currency: 'USD', language: 'en', searchCountry: 'us', priority: 1, monthlyBudget: 150, enabled: true, units: 'imperial' },
+  GB: { name: 'United Kingdom', locale: 'en-GB', currency: 'GBP', language: 'en', searchCountry: 'uk', priority: 2, monthlyBudget: 100, enabled: true, units: 'metric_and_imperial' },
+  CA: { name: 'Canada', locale: 'en-CA', currency: 'CAD', language: 'en', searchCountry: 'ca', priority: 3, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric_and_imperial' },
   FR: { name: 'France', locale: 'fr-FR', currency: 'EUR', language: 'fr', searchCountry: 'fr', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
   DE: { name: 'Germany', locale: 'de-DE', currency: 'EUR', language: 'de', searchCountry: 'de', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
   IT: { name: 'Italy', locale: 'it-IT', currency: 'EUR', language: 'it', searchCountry: 'it', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
@@ -40,9 +40,10 @@ export const MATERIAL_FAMILIES = [
 ];
 
 export const PROVIDERS = {
-  serpapi: { enabled: true, role: 'shopping_discovery', env: 'SERPAPI_API_KEY', spendMode: 'monthly_search_quota', productionStatus: 'credential_required' },
-  dataforseo: { enabled: true, role: 'shopping_products_and_sellers', env: 'DATAFORSEO_LOGIN_AND_PASSWORD', spendMode: 'pay_per_result', productionStatus: 'free_trial_credit_then_paid_topup', budgetGuardUsd: 0 },
-  brightdata: { enabled: true, role: 'direct_public_catalogue_extraction', env: 'BRIGHTDATA_API_TOKEN', spendMode: 'per_successful_record', productionStatus: 'free_monthly_credits_then_paid', budgetGuardUsd: 0 },
+  tavily: { enabled: true, role: 'public_web_discovery', env: 'TAVILY_API_KEY', spendMode: 'free_monthly_credits', monthlyHardCap: 250, paidFallback: false, productionStatus: 'free_only' },
+  serpapi: { enabled: false, role: 'shopping_discovery', env: 'SERPAPI_API_KEY', spendMode: 'paid_or_trial', productionStatus: 'disabled_free_only_policy' },
+  dataforseo: { enabled: false, role: 'shopping_products_and_sellers', env: 'DATAFORSEO_LOGIN_AND_PASSWORD', spendMode: 'pay_per_result', productionStatus: 'disabled_free_only_policy', budgetGuardUsd: 0 },
+  brightdata: { enabled: false, role: 'direct_public_catalogue_extraction', env: 'BRIGHTDATA_API_TOKEN', spendMode: 'per_successful_record', productionStatus: 'disabled_free_only_policy', budgetGuardUsd: 0 },
   priceapi: { enabled: false, role: 'international_price_comparison', env: 'PRICEAPI_TOKEN', spendMode: 'credits', productionStatus: 'blocked_pending_written_third_party_data_rights' },
 };
 
@@ -50,7 +51,7 @@ export const PROVIDERS = {
 // and only from a market/material that already meets its freshness and coverage gate.
 export const COVERAGE_GATES = {
   minimumDistinctSellers: 3,
-  minimumComparableOffers: 5,
+  minimumComparableOffers: 6,
   maxObservationAgeDays: 45,
   minimumMaterialCoverageRatio: 0.8,
   euActivationRequiresPrimaryMarketsPass: true,
