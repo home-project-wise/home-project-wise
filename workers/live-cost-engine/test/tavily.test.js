@@ -197,6 +197,21 @@ test('product-section parser still rejects conflicting prices and explicit unava
 });
 
 
+
+test('rejects original price, unanchored pages, wrong pack size and white cement', () => {
+  const originalOnly = page('https://shop.example/products/cement-94lb');
+  originalOnly.raw_content = originalOnly.raw_content.replace('Price: $14.99', 'Original price: $14.99');
+  const unanchored = page('https://shop.example/products/cement-94lb');
+  unanchored.raw_content = 'Unrelated masonry product details and specifications.\\nPrice: $14.99\\nIn Stock';
+  const wrongPack = page('https://shop.example/products/cement-94lb');
+  const white = page('https://shop.example/products/white-portland-cement-94lb', 'White Portland Cement 94 lb Bag');
+  white.raw_content = white.raw_content.replace('Portland Cement 94 lb Bag', 'White Portland Cement 94 lb Bag');
+  assert.equal(parseTavilyResults({ results: [originalOnly] }, { now: () => now }).offers.length, 0);
+  assert.equal(parseTavilyResults({ results: [unanchored] }, { now: () => now }).offers.length, 0);
+  assert.equal(parseTavilyResults({ results: [wrongPack] }, { now: () => now, spec: { pack_lb: '80' } }).offers.length, 0);
+  assert.equal(parseTavilyResults({ results: [white] }, { now: () => now, material: 'portland-cement', spec: { pack_lb: '94' } }).offers.length, 0);
+});
+
 test('parses UK product prices only when VAT and separate delivery are explicit', () => {
   const sheet = {
     url: 'https://sheetmaterialswholesale.co.uk/12-5mm-standard-plasterboard-square-edge-2400-x-1200mm',
