@@ -48,8 +48,8 @@ export function normalizeOnsMonths(months) {
   const normalized = [];
   for (const point of Array.isArray(months) ? months : []) {
     const date = String(point?.date || '').trim().toUpperCase();
-    let match = /^(\\d{4})[ -](JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)$/.exec(date);
-    if (!match) match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(date);
+    let match = /^(\d{4})[ -](JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)$/.exec(date);
+    if (!match) match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(date);
     if (!match && point?.year && point?.month) {
       const monthName = String(point.month).slice(0, 3).toUpperCase();
       const month = MONTHS[monthName] || String(point.month).padStart(2, '0');
@@ -96,6 +96,7 @@ export async function fetchOnsMarketSignal(materialId, { fetchImpl = globalThis.
       name: source.kind === 'import' ? 'Import Producer Price Index' : 'Producer Price Index',
       seriesId: source.id,
       seriesLabel: source.label,
+      publicLabel: source.label,
       unit: 'index_points',
       scope: source.scope,
       base: '2015=100',
