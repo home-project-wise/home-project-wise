@@ -9,7 +9,7 @@ function weightMaterial(id, label, include, exclude, sanity) {
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
       const lb = parseWeightLb(title);
       if (!lb) return { error: 'unit_unparseable' };
-      if (spec.pack_lb && Number(spec.pack_lb) !== lb) return { error: 'spec_mismatch' };
+      if (spec.pack_lb && Math.abs(Number(spec.pack_lb) - lb) >= 0.01) return { error: 'spec_mismatch' };
       return { qty: lb, unit: 'lb' };
     },
   };

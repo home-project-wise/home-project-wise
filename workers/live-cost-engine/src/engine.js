@@ -38,8 +38,8 @@ export function redact(text, secrets = []) {
 }
 
 const NATIONAL_DISCLOSURE = 'National market estimate; actual local prices and availability may differ.';
-const COMMON = [
-  'Prices are read from the cited sources at the times shown. Pre-tax and excluding delivery.',
+const common = (market) => [
+  `Prices are read from the cited sources at the times shown. ${market.taxPolicy === 'include_tax' ? 'Tax-inclusive' : 'Pre-tax'} and excluding delivery.`,
   'Search snippets are never used as prices; only source-backed offers count.',
 ];
 
@@ -74,7 +74,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
   // Local pricing requires real store resolution. Never silently downgrade to national.
   let stores = null;
   if (scope === 'local') {
-    const unavailable = (reason) => ({ ...base, status: 'local_unavailable', reason, offers: [], disclosures: COMMON,
+    const unavailable = (reason) => ({ ...base, status: 'local_unavailable', reason, offers: [], disclosures: common(market),
       note: 'Local store pricing is not available for this request. No price is shown. Request scope=national for clearly labelled national prices.' });
     if (!locator) return unavailable('no_store_locator');
     try { stores = await locator(zip, radiusMi); } catch { return unavailable('store_locator_failed'); }
@@ -122,7 +122,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     rejected,
     issues,
     providerErrors,
-    disclosures: [scope === 'local' ? `Local market estimate within ${radiusMi} miles.` : NATIONAL_DISCLOSURE, ...COMMON],
+    disclosures: [scope === 'local' ? `Local market estimate within ${radiusMi} miles.` : NATIONAL_DISCLOSURE, ...common(market)],
     storesInRadius: stores ? stores.length : undefined,
   };
 
