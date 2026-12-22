@@ -41,5 +41,7 @@ test('GB records stay separate from US and carry GBP tax-inclusive wording', asy
   assert.equal(gb.currency, 'GBP');
   assert.equal(gb.offers.length, 1);
   assert.equal(JSON.stringify(gb).includes('Pre-tax'), false);
-  assert.equal((await ask('zip=10001')).offers.length, 0);
+  const us = await ask('zip=10001');
+  assert.equal(us.status, 'invalid_request');
+  assert.ok(us.errors.includes('metric_spec_not_supported_for_market'));
 });
