@@ -26,7 +26,7 @@ async function savePriceIfBetter(env, key, result, now) {
   const storageKey = 'price:' + key;
   const current = await env.PRICES.get(storageKey, 'json');
   const currentAge = current?.retrievedAt ? now.getTime() - Date.parse(current.retrievedAt) : Infinity;
-  const currentFresh = Number.isFinite(currentAge) && currentAge <= STALE_MS;
+  const currentFresh = Number.isFinite(currentAge) && currentAge >= 0 && currentAge <= STALE_MS;
   // A sparse refresh must not downgrade a still-fresh, multi-seller range to one offer.
   if (currentFresh && current.status === 'range' && result.status !== 'range') return false;
   await env.PRICES.put(storageKey, JSON.stringify(toPublicPriceResponse(result)));
