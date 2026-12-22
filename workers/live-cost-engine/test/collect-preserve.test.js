@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { collectAll } from '../src/collect.js';
+import { collectAll, shouldPreserveFreshRecord } from '../src/collect.js';
 
 // Synthetic fixtures on example.test.
 const now = () => new Date('2026-12-22T12:00:00.000Z');
@@ -23,4 +23,25 @@ test('a one-offer run keeps a fresh richer record', async () => {
 
 test('a stale richer record is replaced', async () => {
   assert.equal((await run('2026-12-19T06:00:00.000Z')).offers.length, 1);
+});
+
+test('a smaller fresh qualified range cannot replace a richer fresh range', () => {
+  const at = new Date('2026-12-22T12:00:00.000Z');
+  const current = {
+    status: 'range', retrievedAt: '2026-12-22T06:00:00.000Z',
+    range: { offerCount: 10, sellerCount: 4 }, offers: Array.from({ length: 10 }, () => ({})),
+  };
+  const weakerRange = {
+    status: 'range', range: { offerCount: 6, sellerCount: 3 },
+    offers: Array.from({ length: 6 }, () => ({})),
+  };
+  const strongerRange = {
+    status: 'range', range: { offerCount: 11, sellerCount: 4 },
+    offers: Array.from({ length: 11 }, () => ({})),
+  };
+  assert.equal(shouldPreserveFreshRecord(current, weakerRange, at), true);
+  assert.equal(shouldPreserveFreshRecord(current, { status: 'individual_offers', offers: [{}] }, at), true);
+  assert.equal(shouldPreserveFreshRecord(current, strongerRange, at), false);
+  const stale = { ...current, retrievedAt: '2026-12-19T06:00:00.000Z' };
+  assert.equal(shouldPreserveFreshRecord(stale, weakerRange, at), false);
 });
