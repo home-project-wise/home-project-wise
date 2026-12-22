@@ -24,7 +24,7 @@ function weightMaterial(id, label, include, exclude, sanity) {
 
 function sheetMaterial(id, label, include, exclude, defaultThickness, sanity) {
   return {
-    id, label, unit: 'sqft', metricUnit: 'sqm', sanity,
+    id, label, unit: 'sqft', metricUnit: 'sqm', metricSanity: { min: 1, max: 20 }, sanity,
     quantity(title, spec, market) {
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
       if (market?.id === 'GB') {
@@ -56,7 +56,7 @@ export const MATERIALS = {
   'osb-sheet': sheetMaterial('osb-sheet', 'OSB sheathing',
     /\bosb\b|oriented\s+strand/i, [/plywood|treated/i], '7/16', { min: 0.4, max: 4 }),
   'lumber-2x4': {
-    id: 'lumber-2x4', label: '2x4 framing lumber', unit: 'lf', metricUnit: 'm', sanity: { min: 0.3, max: 6 },
+    id: 'lumber-2x4', label: '2x4 framing lumber', unit: 'lf', metricUnit: 'm', metricSanity: { min: 1, max: 20 }, sanity: { min: 0.3, max: 6 },
     quantity(title, spec, market) {
       if (/pressure|treated|cedar|redwood|ground\s+contact|drywall|gypsum|osb|plywood|sheet|panel/i.test(title)) {
         return { error: 'wrong_product' };
