@@ -252,6 +252,61 @@
       "evidenceChecked": "2026-12-22",
       "status": "candidate_not_product_specific",
       "notes": "Earlier manual note recorded £7.99 ex VAT / £9.59 inc VAT and stock confirmed before dispatch, but current category page shows PB8412 as a multi-option product family; do not auto-ingest."
+    },
+    {
+      "market": "US",
+      "material": "roof-underlayment",
+      "spec": "Interwrap UDL25 synthetic underlayment 250 ft x 48 in, coverage 1001.04 sq ft",
+      "seller": "McCoy's",
+      "url": "https://www.mccoys.com/shop/p/6951669-052303-08/interwrap-udl25-roof-underlayment-roll-250-ft-l-48-in-w-gray-synthetic",
+      "price": 191.99,
+      "currency": "USD",
+      "scope": "Ship to Store; selected San Marcos TX listing",
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_store_scope_and_stock_required",
+      "notes": "Direct page shows $191.99/roll and exact dimensions/coverage; stock is shown for ship-to-store, not selected-store inventory."
+    },
+    {
+      "market": "US",
+      "material": "building-wire",
+      "spec": "Southwire 22974036 THHN 10 AWG 50 ft, white nylon sheath, SKU ECOM-15990",
+      "seller": "Wilco Farm Stores",
+      "url": "https://farmstore.com/product/home-outdoor-living/tools-hardware-diy/electrical/southwire-22974036-building-wire-10-awg-50-ft-l-white-nylon-sheath-15990",
+      "price": 59.99,
+      "currency": "USD",
+      "scope": "McMinnville OR selected store",
+      "storeStock": 2,
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_different_variant_than_prior_observation",
+      "notes": "This is a distinct white 10 AWG variant; do not substitute for prior 10 AWG red wire $34.99."
+    },
+    {
+      "market": "US",
+      "material": "building-wire",
+      "spec": "Southwire 22977336 THHN 10 AWG 50 ft, green nylon sheath, SKU ECOM-15992",
+      "seller": "Wilco Farm Stores",
+      "url": "https://farmstore.com/product/home-outdoor-living/tools-hardware-diy/electrical/southwire-22977336-building-wire-10-awg-50-ft-l-green-nylon-sheath-15992",
+      "price": 33.98,
+      "currency": "USD",
+      "scope": "McMinnville OR selected store",
+      "storeStock": 0,
+      "evidenceChecked": "2026-12-22",
+      "status": "rejected_out_of_stock_at_selected_store",
+      "notes": "Page displays $33.98 and out of stock at McMinnville; other store stock does not qualify for this selected-store observation."
+    },
+    {
+      "market": "US",
+      "material": "plumbing-primer",
+      "spec": "Oatey 30757 purple primer 16 oz",
+      "seller": "Ward's ACE & Country Store",
+      "url": "https://wardsace.com/product/primer-pvc-purple-16oz/",
+      "price": 16.99,
+      "currency": "USD",
+      "scope": "Store stock listing, location not normalized",
+      "storeStock": 1,
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_store_location_required",
+      "notes": "Page shows $16.99 and 1 in stock, but location/ZIP must be resolved before using as a local observation."
     }
   ],
   "manualObservations": [
@@ -272,7 +327,7 @@
       "price": 191.99,
       "currency": "USD",
       "seller": "McCoy's",
-      "url": null,
+      "url": "https://www.mccoys.com/shop/p/6951669-052303-08/interwrap-udl25-roof-underlayment-roll-250-ft-l-48-in-w-gray-synthetic",
       "scope": "Online listing",
       "date": "2026-12-22",
       "status": "manual_page_verified_url_recovery_required"
