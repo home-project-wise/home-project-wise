@@ -8,7 +8,7 @@ const BLOCKED_HOSTS = new Set([
   'buildrule.com', 'materialcalc.net', 'designtransitionstudio.com',
   // Explicit scrape/commercial-use restrictions, non-binding pricing, or non-national branch-only stock.
   'insulationuk.co.uk', 'roofingoutlet.co.uk', 'huwsgray.co.uk',
-  'buildingshop.co.uk', 'selcobw.com', 'beesleyandfildes.co.uk',
+  'buildingshop.co.uk', 'builderdepot.co.uk', 'selcobw.com', 'beesleyandfildes.co.uk',
 ]);
 const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
