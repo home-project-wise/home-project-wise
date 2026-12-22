@@ -44,7 +44,7 @@ test('stored price route preserves the 20 requests/minute limit and Retry-After'
 });
 
 
-import { collectNext, DISCOVERY_JOBS, MONTHLY_SEARCH_CAP } from '../src/collect.js';
+import { collectNext, DISCOVERY_JOBS, MONTHLY_SEARCH_CAP, MARKET_SEARCH_CAPS } from '../src/collect.js';
 
 const searchResult = (url, title, price, currencyLine = '') => ({
   url, title, score: 0.95,
@@ -94,8 +94,7 @@ test('scheduled discovery reserves at most one search and stores a qualified US 
 test('scheduled discovery targets GB metric specs and stores only VAT and delivery-qualified offers', async () => {
   const store = kv();
   const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
-  const state = Object.fromEntries(DISCOVERY_JOBS.filter((j) => j.market === 'US').map((j) => [j.key, { at: now().toISOString() }]));
-  await store.put('discovery-state', JSON.stringify(state));
+  await store.put('search-budget:2026-12', JSON.stringify({ used: 150, byMarket: { US: 150, GB: 0 }, cap: MONTHLY_SEARCH_CAP }));
   let requestBody;
   const fetchImpl = async (_url, options) => {
     requestBody = JSON.parse(options.body);
@@ -126,6 +125,9 @@ test('scheduled discovery targets GB metric specs and stores only VAT and delive
   assert.equal(result.status, 'range');
   assert.equal(result.offers, 6);
   assert.equal(result.sellers, 3);
+  const budget = await store.get('search-budget:2026-12', 'json');
+  assert.equal(budget.byMarket.US, MARKET_SEARCH_CAPS.US);
+  assert.equal(budget.byMarket.GB, 1);
   const saved = await store.get('price:GB:general-cement:25', 'json');
   assert.equal(saved.currency, 'GBP');
   assert.equal(saved.unit, 'kg');
@@ -147,4 +149,5 @@ test('discovery job catalogue covers US and GB without enabling Canada or EU col
   assert.ok(DISCOVERY_JOBS.some((j) => j.market === 'US' && j.material === 'osb-sheet'));
   assert.ok(DISCOVERY_JOBS.some((j) => j.market === 'GB' && j.material === 'drywall-sheet' && j.value === '12.5'));
   assert.equal(DISCOVERY_JOBS.some((j) => ['CA','FR','DE','IT','ES','NL'].includes(j.market)), false);
+  assert.deepEqual(MARKET_SEARCH_CAPS, { US: 150, GB: 100 });
 });
