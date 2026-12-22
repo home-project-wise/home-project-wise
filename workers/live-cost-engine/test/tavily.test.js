@@ -168,6 +168,14 @@ test('parseTavilyResults rejects misleading stock, price and currency signals', 
   assert.equal(parseTavilyResults({ results: [foreign] }, { now: () => now }).offers.length, 0);
 });
 
+test('Tavily rejects branch-specific prices from national online evidence', () => {
+  const local = page('https://shop.example/products/cement-94lb');
+  local.raw_content += '\nLocal store prices may vary by location. Enter your ZIP code for local pricing.';
+  const parsed = parseTavilyResults({ results: [local] }, { now: () => now, approvedSellers: approvedSellers('shop.example') });
+  assert.equal(parsed.offers.length, 0);
+  assert.ok(parsed.issues.some((issue) => issue.reason === 'price_scope_not_national'));
+});
+
 test('parseTavilyResults counts subdomains of one site as one seller', () => {
   const results = ['www', 'store'].map((s) => page(`https://${s}.seller.com/products/cement-${s}`));
   assert.equal(parseTavilyResults({ results }, { now: () => now, approvedSellers: approvedSellers('seller.com') }).sellers.length, 1);
