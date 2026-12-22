@@ -16,6 +16,10 @@ const AVAILABLE = /\b(?:in stock|available online|available to ship|ready for pi
 const VAT_INCLUDED = /\b(?:inc(?:luding)?\.?\s*VAT|VAT\s*(?:included|inclusive)|inclusive of VAT|includes VAT)\b/i;
 const VAT_EXCLUDED = /\b(?:ex(?:cluding)?\.?\s*VAT|VAT not included|plus VAT)\b/i;
 const DELIVERY_EXCLUDED = /\b(?:(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:are\s+)?(?:additional|extra|separate)|(?:delivery|shipping)\s+(?:calculated|added)\s+(?:at|on)\s+checkout|plus\s+(?:delivery|shipping)|excluding\s+(?:delivery|shipping))\b/i;
+const FOREIGN_HOST = {
+  US: new RegExp('\\.(?:ca|co\\.uk|org\\.uk|com\\.au|co\\.nz|co\\.za|com\\.sg)$', 'i'),
+  GB: new RegExp('\\.(?:ca|com\\.au|co\\.nz|co\\.za|com\\.sg|us)$', 'i'),
+};
 
 function productSection(raw, title) {
   const text = String(raw || '');
@@ -121,8 +125,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     try { url = new URL(result.url); } catch { continue; }
     const host = url.hostname.toLowerCase();
     if (url.protocol !== 'https:' || hostBlocked(host)) continue;
-    if (market === 'US' && /\\.(?:ca|co\\.uk|org\\.uk|com\\.au|co\\.nz|co\\.za|com\\.sg)$/i.test(host)) continue;
-    if (market === 'GB' && /\\.(?:ca|com\\.au|co\\.nz|co\\.za|com\\.sg|us)$/i.test(host)) continue;
+    if (FOREIGN_HOST[market].test(host)) continue;
     const title = String(result.title || '').trim();
     const raw = productSection(result.raw_content, title);
     if (!title || raw.length < 80) continue;
