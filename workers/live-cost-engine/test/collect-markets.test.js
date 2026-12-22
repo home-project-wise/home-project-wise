@@ -30,7 +30,7 @@ test('GB accepts only GBP, VAT-inclusive offers that state the pack size', async
   assert.equal(good.report['GB:concrete-mix:20'].offers, 1, JSON.stringify(good.report));
   for (const bad of [{ vat: null }, { vat: false }, { currency: 'USD' }, { name: 'Concrete Mix' }]) {
     const { report } = await run(page(bad));
-    assert.equal(report['GB:concrete-mix:44.09'].offers, 0, JSON.stringify(bad));
+    assert.equal(report['GB:concrete-mix:20'].offers, 0, JSON.stringify(bad));
   }
 });
 
