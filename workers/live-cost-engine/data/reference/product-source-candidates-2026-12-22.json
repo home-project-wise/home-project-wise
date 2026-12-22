@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-22",
+  "purpose": "Discovery candidates recovered/added during the 2026-12-22 US/UK coverage pass. This file is not an offer feed: records do not count toward live price ranges until the Worker verifies page JSON-LD, availability, market tax basis, seller identity, and permitted automated access.",
+  "records": [
+    {
+      "market": "US",
+      "material": "concrete-mix",
+      "spec": "Quikrete 1101-80 concrete mix, 80 lb bag, 4000 PSI",
+      "seller": "Voomi Supply",
+      "url": "https://voomisupply.com/products/quikrete-1101-80-concrete-mix-80-lbs-replacement-mpn",
+      "price": 14.99,
+      "currency": "USD",
+      "availability": "In Stock",
+      "scope": "national freight delivery",
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_pending_worker_jsonld_and_source_policy",
+      "notes": "Direct product page lists SKU 1101-80, 80 lb, price $14.99, In Stock, ships via freight 1-3 business days. Do not combine with local pickup prices without delivery scope normalization."
+    },
+    {
+      "market": "GB",
+      "material": "uk-osb3",
+      "spec": "Sterling OSB3 board 2440 x 1220 x 11 mm",
+      "seller": "Building Shop",
+      "url": "https://buildingshop.co.uk/product/sterling-11mm-osb3-board-2440-x-1220mm-sheet/",
+      "price": 19.7,
+      "currency": "GBP",
+      "vatBasis": "included",
+      "scope": "UK mainland delivery",
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_availability_unconfirmed",
+      "notes": "Product page shows £19.70 inc VAT and delivery 1-2 working days; no explicit stock signal. 11 mm is not the 18 mm OSB3 job."
+    },
+    {
+      "market": "GB",
+      "material": "uk-plasterboard-125mm",
+      "spec": "Standard tapered-edge plasterboard 2400 x 1200 x 12.5 mm",
+      "seller": "Building Shop",
+      "url": "https://buildingshop.co.uk/product/plasterboard-2400-x-1200-x-12-5mm-sheet-tapered-edge/",
+      "price": 11.4,
+      "currency": "GBP",
+      "vatBasis": "included",
+      "scope": "UK mainland delivery",
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_availability_unconfirmed",
+      "notes": "Page shows £11.40 inc VAT, SKU/Product ID 10866, estimated delivery 2 working days and ordering information; stock status not explicit."
+    },
+    {
+      "market": "GB",
+      "material": "uk-cement-25kg",
+      "spec": "Cement 25 kg paper bag",
+      "seller": "Building Shop",
+      "url": "https://buildingshop.co.uk/product/cement-25kg-bag-paper-bag/",
+      "price": 7.79,
+      "currency": "GBP",
+      "vatBasis": "included",
+      "scope": "UK mainland delivery",
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_availability_unconfirmed",
+      "notes": "Page shows £7.79 inc VAT, but no explicit stock signal in extracted page."
+    },
+    {
+      "market": "GB",
+      "material": "uk-timber-4x2-3m",
+      "spec": "Sawn and treated C16/C24 timber 95 x 47 mm, 3 m",
+      "seller": "Building Shop",
+      "url": "https://buildingshop.co.uk/product/sawn-treated-timber-c16-c24-4-x-2-95-x-45mm-3m-length/",
+      "price": 7.51,
+      "currency": "GBP",
+      "vatBasis": "included",
+      "scope": "UK mainland delivery",
+      "evidenceChecked": "2026-12-22",
+      "status": "candidate_availability_unconfirmed",
+      "notes": "Page shows £7.51 inc VAT. Product title says 95x47 mm; URL slug says 95x45 mm, so exact cross-section must be resolved before acceptance."
+    }
+  ]
+}
