@@ -5,6 +5,6 @@
 export const MARKETS = {
   US: { id: 'US', currency: 'USD', postal: /^\d{5}$/, postalError: 'invalid_zip', taxPolicy: 'exclude_tax', itemPriceExcludesDelivery: true, enabled: true },
   // Collector and engine support only; stays disabled until the deployed Worker accepts real GB evidence.
-  GB: { id: 'GB', currency: 'GBP', postal: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i, postalError: 'invalid_postcode', taxPolicy: 'include_tax', itemPriceExcludesDelivery: false, enabled: false },
+  GB: { id: 'GB', currency: 'GBP', postal: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i, postalError: 'invalid_postcode', taxPolicy: 'include_tax', itemPriceExcludesDelivery: true, enabled: false },
   // Planned: CA, FR, DE, IT, ES, NL. Their entries need source and terms review first.
 };
