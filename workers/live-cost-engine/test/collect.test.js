@@ -100,6 +100,29 @@ test('scheduled discovery reserves at most one search and stores a qualified US 
   assert.equal(JSON.stringify(saved).includes('seller1.com'), false);
 });
 
+test('scheduled discovery retains unapproved retailer URLs but never counts them as price evidence', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const fetchImpl = async () => ({
+    status: 200,
+    json: async () => ({
+      results: Array.from({ length: 6 }, (_, i) => searchResult(
+        'https://new-seller-' + (i + 1) + '.example/products/portland-cement-94lb',
+        'Portland Cement 94 lb Bag',
+        '19.99',
+      )),
+    }),
+  });
+  const result = await collectNext(env, { fetchImpl, now, products: [], sellers: [] });
+  assert.equal(result.status, 'insufficient_evidence');
+  assert.equal(result.offers, 0);
+  assert.equal(result.candidates, 6);
+  assert.equal((await store.get('price:US:portland-cement:94', 'json')), null);
+  const saved = await store.get('discovery-candidates:US:portland-cement:94', 'json');
+  assert.equal(saved.candidates.length, 6);
+  assert.ok(saved.candidates.every((candidate) => candidate.sellerApproved === false));
+});
+
 test('scheduled discovery targets GB metric specs and stores only VAT and delivery-qualified offers', async () => {
   const store = kv();
   const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
