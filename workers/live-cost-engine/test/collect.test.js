@@ -243,6 +243,28 @@ test('parser upgrades replay stored raw pages without another Tavily search or b
   assert.equal((await store.get('state', 'json'))[US_JOBS[0].key].parserVersion, PARSER_VERSION);
 });
 
+
+test('parser replay does not advance the original observation timestamp', async () => {
+  const store = kv();
+  const observedAt = new Date(now().getTime() - 2 * 60 * 60 * 1000);
+  const state = Object.fromEntries(JOBS.map((job) => [job.key, {
+    at: now().toISOString(), status: 'individual_offers', parserVersion: PARSER_VERSION,
+  }]));
+  state[US_JOBS[0].key] = { at: observedAt.toISOString(), status: 'individual_offers' };
+  await store.put('state', JSON.stringify(state));
+  await store.put('raw:' + US_JOBS[0].key, JSON.stringify([{
+    url: 'https://merchant.com/products/portland-cement-94lb',
+    title: 'Portland Cement 94 lb Bag', score: 0.96,
+    raw: '# Portland Cement 94 lb Bag\\nProduct specifications: Type I/II Portland cement, 94 lb bag.\\nPrice: $14.99\\nIn Stock',
+  }]));
+  const env = { PRICES: store };
+  const result = await collectNext(env, { now, fetchImpl: async () => { throw new Error('search must not run'); } });
+  assert.equal(result.replayed, true);
+  const saved = await store.get('price:' + US_JOBS[0].key, 'json');
+  assert.equal(saved.retrievedAt, observedAt.toISOString());
+  assert.equal(result.offers, 1);
+});
+
 test('successful empty reference refresh removes stale raw discovery pages', async () => {
   const store = kv();
   await store.put('raw:US:reference:001', JSON.stringify([{ url: 'https://old.example/product', raw: 'old page' }]));
@@ -253,7 +275,7 @@ test('successful empty reference refresh removes stale raw discovery pages', asy
   assert.equal(await store.get('raw:US:reference:001'), null);
 });
 
-test('successful out-of-stock refresh removes the old public price but keeps the new raw page', async () => {
+test('successful but inconclusive out-of-stock refresh preserves last-good price with bounded freshness', async () => {
   const store = kv();
   const state = Object.fromEntries(JOBS.slice(1).map((job) => [job.key, {
     at: now().toISOString(), status: 'individual_offers', parserVersion: PARSER_VERSION,
@@ -268,7 +290,7 @@ test('successful out-of-stock refresh removes the old public price but keeps the
   }] }) });
   const result = await collectNext(env, { fetchImpl, now });
   assert.equal(result.offers, 0);
-  assert.equal(await store.get('price:US:portland-cement:94', 'json'), null);
+  assert.deepEqual(await store.get('price:US:portland-cement:94', 'json'), { retrievedAt: now().toISOString(), offers: [{ price: 14.99 }] });
   const raw = await store.get('raw:US:portland-cement:94', 'json');
   assert.equal(raw[0].title, 'Portland Cement 94 lb Bag');
 });
