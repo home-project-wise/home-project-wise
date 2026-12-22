@@ -12,9 +12,9 @@ const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.
 
 // Only explicit product-price lines count. Accept common retailer formats such as
 // "Regular price $18.99" and "$3.95 /each", but never arbitrary prices in prose.
-const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular|original)\s+)?price[\s*_]*[:：]?\s*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
+const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular)\\s+)?price[\s*_]*[:：]?\s*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
 const SIMPLE_PRICE_LINE = /^[\s*_#>-]*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
-const GBP_PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular|original)\s+)?price[\s*_]*[:：]?\s*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
+const GBP_PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular)\\s+)?price[\s*_]*[:：]?\s*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
 const SIMPLE_GBP_PRICE_LINE = /^[\s*_#>-]*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
 const DELIVERY_EXCLUDED = /\b(?:delivery charges apply|delivery costs? (?:apply|extra|separate|calculated)|plus delivery|delivery calculated at checkout|delivery charged separately|delivery not included)\b/i;
 const FOREIGN_CURRENCY = /\b(?:CAD|AUD|NZD|SGD|HKD|MXN)\b|(?:CA|AU|NZ|HK|C|A)\$/;
@@ -40,9 +40,8 @@ function productSection(raw, title) {
       return related ? window.slice(0, related.index) : window;
     }
   }
-  // If the title is not repeated in extracted content, fail conservatively:
-  // only a single unambiguous price across the whole page can be considered.
-  return text;
+  // If the product title cannot be anchored in the page extraction, fail closed.
+  return '';
 }
 
 function priceFromPage(raw, title, market) {
@@ -74,6 +73,19 @@ function priceFromPage(raw, title, market) {
   return null;
 }
 
+function matchesRequestedSpec(text, spec = {}) {
+  const compact = String(text || '').toLowerCase().replace(/\\s+/g, '');
+  for (const [key, suffixes] of Object.entries({ pack_lb: ['lb', 'lbs'], pack_kg: ['kg'], thickness_mm: ['mm'], length_m: ['m'], length_ft: ['ft'] })) {
+    if (spec[key] == null) continue;
+    const value = String(spec[key]).toLowerCase().replace(/\\s+/g, '');
+    if (!suffixes.some((suffix) => compact.includes(value + suffix))) return false;
+  }
+  if (spec.thickness != null) {
+    const value = String(spec.thickness).toLowerCase().replace(/\\s+/g, '');
+    if (!compact.includes(value + 'in') && !compact.includes(value + 'inch') && !compact.includes(value + 'inches')) return false;
+  }
+  return true;
+}
 function isAvailable(raw, title, market) {
   const text = productSection(raw, title);
   if (UNAVAILABLE.test(text)) return false;
@@ -123,7 +135,7 @@ export function buildSearchQuery(material, spec = {}, market = 'US') {
   return details.join(' ');
 }
 
-export function parseTavilyResults(body, { now = () => new Date(), market = 'US', minScore = 0.45 } = {}) {
+export function parseTavilyResults(body, { now = () => new Date(), market = 'US', material = null, spec = {}, minScore = 0.45 } = {}) {
   const results = Array.isArray(body?.results) ? body.results : [];
   const offers = [];
   const sellers = new Map();
@@ -139,7 +151,9 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     if (!title || raw.length < 80) continue;
     const price = priceFromPage(raw, title, market);
     const section = productSection(raw, title);
-    if (price == null || !isAvailable(raw, title, market)) continue;
+    if (!section || price == null || !isAvailable(raw, title, market)) continue;
+    if (material === 'portland-cement' && /\bwhite\s+cement\b/i.test(title + '\n' + section)) continue;
+    if (!matchesRequestedSpec(title + '\n' + section, spec)) continue;
     if (market === 'GB' && !DELIVERY_EXCLUDED.test(section) && !DELIVERY_EXCLUDED.test(raw)) continue;
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
@@ -160,7 +174,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
   return { offers, sellers: [...sellers.values()], issues: [] };
 }
 
-export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US' }) {
+export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US', material = null, spec = {} }) {
   if (!apiKey) throw err('search_not_configured');
   let response;
   try {
@@ -180,7 +194,7 @@ export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch
   if (response.status !== 200) throw err('search_failed');
   let body;
   try { body = await response.json(); } catch { throw err('search_failed'); }
-  return parseTavilyResults(body, { now, market });
+  return parseTavilyResults(body, { now, market, material, spec });
 }
 
 export function createTavilyProvider({ apiKey, fetchImpl = globalThis.fetch, maxResults = 20 } = {}) {
@@ -190,7 +204,7 @@ export function createTavilyProvider({ apiKey, fetchImpl = globalThis.fetch, max
     async find({ material, spec = {} }, { now, scope, market = 'US' }) {
       if (scope === 'local') return { offers: [], sellers: [], issues: [{ reason: 'search_is_national_only' }] };
       const query = buildSearchQuery(material, spec, market);
-      const result = await searchTavily({ apiKey, query, fetchImpl, maxResults, now: () => now || new Date(), market });
+      const result = await searchTavily({ apiKey, query, fetchImpl, maxResults, now: () => now || new Date(), market, material, spec });
       this.sellers = result.sellers;
       return result;
     },
