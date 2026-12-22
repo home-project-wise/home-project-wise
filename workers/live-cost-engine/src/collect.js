@@ -47,7 +47,7 @@ export const DISCOVERY_JOBS = [
   { key: 'US:lumber-2x4:8', market: 'US', material: 'lumber-2x4', field: 'length_ft', value: '8', default: true },
   { key: 'US:lumber-2x4:10', market: 'US', material: 'lumber-2x4', field: 'length_ft', value: '10' },
   { key: 'GB:general-cement:25', market: 'GB', material: 'general-cement', field: 'pack_kg', value: '25', default: true },
-  { key: 'GB:concrete-mix:20', market: 'GB', material: 'concrete-mix', field: 'pack_kg', value: '20', default: true },
+  { key: 'GB:concrete-mix:25', market: 'GB', material: 'concrete-mix', field: 'pack_kg', value: '25', default: true },
   { key: 'GB:drywall-sheet:12.5', market: 'GB', material: 'drywall-sheet', field: 'thickness_mm', value: '12.5', default: true },
   { key: 'GB:osb-sheet:11', market: 'GB', material: 'osb-sheet', field: 'thickness_mm', value: '11', default: true },
   { key: 'GB:lumber-2x4:3', market: 'GB', material: 'lumber-2x4', field: 'length_m', value: '3', default: true },
