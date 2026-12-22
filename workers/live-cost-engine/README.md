@@ -78,3 +78,37 @@ All merchants in `config/merchants.js` ship disabled. robots.txt check on 2026-1
 **Proven (synthetic contract fixtures, 50 tests):** parsing and per-unit maths; spec, unit and product matching (including a regression where "1/2 in. x 4 ft." drywall matched the 2x4 pattern); tax, delivery, availability, seller-host, product-ID and freshness proof; duplicates; scope separation; ZIP-driven store selection; `local_unavailable` instead of fake local prices; feed parsing and ingestion, outage and stale-feed handling; config-driven API lookups and status handling; source validation; scheduled ingestion through the Worker; CORS, rate limit, misconfiguration, secret absence and redaction.
 
 **Not proven:** live Tavily extraction quality against real product pages until the Worker secret is configured and a real smoke test is run; any real retailer feed or API (the field names in the tests are ours, not any retailer's schema), real catalogue coverage of the five materials, real store directories or ZIP data, JSON-LD coverage on real pages, KV behaviour and memory limits on Cloudflare, deployment.
+
+
+## US and UK discovery queue (21 December 2026)
+
+The scheduled collector now keeps separate discovery evidence for the 63-row US snapshot and the 41-row UK snapshot. It searches five targets per scheduled run, completing the US queue before moving to GB/UK. UK discovery requests are country-filtered and ask for GBP prices including VAT.
+
+**Discovery pages are not price observations.** They are retained internally in KV for later product/specification parsing. They do not create price records, count toward public ranges, or appear in visitor responses.
+
+### Search budget
+
+All Tavily search requests made by scheduled discovery and verified-price collection share one persisted UTC-calendar-month budget:
+
+- Global ceiling: 250 requests.
+- US allocation: 125.
+- GB/UK allocation: 75.
+- Canada allocation reserved for the later phase: 50.
+
+Each attempted search consumes one credit, including failed requests and retries. The collector stops at the global or market allocation limit and resets the counter at the next UTC month. A market that reaches its allocation does not block another market's remaining allocation.
+
+### Current verified-price scope
+
+The scheduled verified-price collector now has nine US jobs and five GB/UK jobs. The UK national path is enabled only for five tightly specified products:
+
+- General-purpose cement, 25kg bag.
+- Standard plasterboard, 12.5mm, 2400×1200mm.
+- OSB3, 18mm, 2440×1220mm.
+- CLS timber, 75×50mm, 2.4m length.
+- Knauf mineral-wool loft roll, 100mm, approximately 11.08m² pack.
+
+UK offers are accepted only when the product page gives a GBP price explicitly including VAT, a current stock/collection signal, and evidence that delivery is charged separately. UK seller identity uses the registrable domain (for example, separate .co.uk merchants remain separate sellers). The five UK jobs use a valid representative postcode for national collection; that postcode is removed from the public response.
+
+The 63 US and 41 UK snapshot rows remain discovery targets, not price observations. The US verified catalogue still covers only five material families/nine jobs; the remaining US targets and 36 remaining UK targets are not yet price-enabled. A range is still withheld until the evidence threshold is met (at least six comparable offers from three independent sellers, with no seller contributing more than half). Otherwise the API returns individual observations or insufficient evidence.
+
+This release provides national online prices only. A valid ZIP/postcode is checked, but local store-level pricing and city-specific availability are not yet implemented; the response marks location as not applied. Public responses omit seller names, URLs, and internal discovery evidence.

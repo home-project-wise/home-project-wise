@@ -41,3 +41,21 @@ export function parsePrice(value) {
 }
 
 export const round4 = (x) => Math.round(x * 10000) / 10000;
+
+
+export function parseWeightKg(text) {
+  const kg = /(\d+(?:\.\d+)?)\s*-?\s*(?:kg|kilograms?)\b/i.exec(text);
+  return kg ? Number(kg[1]) : null;
+}
+
+export function parseThicknessMm(text) {
+  const mm = /(\d+(?:\.\d+)?)\s*mm\b/i.exec(text);
+  return mm ? Number(mm[1]) : null;
+}
+
+export function hasMetricDimensions(text, widthMm, heightMm) {
+  const m = /(\d{3,4})\s*(?:mm)?\s*[x×]\s*(\d{3,4})\s*(?:mm)?/i.exec(text);
+  if (!m) return false;
+  const a = Number(m[1]), b = Number(m[2]);
+  return (a === widthMm && b === heightMm) || (a === heightMm && b === widthMm);
+}

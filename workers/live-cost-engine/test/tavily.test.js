@@ -134,3 +134,153 @@ test('parseTavilyResults keeps separate shops on a shared platform as separate s
   const ids = parseTavilyResults({ results }, { now: () => now }).sellers.map((s) => s.id);
   assert.deepEqual(ids, ['web:alpha.myshopify.com', 'web:beta.myshopify.com']);
 });
+
+
+test('parses common live US retailer price formats within the matching product section', () => {
+  const shell = {
+    url: 'https://www.shelllumber.com/products/drywall-5-8-in-reg-type-x-4-ft-x-8-ft',
+    title: 'Drywall 5/8 In. Reg Type-X 4 Ft. x 8 Ft. – Shell Lumber and Hardware',
+    score: 0.96,
+    raw_content: [
+      '# Drywall 5/8 In. Reg Type-X 4 Ft. x 8 Ft.',
+      'Our Item #: VSHE5848RD',
+      'Store Pickup Today',
+      '317 in stock',
+      'Regular price $18.99',
+      'Unit: EA',
+      'Related product',
+      'Regular price $12.99',
+      'In stock',
+    ].join('\n'),
+  };
+  const lumber = {
+    url: 'https://mbspbs.com/p/2-in-x-4-in-x-8-ft-2-btr-douglas-fir/2408FL',
+    title: '2 in. x 4 in. x 8 ft. #2 & btr. Douglas Fir at Moscow & Pullman Building Supply | Framing Lumber',
+    score: 0.95,
+    raw_content: [
+      '# 2 in. x 4 in. x 8 ft. #2 & btr. Douglas Fir',
+      'SKU: 2408FL',
+      '## $3.95 /each',
+      '3342 In Stock',
+      'In-Store Pick-Up',
+      'Delivery Available',
+      'Related product',
+      '$18.99',
+    ].join('\n'),
+  };
+  const parsed = parseTavilyResults({ results: [shell, lumber] }, { now: () => now });
+  assert.equal(parsed.offers.length, 2);
+  assert.deepEqual(parsed.offers.map((offer) => offer.price), [18.99, 3.95]);
+  assert.deepEqual(parsed.sellers.map((seller) => seller.id), ['web:shelllumber.com', 'web:mbspbs.com']);
+});
+
+test('product-section parser still rejects conflicting prices and explicit unavailable status', () => {
+  const conflicting = {
+    ...page('https://shop.example/products/cement-94lb'),
+    raw_content: [
+      'Portland Cement 94 lb Bag',
+      'Regular price $14.99',
+      'Sale price $12.99',
+      'In Stock',
+    ].join('\n'),
+  };
+  const soldOut = {
+    ...page('https://shop.example/products/cement-94lb-sold'),
+    raw_content: [
+      'Portland Cement 94 lb Bag',
+      'Regular price $14.99',
+      'Currently unavailable',
+    ].join('\n'),
+  };
+  const parsed = parseTavilyResults({ results: [conflicting, soldOut] }, { now: () => now });
+  assert.equal(parsed.offers.length, 0);
+});
+
+
+test('parses UK product prices only when VAT and separate delivery are explicit', () => {
+  const sheet = {
+    url: 'https://sheetmaterialswholesale.co.uk/12-5mm-standard-plasterboard-square-edge-2400-x-1200mm',
+    title: '12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+    score: 0.96,
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'In Stock',
+      'Delivery charges apply',
+      'Related product',
+      '£12.30 Inc VAT',
+      'In Stock',
+    ].join('\n'),
+  };
+  const second = {
+    url: 'https://northernbuildingmaterials.co.uk/products/standard-plasterboard-12-5mm-2400x1200',
+    title: 'Standard Plasterboard 12.5mm 2400 x 1200mm',
+    score: 0.94,
+    raw_content: [
+      '# Standard Plasterboard 12.5mm 2400 x 1200mm',
+      'Regular price £11.05 inc VAT',
+      'In stock',
+      'Delivery costs calculated at checkout',
+    ].join('\n'),
+  };
+  const exVatOnly = {
+    ...sheet,
+    url: 'https://trade.example.co.uk/products/plasterboard-ex-vat',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£8.50 ex VAT',
+      'In Stock',
+      'Delivery charges apply',
+    ].join('\n'),
+  };
+  const noDeliveryBasis = {
+    ...sheet,
+    url: 'https://another.example.co.uk/products/plasterboard',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'In Stock',
+    ].join('\n'),
+  };
+  const sitewideDelivery = {
+    ...sheet,
+    url: 'https://sitewide.example.co.uk/products/plasterboard',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'In Stock',
+      'Related product',
+      'Delivery charges apply across the site.',
+    ].join('\n'),
+  };
+  const soldOut = {
+    ...sheet,
+    url: 'https://soldout.example.co.uk/products/plasterboard',
+    raw_content: [
+      '# 12.5mm Standard Plasterboard Square Edge 2400 x 1200mm',
+      '£10.20 Inc VAT',
+      'Sold out',
+      'Delivery charges apply',
+    ].join('\n'),
+  };
+  const foreign = {
+    ...sheet,
+    url: 'https://merchant.ca/products/plasterboard',
+  };
+  const parsed = parseTavilyResults({ results: [sheet, second, exVatOnly, noDeliveryBasis, sitewideDelivery, soldOut, foreign] }, { now: () => now, market: 'GB' });
+  assert.equal(parsed.offers.length, 3);
+  assert.deepEqual(parsed.offers.map((offer) => offer.price), [10.2, 11.05, 10.2]);
+  assert.deepEqual(parsed.offers.map((offer) => offer.currency), ['GBP', 'GBP', 'GBP']);
+  assert.deepEqual(parsed.offers.map((offer) => offer.taxBasis), ['included', 'included', 'included']);
+  assert.deepEqual(parsed.sellers.map((seller) => seller.id), [
+    'web:sheetmaterialswholesale.co.uk',
+    'web:northernbuildingmaterials.co.uk',
+    'web:example.co.uk',
+  ]);
+});
+
+test('UK search queries include metric specification and GBP VAT context', () => {
+  const query = buildSearchQuery('uk-plasterboard-125mm', { thickness_mm: 12.5 }, 'GB');
+  assert.match(query, /12\.5 mm/);
+  assert.match(query, /United Kingdom GBP including VAT/);
+});
