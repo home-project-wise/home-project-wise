@@ -2,7 +2,7 @@
 
 A request-time price-evidence engine: material + ZIP + specification in, a verified price range with its evidence out, or an honest "no price". Runs as a Cloudflare Worker behind the GitHub Pages site. No runtime dependencies.
 
-**Status: US and GB scheduled national discovery is implemented behind the existing Worker. It uses one Tavily Basic Search per six-hour scheduled tick, a shared hard cap of 250 searches/month (150 US / 100 GB), and keeps GB public API access disabled until live evidence and review gates pass. No paid search or scraping provider is enabled.** Synthetic mock offers remain explicitly labelled and are never presented as real observations. In mock mode every result is labelled `"mode":"mock","synthetic":true` and uses fictional sellers on `example.test`.
+**Status: US and GB scheduled national discovery is implemented behind the existing Worker. It uses two Tavily Basic Searches per six-hour scheduled tick, a shared hard cap of 250 searches/month (150 US / 100 GB), and keeps GB public API access disabled until live evidence and review gates pass. No paid search or scraping provider is enabled.** Synthetic mock offers remain explicitly labelled and are never presented as real observations. In mock mode every result is labelled `"mode":"mock","synthetic":true` and uses fictional sellers on `example.test`.
 
 ## How a price is produced
 
