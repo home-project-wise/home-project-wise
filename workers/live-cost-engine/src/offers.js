@@ -77,7 +77,7 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
 
   const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 200) : '';
   if (!title) return reject('missing_title');
-  const q = material.quantity(title, spec);
+  const q = material.quantity(title, spec, market);
   if (q.error) return reject(q.error);
   const unitPrice = round4(price / q.qty);
   if (unitPrice < material.sanity.min || unitPrice > material.sanity.max) return reject('implausible_unit_price');
