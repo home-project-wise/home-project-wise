@@ -32,7 +32,7 @@ export function validateRequest(q = {}, markets = MARKETS) {
   const spec = {};
   for (const [k, re] of Object.entries(SPEC_RULES)) {
     if (q[k] == null || q[k] === '') continue;
-    if (!re.test(String(q[k]))) errors.push(\`invalid_\${k}\`);
+    if (!re.test(String(q[k]))) errors.push(`invalid_${k}`);
     else spec[k] = String(q[k]);
   }
   return { ok: errors.length === 0, errors, value: { material, zip, spec, market, scope, radiusMi } };
@@ -46,7 +46,7 @@ export function redact(text, secrets = []) {
 
 const NATIONAL_DISCLOSURE = 'National market estimate; actual local prices and availability may differ.';
 const common = (market) => [
-  \`Prices are read from the cited sources at the times shown. \${market.taxPolicy === 'include_tax' ? 'Tax-inclusive' : 'Pre-tax'} and excluding delivery.\`,
+  `Prices are read from the cited sources at the times shown. ${market.taxPolicy === 'include_tax' ? 'Tax-inclusive' : 'Pre-tax'} and excluding delivery.`,
   'Search snippets are never used as prices; only source-backed offers count.',
 ];
 
@@ -90,7 +90,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
 
   const registry = new Map();
   for (const p of providers) for (const s of p.sellers || []) registry.set(s.id, s);
-  const storeKeys = stores ? new Set(stores.map((s) => \`\${s.sellerId}|\${s.storeId}\`)) : null;
+  const storeKeys = stores ? new Set(stores.map((s) => `${s.sellerId}|${s.storeId}`)) : null;
 
   const rawOffers = [];
   const issues = {};
@@ -116,7 +116,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
       if (o.scope.kind !== 'national_online') { bump(rejected, 'scope_mismatch'); continue; }
     } else {
       if (o.scope.kind !== 'store') { bump(rejected, 'scope_mismatch'); continue; }
-      if (!storeKeys.has(\`\${o.sellerId}|\${o.scope.storeId}\`)) { bump(rejected, 'store_not_in_radius'); continue; }
+      if (!storeKeys.has(`${o.sellerId}|${o.scope.storeId}`)) { bump(rejected, 'store_not_in_radius'); continue; }
     }
     accepted.push(o);
   }
@@ -129,7 +129,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     rejected,
     issues,
     providerErrors,
-    disclosures: [scope === 'local' ? \`Local market estimate within \${radiusMi} miles.\` : NATIONAL_DISCLOSURE, ...common(market)],
+    disclosures: [scope === 'local' ? `Local market estimate within ${radiusMi} miles.` : NATIONAL_DISCLOSURE, ...common(market)],
     storesInRadius: stores ? stores.length : undefined,
   };
 
@@ -147,7 +147,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     out.range = { low: s.low, high: s.high, median: s.median, mean: s.mean, offerCount: s.offerCount, sellerCount: s.sellerCount,
       excludedOutliers: s.excludedOutliers, perUnit: offers[0]?.unit || material.unit, newestSourceTimestamp: new Date(newest).toISOString() };
   }
-  if (s.status === 'individual_offers') out.note = \`Fewer than \${MIN_OFFERS_FOR_RANGE} comparable offers or \${MIN_SELLERS_FOR_RANGE} sellers: showing individual offers, no range.\`;
+  if (s.status === 'individual_offers') out.note = `Fewer than ${MIN_OFFERS_FOR_RANGE} comparable offers or ${MIN_SELLERS_FOR_RANGE} sellers: showing individual offers, no range.`;
   if (s.status === 'insufficient_evidence') out.note = 'No verified comparable offers were found. No price is shown.';
   return out;
 }
