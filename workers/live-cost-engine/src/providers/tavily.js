@@ -3,7 +3,8 @@ import { getMaterial } from '../catalog.js';
 
 const BLOCKED_HOSTS = new Set([
   'homedepot.com', 'menards.com', 'acehardware.com', 'lowes.com',
-  'transtools.co.uk', 'weatherwell.com', 'materialsmarketplace.co.uk',
+  'transtools.co.uk', 'weatherwell.com', 'insulationwholesale.co.uk',
+  'materialsmarketplace.co.uk', 'materialsmarket.com',
   'buildrule.com', 'materialcalc.net', 'designtransitionstudio.com',
 ]);
 const err = (code) => Object.assign(new Error(code), { code });
