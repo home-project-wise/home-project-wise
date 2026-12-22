@@ -65,12 +65,14 @@ const searchResult = (url, title, price, currencyLine = '') => ({
 
 test('scheduled discovery reserves at most one search and stores a qualified US result', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, ALLOWED_ORIGINS: '' };
   let calls = 0;
   const fetchImpl = async (_url, options) => {
     calls += 1;
     const body = JSON.parse(options.body);
     assert.equal(body.country, 'united states');
+    assert.equal(options.headers['x-tavily-access-mode'], 'keyless');
+    assert.equal(options.headers.authorization, undefined);
     return {
       status: 200,
       json: async () => ({
@@ -130,6 +132,8 @@ test('scheduled discovery targets GB metric specs and stores only VAT and delive
   let requestBody;
   const fetchImpl = async (_url, options) => {
     requestBody = JSON.parse(options.body);
+    assert.equal(options.headers['x-tavily-access-mode'], 'keyless');
+    assert.equal(options.headers.authorization, undefined);
     return {
       status: 200,
       json: async () => ({
@@ -170,7 +174,7 @@ test('monthly search budget is a hard stop and counts failed calls before retry'
   const store = kv();
   await store.put('search-budget:2026-12', JSON.stringify({ used: MONTHLY_SEARCH_CAP, cap: MONTHLY_SEARCH_CAP }));
   let calls = 0;
-  const result = await collectNext({ PRICES: store, TAVILY_API_KEY: 'test-key' }, {
+  const result = await collectNext({ PRICES: store }, {
     now, fetchImpl: async () => { calls += 1; throw new Error('must not run'); },
   });
   assert.equal(result.status, 'monthly_search_cap_reached');
@@ -207,6 +211,8 @@ test('six-hour scheduled trigger advances two distinct market jobs within the sh
   const queries = [];
   const fetchImpl = async (_url, options) => {
     const body = JSON.parse(options.body);
+    assert.equal(options.headers['x-tavily-access-mode'], 'keyless');
+    assert.equal(options.headers.authorization, undefined);
     queries.push(body.query);
     const isCement = /Portland cement/i.test(body.query);
     const title = isCement ? 'Portland Cement 94 lb Bag' : 'Concrete Mix 80 lb Bag';
@@ -245,7 +251,7 @@ test('sparse discovery preserves a fresh range and schedules retry before its ex
     offers: [{ price: 19, currency: 'USD', quantity: 94, unit: 'lb', unitPrice: 19 / 94 }],
     range: { low: 0.19, high: 0.22, median: 0.2, mean: 0.2, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: oldAt },
   }));
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key' };
+  const env = { PRICES: store };
   const fetchImpl = async (_url, options) => ({
     status: 200,
     json: async () => ({
