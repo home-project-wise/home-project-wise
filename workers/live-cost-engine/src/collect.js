@@ -26,7 +26,9 @@ async function savePriceIfBetter(env, key, result, now) {
   const current = await env.PRICES.get(storageKey, 'json');
   const currentAge = current?.retrievedAt ? now.getTime() - Date.parse(current.retrievedAt) : Infinity;
   const currentFresh = Number.isFinite(currentAge) && currentAge >= 0 && currentAge <= STALE_MS;
-  const preserveRange = currentFresh && current.status === 'range' && result.status !== 'range';
+  // Also keep a fresh record that holds more offers, so a one-page run cannot replace a richer discovery result.
+  const preserveRange = currentFresh && result.status !== 'range'
+    && (current.status === 'range' || (current.offers?.length || 0) > (result.offers?.length || 0));
   // A sparse/failed refresh must not downgrade a still-fresh, multi-seller range.
   if (!result.offers?.length || preserveRange) {
     return { saved: false, preserved: preserveRange, currentRetrievedAt: preserveRange ? current.retrievedAt : null };
