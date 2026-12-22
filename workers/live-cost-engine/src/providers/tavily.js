@@ -89,8 +89,8 @@ const MARKET_TERMS = {
   GB: {
     'portland-cement': 'Portland cement bag',
     'general-cement': 'general purpose cement bag',
-    'concrete-mix': 'postcrete concrete mix',
-    'drywall-sheet': 'plasterboard',
+    'concrete-mix': 'general purpose concrete mix',
+    'drywall-sheet': 'tapered edge plasterboard',
     'osb-sheet': 'OSB3 board',
     'lumber-2x4': 'C16 timber 95x47mm',
   },
