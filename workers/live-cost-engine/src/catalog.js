@@ -30,8 +30,8 @@ function sheetMaterial(id, label, include, exclude, defaultThickness, sanity) {
     quantity(title, spec, market) {
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
       if (market?.id === 'GB') {
-        if (id === 'drywall-sheet' && !/tapered\\s+edge/i.test(title)) return { error: 'wrong_product' };
-        if (id === 'osb-sheet' && !/\\bosb3\\b/i.test(title)) return { error: 'wrong_product' };
+        if (id === 'drywall-sheet' && !/tapered\s+edge/i.test(title)) return { error: 'wrong_product' };
+        if (id === 'osb-sheet' && !/\bosb3\b/i.test(title)) return { error: 'wrong_product' };
         const sqm = parseSheetSqM(title);
         const thicknessMm = parseThicknessMm(title);
         if (!sqm || thicknessMm == null) return { error: 'unit_unparseable' };
@@ -66,7 +66,7 @@ export const MATERIALS = {
         return { error: 'wrong_product' };
       }
       if (market?.id === 'GB') {
-        if (!/95\s*[x\u00d7]\s*47\s*mm/i.test(title)) return { error: 'wrong_product' };
+        if (!/\bC16\b/i.test(title) || !/95\s*[x\u00d7]\s*47\s*mm/i.test(title)) return { error: 'wrong_product' };
         const metres = parseLengthM(title);
         if (!metres) return { error: 'unit_unparseable' };
         if (!spec.length_m) return { error: 'spec_required' };
