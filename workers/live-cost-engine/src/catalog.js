@@ -55,7 +55,7 @@ export const MATERIALS = {
   'drywall-sheet': sheetMaterial('drywall-sheet', 'Drywall panel',
     /drywall|gypsum|plasterboard/i, [/ceiling\s+tile|joint\s+compound|tape|screw/i], '1/2', { min: 0.2, max: 3 }),
   'osb-sheet': sheetMaterial('osb-sheet', 'OSB sheathing',
-    /\bosb\b|oriented\s+strand/i, [/plywood|treated/i], '7/16', { min: 0.4, max: 4 }),
+    /\bosb\d*\b|oriented\s+strand/i, [/plywood|treated/i], '7/16', { min: 0.4, max: 4 }),
   'lumber-2x4': {
     id: 'lumber-2x4', label: '2x4 framing lumber', unit: 'lf', metricUnit: 'm', metricSanity: { min: 1, max: 20 }, sanity: { min: 0.3, max: 6 },
     quantity(title, spec, market) {
