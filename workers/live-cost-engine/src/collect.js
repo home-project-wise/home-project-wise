@@ -22,15 +22,17 @@ const jobsFor = (products) => [...new Map(products.map((p) => {
 export const JOBS = jobsFor(PRODUCTS);
 
 async function savePriceIfBetter(env, key, result, now) {
-  if (!result.offers?.length) return false;
   const storageKey = 'price:' + key;
   const current = await env.PRICES.get(storageKey, 'json');
   const currentAge = current?.retrievedAt ? now.getTime() - Date.parse(current.retrievedAt) : Infinity;
   const currentFresh = Number.isFinite(currentAge) && currentAge >= 0 && currentAge <= STALE_MS;
-  // A sparse refresh must not downgrade a still-fresh, multi-seller range to one offer.
-  if (currentFresh && current.status === 'range' && result.status !== 'range') return false;
+  const preserveRange = currentFresh && current.status === 'range' && result.status !== 'range';
+  // A sparse/failed refresh must not downgrade a still-fresh, multi-seller range.
+  if (!result.offers?.length || preserveRange) {
+    return { saved: false, preserved: preserveRange, currentRetrievedAt: preserveRange ? current.retrievedAt : null };
+  }
   await env.PRICES.put(storageKey, JSON.stringify(toPublicPriceResponse(result)));
-  return true;
+  return { saved: true, preserved: false, currentRetrievedAt: null };
 }
 
 // One search query per scheduled tick. The shared monthly cap includes all current and future markets.
@@ -104,7 +106,14 @@ export async function collectNext(env, deps = {}) {
   if (Number(budget.used || 0) >= MONTHLY_SEARCH_CAP) return { status: 'monthly_search_cap_reached', used: budget.used, cap: MONTHLY_SEARCH_CAP };
 
   const state = (await env.PRICES.get('discovery-state', 'json')) || {};
-  const due = (candidate) => !state[candidate.key] || now.getTime() - Date.parse(state[candidate.key].at || '') >= REFRESH_MS;
+  const due = (candidate) => {
+    const previous = state[candidate.key];
+    if (!previous) return true;
+    const scheduled = Date.parse(previous.nextAt || '');
+    if (Number.isFinite(scheduled)) return now.getTime() >= scheduled;
+    const last = Date.parse(previous.at || '');
+    return !Number.isFinite(last) || now.getTime() - last >= REFRESH_MS;
+  };
   const job = DISCOVERY_JOBS.filter((candidate) => due(candidate)
     && Number(budget.byMarket[candidate.market] || 0) < Number(MARKET_SEARCH_CAPS[candidate.market] || 0))
     .sort((a, b) => (Date.parse(state[a.key]?.at || '') || 0) - (Date.parse(state[b.key]?.at || '') || 0))[0];
@@ -141,9 +150,14 @@ export async function collectNext(env, deps = {}) {
     scope: 'national', [job.field]: job.value,
   }, { providers: [directProvider, searchProvider], mode: 'live', now: () => now, maxAgeHours: 48, markets });
 
-  await savePriceIfBetter(env, job.key, result, now);
+  const saved = await savePriceIfBetter(env, job.key, result, now);
+  const previousRangeAt = saved.preserved && saved.currentRetrievedAt ? Date.parse(saved.currentRetrievedAt) : NaN;
+  const nextAttempt = saved.preserved && Number.isFinite(previousRangeAt)
+    ? Math.max(now.getTime() + 6 * 3_600_000, previousRangeAt + REFRESH_MS)
+    : now.getTime() + REFRESH_MS;
   state[job.key] = {
-    at: now.toISOString(), status: result.status,
+    at: now.toISOString(), nextAt: new Date(nextAttempt).toISOString(),
+    status: saved.preserved ? 'preserved_previous_range' : result.status, observedStatus: result.status,
     offers: result.offers?.length || 0,
     sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
     rejected: result.rejected || {}, issues: result.issues || {}, providerErrors: result.providerErrors || [], failures,
