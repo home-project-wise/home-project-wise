@@ -85,3 +85,12 @@ test('live GB offers are normalized to a metric price per square metre', async (
   assert.equal(result.offers[0].quantity, 2.88);
   assert.equal(result.offers[0].unitPrice, 3.9583);
 });
+
+test('request validation rejects imperial specifications in GB and metric specifications in US', () => {
+  const gbImperial = validateRequest({ market: 'GB', material: 'drywall-sheet', zip: 'SW1A 1AA', thickness: '1/2' }, GB);
+  assert.equal(gbImperial.ok, false);
+  assert.ok(gbImperial.errors.includes('imperial_spec_not_supported_for_market'));
+  const usMetric = validateRequest({ market: 'US', material: 'drywall-sheet', zip: '10001', thickness_mm: '12.5' });
+  assert.equal(usMetric.ok, false);
+  assert.ok(usMetric.errors.includes('metric_spec_not_supported_for_market'));
+});
