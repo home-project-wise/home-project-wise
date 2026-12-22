@@ -46,6 +46,12 @@ test('stored price route preserves the 20 requests/minute limit and Retry-After'
 
 import { collectNext, DISCOVERY_JOBS, MONTHLY_SEARCH_CAP, MARKET_SEARCH_CAPS } from '../src/collect.js';
 
+const testSellers = [
+  'seller1.com', 'seller2.com', 'seller3.com',
+  'seller1.co.uk', 'seller2.co.uk', 'seller3.co.uk',
+  'single-seller.com',
+].map((domain) => ({ id: 'web:' + domain, label: domain, hosts: [domain], termsReviewed: true, automatedUseAllowed: true }));
+
 const searchResult = (url, title, price, currencyLine = '') => ({
   url, title, score: 0.95,
   raw_content: [
@@ -79,11 +85,14 @@ test('scheduled discovery reserves at most one search and stores a qualified US 
       }),
     };
   };
-  const result = await collectNext(env, { fetchImpl, now });
+  const result = await collectNext(env, { fetchImpl, now, sellers: testSellers });
   assert.equal(calls, 1);
   assert.equal(result.status, 'range');
   assert.equal(result.offers, 6);
   assert.equal(result.sellers, 3);
+  const candidates = await store.get('discovery-candidates:US:portland-cement:94', 'json');
+  assert.equal(candidates.candidates.length, 6);
+  assert.ok(candidates.candidates.every((candidate) => candidate.sellerApproved === true));
   assert.equal((await store.get('search-budget:2026-12', 'json')).used, 1);
   const saved = await store.get('price:US:portland-cement:94', 'json');
   assert.equal(saved.status, 'range');
@@ -119,7 +128,7 @@ test('scheduled discovery targets GB metric specs and stores only VAT and delive
       }),
     };
   };
-  const result = await collectNext(env, { fetchImpl, now });
+  const result = await collectNext(env, { fetchImpl, now, sellers: testSellers });
   assert.equal(requestBody.country, 'united kingdom');
   assert.match(requestBody.query, /25 kg/);
   assert.equal(result.status, 'range');
@@ -194,7 +203,7 @@ test('six-hour scheduled trigger advances two distinct market jobs within the sh
       }),
     };
   };
-  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [] });
+  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [], sellers: testSellers });
   assert.equal(queries.length, 2);
   assert.match(queries[0], /Portland cement/);
   assert.match(queries[1], /concrete mix/);
@@ -220,7 +229,7 @@ test('sparse discovery preserves a fresh range and schedules retry before its ex
       results: [searchResult('https://single-seller.com/products/portland-cement-94lb', 'Portland Cement 94 lb Bag', '19.99')],
     }),
   });
-  const result = await collectNext(env, { fetchImpl, now });
+  const result = await collectNext(env, { fetchImpl, now, sellers: testSellers });
   assert.equal(result.status, 'preserved_previous_range');
   assert.equal(result.observedStatus, 'individual_offers');
   assert.equal(Date.parse(result.nextAt) - now().getTime(), 6 * 3_600_000);
