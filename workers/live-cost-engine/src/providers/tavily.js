@@ -174,15 +174,14 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
   return { offers, sellers: [...sellers.values()], issues, candidates };
 }
 
-export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US', approvedSellers = [] }) {
-  if (!apiKey) throw err('search_not_configured');
+export async function searchTavily({ apiKey = null, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US', approvedSellers = [] }) {
   const policy = MARKET[market];
   if (!policy) throw err('unsupported_market');
   let response;
   try {
     response = await fetchImpl('https://api.tavily.com/search', {
       method: 'POST',
-      headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', accept: 'application/json' },
+      headers: { ...(apiKey ? { authorization: 'Bearer ' + apiKey } : { 'x-tavily-access-mode': 'keyless' }), 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         query, search_depth: 'basic', max_results: Math.min(20, Math.max(1, maxResults)),
         include_raw_content: true, max_age_hours: 0, country: market === 'GB' ? 'united kingdom' : 'united states',
