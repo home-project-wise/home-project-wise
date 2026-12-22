@@ -102,6 +102,6 @@ export async function fetchOnsMarketSignal(materialId, { fetchImpl = globalThis.
     },
     ...summary,
     source: { name: 'UK Office for National Statistics', url: 'https://www.ons.gov.uk' + source.uri, retrievedAt: new Date().toISOString() },
-    disclosure: 'This is a UK producer-price index, not a retail price, local quote, or unit-price range. ' + source.label + '. The latest two monthly observations are provisional.',
+    disclosure: 'This is a UK producer-price index, not a retail price, local quote, or unit-price range. ' + source.label + '. The latest two monthly observations are provisional, the latest 12 months may be revised, and ONS states the accredited official-statistics status is suspended pending compliance review.',
   };
 }
