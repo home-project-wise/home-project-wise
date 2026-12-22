@@ -19,3 +19,8 @@ crons = ["17 */6 * * *"]
 # [[kv_namespaces]]
 # binding = "OFFERS"
 # id = "<namespace id>"
+
+# Accepted price records (already bound on the deployed Worker; declared here so a deploy keeps it).
+[[kv_namespaces]]
+binding = "PRICES"
+id = "78c058894b234a269947d82718fae0f1"
