@@ -67,7 +67,7 @@ export function toPublicMarketSignal(signal) {
   if (!signal || signal.status !== 'index_signal') return { status: signal?.status || 'signal_unavailable' };
   return {
     status: 'index_signal', market: signal.market, material: signal.material,
-    indicator: { name: signal.indicator?.name || 'Producer Price Index', label: signal.indicator?.seriesLabel, unit: 'index_points', scope: signal.indicator?.scope || 'national', base: signal.indicator?.base },
+    indicator: { name: signal.indicator?.name || 'Producer Price Index', label: signal.indicator?.publicLabel, unit: 'index_points', scope: signal.indicator?.scope || 'national', base: signal.indicator?.base },
     latest: signal.latest, previous: signal.previous,
     monthOverMonthPercent: signal.monthOverMonthPercent, yearOverYearPercent: signal.yearOverYearPercent,
     observations: signal.observations, history: signal.history,
