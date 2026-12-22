@@ -74,6 +74,18 @@ test('searchTavily uses the free basic-search path and forces a live refresh req
   assert.equal(body.include_raw_content, true);
 });
 
+test('searchTavily uses free keyless access when no API key is supplied', async () => {
+  let sent;
+  const fetchImpl = async (_url, options) => {
+    sent = options;
+    return { status: 200, json: async () => ({ results: [page('https://shop.example/products/cement-94lb')] }) };
+  };
+  const result = await searchTavily({ query: 'Portland cement price', fetchImpl, now: () => now, approvedSellers: approvedSellers('shop.example') });
+  assert.equal(result.offers.length, 1);
+  assert.equal(sent.headers['x-tavily-access-mode'], 'keyless');
+  assert.equal(sent.headers.authorization, undefined);
+});
+
 test('scheduled Tavily discovery stores unknown sellers as candidates but only approved sellers become offers', async () => {
   const approvedSellers = [{ id: 'web:shop.example', label: 'shop.example', hosts: ['shop.example'], termsReviewed: true, automatedUseAllowed: true }];
   const fetchImpl = async () => ({ status: 200, json: async () => ({ results: [
