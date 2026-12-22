@@ -1,12 +1,19 @@
-import { parseWeightLb, parseSheetSqFt, parseThickness, parseLengthFt } from './units.js';
+import { parseWeightLb, parseWeightKg, parseSheetSqFt, parseSheetSqM, parseThickness, parseThicknessMm, parseLengthFt, parseLengthM } from './units.js';
 
 const must = (re, title) => re.test(title);
 
 function weightMaterial(id, label, include, exclude, sanity) {
   return {
-    id, label, unit: 'lb', sanity,
-    quantity(title, spec) {
+    id, label, unit: 'lb', metricUnit: 'kg', sanity,
+    quantity(title, spec, market) {
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
+      if (market?.id === 'GB') {
+        const kg = parseWeightKg(title);
+        if (!kg) return { error: 'unit_unparseable' };
+        if (!spec.pack_kg) return { error: 'spec_required' };
+        if (Math.abs(Number(spec.pack_kg) - kg) >= 0.01) return { error: 'spec_mismatch' };
+        return { qty: kg, unit: 'kg' };
+      }
       const lb = parseWeightLb(title);
       if (!lb) return { error: 'unit_unparseable' };
       if (spec.pack_lb && Math.abs(Number(spec.pack_lb) - lb) >= 0.01) return { error: 'spec_mismatch' };
@@ -17,9 +24,17 @@ function weightMaterial(id, label, include, exclude, sanity) {
 
 function sheetMaterial(id, label, include, exclude, defaultThickness, sanity) {
   return {
-    id, label, unit: 'sqft', sanity,
-    quantity(title, spec) {
+    id, label, unit: 'sqft', metricUnit: 'sqm', sanity,
+    quantity(title, spec, market) {
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
+      if (market?.id === 'GB') {
+        const sqm = parseSheetSqM(title);
+        const thicknessMm = parseThicknessMm(title);
+        if (!sqm || thicknessMm == null) return { error: 'unit_unparseable' };
+        if (!spec.thickness_mm) return { error: 'spec_required' };
+        if (Math.abs(Number(spec.thickness_mm) - thicknessMm) >= 0.01) return { error: 'spec_mismatch' };
+        return { qty: sqm, unit: 'sqm' };
+      }
       const sq = parseSheetSqFt(title);
       const th = parseThickness(title);
       if (!sq || !th) return { error: 'unit_unparseable' };
@@ -32,16 +47,29 @@ function sheetMaterial(id, label, include, exclude, defaultThickness, sanity) {
 export const MATERIALS = {
   'portland-cement': weightMaterial('portland-cement', 'Portland cement',
     /portland/i, [/mix/i, /mortar/i, /stucco/i, /grout/i, /patch|repair|sealant/i], { min: 0.05, max: 1.5 }),
+  'general-cement': weightMaterial('general-cement', 'General-purpose cement',
+    /\bcement\b/i, [/white\s+cement/i, /concrete\s+mix/i, /mortar/i, /stucco/i, /grout/i, /patch|repair|sealant/i, /pallet|bulk/i], { min: 0.05, max: 1.5 }),
   'concrete-mix': weightMaterial('concrete-mix', 'Concrete mix',
     /concrete\s+mix/i, [/crack|patch|repair|sealer|fast.?setting.*post/i], { min: 0.05, max: 1.0 }),
   'drywall-sheet': sheetMaterial('drywall-sheet', 'Drywall panel',
-    /drywall|gypsum/i, [/ceiling\s+tile|joint\s+compound|tape|screw/i], '1/2', { min: 0.2, max: 3 }),
+    /drywall|gypsum|plasterboard/i, [/ceiling\s+tile|joint\s+compound|tape|screw/i], '1/2', { min: 0.2, max: 3 }),
   'osb-sheet': sheetMaterial('osb-sheet', 'OSB sheathing',
     /\bosb\b|oriented\s+strand/i, [/plywood|treated/i], '7/16', { min: 0.4, max: 4 }),
   'lumber-2x4': {
-    id: 'lumber-2x4', label: '2x4 framing lumber', unit: 'lf', sanity: { min: 0.3, max: 6 },
-    quantity(title, spec) {
-      if (!/(?<![\d/.])2\s*(?:in\.?|")?\s*[x\u00d7]\s*4(?!\d)(?!\s*(?:ft|feet|foot|'))/i.test(title) || /pressure|treated|cedar|redwood|ground\s+contact|drywall|gypsum|osb|plywood|sheet|panel/i.test(title)) {
+    id: 'lumber-2x4', label: '2x4 framing lumber', unit: 'lf', metricUnit: 'm', sanity: { min: 0.3, max: 6 },
+    quantity(title, spec, market) {
+      if (/pressure|treated|cedar|redwood|ground\s+contact|drywall|gypsum|osb|plywood|sheet|panel/i.test(title)) {
+        return { error: 'wrong_product' };
+      }
+      if (market?.id === 'GB') {
+        if (!/95\s*[x\u00d7]\s*47\s*mm/i.test(title)) return { error: 'wrong_product' };
+        const metres = parseLengthM(title);
+        if (!metres) return { error: 'unit_unparseable' };
+        if (!spec.length_m) return { error: 'spec_required' };
+        if (Math.abs(Number(spec.length_m) - metres) >= 0.01) return { error: 'spec_mismatch' };
+        return { qty: metres, unit: 'm' };
+      }
+      if (!/(?<![\d/.])2\s*(?:in\.?|")?\s*[x\u00d7]\s*4(?!\d)(?!\s*(?:ft|feet|foot|'))/i.test(title)) {
         return { error: 'wrong_product' };
       }
       const ft = parseLengthFt(title);
