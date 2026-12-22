@@ -7,8 +7,8 @@ import { parseWeightLb } from './units.js';
 import { PRODUCTS, SELLERS } from '../config/verified-products.js';
 import { MARKETS } from '../config/markets.js';
 
-const STALE_MS = 36 * 3_600_000;
-const REFRESH_MS = 7 * 86_400_000;
+const STALE_MS = 48 * 3_600_000;
+const REFRESH_MS = 42 * 3_600_000;
 export const MONTHLY_SEARCH_CAP = 250;
 export const MARKET_SEARCH_CAPS = { US: 150, GB: 100 };
 const NATIONAL_POSTAL = { US: '10001', GB: 'SW1A 1AA' };
@@ -93,8 +93,9 @@ export async function collectNext(env, deps = {}) {
 
   const state = (await env.PRICES.get('discovery-state', 'json')) || {};
   const due = (candidate) => !state[candidate.key] || now.getTime() - Date.parse(state[candidate.key].at || '') >= REFRESH_MS;
-  const job = DISCOVERY_JOBS.find((candidate) => due(candidate)
-    && Number(budget.byMarket[candidate.market] || 0) < Number(MARKET_SEARCH_CAPS[candidate.market] || 0));
+  const job = DISCOVERY_JOBS.filter((candidate) => due(candidate)
+    && Number(budget.byMarket[candidate.market] || 0) < Number(MARKET_SEARCH_CAPS[candidate.market] || 0))
+    .sort((a, b) => (Date.parse(state[a.key]?.at || '') || 0) - (Date.parse(state[b.key]?.at || '') || 0))[0];
   if (!job) {
     const anyDue = DISCOVERY_JOBS.some(due);
     return { status: anyDue ? 'market_search_cap_reached' : 'no_due_discovery_jobs', used: budget.used, cap: MONTHLY_SEARCH_CAP, byMarket: budget.byMarket };
@@ -126,7 +127,7 @@ export async function collectNext(env, deps = {}) {
   const result = await getPrices({
     market: job.market, material: job.material, zip: NATIONAL_POSTAL[job.market],
     scope: 'national', [job.field]: job.value,
-  }, { providers: [directProvider, searchProvider], mode: 'live', now: () => now, maxAgeHours: 36, markets });
+  }, { providers: [directProvider, searchProvider], mode: 'live', now: () => now, maxAgeHours: 48, markets });
 
   if (result.offers?.length) {
     await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
@@ -180,6 +181,7 @@ export default {
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (!env.PRICES) return;
     await collectAll(env, deps);
+    await collectNext(env, deps);
     await collectNext(env, deps);
   },
 };
