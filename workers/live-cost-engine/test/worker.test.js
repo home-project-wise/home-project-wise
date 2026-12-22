@@ -177,6 +177,11 @@ test('public market signal projection removes source names, links and series ide
 });
 
 
+test('visitor price requests never call Tavily or consume the scheduled search budget', () => {
+  const configured = buildProviders({ TAVILY_API_KEY: 'test-key' });
+  assert.equal(configured.providers.some((provider) => provider.name.includes('tavily')), false);
+});
+
 test('free sitemap discovery is available without paid search keys and fails closed without terms review', () => {
   const merchants = [{ id: 'shop', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true, automatedUseAllowed: true }];
   const live = buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants, fetchImpl: async () => ({ status: 404, text: async () => '' }) });
