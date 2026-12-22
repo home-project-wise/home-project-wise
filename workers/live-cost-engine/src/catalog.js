@@ -7,8 +7,8 @@ function weightMaterial(id, label, include, exclude, sanity) {
     id, label, unit: 'lb', metricUnit: 'kg', sanity,
     quantity(title, spec, market) {
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
-      if (market?.id === 'GB') {
-        const kg = parseWeightKg(title);
+      const kg = parseWeightKg(title);
+      if (market?.id === 'GB' && (spec.pack_kg || kg != null)) {
         if (!kg) return { error: 'unit_unparseable' };
         if (!spec.pack_kg) return { error: 'spec_required' };
         if (Math.abs(Number(spec.pack_kg) - kg) >= 0.01) return { error: 'spec_mismatch' };
