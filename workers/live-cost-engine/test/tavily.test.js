@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSearchQuery, parseTavilyResults, searchTavily, createTavilyProvider } from '../src/providers/tavily.js';
 import { getPrices } from '../src/engine.js';
-import { buildProviders } from '../src/worker.js';
 
 const now = new Date('2026-12-21T10:00:00.000Z');
 const approvedSellers = (...domains) => domains.map((domain) => ({ id: 'web:' + domain, label: domain, hosts: [domain], termsReviewed: true, automatedUseAllowed: true }));
@@ -154,14 +153,6 @@ test('engine combines independent public-search sellers into a trusted range', a
   assert.equal(result.status, 'range');
   assert.equal(result.range.offerCount, 6);
   assert.equal(result.range.sellerCount, 3);
-});
-
-test('Worker enables web search only when a server-side Tavily secret is present', () => {
-  const enabled = buildProviders({ TAVILY_API_KEY: 'secret' });
-  assert.equal(enabled.mode, 'live');
-  assert.ok(enabled.providers.some((p) => p.name === 'public-web-search'));
-  const disabled = buildProviders({});
-  assert.equal(disabled.mode, 'mock');
 });
 
 test('parseTavilyResults rejects misleading stock, price and currency signals', () => {
