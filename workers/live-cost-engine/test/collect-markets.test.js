@@ -8,8 +8,8 @@ const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) 
 const now = () => new Date('2026-12-22T12:00:00.000Z');
 const enabled = { ...MARKETS, GB: { ...MARKETS.GB, enabled: true } };
 const sellers = [{ id: 'web:example.test', label: 'example.test', hosts: ['example.test'], termsReviewed: true, automatedUseAllowed: true }];
-const products = [{ market: 'GB', material: 'concrete-mix', field: 'pack_kg', value: '20', sellerId: 'web:example.test', url: 'https://example.test/concrete-mix-20kg', id: 'concrete-mix-20kg' }];
-const page = ({ name = 'Concrete Mix 20kg', currency = 'GBP', vat = true } = {}) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name, offers: { '@type': 'Offer', price: '6.00', priceCurrency: currency, availability: 'https://schema.org/InStock', ...(vat === null ? {} : { priceSpecification: { valueAddedTaxIncluded: vat } }) } })}</script>`;
+const products = [{ market: 'GB', material: 'concrete-mix', field: 'pack_kg', value: '25', sellerId: 'web:example.test', url: 'https://example.test/concrete-mix-25kg', id: 'concrete-mix-25kg' }];
+const page = ({ name = 'General Purpose Concrete Mix 25kg', currency = 'GBP', vat = true } = {}) => `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name, offers: { '@type': 'Offer', price: '6.00', priceCurrency: currency, availability: 'https://schema.org/InStock', ...(vat === null ? {} : { priceSpecification: { valueAddedTaxIncluded: vat } }) } })}</script>`;
 const run = async (body, markets = enabled) => {
   const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
   const fetched = [];
@@ -27,16 +27,16 @@ test('GB is disabled by default and is never fetched', async () => {
 
 test('GB accepts only GBP, VAT-inclusive offers that state the pack size', async () => {
   const good = await run(page());
-  assert.equal(good.report['GB:concrete-mix:20'].offers, 1, JSON.stringify(good.report));
+  assert.equal(good.report['GB:concrete-mix:25'].offers, 1, JSON.stringify(good.report));
   for (const bad of [{ vat: null }, { vat: false }, { currency: 'USD' }, { name: 'Concrete Mix' }]) {
     const { report } = await run(page(bad));
-    assert.equal(report['GB:concrete-mix:20'].offers, 0, JSON.stringify(bad));
+    assert.equal(report['GB:concrete-mix:25'].offers, 0, JSON.stringify(bad));
   }
 });
 
 test('GB records stay separate from US and carry GBP tax-inclusive wording', async () => {
   const { env } = await run(page());
-  const ask = async (query) => (await entry.fetch(new Request(`https://x/api/price?material=concrete-mix&scope=national&pack_kg=20&${query}`), env, null, { now, markets: enabled, products })).json();
+  const ask = async (query) => (await entry.fetch(new Request(`https://x/api/price?material=concrete-mix&scope=national&pack_kg=25&${query}`), env, null, { now, markets: enabled, products })).json();
   const gb = await ask('market=GB&zip=SW1A%201AA');
   assert.equal(gb.currency, 'GBP');
   assert.equal(gb.offers.length, 1);
