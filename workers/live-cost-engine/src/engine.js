@@ -35,6 +35,8 @@ export function validateRequest(q = {}, markets = MARKETS) {
     if (!re.test(String(q[k]))) errors.push(`invalid_${k}`);
     else spec[k] = String(q[k]);
   }
+  if (market?.id === 'GB' && (spec.pack_lb || spec.thickness || spec.length_ft)) errors.push('imperial_spec_not_supported_for_market');
+  if (market?.id === 'US' && (spec.pack_kg || spec.thickness_mm || spec.length_m)) errors.push('metric_spec_not_supported_for_market');
   return { ok: errors.length === 0, errors, value: { material, zip, spec, market, scope, radiusMi } };
 }
 
