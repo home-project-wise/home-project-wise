@@ -119,7 +119,7 @@ function discoveryMarkets(markets) {
 
 // Search budget is reserved before the network call, so errors and retries cannot exceed the hard cap.
 export async function collectNext(env, deps = {}) {
-  if (!env.PRICES || !env.TAVILY_API_KEY) return { status: 'search_not_configured' };
+  if (!env.PRICES) return { status: 'store_not_configured' };
   const now = deps.now ? deps.now() : new Date();
   const month = now.toISOString().slice(0, 7);
   const budgetKey = 'search-budget:' + month;
@@ -166,7 +166,8 @@ export async function collectNext(env, deps = {}) {
     name: 'verified-pages', sellers,
     find: async () => ({ offers: directOffers, sellers, issues: [] }),
   };
-  const searchProvider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl, approvedSellers: sellers });
+  // Scheduled collection uses Tavily's free keyless Search mode by default; no paid account key is required.
+  const searchProvider = createTavilyProvider({ apiKey: deps.apiKey || null, fetchImpl: deps.fetchImpl, approvedSellers: sellers });
   const result = await getPrices({
     market: job.market, material: job.material, zip: NATIONAL_POSTAL[job.market],
     scope: 'national', [job.field]: job.value,
