@@ -101,11 +101,24 @@ export async function collectNext(env, deps = {}) {
   await env.PRICES.put('discovery-state', JSON.stringify(state));
 
   const markets = discoveryMarkets(deps.markets || MARKETS);
-  const provider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl });
+  const fetcher = createFetcher({ fetchImpl: deps.fetchImpl || ((...a) => fetch(...a)) });
+  const products = deps.products || PRODUCTS;
+  const sellers = deps.sellers || SELLERS;
+  const directOffers = [];
+  const failures = {};
+  for (const product of products.filter((p) => marketOf(p) === job.market && p.material === job.material && p.value === job.value)) {
+    try { directOffers.push(await observe(product, fetcher, now)); }
+    catch (error) { failures[product.sellerId] = error.code || error.message; }
+  }
+  const directProvider = {
+    name: 'verified-pages', sellers,
+    find: async () => ({ offers: directOffers, sellers, issues: [] }),
+  };
+  const searchProvider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl });
   const result = await getPrices({
     market: job.market, material: job.material, zip: NATIONAL_POSTAL[job.market],
     scope: 'national', [job.field]: job.value,
-  }, { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36, markets });
+  }, { providers: [directProvider, searchProvider], mode: 'live', now: () => now, maxAgeHours: 36, markets });
 
   if (result.offers?.length) {
     await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
@@ -114,7 +127,7 @@ export async function collectNext(env, deps = {}) {
     at: now.toISOString(), status: result.status,
     offers: result.offers?.length || 0,
     sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
-    rejected: result.rejected || {}, issues: result.issues || {},
+    rejected: result.rejected || {}, issues: result.issues || {}, failures,
     budgetUsed: budget.used, budgetCap: MONTHLY_SEARCH_CAP,
   };
   await env.PRICES.put('discovery-state', JSON.stringify(state));
