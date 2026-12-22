@@ -6,6 +6,9 @@ const BLOCKED_HOSTS = new Set([
   'transtools.co.uk', 'weatherwell.com', 'insulationwholesale.co.uk',
   'materialsmarketplace.co.uk', 'materialsmarket.com',
   'buildrule.com', 'materialcalc.net', 'designtransitionstudio.com',
+  // Explicit scrape/commercial-use restrictions, non-binding pricing, or non-national branch-only stock.
+  'insulationuk.co.uk', 'roofingoutlet.co.uk', 'huwsgray.co.uk',
+  'buildingshop.co.uk', 'selcobw.com', 'beesleyandfildes.co.uk',
 ]);
 const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
