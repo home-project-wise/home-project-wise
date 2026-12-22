@@ -56,7 +56,7 @@ export const MATERIALS = {
   'concrete-mix': weightMaterial('concrete-mix', 'Concrete mix',
     /concrete\s+mix/i, [/crack|patch|repair|sealer|fast.?setting.*post/i], { min: 0.05, max: 1.0 }),
   'drywall-sheet': sheetMaterial('drywall-sheet', 'Drywall panel',
-    /drywall|gypsum|plasterboard/i, [/ceiling\s+tile|joint\s+compound|tape|screw/i], '1/2', { min: 0.2, max: 3 }),
+    /drywall|gypsum|plasterboard/i, [/ceiling\s+tile|joint\s+compound|\btape\b|screw/i], '1/2', { min: 0.2, max: 3 }),
   'osb-sheet': sheetMaterial('osb-sheet', 'OSB sheathing',
     /\bosb\d*\b|oriented\s+strand/i, [/plywood|treated/i], '7/16', { min: 0.4, max: 4 }),
   'lumber-2x4': {
