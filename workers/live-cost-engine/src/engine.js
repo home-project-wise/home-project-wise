@@ -63,7 +63,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     market: market.id,
     currency: market.currency,
     material: { id: material.id, label: material.label },
-    unit: market.id === 'GB' && material.metricUnit ? material.metricUnit : material.unit,
+    unit: market.id === 'GB' && material.metricUnit && (spec.pack_kg || spec.thickness_mm || spec.length_m) ? material.metricUnit : material.unit,
     requestedZip: zip,
     marketScope: scope === 'local' ? 'zip_radius' : 'national_online',
     locationApplied: scope === 'local',
