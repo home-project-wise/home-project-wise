@@ -127,6 +127,38 @@ test('public BLS market signal endpoint returns index context separately from re
 });
 
 
+test('public GB market signal uses ONS indexes without turning them into retail prices', async () => {
+  let requested = '';
+  const fetchImpl = async (url) => {
+    requested = String(url);
+    return {
+      status: 200,
+      json: async () => ({
+        months: [
+          { date: '2025 NOV', value: '100' },
+          { date: '2026 OCT', value: '109' },
+          { date: '2026 NOV', value: '110' },
+        ],
+      }),
+    };
+  };
+  const response = await call('/api/market-signal?market=GB&material=osb-sheet', {}, env, { fetchImpl });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(requested, /errf/);
+  assert.equal(body.market, 'GB');
+  assert.equal(body.indicator.name, 'Import Producer Price Index');
+  assert.equal(body.indicator.label, 'Imported veneer sheets and wood-based panels (industry-level proxy; not OSB-only)');
+  assert.equal(body.indicator.scope, 'UK import prices');
+  assert.equal(body.indicator.base, '2015=100');
+  assert.equal(body.latest.value, 110);
+  assert.equal(body.latest.preliminary, true);
+  assert.equal(body.range, undefined);
+  assert.equal(body.source, undefined);
+  assert.equal(body.indicator.seriesId, undefined);
+  assert.match(body.disclosure, /not a retail price/);
+});
+
 test('public price projection hides merchant names, URLs, product IDs and parser diagnostics', () => {
   const body = toPublicPriceResponse({
     status: 'range', market: 'US', currency: 'USD', material: { id: 'cement', label: 'Cement' }, unit: 'lb',
