@@ -167,3 +167,40 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
   assert.equal(saved.range.offerCount, 6);
   assert.equal(saved.retrievedAt, existing.retrievedAt);
 });
+
+
+test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const queries = [];
+  const fetchImpl = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    queries.push(body.query);
+    const isCement = /Portland cement/i.test(body.query);
+    const title = isCement ? 'Portland Cement 94 lb Bag' : 'Concrete Mix 80 lb Bag';
+    const prefix = isCement ? 'portland-cement-94lb-' : 'concrete-mix-80lb-';
+    const basePrice = isCement ? 19 : 6;
+    return {
+      status: 200,
+      json: async () => ({
+        results: Array.from({ length: 6 }, (_, i) => {
+          const seller = Math.floor(i / 2) + 1;
+          return searchResult(
+            'https://seller' + seller + '.com/products/' + prefix + i,
+            title,
+            (basePrice + seller / 10).toFixed(2),
+          );
+        }),
+      }),
+    };
+  };
+  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [] });
+  assert.equal(queries.length, 2);
+  assert.match(queries[0], /Portland cement/);
+  assert.match(queries[1], /concrete mix/);
+  const budget = await store.get('search-budget:2026-12', 'json');
+  assert.equal(budget.used, 2);
+  const state = await store.get('discovery-state', 'json');
+  assert.equal(state['US:portland-cement:94'].status, 'range');
+  assert.equal(state['US:concrete-mix:80'].status, 'range');
+});
