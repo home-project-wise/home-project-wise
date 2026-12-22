@@ -204,3 +204,27 @@ test('six-hour scheduled trigger advances two distinct market jobs within the sh
   assert.equal(state['US:portland-cement:94'].status, 'range');
   assert.equal(state['US:concrete-mix:80'].status, 'range');
 });
+
+test('sparse discovery preserves a fresh range and schedules retry before its expiry', async () => {
+  const store = kv();
+  const oldAt = new Date(now().getTime() - 40 * 3_600_000).toISOString();
+  await store.put('price:US:portland-cement:94', JSON.stringify({
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: oldAt,
+    offers: [{ price: 19, currency: 'USD', quantity: 94, unit: 'lb', unitPrice: 19 / 94 }],
+    range: { low: 0.19, high: 0.22, median: 0.2, mean: 0.2, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: oldAt },
+  }));
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key' };
+  const fetchImpl = async (_url, options) => ({
+    status: 200,
+    json: async () => ({
+      results: [searchResult('https://single-seller.com/products/portland-cement-94lb', 'Portland Cement 94 lb Bag', '19.99')],
+    }),
+  });
+  const result = await collectNext(env, { fetchImpl, now });
+  assert.equal(result.status, 'preserved_previous_range');
+  assert.equal(result.observedStatus, 'individual_offers');
+  assert.equal(Date.parse(result.nextAt) - now().getTime(), 6 * 3_600_000);
+  const saved = await store.get('price:US:portland-cement:94', 'json');
+  assert.equal(saved.status, 'range');
+  assert.equal(saved.retrievedAt, oldAt);
+});
