@@ -21,6 +21,7 @@ const AVAILABLE = /\b(?:in stock|available online|available to ship|ready for pi
 const VAT_INCLUDED = /\b(?:inc(?:luding)?\.?\s*VAT|VAT\s*(?:included|inclusive)|inclusive of VAT|includes VAT)\b/i;
 const VAT_EXCLUDED = /\b(?:ex(?:cluding)?\.?\s*VAT|VAT not included|plus VAT)\b/i;
 const DELIVERY_EXCLUDED = /\b(?:(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:are\s+)?(?:additional|extra|separate)|(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:and\s+postcode\s+coverage\s+)?apply|(?:delivery|shipping)\s+(?:calculated|added)\s+(?:at|on)\s+checkout|plus\s+(?:delivery|shipping)|excluding\s+(?:delivery|shipping))\b/i;
+const LOCAL_PRICE_ONLY = /\b(?:local\s+(?:store|branch)\s+prices?\s+(?:may|can)\s+vary|prices?\s+(?:may|can)\s+vary\s+by\s+(?:store|location|branch)|enter\s+(?:your\s+)?(?:zip|postal)\s+code\s+(?:for|to\s+see)\s+(?:store|local)\s+(?:pricing|prices|availability)|select\s+(?:your\s+)?(?:store|branch)\s+(?:for|to\s+see)\s+(?:pricing|prices)|prices?\s+and\s+availability\s+(?:vary|depend)\s+(?:by|on)\s+(?:store|location|branch)|not\s+available\s+for\s+purchase\s+online|in[- ]store\s+only)\b/i;
 const FOREIGN_HOST = {
   US: new RegExp('\\.(?:ca|co\\.uk|org\\.uk|com\\.au|co\\.nz|co\\.za|com\\.sg)$', 'i'),
   GB: new RegExp('\\.(?:ca|com\\.au|co\\.nz|co\\.za|com\\.sg|us)$', 'i'),
@@ -149,6 +150,10 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     }
     const raw = productSection(result.raw_content, title);
     if (raw.length < 80) continue;
+    if (LOCAL_PRICE_ONLY.test(raw)) {
+      if (!issues.some((issue) => issue.reason === 'price_scope_not_national')) issues.push({ reason: 'price_scope_not_national' });
+      continue;
+    }
     const price = priceFromPage(raw, title, market);
     if (price == null || UNAVAILABLE.test(raw) || !AVAILABLE.test(raw)) continue;
     if (market === 'GB' && !DELIVERY_EXCLUDED.test(raw)) continue;
