@@ -47,9 +47,9 @@ function sheetMaterial(id, label, include, exclude, defaultThickness, sanity) {
 
 export const MATERIALS = {
   'portland-cement': weightMaterial('portland-cement', 'Portland cement',
-    /portland/i, [/mix/i, /mortar/i, /stucco/i, /grout/i, /patch|repair|sealant/i], { min: 0.05, max: 1.5 }),
-  'general-cement': weightMaterial('general-cement', 'General-purpose cement',
-    /\bcement\b/i, [/white\s+cement/i, /concrete\s+mix/i, /mortar/i, /stucco/i, /grout/i, /patch|repair|sealant/i, /pallet|bulk/i], { min: 0.05, max: 1.5 }, 'GB'),
+    /portland/i, [/white\s+cement/i, /mix/i, /mortar/i, /stucco/i, /grout/i, /patch|repair|sealant/i], { min: 0.05, max: 1.5 }),
+  'general-cement': weightMaterial('general-cement', 'Cement (type unspecified)',
+    /\bcement\b/i, [/white\s+cement/i, /portland\s+cement/i, /rapid.?set/i, /masonry\s+cement/i, /concrete\s+mix/i, /mortar/i, /stucco/i, /grout/i, /patch|repair|sealant/i, /pallet|bulk/i], { min: 0.05, max: 1.5 }, 'GB'),
   'concrete-mix': weightMaterial('concrete-mix', 'Concrete mix',
     /concrete\s+mix/i, [/crack|patch|repair|sealer|fast.?setting.*post/i], { min: 0.05, max: 1.0 }),
   'drywall-sheet': sheetMaterial('drywall-sheet', 'Drywall panel',
