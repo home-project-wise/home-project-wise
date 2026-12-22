@@ -202,7 +202,7 @@ test('rejects original price, unanchored pages, wrong pack size and white cement
   const originalOnly = page('https://shop.example/products/cement-94lb');
   originalOnly.raw_content = originalOnly.raw_content.replace('Price: $14.99', 'Original price: $14.99');
   const unanchored = page('https://shop.example/products/cement-94lb');
-  unanchored.raw_content = 'Unrelated masonry product details and specifications.\\nPrice: $14.99\\nIn Stock';
+  unanchored.raw_content = 'Unrelated masonry product details and specifications for a different item with a complete descriptive paragraph.\\nPrice: $14.99\\nIn Stock';
   const wrongPack = page('https://shop.example/products/cement-94lb');
   const white = page('https://shop.example/products/white-portland-cement-94lb', 'White Portland Cement 94 lb Bag');
   white.raw_content = white.raw_content.replace('Portland Cement 94 lb Bag', 'White Portland Cement 94 lb Bag');
