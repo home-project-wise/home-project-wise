@@ -50,8 +50,12 @@ test('parseTavilyResults excludes known blocked retailer domains and low relevan
   const aggregate = page('https://materialsmarketplace.co.uk/product/cement-25kg');
   const index = page('https://buildrule.com/material-prices');
   const restricted = page('https://insulationwholesale.co.uk/products/plasterboard');
+  const explicitRestrictions = [
+    'insulationuk.co.uk', 'roofingoutlet.co.uk', 'huwsgray.co.uk',
+    'buildingshop.co.uk', 'selcobw.com', 'beesleyandfildes.co.uk',
+  ].map((domain) => page('https://' + domain + '/products/material'));
   const low = { ...page('https://shop.example/p/low'), score: 0.1 };
-  const parsed = parseTavilyResults({ results: [blocked, aggregate, index, restricted, low] }, { now: () => now, approvedSellers: approvedSellers('shop.example') });
+  const parsed = parseTavilyResults({ results: [blocked, aggregate, index, restricted, ...explicitRestrictions, low] }, { now: () => now, approvedSellers: approvedSellers('shop.example') });
   assert.equal(parsed.offers.length, 0);
 });
 
