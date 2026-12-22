@@ -113,7 +113,7 @@ export function buildSearchQuery(material, spec = {}, market = 'US') {
   ].filter(Boolean).join(' ');
 }
 
-export function parseTavilyResults(body, { now = () => new Date(), market = 'US', minScore = 0.45, approvedSellers = null } = {}) {
+export function parseTavilyResults(body, { now = () => new Date(), market = 'US', minScore = 0.45, approvedSellers = [] } = {}) {
   const policy = MARKET[market];
   if (!policy) return { offers: [], sellers: [], issues: [{ reason: 'unsupported_market' }] };
   const results = Array.isArray(body?.results) ? body.results : [];
@@ -122,9 +122,9 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
   const seen = new Set();
   const candidates = [];
   const issues = [];
-  const approved = Array.isArray(approvedSellers)
-    ? new Map(approvedSellers.filter((seller) => seller && seller.termsReviewed === true && seller.automatedUseAllowed === true).map((seller) => [seller.id, seller]))
-    : null;
+  const approved = new Map((Array.isArray(approvedSellers) ? approvedSellers : [])
+    .filter((seller) => seller && seller.termsReviewed === true && seller.automatedUseAllowed === true)
+    .map((seller) => [seller.id, seller]));
   for (const result of results) {
     if (!result || typeof result.url !== 'string' || typeof result.raw_content !== 'string') continue;
     if (typeof result.score === 'number' && result.score < minScore) continue;
@@ -139,7 +139,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     const sellerId = 'web:' + site;
     const approvedSeller = approved?.get(sellerId);
     const hostApproved = approvedSeller?.hosts?.some((domain) => host === domain || host.endsWith('.' + domain)) === true;
-    candidates.push({ url: url.href, host, sellerId, title, score: result.score, sellerApproved: approved === null ? null : hostApproved, observedAt: now().toISOString() });
+    candidates.push({ url: url.href, host, sellerId, title, score: result.score, sellerApproved: hostApproved, observedAt: now().toISOString() });
     if (approved && !hostApproved) {
       if (!issues.some((issue) => issue.reason === 'seller_terms_unreviewed')) issues.push({ reason: 'seller_terms_unreviewed' });
       continue;
@@ -166,7 +166,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
   return { offers, sellers: [...sellers.values()], issues, candidates };
 }
 
-export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US', approvedSellers = null }) {
+export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US', approvedSellers = [] }) {
   if (!apiKey) throw err('search_not_configured');
   const policy = MARKET[market];
   if (!policy) throw err('unsupported_market');
