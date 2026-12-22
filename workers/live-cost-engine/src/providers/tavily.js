@@ -11,12 +11,11 @@ const MARKET = {
   US: { currency: 'USD', country: 'united states', code: 'USD', symbol: '\\$', taxBasis: 'excluded' },
   GB: { currency: 'GBP', country: 'united kingdom', code: 'GBP', symbol: '£', taxBasis: 'included' },
 };
-const UNAVAILABLE = /\\b(?:not (?:currently )?(?:in stock|available)|out[ -]of[ -]stock|sold out|unavailable|back-?order(?:ed)?)\\b/i;
-const AVAILABLE = /\\b(?:in stock|available online|available to ship|ready for pickup|ships today|available for collection|available for pickup|pickup available)\\b/i;
-const VAT_INCLUDED = /\\b(?:inc(?:luding)?\\.?\\s*VAT|VAT\\s*(?:included|inclusive)|inclusive of VAT|includes VAT)\\b/i;
-const VAT_EXCLUDED = /\\b(?:ex(?:cluding)?\\.?\\s*VAT|VAT not included|plus VAT)\\b/i;
-const DELIVERY_EXCLUDED = /\\b(?:(?:delivery|shipping)\\s+(?:charges?|costs?|fees?)\\s+(?:are\\s+)?(?:additional|extra|separate)|(?:delivery|shipping)\\s+(?:calculated|added)\\s+(?:at|on)\\s+checkout|plus\\s+(?:delivery|shipping)|excluding\\s+(?:delivery|shipping))\\b/i;
-const FOREIGN_MONEY = /(?:\\b(?:CAD|AUD|NZD|SGD|HKD|MXN|EUR|GBP|USD)\\b|C\\$|A\\$|NZ\\$|€|¥)/i;
+const UNAVAILABLE = /\b(?:not (?:currently )?(?:in stock|available)|out[ -]of[ -]stock|sold out|unavailable|back-?order(?:ed)?)\b/i;
+const AVAILABLE = /\b(?:in stock|available online|available to ship|ready for pickup|ships today|available for collection|available for pickup|pickup available)\b/i;
+const VAT_INCLUDED = /\b(?:inc(?:luding)?\.?\s*VAT|VAT\s*(?:included|inclusive)|inclusive of VAT|includes VAT)\b/i;
+const VAT_EXCLUDED = /\b(?:ex(?:cluding)?\.?\s*VAT|VAT not included|plus VAT)\b/i;
+const DELIVERY_EXCLUDED = /\b(?:(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:are\s+)?(?:additional|extra|separate)|(?:delivery|shipping)\s+(?:calculated|added)\s+(?:at|on)\s+checkout|plus\s+(?:delivery|shipping)|excluding\s+(?:delivery|shipping))\b/i;
 
 function productSection(raw, title) {
   const text = String(raw || '');
@@ -24,15 +23,15 @@ function productSection(raw, title) {
   if (!heading) return text;
   const candidates = [
     heading,
-    heading.split(/\\s+(?:[-–—|])\\s+|\\s+at\\s+/i)[0].trim(),
+    heading.split(/\s+(?:[-–—|])\s+|\s+at\s+/i)[0].trim(),
   ].filter((value, index, all) => value.length >= 8 && all.indexOf(value) === index);
   const lower = text.toLowerCase();
   for (const candidate of candidates) {
     const index = lower.indexOf(candidate.toLowerCase());
     if (index >= 0) {
-      const start = text.lastIndexOf('\\n', index);
+      const start = text.lastIndexOf('\n', index);
       const window = text.slice(Math.max(0, start), Math.min(text.length, index + 3200));
-      const related = /^\\s*(?:#{1,6}\\s*)?(?:related products?|you may also like|similar items|frequently bought together|related items)\\b/im.exec(window);
+      const related = /^\s*(?:#{1,6}\s*)?(?:related products?|you may also like|similar items|frequently bought together|related items)\b/im.exec(window);
       return related ? window.slice(0, related.index) : window;
     }
   }
@@ -43,13 +42,12 @@ function priceFromPage(raw, title, market) {
   const policy = MARKET[market];
   if (!policy) return null;
   const text = productSection(raw, title);
-  if (market === 'GB' && VAT_EXCLUDED.test(text)) return null;
-  if (market === 'GB' && !VAT_INCLUDED.test(text)) return null;
+  if (market === 'GB' && (VAT_EXCLUDED.test(text) || !VAT_INCLUDED.test(text))) return null;
   const prefix = '(?:(?:our|sale|current|regular)\\s+)?(?:price\\s*[:：]?\\s*)?';
   const amount = '((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d{2})?)';
   const suffix = '(?:\\s*(?:' + policy.code + '))?(?:\\s*\\(?\\s*(?:inc(?:luding)?\\.?\\s*VAT|VAT\\s*(?:included|inclusive))\\s*\\)?)?';
-  const re = new RegExp('^[\\\\s*_#>-]*' + prefix + policy.symbol + '\\s*' + amount + suffix + '[\\\\s*_.]*$', 'i');
-  const found = text.split(/\\r?\\n/).map((line) => {
+  const re = new RegExp('^[\\s*_#>-]*' + prefix + policy.symbol + '\\s*' + amount + suffix + '[\\s*_.]*$', 'i');
+  const found = text.split(/\r?\n/).map((line) => {
     const match = re.exec(line.trim());
     return match ? parsePrice(match[1]) : null;
   }).filter((value) => value != null);
@@ -95,18 +93,17 @@ export function buildSearchQuery(material, spec = {}, market = 'US') {
   const item = getMaterial(material);
   const policy = MARKET[market];
   if (!item || !policy || !MARKET_TERMS[market]?.[material]) throw err('unsupported_market_material');
-  const details = [
+  return [
     MARKET_TERMS[market][material],
-    spec.pack_lb && `${spec.pack_lb} lb`,
-    spec.pack_kg && `${spec.pack_kg} kg`,
-    spec.thickness && `${spec.thickness} inch`,
-    spec.thickness_mm && `${spec.thickness_mm}mm`,
-    spec.length_ft && `${spec.length_ft} ft`,
-    spec.length_m && `${spec.length_m}m length`,
+    spec.pack_lb && spec.pack_lb + ' lb',
+    spec.pack_kg && spec.pack_kg + ' kg',
+    spec.thickness && spec.thickness + ' inch',
+    spec.thickness_mm && spec.thickness_mm + 'mm',
+    spec.length_ft && spec.length_ft + ' ft',
+    spec.length_m && spec.length_m + 'm length',
     policy.country,
     market === 'GB' ? 'price inc VAT in stock delivery separate' : 'online price in stock',
-  ].filter(Boolean);
-  return details.join(' ');
+  ].filter(Boolean).join(' ');
 }
 
 export function parseTavilyResults(body, { now = () => new Date(), market = 'US', minScore = 0.45 } = {}) {
@@ -129,12 +126,12 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     const price = priceFromPage(raw, title, market);
     if (price == null || UNAVAILABLE.test(raw) || !AVAILABLE.test(raw)) continue;
     if (market === 'GB' && !DELIVERY_EXCLUDED.test(raw)) continue;
-    if (market === 'US' && /£|€|\\b(?:GBP|EUR|CAD)\\b|C\\$/i.test(raw)) continue;
+    if (market === 'US' && /£|€|\b(?:GBP|EUR|CAD)\b|C\$/i.test(raw)) continue;
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
     const site = siteOf(host);
-    const sellerId = `web:${site}`;
-    const key = `${sellerId}|${productId}|${price}`;
+    const sellerId = 'web:' + site;
+    const key = sellerId + '|' + productId + '|' + price;
     if (seen.has(key)) continue;
     seen.add(key);
     sellers.set(sellerId, { id: sellerId, label: site, hosts: [site] });
@@ -156,7 +153,7 @@ export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch
   try {
     response = await fetchImpl('https://api.tavily.com/search', {
       method: 'POST',
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', accept: 'application/json' },
+      headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         query, search_depth: 'basic', max_results: Math.min(20, Math.max(1, maxResults)),
         include_raw_content: true, max_age_hours: 0, country: market === 'GB' ? 'united kingdom' : 'united states',
