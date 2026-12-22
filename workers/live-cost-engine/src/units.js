@@ -9,6 +9,11 @@ export function parseWeightLb(text) {
   return null;
 }
 
+export function parseWeightKg(text) {
+  const kg = /(\d+(?:\.\d+)?)\s*-?\s*(?:kg|kilograms?)\b/i.exec(text);
+  return kg ? Number(kg[1]) : null;
+}
+
 export function parseSheetSqFt(text) {
   const pattern = '(\\d+(?:\\.\\d+)?)\\s*-?\\s*' + FT + '\\s*[x\\u00d7]\\s*(\\d+(?:\\.\\d+)?)\\s*-?\\s*' + FT;
   let m = new RegExp(pattern, 'i').exec(text);
@@ -20,14 +25,29 @@ export function parseSheetSqFt(text) {
   return null;
 }
 
+export function parseSheetSqM(text) {
+  const m = /\b(\d{3,4}(?:\.\d+)?)\s*(?:mm)?\s*[x\u00d7]\s*(\d{3,4}(?:\.\d+)?)\s*(?:mm)?\b/i.exec(text);
+  return m ? (Number(m[1]) * Number(m[2])) / 1_000_000 : null;
+}
+
 export function parseThickness(text) {
   const m = /(\d+\/\d+)\s*-?\s*(?:in\.?|inch|")/i.exec(text);
   return m ? m[1] : null;
 }
 
+export function parseThicknessMm(text) {
+  const m = /(\d+(?:\.\d+)?)\s*mm\b/i.exec(text);
+  return m ? Number(m[1]) : null;
+}
+
 export function parseLengthFt(text) {
   const pattern = '[x\\u00d7]\\s*(\\d+(?:\\.\\d+)?)\\s*' + FT;
   const m = new RegExp(pattern, 'i').exec(text);
+  return m ? Number(m[1]) : null;
+}
+
+export function parseLengthM(text) {
+  const m = /(\d+(?:\.\d+)?)\s*(?:m|metres?|meters?)\s*(?:length)?\b/i.exec(text);
   return m ? Number(m[1]) : null;
 }
 
