@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSearchQuery, parseTavilyResults, searchTavily } from '../src/providers/tavily.js';
+import { buildSearchQuery, parseTavilyResults, searchTavily, createTavilyProvider } from '../src/providers/tavily.js';
 import { getPrices } from '../src/engine.js';
 import { buildProviders } from '../src/worker.js';
 
@@ -69,6 +69,42 @@ test('searchTavily uses the free basic-search path and forces a live refresh req
   assert.equal(body.include_raw_content, true);
 });
 
+test('scheduled Tavily discovery stores unknown sellers as candidates but only approved sellers become offers', async () => {
+  const approvedSellers = [{ id: 'web:shop.example', label: 'shop.example', hosts: ['shop.example'], termsReviewed: true, automatedUseAllowed: true }];
+  const fetchImpl = async () => ({ status: 200, json: async () => ({ results: [
+    page('https://shop.example/products/cement-94lb'),
+    page('https://unknown.example/products/cement-94lb'),
+  ] }) });
+  const provider = createTavilyProvider({ apiKey: 'test-key', fetchImpl, approvedSellers });
+  const result = await provider.find({ material: 'portland-cement', spec: { pack_lb: '94' } }, { now, scope: 'national', market: 'US' });
+  assert.equal(result.offers.length, 1);
+  assert.equal(result.sellers.length, 1);
+  assert.equal(result.sellers[0].termsReviewed, true);
+  assert.equal(result.candidates.length, 2);
+  assert.equal(result.candidates.find((candidate) => candidate.host === 'unknown.example').sellerApproved, false);
+  assert.ok(result.issues.some((issue) => issue.reason === 'seller_terms_unreviewed'));
+});
+
+test('search-derived offers are rejected unless the seller registry confirms automated-use review', async () => {
+  const provider = {
+    name: 'unreviewed-search',
+    sellers: [{ id: 'web:unreviewed.example', label: 'unreviewed.example', hosts: ['unreviewed.example'] }],
+    async find() {
+      return { offers: [{
+        sellerId: 'web:unreviewed.example', productId: 'cement-94lb', title: 'Portland Cement 94 lb Bag',
+        price: 14.99, currency: 'USD', url: 'https://unreviewed.example/products/cement-94lb',
+        availability: 'in_stock', taxBasis: 'excluded', deliveryBasis: 'excluded',
+        scope: { kind: 'national_online' }, retrievedAt: now.toISOString(), sourceType: 'search_api_observed',
+      }] };
+    },
+  };
+  const result = await getPrices({ material: 'portland-cement', zip: '10001', scope: 'national' }, {
+    providers: [provider], mode: 'live', now: () => now, maxAgeHours: 1,
+  });
+  assert.equal(result.status, 'insufficient_evidence');
+  assert.equal(result.rejected.merchant_terms_not_eligible, 1);
+});
+
 test('searchTavily maps rate limits and authentication errors without leaking details', async () => {
   await assert.rejects(() => searchTavily({ apiKey: 'x', query: 'cement', fetchImpl: async () => ({ status: 429 }) }), (e) => e.code === 'rate_limited');
   await assert.rejects(() => searchTavily({ apiKey: 'x', query: 'cement', fetchImpl: async () => ({ status: 401 }) }), (e) => e.code === 'search_auth');
@@ -82,7 +118,7 @@ test('engine combines independent public-search sellers into a trusted range', a
       const sellers = [];
       for (let s = 1; s <= 3; s++) {
         const host = `seller${s}.example`;
-        sellers.push({ id: `web:${host}`, label: host, hosts: [host] });
+        sellers.push({ id: `web:${host}`, label: host, hosts: [host], termsReviewed: true, automatedUseAllowed: true });
         for (let i = 1; i <= 2; i++) offers.push({
           sellerId: `web:${host}`, productId: `cement-${s}-${i}`,
           title: 'Portland Cement 94 lb Bag', price: 14 + s + i / 10,
