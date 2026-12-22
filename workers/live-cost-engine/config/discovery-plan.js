@@ -7,11 +7,11 @@ export const MARKETS = {
   US: { name: 'United States', locale: 'en-US', currency: 'USD', language: 'en', searchCountry: 'us', priority: 1, monthlyBudget: 150, enabled: true, units: 'imperial' },
   GB: { name: 'United Kingdom', locale: 'en-GB', currency: 'GBP', language: 'en', searchCountry: 'uk', priority: 2, monthlyBudget: 100, enabled: true, units: 'metric_and_imperial' },
   CA: { name: 'Canada', locale: 'en-CA', currency: 'CAD', language: 'en', searchCountry: 'ca', priority: 3, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric_and_imperial' },
-  FR: { name: 'France', locale: 'fr-FR', currency: 'EUR', language: 'fr', searchCountry: 'fr', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
-  DE: { name: 'Germany', locale: 'de-DE', currency: 'EUR', language: 'de', searchCountry: 'de', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
-  IT: { name: 'Italy', locale: 'it-IT', currency: 'EUR', language: 'it', searchCountry: 'it', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
-  ES: { name: 'Spain', locale: 'es-ES', currency: 'EUR', language: 'es', searchCountry: 'es', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
-  NL: { name: 'Netherlands', locale: 'nl-NL', currency: 'EUR', language: 'nl', searchCountry: 'nl', priority: 4, monthlyBudget: 0, enabled: false, phase: 2, units: 'metric' },
+  FR: { name: 'France', locale: 'fr-FR', currency: 'EUR', language: 'fr', searchCountry: 'fr', priority: 4, monthlyBudget: 0, enabled: false, phase: 3, units: 'metric' },
+  DE: { name: 'Germany', locale: 'de-DE', currency: 'EUR', language: 'de', searchCountry: 'de', priority: 4, monthlyBudget: 0, enabled: false, phase: 3, units: 'metric' },
+  IT: { name: 'Italy', locale: 'it-IT', currency: 'EUR', language: 'it', searchCountry: 'it', priority: 4, monthlyBudget: 0, enabled: false, phase: 3, units: 'metric' },
+  ES: { name: 'Spain', locale: 'es-ES', currency: 'EUR', language: 'es', searchCountry: 'es', priority: 4, monthlyBudget: 0, enabled: false, phase: 3, units: 'metric' },
+  NL: { name: 'Netherlands', locale: 'nl-NL', currency: 'EUR', language: 'nl', searchCountry: 'nl', priority: 4, monthlyBudget: 0, enabled: false, phase: 3, units: 'metric' },
 };
 
 // Search families are intentionally broader than today's five calculator mappings.
@@ -54,5 +54,7 @@ export const COVERAGE_GATES = {
   minimumComparableOffers: 6,
   maxObservationAgeDays: 45,
   minimumMaterialCoverageRatio: 0.8,
+  canadaActivationRequiresPrimaryMarketsPass: true,
   euActivationRequiresPrimaryMarketsPass: true,
+  euActivationRequiresCanadaPass: true,
 };
