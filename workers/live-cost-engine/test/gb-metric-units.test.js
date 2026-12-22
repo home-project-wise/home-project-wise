@@ -16,12 +16,14 @@ test('parses metric pack weights, sheet areas, thicknesses and timber lengths', 
   assert.equal(parseLengthM('Sawn Treated Timber (95 x 47mm) 3m Length'), 3);
 });
 
-test('general cement remains distinct from Portland cement and requires exact 25kg pack', () => {
+test('unspecified cement remains distinct from Portland and requires exact 25kg pack', () => {
   const cement = getMaterial('general-cement');
   assert.deepEqual(cement.quantity('Cement 25kg Bag (Paper Bag)', { pack_kg: '25' }, { id: 'GB' }), { qty: 25, unit: 'kg' });
   assert.equal(cement.quantity('Cement 25kg Bag', {}, { id: 'GB' }).error, 'spec_required');
   assert.equal(cement.quantity('White Cement 25kg', { pack_kg: '25' }, { id: 'GB' }).error, 'wrong_product');
   assert.equal(getMaterial('portland-cement').quantity('Cement 25kg Bag', { pack_kg: '25' }, { id: 'GB' }).error, 'wrong_product');
+  assert.equal(cement.quantity('Portland Cement 25kg Bag', { pack_kg: '25' }, { id: 'GB' }).error, 'wrong_product');
+  assert.equal(getMaterial('portland-cement').quantity('White Portland Cement 25kg Bag', { pack_kg: '25' }, { id: 'GB' }).error, 'wrong_product');
 });
 
 test('metric plasterboard and OSB require exact thickness and return square metres', () => {
