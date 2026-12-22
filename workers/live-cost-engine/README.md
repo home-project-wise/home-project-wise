@@ -14,13 +14,13 @@ A request-time price-evidence engine: material + ZIP + specification in, a verif
 
 ## Free public-web price search (Tavily)
 
-The scheduled collector performs two Tavily Basic Searches per six-hour cron tick using Tavily's official **keyless** access mode (`X-Tavily-Access-Mode: keyless`). This requires no account, API key, card, or paid plan. Keyless access is free and rate-limited; if its fair-use limit is reached, the request stops rather than upgrading or billing. The collector reserves each search before calling the API and enforces a shared hard cap of **250 searches/month**, split into 150 US and 100 GB. Visitor price requests never call Tavily, so they cannot consume the discovery budget. The optional `TAVILY_API_KEY` secret is not used by scheduled collection.
+The scheduled collector performs two Tavily Basic Searches per six-hour cron tick using Tavily's official **keyless** access mode (`X-Tavily-Access-Mode: keyless`). This requires no account, API key, card, or paid plan. Keyless access is free and rate-limited; if its fair-use limit is reached, the request stops rather than upgrading or billing. The collector reserves each search before calling the API and enforces a shared hard cap of **250 searches/month**, split into 150 US and 100 GB. Visitor price requests never call Tavily, so they cannot consume the discovery budget. The Worker does not read `TAVILY_API_KEY`; no Tavily secret is required or used.
 
 The adapter requests up to 20 results, page-level `raw_content`, and `max_age_hours: 0` for a live refresh. It parses USD for US and GBP for GB from page-level content, and requires a supported-material quantity plus explicit stock availability. GB prices must explicitly include VAT and state that delivery is separate. Multiple prices, unknown tax/delivery basis, snippet-only results, unsupported markets, branch-specific/store-only prices and known restricted retailer domains are rejected. Seller names and source URLs remain internal and are not returned by the public API. Only derived price facts are passed to the existing normalization and six-offer/three-seller range gate.
 
 **Source eligibility:** public-search results from domains not present in `config/verified-products.js` with both `termsReviewed` and `automatedUseAllowed` set to `true` are retained only as minimal URL/title/host discovery candidates in KV (`discovery-candidates:*`). They are not price offers and cannot affect a range until the seller is reviewed and explicitly added to the approved registry. Raw page text is not stored.
 
-Set the key with `npx wrangler secret put TAVILY_API_KEY`. Never place it in Git or `wrangler.toml`. Tavily's free live-fetch capacity is best-effort; if it cannot refresh a page, that result is omitted rather than silently treated as current. The publisher's rights and site-specific restrictions still apply; the integration does not bypass login, CAPTCHA, robots restrictions or access controls.
+No Tavily key or secret setup is required. Tavily's keyless live-fetch capacity is best-effort; if it cannot refresh a page, that result is omitted rather than silently treated as current. The publisher's rights and site-specific restrictions still apply; the integration does not bypass login, CAPTCHA, robots restrictions or access controls.
 
 ## Public market signal (available without retailer approval)\n\n`GET /api/market-signal?material=...` retrieves the latest public BLS Producer Price Index series for Portland cement, gypsum products (industry-level drywall proxy), or softwood framing lumber. It returns monthly index observations and month/year percentage movement. This is a **producer-price index, not a retail dollar price**: it is not converted into a unit price and never enters the retail range calculation. OSB and other unmapped materials return `signal_unavailable` rather than an invented proxy. The endpoint uses the BLS public API without retailer credentials.\n\n## ZIP and location (honest semantics)
 
@@ -54,7 +54,7 @@ Needs Node 20+. Local Worker: `npx wrangler dev` (mock mode without secrets).
 
 ## Secrets (names only, never values, never in Git)
 
-`HOMEDEPOT_FEED_URL`, `HOMEDEPOT_FEED_AUTH`, `LOWES_FEED_URL`, `LOWES_FEED_AUTH`, `LOWES_API_KEY`, `WALMART_FEED_URL`, `WALMART_FEED_AUTH`, `BRAVE_API_KEY` (legacy optional discovery), `TAVILY_API_KEY` (free public-web search). Set with `npx wrangler secret put NAME`. A test fails the build on credential-looking strings or `.env` files in this folder. Errors are redacted of secret values.
+`HOMEDEPOT_FEED_URL`, `HOMEDEPOT_FEED_AUTH`, `LOWES_FEED_URL`, `LOWES_FEED_AUTH`, `LOWES_API_KEY`, `WALMART_FEED_URL`, `WALMART_FEED_AUTH`, `BRAVE_API_KEY` (legacy optional discovery). Set configured feed credentials with `npx wrangler secret put NAME`. No Tavily key is required. A test fails the build on credential-looking strings or `.env` files in this folder. Errors are redacted of secret values.
 
 ## Costs and limits (checked 2026-12-17; re-read before launch)
 
@@ -71,7 +71,7 @@ All merchants in `config/merchants.js` ship disabled. robots.txt check on 2026-1
 
 The code change does not itself deploy the Worker. The live schedule and public API must be verified after merge/deploy; GB must remain hidden until the Worker returns qualifying evidence.
 
-1. Create a free Tavily account, obtain its API key, and set the Worker secret `TAVILY_API_KEY`; no payment card is required for the free plan. Retailer feeds remain optional and are not a prerequisite for national public-web discovery.
+1. No Tavily account, API key, or payment card is required: scheduled discovery uses the free keyless Search endpoint. Retailer feeds remain optional and are not a prerequisite for national public-web discovery.
 2. Create the Cloudflare Worker and KV namespace `OFFERS`, set the secrets, deploy.
 3. Provide a store directory per retailer and a ZIP-centroid table to enable `scope=local`.
 4. Add a Cloudflare rate-limiting rule.
