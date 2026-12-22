@@ -35,11 +35,21 @@ test('a smaller fresh qualified range cannot replace a richer fresh range', () =
     status: 'range', range: { offerCount: 6, sellerCount: 3 },
     offers: Array.from({ length: 6 }, () => ({})),
   };
+  const fewerSellerRange = {
+    status: 'range', range: { offerCount: 10, sellerCount: 3 },
+    offers: Array.from({ length: 10 }, () => ({})),
+  };
+  const moreOffersButFewerSellers = {
+    status: 'range', range: { offerCount: 12, sellerCount: 3 },
+    offers: Array.from({ length: 12 }, () => ({})),
+  };
   const strongerRange = {
-    status: 'range', range: { offerCount: 11, sellerCount: 4 },
+    status: 'range', range: { offerCount: 11, sellerCount: 5 },
     offers: Array.from({ length: 11 }, () => ({})),
   };
   assert.equal(shouldPreserveFreshRecord(current, weakerRange, at), true);
+  assert.equal(shouldPreserveFreshRecord(current, fewerSellerRange, at), true);
+  assert.equal(shouldPreserveFreshRecord(current, moreOffersButFewerSellers, at), true);
   assert.equal(shouldPreserveFreshRecord(current, { status: 'individual_offers', offers: [{}] }, at), true);
   assert.equal(shouldPreserveFreshRecord(current, strongerRange, at), false);
   const stale = { ...current, retrievedAt: '2026-12-19T06:00:00.000Z' };
