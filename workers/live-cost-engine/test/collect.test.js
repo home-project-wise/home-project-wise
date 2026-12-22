@@ -29,3 +29,16 @@ test('rejects ambiguous and out-of-stock pages', async () => {
     assert.equal((await ask(env)).offers.length, 0);
   }
 });
+
+
+test('stored price route preserves the 20 requests/minute limit and Retry-After', async () => {
+  const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
+  const request = () => new Request('https://x/api/price?material=concrete-mix&zip=10001&scope=national&pack_lb=80', { headers: { 'cf-connecting-ip': '198.51.100.77' } });
+  let last;
+  for (let i = 0; i < 21; i += 1) {
+    last = await entry.fetch(request(), env, null, { nowMs: () => 1_800_000_000_000 });
+  }
+  assert.equal(last.status, 429);
+  assert.equal(last.headers.get('retry-after'), '60');
+  assert.deepEqual(await last.json(), { error: 'rate_limited' });
+});
