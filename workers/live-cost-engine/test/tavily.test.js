@@ -187,3 +187,20 @@ test('GB search requests target the UK and reject unsupported markets', async ()
   assert.equal(result.offers.length, 1);
   await assert.rejects(() => searchTavily({ apiKey: 'x', query: 'cement', market: 'CA' }), (e) => e.code === 'unsupported_market');
 });
+
+
+test('GB parser recognizes explicit delivery-charge wording without accepting bundled delivery', () => {
+  const pageWithSeparateDelivery = ukPage('https://separate.example.co.uk/products/board');
+  pageWithSeparateDelivery.raw_content = pageWithSeparateDelivery.raw_content.replace(
+    'Delivery charges are additional and calculated separately.',
+    'Delivery charges and postcode coverage apply.',
+  );
+  const bundled = ukPage('https://bundled.example.co.uk/products/board');
+  bundled.raw_content = bundled.raw_content.replace(
+    'Delivery charges are additional and calculated separately.',
+    'Delivery is included in the product price.',
+  );
+  const parsed = parseTavilyResults({ results: [pageWithSeparateDelivery, bundled] }, { now: () => now, market: 'GB' });
+  assert.equal(parsed.offers.length, 1);
+  assert.equal(parsed.offers[0].sellerId, 'web:example.co.uk');
+});
