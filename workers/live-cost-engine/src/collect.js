@@ -2,32 +2,49 @@ import base, { toPublicPriceResponse, rateLimited } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
 import { createFetcher } from './fetcher.js';
 import { extractOffers } from './providers/jsonld.js';
+import { createTavilyProvider } from './providers/tavily.js';
 import { parseWeightLb } from './units.js';
 import { PRODUCTS, SELLERS } from '../config/verified-products.js';
 import { MARKETS } from '../config/markets.js';
 
 const STALE_MS = 36 * 3_600_000;
-// Only used to satisfy request validation for national (non-local) collection.
+const REFRESH_MS = 7 * 86_400_000;
+export const MONTHLY_SEARCH_CAP = 250;
 const NATIONAL_POSTAL = { US: '10001', GB: 'SW1A 1AA' };
 const BULK = /pallet|skid|case of|pack of|bulk|\b\d+\s*bags\b/i;
 
 const marketOf = (product) => product.market || 'US';
 const jobsFor = (products) => [...new Map(products.map((p) => {
-  const key = `${marketOf(p)}:${p.material}:${p.value}`;
+  const key = marketOf(p) + ':' + p.material + ':' + p.value;
   return [key, { key, market: marketOf(p), material: p.material, field: p.field, value: p.value }];
 })).values()];
 export const JOBS = jobsFor(PRODUCTS);
 
-// One page, one unambiguous single-unit price, or nothing.
+// One search query per scheduled tick. The shared monthly cap includes all current and future markets.
+export const DISCOVERY_JOBS = [
+  { key: 'US:portland-cement:94', market: 'US', material: 'portland-cement', field: 'pack_lb', value: '94', default: true },
+  { key: 'US:concrete-mix:80', market: 'US', material: 'concrete-mix', field: 'pack_lb', value: '80', default: true },
+  { key: 'US:concrete-mix:60', market: 'US', material: 'concrete-mix', field: 'pack_lb', value: '60' },
+  { key: 'US:drywall-sheet:1/2', market: 'US', material: 'drywall-sheet', field: 'thickness', value: '1/2', default: true },
+  { key: 'US:drywall-sheet:5/8', market: 'US', material: 'drywall-sheet', field: 'thickness', value: '5/8' },
+  { key: 'US:osb-sheet:7/16', market: 'US', material: 'osb-sheet', field: 'thickness', value: '7/16', default: true },
+  { key: 'US:osb-sheet:1/2', market: 'US', material: 'osb-sheet', field: 'thickness', value: '1/2' },
+  { key: 'US:lumber-2x4:8', market: 'US', material: 'lumber-2x4', field: 'length_ft', value: '8', default: true },
+  { key: 'US:lumber-2x4:10', market: 'US', material: 'lumber-2x4', field: 'length_ft', value: '10' },
+  { key: 'GB:general-cement:25', market: 'GB', material: 'general-cement', field: 'pack_kg', value: '25', default: true },
+  { key: 'GB:concrete-mix:20', market: 'GB', material: 'concrete-mix', field: 'pack_kg', value: '20', default: true },
+  { key: 'GB:drywall-sheet:12.5', market: 'GB', material: 'drywall-sheet', field: 'thickness_mm', value: '12.5', default: true },
+  { key: 'GB:osb-sheet:11', market: 'GB', material: 'osb-sheet', field: 'thickness_mm', value: '11', default: true },
+  { key: 'GB:lumber-2x4:3', market: 'GB', material: 'lumber-2x4', field: 'length_m', value: '3', default: true },
+];
+
 export async function observe(product, fetcher, now) {
   const html = await fetcher.fetchPage(product.url);
   const offers = extractOffers(html, { sellerId: product.sellerId, pageUrl: product.url }).offers
     .filter((o) => !BULK.test(String(o.title || '')));
-  if (new Set(offers.map((o) => `${o.price}|${o.availability}`)).size !== 1) throw new Error('missing_or_ambiguous_price');
-  // The pack size of each listed SKU was checked by hand; add it when the page name omits it.
+  if (new Set(offers.map((o) => o.price + '|' + o.availability)).size !== 1) throw new Error('missing_or_ambiguous_price');
   const name = String(offers[0].title || '');
-  // Outside the US the page itself must state the pack size.
-  const title = parseWeightLb(name) || marketOf(product) !== 'US' ? name : `${name} ${product.value} lb`;
+  const title = parseWeightLb(name) || marketOf(product) !== 'US' ? name : name + ' ' + product.value + ' lb';
   return { ...offers[0], title, url: product.url, productId: product.id, retrievedAt: now.toISOString() };
 }
 
@@ -49,12 +66,59 @@ export async function collectAll(env, deps = {}) {
     const provider = { name: 'verified-pages', sellers, find: async () => ({ offers, sellers, issues: [] }) };
     const result = await getPrices({ material: job.material, market: job.market, zip: NATIONAL_POSTAL[job.market], scope: 'national', [job.field]: job.value },
       { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36, markets });
-    // A failed run keeps the last good record; it expires through STALE_MS.
-    if (result.offers?.length) await env.PRICES.put(`price:${job.key}`, JSON.stringify(toPublicPriceResponse(result)));
+    if (result.offers?.length) await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
     report[job.key] = { status: result.status, offers: result.offers?.length || 0, failures, rejected: result.rejected };
   }
   await env.PRICES.put('verified-state', JSON.stringify({ at: now.toISOString(), report }));
   return report;
+}
+
+function discoveryMarkets(markets) {
+  return {
+    ...markets,
+    GB: markets.GB ? { ...markets.GB, enabled: true, itemPriceExcludesDelivery: false } : markets.GB,
+  };
+}
+
+// Search budget is reserved before the network call, so errors and retries cannot exceed the hard cap.
+export async function collectNext(env, deps = {}) {
+  if (!env.PRICES || !env.TAVILY_API_KEY) return { status: 'search_not_configured' };
+  const now = deps.now ? deps.now() : new Date();
+  const month = now.toISOString().slice(0, 7);
+  const budgetKey = 'search-budget:' + month;
+  const budget = (await env.PRICES.get(budgetKey, 'json')) || { used: 0, cap: MONTHLY_SEARCH_CAP };
+  if (Number(budget.used || 0) >= MONTHLY_SEARCH_CAP) return { status: 'monthly_search_cap_reached', used: budget.used, cap: MONTHLY_SEARCH_CAP };
+
+  const state = (await env.PRICES.get('discovery-state', 'json')) || {};
+  const job = DISCOVERY_JOBS.find((candidate) => !state[candidate.key] || now.getTime() - Date.parse(state[candidate.key].at || '') >= REFRESH_MS);
+  if (!job) return { status: 'no_due_discovery_jobs', used: budget.used, cap: MONTHLY_SEARCH_CAP };
+
+  budget.used = Number(budget.used || 0) + 1;
+  budget.cap = MONTHLY_SEARCH_CAP;
+  budget.updatedAt = now.toISOString();
+  await env.PRICES.put(budgetKey, JSON.stringify(budget));
+  state[job.key] = { at: now.toISOString(), status: 'started' };
+  await env.PRICES.put('discovery-state', JSON.stringify(state));
+
+  const markets = discoveryMarkets(deps.markets || MARKETS);
+  const provider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl });
+  const result = await getPrices({
+    market: job.market, material: job.material, zip: NATIONAL_POSTAL[job.market],
+    scope: 'national', [job.field]: job.value,
+  }, { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36, markets });
+
+  if (result.offers?.length) {
+    await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
+  }
+  state[job.key] = {
+    at: now.toISOString(), status: result.status,
+    offers: result.offers?.length || 0,
+    sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
+    rejected: result.rejected || {}, issues: result.issues || {},
+    budgetUsed: budget.used, budgetCap: MONTHLY_SEARCH_CAP,
+  };
+  await env.PRICES.put('discovery-state', JSON.stringify(state));
+  return state[job.key];
 }
 
 async function stored(request, env, deps) {
@@ -75,8 +139,10 @@ async function stored(request, env, deps) {
   const check = validateRequest(q, markets);
   if (!check.ok) return reply({ status: 'invalid_request', errors: check.errors }, 400);
   const market = q.market || 'US';
-  const job = jobsFor(deps.products || PRODUCTS).find((j) => j.market === market && j.material === q.material && (!q[j.field] || q[j.field] === j.value));
-  const saved = job && q.scope !== 'local' ? await env.PRICES.get(`price:${job.key}`, 'json') : null;
+  const discoveryJobs = DISCOVERY_JOBS.filter((j) => j.market === market);
+  const job = [...jobsFor(deps.products || PRODUCTS), ...discoveryJobs].find((j) =>
+    j.market === market && j.material === q.material && (q[j.field] ? q[j.field] === j.value : j.default === true));
+  const saved = job && q.scope !== 'local' ? await env.PRICES.get('price:' + job.key, 'json') : null;
   const now = deps.now ? deps.now() : new Date();
   if (!saved || now - Date.parse(saved.retrievedAt) > STALE_MS) {
     return reply({ status: 'insufficient_evidence', confidence: 'none', offers: [], message: 'There is not enough verified market data to calculate a reliable price yet.' });
@@ -91,6 +157,8 @@ export default {
     return base.fetch(request, env, ctx, deps);
   },
   async scheduled(event, env = {}, ctx, deps = {}) {
-    if (env.PRICES) await collectAll(env, deps);
+    if (!env.PRICES) return;
+    await collectAll(env, deps);
+    await collectNext(env, deps);
   },
 };
