@@ -28,12 +28,19 @@ export function shouldPreserveFreshRecord(current, result, now) {
   const oldOffers = current.offers?.length || 0;
   const newOffers = result.offers?.length || 0;
   if (current.status === 'range') {
-    const oldRangeOffers = Number(current.range?.offerCount || oldOffers);
+    const oldRangeOffers = Number(current.range?.offerCount ?? oldOffers);
     const newRangeOffers = result.status === 'range'
-      ? Number(result.range?.offerCount || newOffers)
+      ? Number(result.range?.offerCount ?? newOffers)
       : 0;
-    // A fresh qualified range is replaced only by an equal-or-richer qualified range.
-    return result.status !== 'range' || newRangeOffers < oldRangeOffers;
+    const sellerCount = (record) => new Set((record.offers || []).map((offer) => offer.sellerId).filter(Boolean)).size;
+    const oldRangeSellers = Number(current.range?.sellerCount ?? sellerCount(current));
+    const newRangeSellers = result.status === 'range'
+      ? Number(result.range?.sellerCount ?? sellerCount(result))
+      : 0;
+    // Preserve a fresh range if either its offer count or independent-seller count would fall.
+    return result.status !== 'range'
+      || newRangeOffers < oldRangeOffers
+      || newRangeSellers < oldRangeSellers;
   }
   // A sparse individual refresh must not replace a larger fresh observation set.
   return result.status !== 'range' && oldOffers > newOffers;
