@@ -6,15 +6,15 @@ import { MONTHLY_SEARCH_CAP, MARKETS } from '../config/discovery-plan.js';
 test('monthly planner spends the configured 250-query primary-market budget without exceeding it', () => {
   const plan = buildMonthlyQueryPlan();
   assert.equal(plan.length, MONTHLY_SEARCH_CAP);
-  assert.equal(plan.filter((q) => q.market === 'US').length, 125);
-  assert.equal(plan.filter((q) => q.market === 'GB').length, 75);
-  assert.equal(plan.filter((q) => q.market === 'CA').length, 50);
+  assert.equal(plan.filter((q) => q.market === 'US').length, 150);
+  assert.equal(plan.filter((q) => q.market === 'GB').length, 100);
+  assert.equal(plan.filter((q) => q.market === 'CA').length, 0);
   assert.ok(plan.every((q) => q.query && q.currency && q.country));
 });
 
 test('query plan covers every material family before repeating query variants', () => {
   const plan = buildMonthlyQueryPlan();
-  for (const market of ['US', 'GB', 'CA']) {
+  for (const market of ['US', 'GB']) {
     const ids = new Set(plan.filter((q) => q.market === market && q.variant === 0).map((q) => q.materialFamily));
     assert.equal(ids.size, 20);
   }
@@ -30,7 +30,8 @@ test('planner prioritizes material families with missing/stale evidence', () => 
 test('EU markets are not searched before phase-one coverage gate is implemented and passed', () => {
   const plan = buildMonthlyQueryPlan();
   assert.ok(plan.every((q) => !['FR', 'DE', 'IT', 'ES', 'NL'].includes(q.market)));
-  assert.equal(Object.values(MARKETS).filter((m) => m.enabled).length, 3);
+  assert.equal(Object.values(MARKETS).filter((m) => m.enabled).length, 2);
+  assert.equal(MARKETS.CA.enabled, false);
 });
 
 test('invalid caps and overallocated market budgets fail closed', () => {

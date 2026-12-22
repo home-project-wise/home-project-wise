@@ -1,22 +1,22 @@
-# Live Cost engine (US vertical slice)
+# Live Cost engine (US + GB phase one)
 
 A request-time price-evidence engine: material + ZIP + specification in, a verified price range with its evidence out, or an honest "no price". Runs as a Cloudflare Worker behind the GitHub Pages site. No runtime dependencies.
 
-**Status: a free public-web search provider is wired as an optional national price-discovery path; it becomes active when the server-side Tavily key is configured. Retailer feeds and local store-level coverage remain separate follow-on capabilities.** Synthetic mock offers remain explicitly labelled and are never presented as real observations. In mock mode every result is labelled `"mode":"mock","synthetic":true` and uses fictional sellers on `example.test`.
+**Status: US and GB scheduled national discovery is implemented behind the existing Worker. It uses two Tavily Basic Searches per six-hour scheduled tick, a shared hard cap of 250 searches/month (150 US / 100 GB), and keeps GB public API access disabled until live evidence and review gates pass. No paid search or scraping provider is enabled.** Synthetic mock offers remain explicitly labelled and are never presented as real observations. In mock mode every result is labelled `"mode":"mock","synthetic":true` and uses fictional sellers on `example.test`.
 
 ## How a price is produced
 
 1. **Sources (primary): official feeds and partner APIs.** A daily Cron Trigger ingests each enabled catalogue feed, keeps only records for the five supported materials, and stores a small slice per source and material in Workers KV. Store-level prices come from a partner price API, looked up at request time for the stores found near the ZIP. Sources are listed in `config/sources.js`; **all ship disabled** until partner access, the field mapping, and the tax and delivery basis (sourced to the partner's own documentation) are filled in. An enabled source with any gap makes the Worker refuse to start (generic 500).
-2. **Optional public-web discovery:** Tavily basic web search returns up to 20 results and page-level extracted content. The engine never treats search snippets as prices. It accepts only HTTPS product pages outside the known blocked-retailer list, with one explicitly labelled USD price, a matching product title/quantity, and explicit in-stock availability. This path is national-online only. A live refresh is requested on each search (`max_age_hours: 0`); free-plan live fetching is best-effort, and the engine does not fall back to stale snippets.
+2. **Optional public-web discovery:** Tavily basic web search returns up to 20 results and page-level extracted content. The engine never treats search snippets as prices. It accepts only HTTPS product pages outside the known blocked-retailer list, with one unambiguous market-currency price, a matching product title/specification, and explicit in-stock availability. GB search-discovery offers require explicit VAT-inclusive evidence and a separate-delivery statement; direct Product/Offer item prices retain the configured separate-delivery basis; USD prices are treated as pre-sales-tax. This path is national-online only. A live refresh is requested on each search (`max_age_hours: 0`); free-plan live fetching is best-effort, and the engine does not fall back to stale snippets.
 3. **Every offer must prove:** a seller whose URL host matches that seller; a product ID; an explicit currency; availability; comparable tax/delivery basis; a source timestamp or a still-valid `priceValidUntil`. For the Tavily public-search path, the timestamp is the fresh page-content observation returned after a live-refresh request; no search-result snippet or stale cached fallback is accepted. The response is still national, not ZIP-local.
 4. **Then:** wrong product, wrong spec, wrong unit, implausible unit price and duplicates (same seller, product and store: freshest kept) are rejected with counted reasons.
 5. **A range is shown only with at least 6 comparable offers from at least 3 distinct sellers** (outliers beyond 3 scaled MAD removed). Otherwise individual offers, or nothing. With a single retailer feed, the best possible result is individual offers; a range needs several retailers.
 
 ## Free public-web price search (Tavily)
 
-When `TAVILY_API_KEY` is set as a Cloudflare Worker secret, each national price request performs one Tavily Basic Search. The free Researcher plan currently includes **1,000 API credits each month, requires no credit card, and permits use in commercial/customer-facing applications**. A Basic Search costs one credit, so a budget of 250 searches/month uses about one quarter of the monthly allowance. Credits reset on the first day of each month; requests stop when the free allowance is exhausted unless pay-as-you-go is explicitly enabled.
+When `TAVILY_API_KEY` is set as a Cloudflare Worker secret, the scheduled collector performs two Tavily Basic Searches per six-hour cron tick (not on visitor requests). The collector reserves each search before calling the API and enforces a shared hard cap of **250 searches/month**, split into 150 US and 100 GB. Paid fallback is disabled. The provider's free-plan allowance and terms must be rechecked before launch; the Worker cap remains authoritative even if the provider allows more.
 
-The adapter requests up to 20 results, page-level `raw_content`, and `max_age_hours: 0` for a live refresh. It parses only an explicitly labelled USD price from that page content, and requires a supported-material quantity plus explicit stock availability. Multiple prices, unknown availability, snippet-only results, unsupported markets and known restricted retailer domains are rejected. Seller names and source URLs remain internal and are not returned by the public API. Only derived price facts are passed to the existing normalization and six-offer/three-seller range gate.
+The adapter requests up to 20 results, page-level `raw_content`, and `max_age_hours: 0` for a live refresh. It parses USD for US and GBP for GB from page-level content, and requires a supported-material quantity plus explicit stock availability. GB prices must explicitly include VAT and state that delivery is separate. Multiple prices, unknown tax/delivery basis, snippet-only results, unsupported markets and known restricted retailer domains are rejected. Seller names and source URLs remain internal and are not returned by the public API. Only derived price facts are passed to the existing normalization and six-offer/three-seller range gate.
 
 Set the key with `npx wrangler secret put TAVILY_API_KEY`. Never place it in Git or `wrangler.toml`. Tavily's free live-fetch capacity is best-effort; if it cannot refresh a page, that result is omitted rather than silently treated as current. The publisher's rights and site-specific restrictions still apply; the integration does not bypass login, CAPTCHA, robots restrictions or access controls.
 
@@ -33,7 +33,7 @@ GET /api/price?material=portland-cement&zip=94101[&scope=local&radius_mi=25][&pa
 GET /api/market-signal?material=portland-cement\nGET /api/health
 ```
 
-Materials: `portland-cement` and `concrete-mix` (per lb), `drywall-sheet` and `osb-sheet` (per sq ft, `thickness`), `lumber-2x4` (per linear ft, `length_ft`). Status: `range`, `individual_offers`, `insufficient_evidence`, `local_unavailable`, `provider_error`, `rate_limited`, `invalid_request` (HTTP 400). Only origins in `ALLOWED_ORIGINS` are served.
+Materials: US `portland-cement` and `concrete-mix` (per lb), `drywall-sheet` and `osb-sheet` (per sq ft, `thickness`), `lumber-2x4` (per linear ft, `length_ft`). GB metric discovery additionally maps type-unspecified general-purpose cement and 25kg general concrete mix (kg; Postcrete is kept separate), 12.5mm tapered-edge plasterboard and OSB3 (m² with exact thickness/grade), and C16 95x47mm timber (metres with exact `length_m`). GB remains disabled on the public price endpoint until its live evidence gate passes. Status: `range`, `individual_offers`, `insufficient_evidence`, `local_unavailable`, `provider_error`, `rate_limited`, `invalid_request` (HTTP 400). Only origins in `ALLOWED_ORIGINS` are served.
 
 ## Run locally
 
@@ -48,7 +48,7 @@ Needs Node 20+. Local Worker: `npx wrangler dev` (mock mode without secrets).
 ## Adding a retailer or a market
 
 - **Retailer:** fill its entry in `config/sources.js`: `mapping` (feed format and field names), `fixed` (currency, tax basis, delivery basis), `basisDocRef` (where the partner's documentation states them), and secrets. No engine change. Local store prices: a `local_price_api` source with `api` (base URL, path, store parameter, auth header, field paths).
-- **Market:** an entry in `config/markets.js` (currency, postcode pattern, tax policy `exclude_tax` or `include_tax`); a test proves a VAT-inclusive GBP market works from config alone. UK, CA, FR, DE, IT, ES and NL are **not enabled** and each needs sources and terms review.
+- **Market:** an entry in `config/markets.js` (currency, postcode pattern, tax policy `exclude_tax` or `include_tax`); a test proves a VAT-inclusive GBP market works from config alone. GB discovery is running internally but its public endpoint remains disabled. CA, FR, DE, IT, ES and NL remain queued for later phases and require market-specific source, tax, delivery and unit review.
 
 ## Secrets (names only, never values, never in Git)
 
@@ -58,14 +58,16 @@ Needs Node 20+. Local Worker: `npx wrangler dev` (mock mode without secrets).
 
 - **Feeds/APIs:** affiliate and developer programmes are free to join for approved partners per the retailers' pages, but approval, terms and usage limits are the retailers' to set. Nothing was applied for or verified with them.
 - **Cloudflare:** Workers free plan limits and KV free-tier limits apply (check current pricing). The daily ingestion job loads a feed into memory (40 MB cap): a full catalogue feed of hundreds of thousands of products may exceed Worker memory, in which case use a partner-filtered category feed or run ingestion outside the Worker and write to KV.
-- **Tavily search:** 1,000 free Basic Search credits/month without a card; the engine makes one search call per national price request and stores no Tavily page content. Verify current provider limits before launch.
+- **Tavily search:** 1,000 free Basic Search credits/month without a card; the engine makes two scheduled search calls per six-hour tick (up to about 240/month) and stores no Tavily page content. Verify current provider limits before launch.
 - The in-Worker rate limit (20 requests/minute/IP) is per isolate and best-effort; add a Cloudflare rate-limiting rule.
 
 ## Page discovery guardrails
 
 All merchants in `config/merchants.js` ship disabled. robots.txt check on 2026-12-17: Home Depot, Menards and Ace disallow search pages; Lowe's returned 403 (treated as blocked). Terms of use were not reviewed for any of them. The fetcher never retries, never spoofs headers, never uses proxies and never tries to get past a login, CAPTCHA, bot check or rate limit.
 
-## Owner actions needed (nothing was spent, applied for or deployed)
+## Deployment and owner actions
+
+The code change does not itself deploy the Worker. The live schedule and public API must be verified after merge/deploy; GB must remain hidden until the Worker returns qualifying evidence.
 
 1. Create a free Tavily account, obtain its API key, and set the Worker secret `TAVILY_API_KEY`; no payment card is required for the free plan. Retailer feeds remain optional and are not a prerequisite for national public-web discovery.
 2. Create the Cloudflare Worker and KV namespace `OFFERS`, set the secrets, deploy.

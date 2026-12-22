@@ -42,3 +42,189 @@ test('stored price route preserves the 20 requests/minute limit and Retry-After'
   assert.equal(last.headers.get('retry-after'), '60');
   assert.deepEqual(await last.json(), { error: 'rate_limited' });
 });
+
+
+import { collectNext, DISCOVERY_JOBS, MONTHLY_SEARCH_CAP, MARKET_SEARCH_CAPS } from '../src/collect.js';
+
+const searchResult = (url, title, price, currencyLine = '') => ({
+  url, title, score: 0.95,
+  raw_content: [
+    title,
+    'Product specification and item details for this building material.',
+    currencyLine || ('Price: $' + price),
+    'Availability: In Stock',
+    'Delivery charges are additional and calculated separately.',
+  ].join('\n'),
+});
+
+test('scheduled discovery reserves at most one search and stores a qualified US result', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  let calls = 0;
+  const fetchImpl = async (_url, options) => {
+    calls += 1;
+    const body = JSON.parse(options.body);
+    assert.equal(body.country, 'united states');
+    return {
+      status: 200,
+      json: async () => ({
+        results: Array.from({ length: 6 }, (_, i) => {
+          const seller = Math.floor(i / 2) + 1;
+          return searchResult(
+            'https://seller' + seller + '.com/products/portland-cement-94lb-' + i,
+            'Portland Cement 94 lb Bag',
+            (19 + seller).toFixed(2),
+          );
+        }),
+      }),
+    };
+  };
+  const result = await collectNext(env, { fetchImpl, now });
+  assert.equal(calls, 1);
+  assert.equal(result.status, 'range');
+  assert.equal(result.offers, 6);
+  assert.equal(result.sellers, 3);
+  assert.equal((await store.get('search-budget:2026-12', 'json')).used, 1);
+  const saved = await store.get('price:US:portland-cement:94', 'json');
+  assert.equal(saved.status, 'range');
+  assert.equal(saved.currency, 'USD');
+  assert.equal(JSON.stringify(saved).includes('seller1.com'), false);
+});
+
+test('scheduled discovery targets GB metric specs and stores only VAT and delivery-qualified offers', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  await store.put('search-budget:2026-12', JSON.stringify({ used: 150, byMarket: { US: 150, GB: 0 }, cap: MONTHLY_SEARCH_CAP }));
+  let requestBody;
+  const fetchImpl = async (_url, options) => {
+    requestBody = JSON.parse(options.body);
+    return {
+      status: 200,
+      json: async () => ({
+        results: Array.from({ length: 6 }, (_, i) => {
+          const seller = Math.floor(i / 2) + 1;
+          return {
+            url: 'https://seller' + seller + '.co.uk/products/general-cement-25kg-' + i,
+            title: 'General Purpose Cement 25kg Bag',
+            score: 0.95,
+            raw_content: [
+              'General Purpose Cement 25kg Bag',
+              'Product specification and details for general purpose cement.',
+              'Price: £' + (8 + seller).toFixed(2) + ' inc VAT',
+              'Availability: In Stock',
+              'Delivery charges are additional and calculated separately.',
+            ].join('\n'),
+          };
+        }),
+      }),
+    };
+  };
+  const result = await collectNext(env, { fetchImpl, now });
+  assert.equal(requestBody.country, 'united kingdom');
+  assert.match(requestBody.query, /25 kg/);
+  assert.equal(result.status, 'range');
+  assert.equal(result.offers, 6);
+  assert.equal(result.sellers, 3);
+  const budget = await store.get('search-budget:2026-12', 'json');
+  assert.equal(budget.byMarket.US, MARKET_SEARCH_CAPS.US);
+  assert.equal(budget.byMarket.GB, 1);
+  const saved = await store.get('price:GB:general-cement:25', 'json');
+  assert.equal(saved.currency, 'GBP');
+  assert.equal(saved.unit, 'kg');
+  assert.equal(saved.basisDisclosure.includes('include'), true);
+});
+
+test('monthly search budget is a hard stop and counts failed calls before retry', async () => {
+  const store = kv();
+  await store.put('search-budget:2026-12', JSON.stringify({ used: MONTHLY_SEARCH_CAP, cap: MONTHLY_SEARCH_CAP }));
+  let calls = 0;
+  const result = await collectNext({ PRICES: store, TAVILY_API_KEY: 'test-key' }, {
+    now, fetchImpl: async () => { calls += 1; throw new Error('must not run'); },
+  });
+  assert.equal(result.status, 'monthly_search_cap_reached');
+  assert.equal(calls, 0);
+});
+
+test('discovery job catalogue covers US and GB without enabling Canada or EU collection', () => {
+  assert.ok(DISCOVERY_JOBS.some((j) => j.market === 'US' && j.material === 'osb-sheet'));
+  assert.ok(DISCOVERY_JOBS.some((j) => j.market === 'GB' && j.material === 'drywall-sheet' && j.value === '12.5'));
+  assert.equal(DISCOVERY_JOBS.some((j) => ['CA','FR','DE','IT','ES','NL'].includes(j.market)), false);
+  assert.deepEqual(MARKET_SEARCH_CAPS, { US: 150, GB: 100 });
+});
+
+test('sparse direct-page refresh does not downgrade a fresh multi-seller range', async () => {
+  const store = kv();
+  const key = 'price:US:concrete-mix:80';
+  const existing = {
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    offers: [{ price: 6.5, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.08125 }],
+    range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: now().toISOString() },
+  };
+  await store.put(key, JSON.stringify(existing));
+  await collectAll({ PRICES: store }, { now, fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))) });
+  const saved = await store.get(key, 'json');
+  assert.equal(saved.status, 'range');
+  assert.equal(saved.range.offerCount, 6);
+  assert.equal(saved.retrievedAt, existing.retrievedAt);
+});
+
+
+test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const queries = [];
+  const fetchImpl = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    queries.push(body.query);
+    const isCement = /Portland cement/i.test(body.query);
+    const title = isCement ? 'Portland Cement 94 lb Bag' : 'Concrete Mix 80 lb Bag';
+    const prefix = isCement ? 'portland-cement-94lb-' : 'concrete-mix-80lb-';
+    const basePrice = isCement ? 19 : 6;
+    return {
+      status: 200,
+      json: async () => ({
+        results: Array.from({ length: 6 }, (_, i) => {
+          const seller = Math.floor(i / 2) + 1;
+          return searchResult(
+            'https://seller' + seller + '.com/products/' + prefix + i,
+            title,
+            (basePrice + seller / 10).toFixed(2),
+          );
+        }),
+      }),
+    };
+  };
+  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [] });
+  assert.equal(queries.length, 2);
+  assert.match(queries[0], /Portland cement/);
+  assert.match(queries[1], /concrete mix/);
+  const budget = await store.get('search-budget:2026-12', 'json');
+  assert.equal(budget.used, 2);
+  const state = await store.get('discovery-state', 'json');
+  assert.equal(state['US:portland-cement:94'].status, 'range');
+  assert.equal(state['US:concrete-mix:80'].status, 'range');
+});
+
+test('sparse discovery preserves a fresh range and schedules retry before its expiry', async () => {
+  const store = kv();
+  const oldAt = new Date(now().getTime() - 40 * 3_600_000).toISOString();
+  await store.put('price:US:portland-cement:94', JSON.stringify({
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: oldAt,
+    offers: [{ price: 19, currency: 'USD', quantity: 94, unit: 'lb', unitPrice: 19 / 94 }],
+    range: { low: 0.19, high: 0.22, median: 0.2, mean: 0.2, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: oldAt },
+  }));
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key' };
+  const fetchImpl = async (_url, options) => ({
+    status: 200,
+    json: async () => ({
+      results: [searchResult('https://single-seller.com/products/portland-cement-94lb', 'Portland Cement 94 lb Bag', '19.99')],
+    }),
+  });
+  const result = await collectNext(env, { fetchImpl, now });
+  assert.equal(result.status, 'preserved_previous_range');
+  assert.equal(result.observedStatus, 'individual_offers');
+  assert.equal(Date.parse(result.nextAt) - now().getTime(), 6 * 3_600_000);
+  const saved = await store.get('price:US:portland-cement:94', 'json');
+  assert.equal(saved.status, 'range');
+  assert.equal(saved.retrievedAt, oldAt);
+});

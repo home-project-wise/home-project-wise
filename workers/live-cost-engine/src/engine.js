@@ -3,7 +3,14 @@ import { normalizeOffer, dedupe } from './offers.js';
 import { summarize, MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 import { MARKETS } from '../config/markets.js';
 
-const SPEC_RULES = { thickness: /^\d{1,2}\/\d{1,2}$/, pack_lb: /^\d{1,3}(\.\d{1,2})?$/, length_ft: /^\d{1,2}(\.\d{1,2})?$/ };
+const SPEC_RULES = {
+  thickness: /^\d{1,2}\/\d{1,2}$/,
+  pack_lb: /^\d{1,3}(?:\.\d{1,2})?$/,
+  length_ft: /^\d{1,2}(?:\.\d{1,2})?$/,
+  thickness_mm: /^\d{1,2}(?:\.\d{1,2})?$/,
+  pack_kg: /^\d{1,3}(?:\.\d{1,2})?$/,
+  length_m: /^\d{1,2}(?:\.\d{1,2})?$/,
+};
 export const DEFAULT_RADIUS_MI = 25;
 export const MAX_RADIUS_MI = 100;
 
@@ -28,6 +35,8 @@ export function validateRequest(q = {}, markets = MARKETS) {
     if (!re.test(String(q[k]))) errors.push(`invalid_${k}`);
     else spec[k] = String(q[k]);
   }
+  if (market?.id === 'GB' && (spec.pack_lb || spec.thickness || spec.length_ft)) errors.push('imperial_spec_not_supported_for_market');
+  if (market?.id === 'US' && (spec.pack_kg || spec.thickness_mm || spec.length_m)) errors.push('metric_spec_not_supported_for_market');
   return { ok: errors.length === 0, errors, value: { material, zip, spec, market, scope, radiusMi } };
 }
 
@@ -56,7 +65,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     market: market.id,
     currency: market.currency,
     material: { id: material.id, label: material.label },
-    unit: material.unit,
+    unit: market.id === 'GB' && material.metricUnit && (spec.pack_kg || spec.thickness_mm || spec.length_m) ? material.metricUnit : material.unit,
     requestedZip: zip,
     marketScope: scope === 'local' ? 'zip_radius' : 'national_online',
     locationApplied: scope === 'local',
@@ -138,7 +147,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
     const kept = dd.offers.filter((o) => !s.outliers.includes(o));
     const newest = Math.max(...kept.map((o) => Date.parse(o.sourceUpdatedAt || o.retrievedAt)));
     out.range = { low: s.low, high: s.high, median: s.median, mean: s.mean, offerCount: s.offerCount, sellerCount: s.sellerCount,
-      excludedOutliers: s.excludedOutliers, perUnit: material.unit, newestSourceTimestamp: new Date(newest).toISOString() };
+      excludedOutliers: s.excludedOutliers, perUnit: offers[0]?.unit || material.unit, newestSourceTimestamp: new Date(newest).toISOString() };
   }
   if (s.status === 'individual_offers') out.note = `Fewer than ${MIN_OFFERS_FOR_RANGE} comparable offers or ${MIN_SELLERS_FOR_RANGE} sellers: showing individual offers, no range.`;
   if (s.status === 'insufficient_evidence') out.note = 'No verified comparable offers were found. No price is shown.';
