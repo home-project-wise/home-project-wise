@@ -151,3 +151,19 @@ test('discovery job catalogue covers US and GB without enabling Canada or EU col
   assert.equal(DISCOVERY_JOBS.some((j) => ['CA','FR','DE','IT','ES','NL'].includes(j.market)), false);
   assert.deepEqual(MARKET_SEARCH_CAPS, { US: 150, GB: 100 });
 });
+
+test('sparse direct-page refresh does not downgrade a fresh multi-seller range', async () => {
+  const store = kv();
+  const key = 'price:US:concrete-mix:80';
+  const existing = {
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    offers: [{ price: 6.5, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.08125 }],
+    range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: now().toISOString() },
+  };
+  await store.put(key, JSON.stringify(existing));
+  await collectAll({ PRICES: store }, { now, fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))) });
+  const saved = await store.get(key, 'json');
+  assert.equal(saved.status, 'range');
+  assert.equal(saved.range.offerCount, 6);
+  assert.equal(saved.retrievedAt, existing.retrievedAt);
+});
