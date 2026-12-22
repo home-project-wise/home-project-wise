@@ -104,7 +104,7 @@ test('scheduled discovery reserves at most one search and stores a qualified US 
 
 test('scheduled discovery retains unapproved retailer URLs but never counts them as price evidence', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, ALLOWED_ORIGINS: '' };
   const fetchImpl = async () => ({
     status: 200,
     json: async () => ({
@@ -127,7 +127,7 @@ test('scheduled discovery retains unapproved retailer URLs but never counts them
 
 test('scheduled discovery targets GB metric specs and stores only VAT and delivery-qualified offers', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, ALLOWED_ORIGINS: '' };
   await store.put('search-budget:2026-12', JSON.stringify({ used: 150, byMarket: { US: 150, GB: 0 }, cap: MONTHLY_SEARCH_CAP }));
   let requestBody;
   const fetchImpl = async (_url, options) => {
@@ -207,7 +207,7 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
 
 test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, ALLOWED_ORIGINS: '' };
   const queries = [];
   const fetchImpl = async (_url, options) => {
     const body = JSON.parse(options.body);
