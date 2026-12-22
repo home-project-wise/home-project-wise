@@ -3,7 +3,8 @@ import { getMaterial } from '../catalog.js';
 
 const BLOCKED_HOSTS = new Set([
   'homedepot.com', 'menards.com', 'acehardware.com', 'lowes.com',
-  'transtools.co.uk', 'weatherwell.com',
+  'transtools.co.uk', 'weatherwell.com', 'materialsmarketplace.co.uk',
+  'buildrule.com', 'materialcalc.net', 'designtransitionstudio.com',
 ]);
 const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
