@@ -10,6 +10,7 @@ import { MARKETS } from '../config/markets.js';
 const STALE_MS = 36 * 3_600_000;
 const REFRESH_MS = 7 * 86_400_000;
 export const MONTHLY_SEARCH_CAP = 250;
+export const MARKET_SEARCH_CAPS = { US: 150, GB: 100 };
 const NATIONAL_POSTAL = { US: '10001', GB: 'SW1A 1AA' };
 const BULK = /pallet|skid|case of|pack of|bulk|\b\d+\s*bags\b/i;
 
@@ -86,14 +87,21 @@ export async function collectNext(env, deps = {}) {
   const now = deps.now ? deps.now() : new Date();
   const month = now.toISOString().slice(0, 7);
   const budgetKey = 'search-budget:' + month;
-  const budget = (await env.PRICES.get(budgetKey, 'json')) || { used: 0, cap: MONTHLY_SEARCH_CAP };
+  const budget = (await env.PRICES.get(budgetKey, 'json')) || { used: 0, byMarket: {}, cap: MONTHLY_SEARCH_CAP };
+  budget.byMarket = budget.byMarket || {};
   if (Number(budget.used || 0) >= MONTHLY_SEARCH_CAP) return { status: 'monthly_search_cap_reached', used: budget.used, cap: MONTHLY_SEARCH_CAP };
 
   const state = (await env.PRICES.get('discovery-state', 'json')) || {};
-  const job = DISCOVERY_JOBS.find((candidate) => !state[candidate.key] || now.getTime() - Date.parse(state[candidate.key].at || '') >= REFRESH_MS);
-  if (!job) return { status: 'no_due_discovery_jobs', used: budget.used, cap: MONTHLY_SEARCH_CAP };
+  const due = (candidate) => !state[candidate.key] || now.getTime() - Date.parse(state[candidate.key].at || '') >= REFRESH_MS;
+  const job = DISCOVERY_JOBS.find((candidate) => due(candidate)
+    && Number(budget.byMarket[candidate.market] || 0) < Number(MARKET_SEARCH_CAPS[candidate.market] || 0));
+  if (!job) {
+    const anyDue = DISCOVERY_JOBS.some(due);
+    return { status: anyDue ? 'market_search_cap_reached' : 'no_due_discovery_jobs', used: budget.used, cap: MONTHLY_SEARCH_CAP, byMarket: budget.byMarket };
+  }
 
   budget.used = Number(budget.used || 0) + 1;
+  budget.byMarket[job.market] = Number(budget.byMarket[job.market] || 0) + 1;
   budget.cap = MONTHLY_SEARCH_CAP;
   budget.updatedAt = now.toISOString();
   await env.PRICES.put(budgetKey, JSON.stringify(budget));
@@ -128,7 +136,7 @@ export async function collectNext(env, deps = {}) {
     offers: result.offers?.length || 0,
     sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
     rejected: result.rejected || {}, issues: result.issues || {}, failures,
-    budgetUsed: budget.used, budgetCap: MONTHLY_SEARCH_CAP,
+    budgetUsed: budget.used, budgetCap: MONTHLY_SEARCH_CAP, marketBudgetUsed: budget.byMarket[job.market], marketBudgetCap: MARKET_SEARCH_CAPS[job.market],
   };
   await env.PRICES.put('discovery-state', JSON.stringify(state));
   return state[job.key];
