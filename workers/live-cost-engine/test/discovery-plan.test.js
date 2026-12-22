@@ -15,7 +15,7 @@ test('all five requested EU markets are configured but remain deferred in phase 
   for (const id of ['FR', 'DE', 'IT', 'ES', 'NL']) {
     assert.equal(MARKETS[id].enabled, false);
     assert.equal(MARKETS[id].monthlyBudget, 0);
-    assert.equal(MARKETS[id].phase, 2);
+    assert.equal(MARKETS[id].phase, 3);
   }
 });
 
@@ -42,4 +42,6 @@ test('all production provider credentials are environment secret names, never li
   }
   assert.equal(COVERAGE_GATES.minimumDistinctSellers, 3);
   assert.equal(COVERAGE_GATES.minimumComparableOffers, 6);
+  assert.equal(COVERAGE_GATES.canadaActivationRequiresPrimaryMarketsPass, true);
+  assert.equal(COVERAGE_GATES.euActivationRequiresCanadaPass, true);
 });
