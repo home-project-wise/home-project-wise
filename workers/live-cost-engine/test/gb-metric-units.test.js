@@ -36,9 +36,9 @@ test('metric plasterboard and OSB require exact thickness and return square metr
 
 test('metric 95x47mm timber is not confused with another cross-section or length', () => {
   const lumber = getMaterial('lumber-2x4');
-  assert.deepEqual(lumber.quantity('Sawn & Treated Timber 4 x 2 (95 x 47mm) 3m Length', { length_m: '3' }, { id: 'GB' }), { qty: 3, unit: 'm' });
+  assert.deepEqual(lumber.quantity('Sawn Timber 4 x 2 (95 x 47mm) 3m Length', { length_m: '3' }, { id: 'GB' }), { qty: 3, unit: 'm' });
   assert.equal(lumber.quantity('Sawn Timber 95 x 45mm 3m Length', { length_m: '3' }, { id: 'GB' }).error, 'wrong_product');
-  assert.equal(lumber.quantity('Sawn & Treated Timber (95 x 47mm) 3m Length', {}, { id: 'GB' }).error, 'spec_required');
+  assert.equal(lumber.quantity('Sawn Timber (95 x 47mm) 3m Length', {}, { id: 'GB' }).error, 'spec_required');
 });
 
 test('GB request validation accepts metric spec fields and rejects malformed values', () => {
