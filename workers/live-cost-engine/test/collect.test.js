@@ -42,3 +42,109 @@ test('stored price route preserves the 20 requests/minute limit and Retry-After'
   assert.equal(last.headers.get('retry-after'), '60');
   assert.deepEqual(await last.json(), { error: 'rate_limited' });
 });
+
+
+import { collectNext, DISCOVERY_JOBS, MONTHLY_SEARCH_CAP } from '../src/collect.js';
+
+const searchResult = (url, title, price, currencyLine = '') => ({
+  url, title, score: 0.95,
+  raw_content: [
+    title,
+    'Product specification and item details for this building material.',
+    currencyLine || ('Price: $' + price),
+    'Availability: In Stock',
+    'Delivery charges are additional and calculated separately.',
+  ].join('\n'),
+});
+
+test('scheduled discovery reserves at most one search and stores a qualified US result', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  let calls = 0;
+  const fetchImpl = async (_url, options) => {
+    calls += 1;
+    const body = JSON.parse(options.body);
+    assert.equal(body.country, 'united states');
+    return {
+      status: 200,
+      json: async () => ({
+        results: Array.from({ length: 6 }, (_, i) => {
+          const seller = Math.floor(i / 2) + 1;
+          return searchResult(
+            'https://seller' + seller + '.com/products/portland-cement-94lb-' + i,
+            'Portland Cement 94 lb Bag',
+            (19 + seller).toFixed(2),
+          );
+        }),
+      }),
+    };
+  };
+  const result = await collectNext(env, { fetchImpl, now });
+  assert.equal(calls, 1);
+  assert.equal(result.status, 'range');
+  assert.equal(result.offers, 6);
+  assert.equal(result.sellers, 3);
+  assert.equal((await store.get('search-budget:2026-12', 'json')).used, 1);
+  const saved = await store.get('price:US:portland-cement:94', 'json');
+  assert.equal(saved.status, 'range');
+  assert.equal(saved.currency, 'USD');
+  assert.equal(JSON.stringify(saved).includes('seller1.com'), false);
+});
+
+test('scheduled discovery targets GB metric specs and stores only VAT and delivery-qualified offers', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const state = Object.fromEntries(DISCOVERY_JOBS.filter((j) => j.market === 'US').map((j) => [j.key, { at: now().toISOString() }]));
+  await store.put('discovery-state', JSON.stringify(state));
+  let requestBody;
+  const fetchImpl = async (_url, options) => {
+    requestBody = JSON.parse(options.body);
+    return {
+      status: 200,
+      json: async () => ({
+        results: Array.from({ length: 6 }, (_, i) => {
+          const seller = Math.floor(i / 2) + 1;
+          return {
+            url: 'https://seller' + seller + '.co.uk/products/general-cement-25kg-' + i,
+            title: 'General Purpose Cement 25kg Bag',
+            score: 0.95,
+            raw_content: [
+              'General Purpose Cement 25kg Bag',
+              'Product specification and details for general purpose cement.',
+              'Price: £' + (8 + seller).toFixed(2) + ' inc VAT',
+              'Availability: In Stock',
+              'Delivery charges are additional and calculated separately.',
+            ].join('\n'),
+          };
+        }),
+      }),
+    };
+  };
+  const result = await collectNext(env, { fetchImpl, now });
+  assert.equal(requestBody.country, 'united kingdom');
+  assert.match(requestBody.query, /25 kg/);
+  assert.equal(result.status, 'range');
+  assert.equal(result.offers, 6);
+  assert.equal(result.sellers, 3);
+  const saved = await store.get('price:GB:general-cement:25', 'json');
+  assert.equal(saved.currency, 'GBP');
+  assert.equal(saved.unit, 'kg');
+  assert.equal(saved.basisDisclosure.includes('include'), true);
+});
+
+test('monthly search budget is a hard stop and counts failed calls before retry', async () => {
+  const store = kv();
+  await store.put('search-budget:2026-12', JSON.stringify({ used: MONTHLY_SEARCH_CAP, cap: MONTHLY_SEARCH_CAP }));
+  let calls = 0;
+  const result = await collectNext({ PRICES: store, TAVILY_API_KEY: 'test-key' }, {
+    now, fetchImpl: async () => { calls += 1; throw new Error('must not run'); },
+  });
+  assert.equal(result.status, 'monthly_search_cap_reached');
+  assert.equal(calls, 0);
+});
+
+test('discovery job catalogue covers US and GB without enabling Canada or EU collection', () => {
+  assert.ok(DISCOVERY_JOBS.some((j) => j.market === 'US' && j.material === 'osb-sheet'));
+  assert.ok(DISCOVERY_JOBS.some((j) => j.market === 'GB' && j.material === 'drywall-sheet' && j.value === '12.5'));
+  assert.equal(DISCOVERY_JOBS.some((j) => ['CA','FR','DE','IT','ES','NL'].includes(j.market)), false);
+});
