@@ -8,6 +8,7 @@ function weightMaterial(id, label, include, exclude, sanity, marketOnly = null) 
     quantity(title, spec, market) {
       if (marketOnly && market?.id !== marketOnly) return { error: 'wrong_market' };
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
+      if (market?.id === 'GB' && id === 'concrete-mix' && /postcrete/i.test(title)) return { error: 'wrong_product' };
       const kg = parseWeightKg(title);
       if (market?.id === 'GB' && (spec.pack_kg || kg != null)) {
         if (!kg) return { error: 'unit_unparseable' };
@@ -29,6 +30,8 @@ function sheetMaterial(id, label, include, exclude, defaultThickness, sanity) {
     quantity(title, spec, market) {
       if (!must(include, title) || exclude.some((r) => r.test(title))) return { error: 'wrong_product' };
       if (market?.id === 'GB') {
+        if (id === 'drywall-sheet' && !/tapered\\s+edge/i.test(title)) return { error: 'wrong_product' };
+        if (id === 'osb-sheet' && !/\\bosb3\\b/i.test(title)) return { error: 'wrong_product' };
         const sqm = parseSheetSqM(title);
         const thicknessMm = parseThicknessMm(title);
         if (!sqm || thicknessMm == null) return { error: 'unit_unparseable' };
