@@ -134,3 +134,56 @@ test('parseTavilyResults keeps separate shops on a shared platform as separate s
   const ids = parseTavilyResults({ results }, { now: () => now }).sellers.map((s) => s.id);
   assert.deepEqual(ids, ['web:alpha.myshopify.com', 'web:beta.myshopify.com']);
 });
+
+
+const ukPage = (url, title = '12.5mm Plasterboard 2400 x 1200mm Tapered Edge') => ({
+  url, title, score: 0.93,
+  raw_content: [
+    title,
+    'Product dimensions and specifications for this plasterboard panel.',
+    'Price: £11.40 inc VAT',
+    'Availability: In Stock',
+    'Delivery charges are additional and calculated separately.',
+  ].join('\n'),
+});
+
+test('GB search query uses metric specifications and country-specific language', () => {
+  const q = buildSearchQuery('drywall-sheet', { thickness_mm: '12.5' }, 'GB');
+  assert.match(q, /plasterboard/);
+  assert.match(q, /12.5mm/);
+  assert.match(q, /united kingdom/);
+  assert.match(q, /inc VAT/);
+});
+
+test('GB parser accepts GBP only with explicit VAT-inclusive price, stock and separate delivery', () => {
+  const parsed = parseTavilyResults({ results: [ukPage('https://shop.example.co.uk/products/12-5mm-plasterboard')] }, { now: () => now, market: 'GB' });
+  assert.equal(parsed.offers.length, 1);
+  assert.equal(parsed.offers[0].price, 11.4);
+  assert.equal(parsed.offers[0].currency, 'GBP');
+  assert.equal(parsed.offers[0].taxBasis, 'included');
+  assert.equal(parsed.offers[0].deliveryBasis, 'excluded');
+  assert.equal(parsed.sellers[0].id, 'web:example.co.uk');
+});
+
+test('GB parser rejects VAT-unknown, ex-VAT, delivery-bundled and ambiguous pages', () => {
+  const noVat = ukPage('https://a.example.co.uk/products/board');
+  noVat.raw_content = noVat.raw_content.replace('inc VAT', 'ex VAT');
+  const noDelivery = ukPage('https://b.example.co.uk/products/board');
+  noDelivery.raw_content = noDelivery.raw_content.replace('Delivery charges are additional and calculated separately.', 'Free delivery included in the price.');
+  const ambiguous = ukPage('https://c.example.co.uk/products/board');
+  ambiguous.raw_content += '\nSale price: £9.99 inc VAT';
+  const parsed = parseTavilyResults({ results: [noVat, noDelivery, ambiguous] }, { now: () => now, market: 'GB' });
+  assert.equal(parsed.offers.length, 0);
+});
+
+test('GB search requests target the UK and reject unsupported markets', async () => {
+  let sent;
+  const fetchImpl = async (_url, options) => {
+    sent = JSON.parse(options.body);
+    return { status: 200, json: async () => ({ results: [ukPage('https://seller.co.uk/products/plasterboard-125')] }) };
+  };
+  const result = await searchTavily({ apiKey: 'test-key', query: 'plasterboard 12.5mm', fetchImpl, now: () => now, market: 'GB' });
+  assert.equal(sent.country, 'united kingdom');
+  assert.equal(result.offers.length, 1);
+  await assert.rejects(() => searchTavily({ apiKey: 'x', query: 'cement', market: 'CA' }), (e) => e.code === 'unsupported_market');
+});
