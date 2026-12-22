@@ -9,7 +9,7 @@ const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
 const MARKET = {
   US: { currency: 'USD', country: 'united states', queryCountry: 'United States USD', code: 'USD', symbol: String.fromCharCode(92) + '$', taxBasis: 'excluded' },
-  GB: { currency: 'GBP', country: 'united kingdom', queryCountry: 'United Kingdom GBP', code: 'GBP', symbol: '£', taxBasis: 'included' },
+  GB: { currency: 'GBP', country: 'united kingdom', queryCountry: 'united kingdom GBP', code: 'GBP', symbol: '£', taxBasis: 'included' },
 };
 const UNAVAILABLE = /\b(?:not (?:currently )?(?:in stock|available)|out[ -]of[ -]stock|sold out|unavailable|back-?order(?:ed)?)\b/i;
 const AVAILABLE = /\b(?:in stock|available online|available to ship|ready for pickup|ships today|available for collection|available for pickup|pickup available)\b/i;
