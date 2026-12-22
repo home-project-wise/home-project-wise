@@ -33,7 +33,7 @@ GET /api/price?material=portland-cement&zip=94101[&scope=local&radius_mi=25][&pa
 GET /api/market-signal?material=portland-cement\nGET /api/health
 ```
 
-Materials: US `portland-cement` and `concrete-mix` (per lb), `drywall-sheet` and `osb-sheet` (per sq ft, `thickness`), `lumber-2x4` (per linear ft, `length_ft`). GB metric discovery additionally maps general-purpose cement and concrete mix (kg), plasterboard and OSB (m² with exact `thickness_mm`), and 95x47mm timber (metres with exact `length_m`). GB remains disabled on the public price endpoint until its live evidence gate passes. Status: `range`, `individual_offers`, `insufficient_evidence`, `local_unavailable`, `provider_error`, `rate_limited`, `invalid_request` (HTTP 400). Only origins in `ALLOWED_ORIGINS` are served.
+Materials: US `portland-cement` and `concrete-mix` (per lb), `drywall-sheet` and `osb-sheet` (per sq ft, `thickness`), `lumber-2x4` (per linear ft, `length_ft`). GB metric discovery additionally maps type-unspecified general-purpose cement and 25kg general concrete mix (kg; Postcrete is kept separate), 12.5mm tapered-edge plasterboard and OSB3 (m² with exact thickness/grade), and C16 95x47mm timber (metres with exact `length_m`). GB remains disabled on the public price endpoint until its live evidence gate passes. Status: `range`, `individual_offers`, `insufficient_evidence`, `local_unavailable`, `provider_error`, `rate_limited`, `invalid_request` (HTTP 400). Only origins in `ALLOWED_ORIGINS` are served.
 
 ## Run locally
 
