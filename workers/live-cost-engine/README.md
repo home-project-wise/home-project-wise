@@ -14,7 +14,7 @@ A request-time price-evidence engine: material + ZIP + specification in, a verif
 
 ## Free public-web price search (Tavily)
 
-When `TAVILY_API_KEY` is set as a Cloudflare Worker secret, the scheduled collector performs one Tavily Basic Search per six-hour cron tick (not on visitor requests). The collector reserves each search before calling the API and enforces a shared hard cap of **250 searches/month**, split into 150 US and 100 GB. Paid fallback is disabled. The provider's free-plan allowance and terms must be rechecked before launch; the Worker cap remains authoritative even if the provider allows more.
+When `TAVILY_API_KEY` is set as a Cloudflare Worker secret, the scheduled collector performs two Tavily Basic Searches per six-hour cron tick (not on visitor requests). The collector reserves each search before calling the API and enforces a shared hard cap of **250 searches/month**, split into 150 US and 100 GB. Paid fallback is disabled. The provider's free-plan allowance and terms must be rechecked before launch; the Worker cap remains authoritative even if the provider allows more.
 
 The adapter requests up to 20 results, page-level `raw_content`, and `max_age_hours: 0` for a live refresh. It parses USD for US and GBP for GB from page-level content, and requires a supported-material quantity plus explicit stock availability. GB prices must explicitly include VAT and state that delivery is separate. Multiple prices, unknown tax/delivery basis, snippet-only results, unsupported markets and known restricted retailer domains are rejected. Seller names and source URLs remain internal and are not returned by the public API. Only derived price facts are passed to the existing normalization and six-offer/three-seller range gate.
 
@@ -58,7 +58,7 @@ Needs Node 20+. Local Worker: `npx wrangler dev` (mock mode without secrets).
 
 - **Feeds/APIs:** affiliate and developer programmes are free to join for approved partners per the retailers' pages, but approval, terms and usage limits are the retailers' to set. Nothing was applied for or verified with them.
 - **Cloudflare:** Workers free plan limits and KV free-tier limits apply (check current pricing). The daily ingestion job loads a feed into memory (40 MB cap): a full catalogue feed of hundreds of thousands of products may exceed Worker memory, in which case use a partner-filtered category feed or run ingestion outside the Worker and write to KV.
-- **Tavily search:** 1,000 free Basic Search credits/month without a card; the engine makes one search call per national price request and stores no Tavily page content. Verify current provider limits before launch.
+- **Tavily search:** 1,000 free Basic Search credits/month without a card; the engine makes two scheduled search calls per six-hour tick (up to about 240/month) and stores no Tavily page content. Verify current provider limits before launch.
 - The in-Worker rate limit (20 requests/minute/IP) is per isolate and best-effort; add a Cloudflare rate-limiting rule.
 
 ## Page discovery guardrails
