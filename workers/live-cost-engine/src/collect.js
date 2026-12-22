@@ -146,7 +146,7 @@ export async function collectNext(env, deps = {}) {
     at: now.toISOString(), status: result.status,
     offers: result.offers?.length || 0,
     sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
-    rejected: result.rejected || {}, issues: result.issues || {}, failures,
+    rejected: result.rejected || {}, issues: result.issues || {}, providerErrors: result.providerErrors || [], failures,
     budgetUsed: budget.used, budgetCap: MONTHLY_SEARCH_CAP, marketBudgetUsed: budget.byMarket[job.market], marketBudgetCap: MARKET_SEARCH_CAPS[job.market],
   };
   await env.PRICES.put('discovery-state', JSON.stringify(state));
