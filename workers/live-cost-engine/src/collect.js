@@ -166,12 +166,19 @@ export async function collectNext(env, deps = {}) {
     name: 'verified-pages', sellers,
     find: async () => ({ offers: directOffers, sellers, issues: [] }),
   };
-  const searchProvider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl });
+  const searchProvider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl, approvedSellers: sellers });
   const result = await getPrices({
     market: job.market, material: job.material, zip: NATIONAL_POSTAL[job.market],
     scope: 'national', [job.field]: job.value,
   }, { providers: [directProvider, searchProvider], mode: 'live', now: () => now, maxAgeHours: 48, markets });
 
+  const candidates = searchProvider.candidates || [];
+  if (candidates.length) {
+    const candidateKey = 'discovery-candidates:' + job.key;
+    const previous = (await env.PRICES.get(candidateKey, 'json')) || { candidates: [] };
+    const merged = new Map([...(previous.candidates || []), ...candidates].map((candidate) => [candidate.url, candidate]));
+    await env.PRICES.put(candidateKey, JSON.stringify({ at: now.toISOString(), candidates: [...merged.values()].slice(-40) }));
+  }
   const saved = await savePriceIfBetter(env, job.key, result, now);
   const previousRangeAt = saved.preserved && saved.currentRetrievedAt ? Date.parse(saved.currentRetrievedAt) : NaN;
   const nextAttempt = saved.preserved && Number.isFinite(previousRangeAt)
@@ -182,6 +189,7 @@ export async function collectNext(env, deps = {}) {
     status: saved.preserved ? 'preserved_previous_range' : result.status, observedStatus: result.status,
     offers: result.offers?.length || 0,
     sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
+    candidates: candidates.length,
     rejected: result.rejected || {}, issues: result.issues || {}, providerErrors: result.providerErrors || [], failures,
     budgetUsed: budget.used, budgetCap: MONTHLY_SEARCH_CAP, marketBudgetUsed: budget.byMarket[job.market], marketBudgetCap: MARKET_SEARCH_CAPS[job.market],
   };
