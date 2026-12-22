@@ -21,6 +21,18 @@ const jobsFor = (products) => [...new Map(products.map((p) => {
 })).values()];
 export const JOBS = jobsFor(PRODUCTS);
 
+async function savePriceIfBetter(env, key, result, now) {
+  if (!result.offers?.length) return false;
+  const storageKey = 'price:' + key;
+  const current = await env.PRICES.get(storageKey, 'json');
+  const currentAge = current?.retrievedAt ? now.getTime() - Date.parse(current.retrievedAt) : Infinity;
+  const currentFresh = Number.isFinite(currentAge) && currentAge <= STALE_MS;
+  // A sparse refresh must not downgrade a still-fresh, multi-seller range to one offer.
+  if (currentFresh && current.status === 'range' && result.status !== 'range') return false;
+  await env.PRICES.put(storageKey, JSON.stringify(toPublicPriceResponse(result)));
+  return true;
+}
+
 // One search query per scheduled tick. The shared monthly cap includes all current and future markets.
 export const DISCOVERY_JOBS = [
   { key: 'US:portland-cement:94', market: 'US', material: 'portland-cement', field: 'pack_lb', value: '94', default: true },
@@ -67,7 +79,7 @@ export async function collectAll(env, deps = {}) {
     const provider = { name: 'verified-pages', sellers, find: async () => ({ offers, sellers, issues: [] }) };
     const result = await getPrices({ material: job.material, market: job.market, zip: NATIONAL_POSTAL[job.market], scope: 'national', [job.field]: job.value },
       { providers: [provider], mode: 'live', now: () => now, maxAgeHours: 36, markets });
-    if (result.offers?.length) await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
+    await savePriceIfBetter(env, job.key, result, now);
     report[job.key] = { status: result.status, offers: result.offers?.length || 0, failures, rejected: result.rejected };
   }
   await env.PRICES.put('verified-state', JSON.stringify({ at: now.toISOString(), report }));
@@ -129,9 +141,7 @@ export async function collectNext(env, deps = {}) {
     scope: 'national', [job.field]: job.value,
   }, { providers: [directProvider, searchProvider], mode: 'live', now: () => now, maxAgeHours: 48, markets });
 
-  if (result.offers?.length) {
-    await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
-  }
+  await savePriceIfBetter(env, job.key, result, now);
   state[job.key] = {
     at: now.toISOString(), status: result.status,
     offers: result.offers?.length || 0,
