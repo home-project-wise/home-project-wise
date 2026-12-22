@@ -5,6 +5,7 @@ import { getPrices } from '../src/engine.js';
 import { buildProviders } from '../src/worker.js';
 
 const now = new Date('2026-12-21T10:00:00.000Z');
+const approvedSellers = (...domains) => domains.map((domain) => ({ id: 'web:' + domain, label: domain, hosts: [domain], termsReviewed: true, automatedUseAllowed: true }));
 const page = (url, title = 'Portland Cement 94 lb Bag') => ({
   url, title, score: 0.91,
   // This represents page-level extracted content. Search snippets are intentionally not accepted.
@@ -25,7 +26,7 @@ test('buildSearchQuery includes material, requested specification and market', (
 });
 
 test('parseTavilyResults accepts one clear current page price, not search snippets', () => {
-  const parsed = parseTavilyResults({ results: [page('https://shop.example/products/portland-cement-94lb')] }, { now: () => now });
+  const parsed = parseTavilyResults({ results: [page('https://shop.example/products/portland-cement-94lb')] }, { now: () => now, approvedSellers: approvedSellers('shop.example') });
   assert.equal(parsed.offers.length, 1);
   assert.equal(parsed.offers[0].price, 14.99);
   assert.equal(parsed.offers[0].currency, 'USD');
@@ -40,7 +41,7 @@ test('parseTavilyResults rejects snippet-only, ambiguous-price and unavailable p
   ambiguous.raw_content += '\nSale Price: $19.99';
   const unavailable = page('https://shop.example/p/ghi');
   unavailable.raw_content = unavailable.raw_content.replace('In Stock', 'Out of Stock');
-  const parsed = parseTavilyResults({ results: [snippet, ambiguous, unavailable] }, { now: () => now });
+  const parsed = parseTavilyResults({ results: [snippet, ambiguous, unavailable] }, { now: () => now, approvedSellers: approvedSellers('shop.example') });
   assert.equal(parsed.offers.length, 0);
 });
 
@@ -50,7 +51,7 @@ test('parseTavilyResults excludes known blocked retailer domains and low relevan
   const index = page('https://buildrule.com/material-prices');
   const restricted = page('https://insulationwholesale.co.uk/products/plasterboard');
   const low = { ...page('https://shop.example/p/low'), score: 0.1 };
-  const parsed = parseTavilyResults({ results: [blocked, aggregate, index, restricted, low] }, { now: () => now });
+  const parsed = parseTavilyResults({ results: [blocked, aggregate, index, restricted, low] }, { now: () => now, approvedSellers: approvedSellers('shop.example') });
   assert.equal(parsed.offers.length, 0);
 });
 
@@ -60,7 +61,7 @@ test('searchTavily uses the free basic-search path and forces a live refresh req
     sent = options;
     return { status: 200, json: async () => ({ results: [page('https://shop.example/products/cement-94lb')] }) };
   };
-  const result = await searchTavily({ apiKey: 'test-key', query: 'Portland cement price', fetchImpl, now: () => now });
+  const result = await searchTavily({ apiKey: 'test-key', query: 'Portland cement price', fetchImpl, now: () => now, approvedSellers: approvedSellers('shop.example') });
   assert.equal(result.offers.length, 1);
   assert.equal(sent.headers.authorization, 'Bearer test-key');
   const body = JSON.parse(sent.body);
@@ -157,7 +158,7 @@ test('parseTavilyResults rejects misleading stock, price and currency signals', 
   for (const [from, to] of cases) {
     const p = page('https://shop.example/products/cement-94lb');
     p.raw_content = p.raw_content.replace(from, to);
-    assert.equal(parseTavilyResults({ results: [p] }, { now: () => now }).offers.length, 0, to);
+    assert.equal(parseTavilyResults({ results: [p] }, { now: () => now, approvedSellers: approvedSellers('shop.example') }).offers.length, 0, to);
   }
   const foreign = page('https://shop.example.ca/products/cement-94lb');
   assert.equal(parseTavilyResults({ results: [foreign] }, { now: () => now }).offers.length, 0);
@@ -165,12 +166,12 @@ test('parseTavilyResults rejects misleading stock, price and currency signals', 
 
 test('parseTavilyResults counts subdomains of one site as one seller', () => {
   const results = ['www', 'store'].map((s) => page(`https://${s}.seller.com/products/cement-${s}`));
-  assert.equal(parseTavilyResults({ results }, { now: () => now }).sellers.length, 1);
+  assert.equal(parseTavilyResults({ results }, { now: () => now, approvedSellers: approvedSellers('seller.com') }).sellers.length, 1);
 });
 
 test('parseTavilyResults keeps separate shops on a shared platform as separate sellers', () => {
   const results = ['alpha', 'beta'].map((s) => page(`https://${s}.myshopify.com/products/cement-${s}`));
-  const ids = parseTavilyResults({ results }, { now: () => now }).sellers.map((s) => s.id);
+  const ids = parseTavilyResults({ results }, { now: () => now, approvedSellers: approvedSellers('alpha.myshopify.com', 'beta.myshopify.com') }).sellers.map((s) => s.id);
   assert.deepEqual(ids, ['web:alpha.myshopify.com', 'web:beta.myshopify.com']);
 });
 
@@ -195,7 +196,7 @@ test('GB search query uses metric specifications and country-specific language',
 });
 
 test('GB parser accepts GBP only with explicit VAT-inclusive price, stock and separate delivery', () => {
-  const parsed = parseTavilyResults({ results: [ukPage('https://shop.example.co.uk/products/12-5mm-plasterboard')] }, { now: () => now, market: 'GB' });
+  const parsed = parseTavilyResults({ results: [ukPage('https://shop.example.co.uk/products/12-5mm-plasterboard')] }, { now: () => now, market: 'GB', approvedSellers: approvedSellers('example.co.uk') });
   assert.equal(parsed.offers.length, 1);
   assert.equal(parsed.offers[0].price, 11.4);
   assert.equal(parsed.offers[0].currency, 'GBP');
@@ -211,7 +212,7 @@ test('GB parser rejects VAT-unknown, ex-VAT, delivery-bundled and ambiguous page
   noDelivery.raw_content = noDelivery.raw_content.replace('Delivery charges are additional and calculated separately.', 'Free delivery included in the price.');
   const ambiguous = ukPage('https://c.example.co.uk/products/board');
   ambiguous.raw_content += '\nSale price: £9.99 inc VAT';
-  const parsed = parseTavilyResults({ results: [noVat, noDelivery, ambiguous] }, { now: () => now, market: 'GB' });
+  const parsed = parseTavilyResults({ results: [noVat, noDelivery, ambiguous] }, { now: () => now, market: 'GB', approvedSellers: approvedSellers('example.co.uk') });
   assert.equal(parsed.offers.length, 0);
 });
 
@@ -221,7 +222,7 @@ test('GB search requests target the UK and reject unsupported markets', async ()
     sent = JSON.parse(options.body);
     return { status: 200, json: async () => ({ results: [ukPage('https://seller.co.uk/products/plasterboard-125')] }) };
   };
-  const result = await searchTavily({ apiKey: 'test-key', query: 'plasterboard 12.5mm', fetchImpl, now: () => now, market: 'GB' });
+  const result = await searchTavily({ apiKey: 'test-key', query: 'plasterboard 12.5mm', fetchImpl, now: () => now, market: 'GB', approvedSellers: approvedSellers('seller.co.uk') });
   assert.equal(sent.country, 'united kingdom');
   assert.equal(result.offers.length, 1);
   await assert.rejects(() => searchTavily({ apiKey: 'x', query: 'cement', market: 'CA' }), (e) => e.code === 'unsupported_market');
@@ -239,7 +240,7 @@ test('GB parser recognizes explicit delivery-charge wording without accepting bu
     'Delivery charges are additional and calculated separately.',
     'Delivery is included in the product price.',
   );
-  const parsed = parseTavilyResults({ results: [pageWithSeparateDelivery, bundled] }, { now: () => now, market: 'GB' });
+  const parsed = parseTavilyResults({ results: [pageWithSeparateDelivery, bundled] }, { now: () => now, market: 'GB', approvedSellers: approvedSellers('example.co.uk') });
   assert.equal(parsed.offers.length, 1);
   assert.equal(parsed.offers[0].sellerId, 'web:example.co.uk');
 });
