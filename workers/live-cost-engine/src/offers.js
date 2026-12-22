@@ -24,7 +24,7 @@ export function normalizeOffer(raw, material, { now, maxAgeHours = 24, spec = {}
   const seller = sellers.get(raw.sellerId);
   if (!seller) return reject('unknown_seller');
   // Page-fetch freshness is valid only for merchants whose terms explicitly permit this collection.
-  if (retailerPage && (seller.termsReviewed !== true || seller.automatedUseAllowed !== true)) return reject('merchant_terms_not_eligible');
+  if ((retailerPage || raw.sourceType === 'search_api_observed') && (seller.termsReviewed !== true || seller.automatedUseAllowed !== true)) return reject('merchant_terms_not_eligible');
   let url;
   try { url = new URL(raw.url); } catch { return reject('malformed_url'); }
   if (url.protocol !== 'https:') return reject('insecure_url');
