@@ -1,4 +1,4 @@
-import base, { toPublicPriceResponse } from './worker.js';
+import base, { toPublicPriceResponse, rateLimited } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
 import { createFetcher } from './fetcher.js';
 import { extractOffers } from './providers/jsonld.js';
@@ -50,11 +50,14 @@ async function stored(request, env, deps) {
   const origin = request.headers.get('origin');
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim());
   const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600', vary: 'origin' };
-  const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
+  const reply = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), { status, headers: { ...headers, ...extra } });
   if (origin) {
     if (!allowed.includes(origin)) return reply({ error: 'origin_not_allowed' }, 403);
     headers['access-control-allow-origin'] = origin;
   }
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const nowMs = deps.nowMs ? deps.nowMs() : Date.now();
+  if (rateLimited(ip, nowMs)) return reply({ error: 'rate_limited' }, 429, { 'retry-after': '60' });
   const q = Object.fromEntries(url.searchParams.entries());
   const check = validateRequest(q);
   if (!check.ok) return reply({ status: 'invalid_request', errors: check.errors }, 400);
