@@ -37,7 +37,7 @@ const REFERENCE_REFRESH_MS = 30 * 86_400_000;
 const ERROR_RETRY_MS = 24 * 60 * 60_000;
 const REFRESH_MS = 7 * 86_400_000;
 export const PARSER_VERSION = 'live-cost-parser-v2';
-const STALE_MS = 9 * 86_400_000;
+const STALE_MS = 36 * 60 * 60_000;
 
 const MARKET_CAPS = {
   US: DISCOVERY_MARKETS.US.monthlyBudget,
@@ -179,7 +179,7 @@ export async function collectNext(env, deps = {}) {
       results: storedPages.map((page) => ({
         url: page.url, title: page.title, score: page.score, raw_content: page.raw,
       })),
-    }, { now: () => observedAt, market: job.market });
+    }, { now: () => observedAt, market: job.market, material: job.material, spec: { [job.field]: job.value } });
     const provider = {
       name: 'stored-evidence-replay',
       sellers: parsed.sellers,
@@ -207,9 +207,17 @@ export async function collectNext(env, deps = {}) {
   }));
   const providerFailed = Boolean(result.providerErrors?.length);
   if (pages.length) await env.PRICES.put('raw:' + job.key, JSON.stringify(pages));
-  else if (!providerFailed && env.PRICES.delete) await env.PRICES.delete('raw:' + job.key);
-  if (result.offers?.length) await env.PRICES.put('price:' + job.key, JSON.stringify(toPublicPriceResponse(result)));
-  else if (!providerFailed && env.PRICES.delete) await env.PRICES.delete('price:' + job.key);
+  // Keep last-good evidence and price when a refresh is empty or parsing is inconclusive.
+  // The public API independently expires the last-good price after 36 hours.
+  if (result.offers?.length) {
+    const publicResult = toPublicPriceResponse(result);
+    const newestObservedAt = result.offers.reduce((latest, offer) => {
+      const timestamp = Date.parse(offer.retrievedAt || '');
+      return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
+    }, 0);
+    if (newestObservedAt) publicResult.retrievedAt = new Date(newestObservedAt).toISOString();
+    await env.PRICES.put('price:' + job.key, JSON.stringify(publicResult));
+  }
   state[job.key] = {
     at: now.toISOString(), parserVersion: PARSER_VERSION,
     status: providerFailed ? 'error' : result.status,
