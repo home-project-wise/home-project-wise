@@ -12,9 +12,9 @@ const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.
 
 // Only explicit product-price lines count. Accept common retailer formats such as
 // "Regular price $18.99" and "$3.95 /each", but never arbitrary prices in prose.
-const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular)\\s+)?price[\s*_]*[:：]?\s*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
+const PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular)\s+)?price[\s*_]*[:：]?\s*(?:USD\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
 const SIMPLE_PRICE_LINE = /^[\s*_#>-]*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)(?:\s*(?:USD|\/\s*(?:bag|sheet|each|ea|unit|piece)))?[\s*_.]*$/i;
-const GBP_PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular)\\s+)?price[\s*_]*[:：]?\s*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
+const GBP_PRICE_LINE = /^[\s*_#>-]*(?:(?:our|sale|current|regular)\s+)?price[\s*_]*[:：]?\s*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
 const SIMPLE_GBP_PRICE_LINE = /^[\s*_#>-]*£\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)\s*(?:inc\.?\s*VAT|including VAT|VAT included|VAT inclusive)\s*$/i;
 const DELIVERY_EXCLUDED = /\b(?:delivery charges apply|delivery costs? (?:apply|extra|separate|calculated)|plus delivery|delivery calculated at checkout|delivery charged separately|delivery not included)\b/i;
 const FOREIGN_CURRENCY = /\b(?:CAD|AUD|NZD|SGD|HKD|MXN)\b|(?:CA|AU|NZ|HK|C|A)\$/;
@@ -74,14 +74,14 @@ function priceFromPage(raw, title, market) {
 }
 
 function matchesRequestedSpec(text, spec = {}) {
-  const compact = String(text || '').toLowerCase().replace(/\\s+/g, '');
+  const compact = String(text || '').toLowerCase().replace(/\s+/g, '');
   for (const [key, suffixes] of Object.entries({ pack_lb: ['lb', 'lbs'], pack_kg: ['kg'], thickness_mm: ['mm'], length_m: ['m'], length_ft: ['ft'] })) {
     if (spec[key] == null) continue;
-    const value = String(spec[key]).toLowerCase().replace(/\\s+/g, '');
+    const value = String(spec[key]).toLowerCase().replace(/\s+/g, '');
     if (!suffixes.some((suffix) => compact.includes(value + suffix))) return false;
   }
   if (spec.thickness != null) {
-    const value = String(spec.thickness).toLowerCase().replace(/\\s+/g, '');
+    const value = String(spec.thickness).toLowerCase().replace(/\s+/g, '');
     if (!compact.includes(value + 'in') && !compact.includes(value + 'inch') && !compact.includes(value + 'inches')) return false;
   }
   return true;
