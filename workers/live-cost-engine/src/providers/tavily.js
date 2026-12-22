@@ -15,7 +15,7 @@ const UNAVAILABLE = /\b(?:not (?:currently )?(?:in stock|available)|out[ -]of[ -
 const AVAILABLE = /\b(?:in stock|available online|available to ship|ready for pickup|ships today|available for collection|available for pickup|pickup available)\b/i;
 const VAT_INCLUDED = /\b(?:inc(?:luding)?\.?\s*VAT|VAT\s*(?:included|inclusive)|inclusive of VAT|includes VAT)\b/i;
 const VAT_EXCLUDED = /\b(?:ex(?:cluding)?\.?\s*VAT|VAT not included|plus VAT)\b/i;
-const DELIVERY_EXCLUDED = /\b(?:(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:are\s+)?(?:additional|extra|separate)|(?:delivery|shipping)\s+(?:calculated|added)\s+(?:at|on)\s+checkout|plus\s+(?:delivery|shipping)|excluding\s+(?:delivery|shipping))\b/i;
+const DELIVERY_EXCLUDED = /\b(?:(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:are\s+)?(?:additional|extra|separate)|(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:and\s+postcode\s+coverage\s+)?apply|(?:delivery|shipping)\s+(?:calculated|added)\s+(?:at|on)\s+checkout|plus\s+(?:delivery|shipping)|excluding\s+(?:delivery|shipping))\b/i;
 const FOREIGN_HOST = {
   US: new RegExp('\\.(?:ca|co\\.uk|org\\.uk|com\\.au|co\\.nz|co\\.za|com\\.sg)$', 'i'),
   GB: new RegExp('\\.(?:ca|com\\.au|co\\.nz|co\\.za|com\\.sg|us)$', 'i'),
