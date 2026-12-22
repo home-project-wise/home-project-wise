@@ -9,6 +9,7 @@ import { createFetcher } from './fetcher.js';
 import { createKvStore } from './store.js';
 import { activeSources, SOURCES } from '../config/sources.js';
 import { fetchBlsMarketSignal } from './providers/bls-ppi.js';
+import { fetchOnsMarketSignal } from './providers/ons-ppi.js';
 import { MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 
 const RATE = { limit: 20, windowMs: 60_000 };
@@ -66,11 +67,11 @@ export function toPublicMarketSignal(signal) {
   if (!signal || signal.status !== 'index_signal') return { status: signal?.status || 'signal_unavailable' };
   return {
     status: 'index_signal', market: signal.market, material: signal.material,
-    indicator: { name: 'Producer Price Index', unit: 'index_points', scope: 'national' },
+    indicator: { name: signal.indicator?.name || 'Producer Price Index', label: signal.indicator?.seriesLabel, unit: 'index_points', scope: signal.indicator?.scope || 'national', base: signal.indicator?.base },
     latest: signal.latest, previous: signal.previous,
     monthOverMonthPercent: signal.monthOverMonthPercent, yearOverYearPercent: signal.yearOverYearPercent,
     observations: signal.observations, history: signal.history,
-    disclosure: 'This is a broad market trend indicator, not a retail price or a local material quote.',
+    disclosure: signal.disclosure || 'This is a broad market trend indicator, not a retail price or a local material quote.',
   };
 }
 
@@ -146,8 +147,13 @@ export default {
     if (url.pathname === '/api/market-signal') {
       const material = url.searchParams.get('material') || '';
       try {
-        const signal = await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl });
-        return json(toPublicMarketSignal(signal), signal.status === 'invalid_material' ? 400 : 200, corsHeaders);
+        const market = (url.searchParams.get('market') || 'US').toUpperCase();
+        const signal = market === 'GB'
+          ? await fetchOnsMarketSignal(material, { fetchImpl: deps.fetchImpl })
+          : market === 'US'
+            ? await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl })
+            : { status: 'invalid_market' };
+        return json(toPublicMarketSignal(signal), ['invalid_material', 'invalid_market'].includes(signal.status) ? 400 : 200, corsHeaders);
       } catch (e) {
         return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
       }
