@@ -16,7 +16,7 @@ const RATE = { limit: 20, windowMs: 60_000 };
 const MAX_FEED_BYTES = 40_000_000;
 const hits = new Map(); // best-effort, per isolate only. Use a Cloudflare rate-limiting rule for real enforcement.
 
-function rateLimited(ip, nowMs) {
+export function rateLimited(ip, nowMs) {
   const h = hits.get(ip);
   if (!h || nowMs > h.resetAt) { hits.set(ip, { count: 1, resetAt: nowMs + RATE.windowMs }); return false; }
   h.count += 1;
