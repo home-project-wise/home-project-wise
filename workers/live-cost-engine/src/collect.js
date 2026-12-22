@@ -89,7 +89,7 @@ export async function collectAll(env, deps = {}) {
 function discoveryMarkets(markets) {
   return {
     ...markets,
-    GB: markets.GB ? { ...markets.GB, enabled: true, itemPriceExcludesDelivery: false } : markets.GB,
+    GB: markets.GB ? { ...markets.GB, enabled: true, itemPriceExcludesDelivery: true } : markets.GB,
   };
 }
 
