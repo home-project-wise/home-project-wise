@@ -46,8 +46,10 @@ test('parseTavilyResults rejects snippet-only, ambiguous-price and unavailable p
 
 test('parseTavilyResults excludes known blocked retailer domains and low relevance results', () => {
   const blocked = page('https://www.homedepot.com/p/portland-cement-94lb');
+  const aggregate = page('https://materialsmarketplace.co.uk/product/cement-25kg');
+  const index = page('https://buildrule.com/material-prices');
   const low = { ...page('https://shop.example/p/low'), score: 0.1 };
-  const parsed = parseTavilyResults({ results: [blocked, low] }, { now: () => now });
+  const parsed = parseTavilyResults({ results: [blocked, aggregate, index, low] }, { now: () => now });
   assert.equal(parsed.offers.length, 0);
 });
 
