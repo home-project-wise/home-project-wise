@@ -103,3 +103,9 @@ test('GB sheet and timber grades/edge types are not cross-matched', () => {
   assert.equal(osb.quantity('Sterling 11mm OSB2 Board 2440 x 1220mm Sheet', { thickness_mm: '11' }, { id: 'GB' }).error, 'wrong_product');
   assert.equal(lumber.quantity('Sawn Timber 95 x 47mm 3m Length', { length_m: '3' }, { id: 'GB' }).error, 'wrong_product');
 });
+
+test('GB general concrete mix excludes the separate Postcrete product type', () => {
+  const concrete = getMaterial('concrete-mix');
+  assert.deepEqual(concrete.quantity('General Purpose Concrete Mix 25kg Bag', { pack_kg: '25' }, { id: 'GB' }), { qty: 25, unit: 'kg' });
+  assert.equal(concrete.quantity('Postcrete Concrete Mix 25kg Bag', { pack_kg: '25' }, { id: 'GB' }).error, 'wrong_product');
+});
