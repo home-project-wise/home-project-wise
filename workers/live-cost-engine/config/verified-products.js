@@ -1,16 +1,34 @@
-// Active national-price evidence sources are deliberately narrow.
-// Builder Express is the only current US direct-page candidate retained after source review.
-// The other previously tested sellers are excluded: Paul B. Zimmerman prohibits commercial
-// use/duplication of site information; The Yard is a New Jersey service-area retailer whose
-// delivery is distance-based; Wilco/Farmstore states that displayed inventory and pricing are
-// based on the nearest store. None of those observations is suitable for a national-online range.
-// Re-check current terms, robots rules, price scope, stock, and product specifications before adding a seller.
-const seller = (domain) => ({ id: `web:${domain}`, label: domain, hosts: [domain], termsReviewed: true, automatedUseAllowed: true });
+// No retailer currently meets all source, product, scope and terms checks for national price evidence.
+// Keep historical links as candidates for manual review only; they never enter the live collector.
+// Re-approve a seller only after verifying current terms, robots.txt, a valid exact SKU page,
+// national price scope, stock, unit/specification, tax basis and delivery basis.
 
-export const SELLERS = ['builderexpress.com'].map(seller);
+export const SELLERS = [];
+export const PRODUCTS = [];
 
-const product = (material, value, domain, url) => ({ material, field: 'pack_lb', value, sellerId: `web:${domain}`, url, id: url.split('/').filter(Boolean).pop().slice(-64) });
-
-export const PRODUCTS = [
-  product('concrete-mix', '80', 'builderexpress.com', 'https://builderexpress.com/products/80lb-concrete-mix'),
+export const CANDIDATE_PRODUCTS = [
+  {
+    material: 'concrete-mix', value: '80',
+    url: 'https://builderexpress.com/products/80lb-concrete-mix',
+    status: 'product_mismatch',
+    reason: 'Current BuilderExpress catalogue is focused on decking, cladding, hardwood and framing; this legacy concrete-mix URL could not be verified.',
+  },
+  {
+    material: 'concrete-mix', value: '80',
+    url: 'https://theyardnj.com/product/sakrete-80lb-concrete-mix/',
+    status: 'local_service_area',
+    reason: 'Single New Jersey yard; delivery pricing and service are location-dependent, so it is not national online evidence.',
+  },
+  {
+    material: 'concrete-mix', value: '80',
+    url: 'https://paulbhardware.com/gravel-mix-80lb-4000psi-65200390',
+    status: 'terms_restricted',
+    reason: 'Published Terms of Use prohibit commercial use, resale or duplication of website information without prior written permission.',
+  },
+  {
+    material: 'concrete-mix', value: '60',
+    url: 'https://farmstore.com/product/fencing/fencing-concrete/quikrete-concrete-mix-60-lb-4154',
+    status: 'store_specific_pricing',
+    reason: 'Wilco/Farmstore says nearest-store inventory and pricing may be displayed; this is not national price evidence.',
+  },
 ];
