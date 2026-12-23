@@ -9,6 +9,8 @@ const BLOCKED_HOSTS = new Set([
   // Explicit scrape/commercial-use restrictions, non-binding pricing, or non-national branch-only stock.
   'insulationuk.co.uk', 'roofingoutlet.co.uk', 'huwsgray.co.uk',
   'buildingshop.co.uk', 'builderdepot.co.uk', 'selcobw.com', 'beesleyandfildes.co.uk',
+  // Excluded from national evidence: local delivery/pricing or explicit commercial-use restriction.
+  'theyardnj.com', 'farmstore.com', 'paulbhardware.com',
 ]);
 const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
@@ -21,7 +23,17 @@ const AVAILABLE = /\b(?:in stock|available online|available to ship|ready for pi
 const VAT_INCLUDED = /\b(?:inc(?:luding)?\.?\s*VAT|VAT\s*(?:included|inclusive)|inclusive of VAT|includes VAT)\b/i;
 const VAT_EXCLUDED = /\b(?:ex(?:cluding)?\.?\s*VAT|VAT not included|plus VAT)\b/i;
 const DELIVERY_EXCLUDED = /\b(?:(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:are\s+)?(?:additional|extra|separate)|(?:delivery|shipping)\s+(?:charges?|costs?|fees?)\s+(?:and\s+postcode\s+coverage\s+)?apply|(?:delivery|shipping)\s+(?:calculated|added)\s+(?:at|on)\s+checkout|plus\s+(?:delivery|shipping)|excluding\s+(?:delivery|shipping))\b/i;
-const LOCAL_PRICE_ONLY = /\b(?:local\s+(?:store|branch)\s+prices?\s+(?:may|can)\s+vary|prices?\s+(?:may|can)\s+vary\s+by\s+(?:store|location|branch)|enter\s+(?:your\s+)?(?:zip|postal)\s+code\s+(?:for|to\s+see)\s+(?:store|local)\s+(?:pricing|prices|availability)|select\s+(?:your\s+)?(?:store|branch)\s+(?:for|to\s+see)\s+(?:pricing|prices)|prices?\s+and\s+availability\s+(?:vary|depend)\s+(?:by|on)\s+(?:store|location|branch)|not\s+available\s+for\s+purchase\s+online|in[- ]store\s+only)\b/i;
+const LOCAL_PRICE_ONLY = /\\b(?:local\\s+(?:store|branch)\\s+prices?\\s+(?:may|can)\\s+vary|prices?\\s+(?:may|can)\\s+vary\\s+by\\s+(?:store|location|branch)|enter\\s+(?:your\\s+)?(?:zip|postal)\\s+code\\s+(?:for|to\\s+see)\\s+(?:store|local)\\s+(?:pricing|prices|availability)|select\\s+(?:your\\s+)?(?:store|branch)\\s+(?:for|to\\s+see)\\s+(?:pricing|prices)|prices?\\s+and\\s+availability\\s+(?:vary|depend)\\s+(?:by|on)\\s+(?:store|location|branch)|(?:closest|nearest)\\s+store\\s+(?:inventory|availability|pricing)|pricing\\s+(?:is\\s+)?based\\s+on\\s+(?:your\\s+)?location|not\\s+available\\s+for\\s+purchase\\s+online|in[- ]store\\s+only)\\b/i;
+export function hasLocalPriceOnly(raw) {
+  const visible = String(raw || '')
+    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, ' ')
+    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&');
+  return LOCAL_PRICE_ONLY.test(visible);
+}
+
 const FOREIGN_HOST = {
   US: new RegExp('\\.(?:ca|co\\.uk|org\\.uk|com\\.au|co\\.nz|co\\.za|com\\.sg)$', 'i'),
   GB: new RegExp('\\.(?:ca|com\\.au|co\\.nz|co\\.za|com\\.sg|us)$', 'i'),
@@ -150,7 +162,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     }
     const raw = productSection(result.raw_content, title);
     if (raw.length < 80) continue;
-    if (LOCAL_PRICE_ONLY.test(raw)) {
+    if (hasLocalPriceOnly(raw)) {
       if (!issues.some((issue) => issue.reason === 'price_scope_not_national')) issues.push({ reason: 'price_scope_not_national' });
       continue;
     }
