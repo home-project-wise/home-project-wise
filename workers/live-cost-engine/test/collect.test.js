@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import entry, { collectAll, observe } from '../src/collect.js';
-import { PRODUCTS, SELLERS, CANDIDATE_PRODUCTS } from '../config/verified-products.js';
+import { PRODUCTS, SELLERS, CANDIDATE_PRODUCTS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
 const now = () => new Date('2026-12-21T12:00:00.000Z');
@@ -193,6 +193,37 @@ test('scheduled discovery targets GB metric specs and stores only VAT and delive
   assert.equal(saved.basisDisclosure.includes('include'), true);
 });
 
+test('stored API refuses legacy price records without the current source registry version', async () => {
+  const store = kv();
+  await store.put('price:US:concrete-mix:80', JSON.stringify({
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    offers: [{ price: 6.75, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.0844 }],
+    range: { low: 6.75, high: 6.75, median: 6.75, mean: 6.75, offerCount: 1 },
+  }));
+  const result = await ask({ PRICES: store });
+  assert.equal(result.status, 'insufficient_evidence');
+  assert.deepEqual(result.offers, []);
+});
+
+test('a new approved observation replaces an old unversioned range instead of preserving it', async () => {
+  const store = kv();
+  await store.put('price:US:concrete-mix:80', JSON.stringify({
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    offers: Array.from({ length: 6 }, (_, i) => ({ price: 6 + i / 10, sellerId: 'old-' + i })),
+    range: { low: 6, high: 6.5, median: 6.25, mean: 6.25, offerCount: 6, sellerCount: 6 },
+  }));
+  await collectAll({ PRICES: store }, {
+    now,
+    fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))),
+    products: [fixtureProduct],
+    sellers: [fixtureSeller],
+  });
+  const saved = await store.get('price:US:concrete-mix:80', 'json');
+  assert.equal(saved.sourceRegistryVersion, SOURCE_REGISTRY_VERSION);
+  assert.equal(saved.status, 'individual_offers');
+  assert.equal(saved.offers.length, 1);
+});
+
 test('monthly search budget is a hard stop and counts failed calls before retry', async () => {
   const store = kv();
   await store.put('search-budget:2026-12', JSON.stringify({ used: MONTHLY_SEARCH_CAP, cap: MONTHLY_SEARCH_CAP }));
@@ -215,7 +246,7 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
   const store = kv();
   const key = 'price:US:concrete-mix:80';
   const existing = {
-    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(), sourceRegistryVersion: SOURCE_REGISTRY_VERSION,
     offers: [{ price: 6.5, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.08125 }],
     range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: now().toISOString() },
   };
