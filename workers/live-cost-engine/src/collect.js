@@ -2,7 +2,7 @@ import base, { toPublicPriceResponse, rateLimited } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
 import { createFetcher } from './fetcher.js';
 import { extractOffers } from './providers/jsonld.js';
-import { createTavilyProvider } from './providers/tavily.js';
+import { createTavilyProvider, hasLocalPriceOnly } from './providers/tavily.js';
 import { parseWeightLb } from './units.js';
 import { PRODUCTS, SELLERS } from '../config/verified-products.js';
 import { MARKETS } from '../config/markets.js';
@@ -77,6 +77,7 @@ export const DISCOVERY_JOBS = [
 
 export async function observe(product, fetcher, now) {
   const html = await fetcher.fetchPage(product.url);
+  if (hasLocalPriceOnly(html)) throw Object.assign(new Error('price_scope_not_national'), { code: 'price_scope_not_national' });
   const offers = extractOffers(html, { sellerId: product.sellerId, pageUrl: product.url }).offers
     .filter((o) => !BULK.test(String(o.title || '')));
   if (new Set(offers.map((o) => o.price + '|' + o.availability)).size !== 1) throw new Error('missing_or_ambiguous_price');
