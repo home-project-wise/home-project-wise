@@ -201,7 +201,7 @@ export async function collectNext(env, deps = {}) {
     : now.getTime() + REFRESH_MS;
   state[job.key] = {
     at: now.toISOString(), nextAt: new Date(nextAttempt).toISOString(),
-    status: saved.preserved ? 'preserved_previous_range' : result.status, observedStatus: result.status,
+    status: saved.preserved ? 'preserved_previous_range' : providerRateLimited ? 'rate_limited' : result.status, observedStatus: result.status,
     offers: result.offers?.length || 0,
     sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
     candidates: candidates.length,
@@ -250,7 +250,8 @@ export default {
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (!env.PRICES) return;
     await collectAll(env, deps);
-    await collectNext(env, deps);
-    await collectNext(env, deps);
+    const first = await collectNext(env, deps);
+    // Do not make a second provider request in the same cron tick after a 429.
+    if (first?.status !== 'rate_limited') await collectNext(env, deps);
   },
 };
