@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -913,12 +913,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The article gives a measurement method and a subtraction worksheet from published ENERGY STAR tables. The Home Project Calculator is handled by a dedicated team and is not changed here."
+    },
+    {
+      "slug": "how-much-paint-do-i-need-for-two-coats",
+      "path": "website/articles/how-much-paint-do-i-need-for-two-coats.html",
+      "class": "C",
+      "decisionSentence": "To find how much paint you need for two coats, multiply the room’s perimeter by the wall height, subtract doors and windows, double the result and divide by the coverage printed on your can.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article is a worked worksheet for two coats. The Home Project Calculator is handled by a dedicated team and is not changed here."
     }
   ],
   "summary": {
-    "articleCount": 88,
+    "articleCount": 89,
     "classCounts": {
-      "C": 74,
+      "C": 75,
       "A": 10,
       "B": 4
     },
