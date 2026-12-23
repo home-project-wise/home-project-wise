@@ -1,4 +1,6 @@
 // No retailer currently meets all source, product, scope and terms checks for national price evidence.
+// Bump this version whenever the approved source/product registry changes; old unversioned KV observations must not be served.
+export const SOURCE_REGISTRY_VERSION = '2026-12-23-source-review-1';
 // Keep historical links as candidates for manual review only; they never enter the live collector.
 // Re-approve a seller only after verifying current terms, robots.txt, a valid exact SKU page,
 // national price scope, stock, unit/specification, tax basis and delivery basis.
