@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSearchQuery, parseTavilyResults, searchTavily, createTavilyProvider } from '../src/providers/tavily.js';
+import { buildSearchQuery, parseTavilyResults, searchTavily, createTavilyProvider, hasLocalPriceOnly } from '../src/providers/tavily.js';
 import { getPrices } from '../src/engine.js';
 
 const now = new Date('2026-12-21T10:00:00.000Z');
@@ -52,6 +52,7 @@ test('parseTavilyResults excludes known blocked retailer domains and low relevan
   const explicitRestrictions = [
     'insulationuk.co.uk', 'roofingoutlet.co.uk', 'huwsgray.co.uk',
     'buildingshop.co.uk', 'builderdepot.co.uk', 'selcobw.com', 'beesleyandfildes.co.uk',
+    'theyardnj.com', 'farmstore.com', 'paulbhardware.com',
   ].map((domain) => page('https://' + domain + '/products/material'));
   const low = { ...page('https://shop.example/p/low'), score: 0.1 };
   const parsed = parseTavilyResults({ results: [blocked, aggregate, index, restricted, ...explicitRestrictions, low] }, { now: () => now, approvedSellers: approvedSellers('shop.example') });
@@ -169,6 +170,13 @@ test('parseTavilyResults rejects misleading stock, price and currency signals', 
   }
   const foreign = page('https://shop.example.ca/products/cement-94lb');
   assert.equal(parseTavilyResults({ results: [foreign] }, { now: () => now }).offers.length, 0);
+});
+
+test('local-price detector recognizes store-scoped cues in text and HTML', () => {
+  assert.equal(hasLocalPriceOnly('Prices and availability vary by store. Enter your ZIP code for local pricing.'), true);
+  assert.equal(hasLocalPriceOnly('<p>Pricing is based on your location.</p>'), true);
+  assert.equal(hasLocalPriceOnly('<script>var note = "local store pricing";</script><p>Price: $19.99</p>'), false);
+  assert.equal(hasLocalPriceOnly('<p>Price: $19.99. In Stock.</p>'), false);
 });
 
 test('Tavily rejects branch-specific prices from national online evidence', () => {
