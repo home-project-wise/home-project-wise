@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeOnsMonths, fetchOnsMarketSignal } from '../src/providers/ons-ppi.js';
 
-const month = (date, value) => ({ date, value: String(value) });
+const month = (date, value, footnotes = []) => ({ date, value: String(value), footnotes });
 
-test('ONS month normalizer sorts observations, skips invalid rows and marks latest two provisional', () => {
+test('ONS month normalizer sorts observations and preserves only source-supplied provisional footnotes', () => {
   const rows = normalizeOnsMonths([
-    month('2026 NOV', 110),
+    month('2026 NOV', 110, [{ code: 'P' }]),
     month('2025 NOV', 100),
     month('2026 OCT', 109),
     month('2026-13', 999),
@@ -16,7 +16,7 @@ test('ONS month normalizer sorts observations, skips invalid rows and marks late
   assert.deepEqual(rows.map((row) => row.period), ['M11', 'M09', 'M10', 'M11']);
   assert.equal(rows.at(-1).year, '2026');
   assert.equal(rows.at(-1).footnotes[0].code, 'P');
-  assert.equal(rows.at(-2).footnotes[0].code, 'P');
+  assert.deepEqual(rows.at(-2).footnotes, []);
 });
 
 test('ONS adapter fetches free public series data and labels the result as an index, not a retail price', async () => {
@@ -43,11 +43,24 @@ test('ONS adapter fetches free public series data and labels the result as an in
   assert.equal(result.indicator.unit, 'index_points');
   assert.equal(result.latest.period, '2026-11');
   assert.equal(result.latest.value, 110);
-  assert.equal(result.latest.preliminary, true);
+  assert.equal(result.latest.preliminary, false);
   assert.equal(result.monthOverMonthPercent, 0.92);
   assert.equal(result.yearOverYearPercent, 10);
   assert.equal(result.range, undefined);
   assert.match(result.disclosure, /not a retail price/);
+});
+
+test('ONS adapter marks an observation provisional only when the API supplies the P footnote', async () => {
+  const result = await fetchOnsMarketSignal('portland-cement', {
+    fetchImpl: async () => ({
+      status: 200,
+      json: async () => ({
+        months: [month('2026 OCT', 109), month('2026 NOV', 110, [{ code: 'P' }])],
+      }),
+    }),
+  });
+  assert.equal(result.latest.preliminary, true);
+  assert.equal(result.history.at(-2).preliminary, false);
 });
 
 test('ONS adapter maps only documented material indexes and labels proxies explicitly', async () => {
