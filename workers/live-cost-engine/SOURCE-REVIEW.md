@@ -12,6 +12,7 @@ Last reviewed: 2026-12-23. This register distinguishes public product-price obse
 - Robots: https://www.toolstation.com/robots.txt disallows search query paths and several named crawler user agents; under the wildcard group, the direct /.../pAM006 product path is not disallowed.
 - Decision: retain as a candidate only. The published sales terms and robots rules do not provide an explicit grant to automate commercial price collection or redistribute aggregated price observations. Obtain written permission or an appropriate data agreement before enabling it.
 - Coverage note: the observed SKU is valid plasterboard evidence, but one SKU/one seller cannot establish a material price range. It does not establish coverage for cement, concrete mix, OSB or 2x4 lumber.
+- Concrete candidate rejected: [Blue Circle Multi Purpose Concrete Mix 5kg](https://www.toolstation.com/blue-circle-multi-purpose-concrete-mix/p12528) is listed as 5 kg but its pack-contents field says 1 x 20 kg; current results show local collection rather than nationwide delivery. It remains a candidate pending SKU and delivery clarification. Toolstation's rapid-setting cement alternative is 10 kg and is marked unavailable for delivery, so it is not comparable to a standard 25 kg cement bag.
 
 ### B&Q / diy.com — excluded
 - Public product listings show current plasterboard prices.
