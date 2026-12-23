@@ -240,6 +240,22 @@ test('free-search 429 triggers a global backoff before the next discovery job ca
   assert.equal(secondBudget.used, 1);
 });
 
+test('scheduled batch stops after its first keyless-search 429', async () => {
+  const store = kv();
+  const env = { PRICES: store };
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return new Response('rate limited', { status: 429 });
+  };
+  await entry.scheduled({ cron: '17 */6 * * *' }, env, null, { now, fetchImpl });
+  assert.equal(calls, 1);
+  const budget = await store.get('search-budget:2026-12', 'json');
+  assert.equal(budget.used, 1);
+  const backoffUntil = await store.get('search-backoff-until');
+  assert.equal(backoffUntil, new Date(now().getTime() + 24 * 60 * 60 * 1000).toISOString());
+});
+
 test('monthly search budget is a hard stop and counts failed calls before retry', async () => {
   const store = kv();
   await store.put('search-budget:2026-12', JSON.stringify({ used: MONTHLY_SEARCH_CAP, cap: MONTHLY_SEARCH_CAP }));
