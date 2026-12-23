@@ -20,7 +20,7 @@ test('BLS adapter fetches a real public series and labels it as an index, never 
     requested = String(url);
     return { status: 200, json: async () => ({ status: 'REQUEST_SUCCEEDED', Results: [{ series: [{ seriesID: 'WPU1322', data: [p(2026, 'M01', 150), p(2026, 'M02', 152)] }] }] }) };
   } });
-  assert.match(requested, /publicAPI\\/v1\\/timeseries\\/data\\/WPU1322$/);
+  assert.ok(requested.endsWith('/publicAPI/v1/timeseries/data/WPU1322'));
   assert.equal(result.status, 'index_signal');
   assert.equal(result.indicator.unit, 'index_points');
   assert.equal(result.indicator.publicLabel, 'Portland cement');
