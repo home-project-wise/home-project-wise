@@ -173,7 +173,7 @@ test('market-signal results are cached for 24 hours to protect free public API q
       status: 200,
       json: async () => ({
         status: 'REQUEST_SUCCEEDED',
-        Results: [{ series: [{ seriesID: 'WPU1333', data: [
+        Results: [{ series: [{ seriesID: 'WPU13330101', data: [
           { year: '2026', period: 'M01', value: '100', footnotes: [] },
           { year: '2026', period: 'M02', value: '101', footnotes: [] },
         ] }] }],
