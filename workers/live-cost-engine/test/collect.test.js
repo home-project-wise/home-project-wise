@@ -1,25 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import entry, { collectAll, observe } from '../src/collect.js';
-import { PRODUCTS } from '../config/verified-products.js';
+import { PRODUCTS, SELLERS, CANDIDATE_PRODUCTS } from '../config/verified-products.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
 const now = () => new Date('2026-12-21T12:00:00.000Z');
 const page = (offers) => `<script type="application/ld+json">${JSON.stringify(offers)}</script>`;
 const item = (name, price, availability = 'InStock') => ({ '@type': 'Product', name, offers: { '@type': 'Offer', price, priceCurrency: 'USD', availability: `https://schema.org/${availability}` } });
 const site = (body) => async (url) => (url.endsWith('/robots.txt') ? new Response('', { status: 404 }) : new Response(body));
+const fixtureSeller = { id: 'web:fixture-retailer.example', label: 'fixture-retailer.example', hosts: ['fixture-retailer.example'], termsReviewed: true, automatedUseAllowed: true };
+const fixtureProduct = { material: 'concrete-mix', field: 'pack_lb', value: '80', sellerId: fixtureSeller.id, url: 'https://fixture-retailer.example/products/concrete-mix-80lb', id: 'concrete-mix-80lb' };
 const ask = async (env, at = now) => (await entry.fetch(new Request('https://x/api/price?material=concrete-mix&zip=10001&scope=national&pack_lb=80'), env, null, { now: at })).json();
 
 test('stores exact single-bag prices, hides sellers, keeps last good data until stale', async () => {
   const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
-  await collectAll(env, { now, fetchImpl: site(page([item('Concrete Mix 80 lb - Pallet', '283.50'), item('Concrete Mix 80 lb Bag', '6.75')])) });
+  await collectAll(env, { now, fetchImpl: site(page([item('Concrete Mix 80 lb - Pallet', '283.50'), item('Concrete Mix 80 lb Bag', '6.75')])), products: [fixtureProduct], sellers: [fixtureSeller] });
   const data = await ask(env);
-  assert.equal(data.offers.length, PRODUCTS.filter((p) => p.value === '80').length);
+  assert.equal(data.offers.length, 1);
   assert.equal(data.offers[0].price, 6.75);
-  for (const p of PRODUCTS) assert.equal(JSON.stringify(data).includes(new URL(p.url).hostname.replace('www.', '')), false);
-  await collectAll(env, { now, fetchImpl: site('<html></html>') });
+  assert.equal(JSON.stringify(data).includes(new URL(fixtureProduct.url).hostname), false);
+  await collectAll(env, { now, fetchImpl: site('<html></html>'), products: [fixtureProduct], sellers: [fixtureSeller] });
   assert.equal((await ask(env)).offers[0].price, 6.75);
   assert.equal((await ask(env, () => new Date('2026-12-24T00:00:00.000Z'))).offers.length, 0);
+});
+
+test('no unverified legacy retailer is enabled for live national price collection', () => {
+  assert.deepEqual(SELLERS, []);
+  assert.deepEqual(PRODUCTS, []);
+  assert.deepEqual(CANDIDATE_PRODUCTS.map((candidate) => candidate.status), [
+    'product_mismatch', 'local_service_area', 'terms_restricted', 'store_specific_pricing',
+  ]);
 });
 
 test('direct product-page collection rejects branch-specific prices from national evidence', async () => {
@@ -38,7 +48,7 @@ test('direct product-page collection rejects branch-specific prices from nationa
 test('rejects ambiguous and out-of-stock pages', async () => {
   for (const body of [page([item('Concrete Mix 80 lb', '6.75'), item('Concrete Mix 80 lb', '9.00')]), page(item('Concrete Mix 80 lb', '6.75', 'OutOfStock'))]) {
     const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
-    await collectAll(env, { now, fetchImpl: site(body) });
+    await collectAll(env, { now, fetchImpl: site(body), products: [fixtureProduct], sellers: [fixtureSeller] });
     assert.equal((await ask(env)).offers.length, 0);
   }
 });
@@ -210,7 +220,7 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
     range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: now().toISOString() },
   };
   await store.put(key, JSON.stringify(existing));
-  await collectAll({ PRICES: store }, { now, fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))) });
+  await collectAll({ PRICES: store }, { now, fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))), products: [fixtureProduct], sellers: [fixtureSeller] });
   const saved = await store.get(key, 'json');
   assert.equal(saved.status, 'range');
   assert.equal(saved.range.offerCount, 6);
