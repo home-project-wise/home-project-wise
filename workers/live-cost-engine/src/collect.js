@@ -4,7 +4,7 @@ import { createFetcher } from './fetcher.js';
 import { extractOffers } from './providers/jsonld.js';
 import { createTavilyProvider, hasLocalPriceOnly } from './providers/tavily.js';
 import { parseWeightLb } from './units.js';
-import { PRODUCTS, SELLERS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
+import { PRODUCTS, SELLERS, CANDIDATE_PRODUCTS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 import { MARKETS } from '../config/markets.js';
 
 const STALE_MS = 48 * 3_600_000;
@@ -88,6 +88,16 @@ export async function observe(product, fetcher, now) {
   const name = String(offers[0].title || '');
   const title = parseWeightLb(name) || marketOf(product) !== 'US' ? name : name + ' ' + product.value + ' lb';
   return { ...offers[0], title, url: product.url, productId: product.id, retrievedAt: now.toISOString() };
+}
+
+async function seedSourceReviewCandidates(env, now) {
+  if (!env.PRICES || !CANDIDATE_PRODUCTS.length) return;
+  const previous = (await env.PRICES.get('source-review-candidates', 'json')) || { candidates: [] };
+  const merged = new Map([...(previous.candidates || []), ...CANDIDATE_PRODUCTS].map((candidate) => [candidate.url, candidate]));
+  await env.PRICES.put('source-review-candidates', JSON.stringify({
+    at: now.toISOString(),
+    candidates: [...merged.values()].slice(-100),
+  }));
 }
 
 export async function collectAll(env, deps = {}) {
@@ -249,6 +259,7 @@ export default {
   },
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (!env.PRICES) return;
+    await seedSourceReviewCandidates(env, deps.now ? deps.now() : new Date());
     await collectAll(env, deps);
     const first = await collectNext(env, deps);
     // Do not make a second provider request in the same cron tick after a 429.
