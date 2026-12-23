@@ -10,6 +10,8 @@ import { MARKETS } from '../config/markets.js';
 const STALE_MS = 48 * 3_600_000;
 const REFRESH_MS = 42 * 3_600_000;
 export const MONTHLY_SEARCH_CAP = 250;
+const SEARCH_BACKOFF_KEY = 'search-backoff-until';
+const SEARCH_BACKOFF_MS = 24 * 60 * 60 * 1000;
 export const MARKET_SEARCH_CAPS = { US: 150, GB: 100 };
 const NATIONAL_POSTAL = { US: '10001', GB: 'SW1A 1AA' };
 const BULK = /pallet|skid|case of|pack of|bulk|\b\d+\s*bags\b/i;
@@ -124,6 +126,10 @@ function discoveryMarkets(markets) {
 export async function collectNext(env, deps = {}) {
   if (!env.PRICES) return { status: 'store_not_configured' };
   const now = deps.now ? deps.now() : new Date();
+  const backoffUntil = Date.parse(await env.PRICES.get(SEARCH_BACKOFF_KEY));
+  if (Number.isFinite(backoffUntil) && now.getTime() < backoffUntil) {
+    return { status: 'rate_limited', retryAt: new Date(backoffUntil).toISOString() };
+  }
   const month = now.toISOString().slice(0, 7);
   const budgetKey = 'search-budget:' + month;
   const budget = (await env.PRICES.get(budgetKey, 'json')) || { used: 0, byMarket: {}, cap: MONTHLY_SEARCH_CAP };
@@ -182,6 +188,11 @@ export async function collectNext(env, deps = {}) {
     const previous = (await env.PRICES.get(candidateKey, 'json')) || { candidates: [] };
     const merged = new Map([...(previous.candidates || []), ...candidates].map((candidate) => [candidate.url, candidate]));
     await env.PRICES.put(candidateKey, JSON.stringify({ at: now.toISOString(), candidates: [...merged.values()].slice(-40) }));
+  }
+  const providerRateLimited = (result.providerErrors || []).some((error) => error.code === 'rate_limited');
+  if (providerRateLimited) {
+    const retryAt = new Date(now.getTime() + SEARCH_BACKOFF_MS).toISOString();
+    await env.PRICES.put(SEARCH_BACKOFF_KEY, retryAt);
   }
   const saved = await savePriceIfBetter(env, job.key, result, now);
   const previousRangeAt = saved.preserved && saved.currentRetrievedAt ? Date.parse(saved.currentRetrievedAt) : NaN;
