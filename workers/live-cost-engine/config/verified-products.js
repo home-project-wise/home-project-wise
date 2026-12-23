@@ -1,16 +1,16 @@
-// Sutherlands publishes a different price per branch on one page, so it has no single price and is left out.
-// Hand-verified product pages: exact SKU, price published as schema.org Product/Offer, robots.txt allows the page.
-// Terms check (2026-12-21): automated keyword review found no scraping/crawling ban. That is not written permission
-// and not legal advice; remove a seller here if it objects. Sites whose terms ban scraping are deliberately absent.
+// Active national-price evidence sources are deliberately narrow.
+// Builder Express is the only current US direct-page candidate retained after source review.
+// The other previously tested sellers are excluded: Paul B. Zimmerman prohibits commercial
+// use/duplication of site information; The Yard is a New Jersey service-area retailer whose
+// delivery is distance-based; Wilco/Farmstore states that displayed inventory and pricing are
+// based on the nearest store. None of those observations is suitable for a national-online range.
+// Re-check current terms, robots rules, price scope, stock, and product specifications before adding a seller.
 const seller = (domain) => ({ id: `web:${domain}`, label: domain, hosts: [domain], termsReviewed: true, automatedUseAllowed: true });
 
-export const SELLERS = ['builderexpress.com', 'theyardnj.com', 'paulbhardware.com', 'farmstore.com'].map(seller);
+export const SELLERS = ['builderexpress.com'].map(seller);
 
 const product = (material, value, domain, url) => ({ material, field: 'pack_lb', value, sellerId: `web:${domain}`, url, id: url.split('/').filter(Boolean).pop().slice(-64) });
 
 export const PRODUCTS = [
   product('concrete-mix', '80', 'builderexpress.com', 'https://builderexpress.com/products/80lb-concrete-mix'),
-  product('concrete-mix', '80', 'theyardnj.com', 'https://theyardnj.com/product/sakrete-80lb-concrete-mix/'),
-  product('concrete-mix', '80', 'paulbhardware.com', 'https://paulbhardware.com/gravel-mix-80lb-4000psi-65200390'),
-  product('concrete-mix', '60', 'farmstore.com', 'https://farmstore.com/product/fencing/fencing-concrete/quikrete-concrete-mix-60-lb-4154'),
 ];
