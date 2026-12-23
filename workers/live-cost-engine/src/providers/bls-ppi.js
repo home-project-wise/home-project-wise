@@ -4,11 +4,13 @@
 import { getMaterial } from '../catalog.js';
 
 const SERIES = {
-  'portland-cement': { id: 'WPU1322', label: 'Portland cement', scope: 'US national producer prices' },
-  'drywall-sheet': { id: 'WPU137', label: 'Gypsum products (industry-level proxy)', scope: 'US national producer prices' },
-  'lumber-2x4': { id: 'WPU081106013', label: 'Softwood dressed 2-inch lumber (industry-level proxy)', scope: 'US national producer prices' },
+  'portland-cement': { id: 'WPU1322', label: 'Portland cement', base: '1982=100', scope: 'US national producer prices' },
+  'concrete-mix': { id: 'WPU13330101', label: 'Ready-mix concrete (producer-price proxy; not bagged concrete mix)', base: '1982=100', scope: 'US national producer prices' },
+  'drywall-sheet': { id: 'WPU137', label: 'Gypsum products (industry-level proxy; not a specific wallboard SKU)', base: '1982=100', scope: 'US national producer prices' },
+  'osb-sheet': { id: 'PCU321219321219', label: 'Reconstituted wood product manufacturing (industry-level proxy; not OSB-only)', base: 'June 1991=100', scope: 'US national producer prices' },
+  'lumber-2x4': { id: 'WPU081106013', label: 'Softwood dressed 2-inch lumber (industry-level proxy)', base: 'June 2012=100', scope: 'US national producer prices' },
 };
-const API = 'https://api.bls.gov/publicAPI/v2/timeseries/data/';
+const API = 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
 
 function parseMonth(point) {
   if (!/^M(?:0[1-9]|1[0-2])$/.test(point.period || '') || !/^\d{4}$/.test(point.year || '')) return null;
@@ -47,14 +49,17 @@ export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.
   if (!response || response.status !== 200) throw Object.assign(new Error('bls_unavailable'), { code: 'bls_unavailable' });
   const payload = await response.json();
   if (payload.status !== 'REQUEST_SUCCEEDED') throw Object.assign(new Error('bls_response_invalid'), { code: 'bls_response_invalid' });
-  const series = payload.Results?.series?.find((s) => s.seriesID === source.id);
+  const seriesList = Array.isArray(payload.Results)
+    ? payload.Results.flatMap((group) => group.series || [])
+    : (payload.Results?.series || []);
+  const series = seriesList.find((s) => s.seriesID === source.id);
   const summary = summarizeIndex(series?.data);
   if (!summary) return { status: 'signal_unavailable', reason: 'no_observations' };
   return {
     status: 'index_signal',
     market: 'US',
     material: { id: material.id, label: material.label },
-    indicator: { name: 'Producer Price Index', seriesId: source.id, seriesLabel: source.label, unit: 'index_points', scope: source.scope },
+    indicator: { name: 'Producer Price Index', seriesId: source.id, seriesLabel: source.label, publicLabel: source.label, unit: 'index_points', base: source.base, scope: source.scope },
     ...summary,
     source: { name: 'U.S. Bureau of Labor Statistics', url: `https://data.bls.gov/timeseries/${source.id}`, retrievedAt: new Date().toISOString() },
     disclosure: 'This is a national producer-price index trend, not a retail price, local quote, or material price range. It is shown as market context only.',
