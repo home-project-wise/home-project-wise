@@ -35,7 +35,7 @@ test('BLS adapter maps concrete and OSB market signals as labelled non-retail pr
     const result = await fetchBlsMarketSignal(material, {
       fetchImpl: async (url) => ({
         status: 200,
-        json: async () => ({ status: 'REQUEST_SUCCEEDED', Results: [{ series: [{ seriesID, data: [p(2026, 'M01', 100), p(2026, 'M02', 101)] }] }] }),
+        json: async () => ({ status: 'REQUEST_SUCCEEDED', Results: [{ series: [{ seriesID: seriesId, data: [p(2026, 'M01', 100), p(2026, 'M02', 101)] }] }] }),
       }),
     });
     assert.equal(result.status, 'index_signal');
