@@ -2,7 +2,7 @@ import { parsePrice } from '../units.js';
 import { getMaterial } from '../catalog.js';
 
 const BLOCKED_HOSTS = new Set([
-  'homedepot.com', 'menards.com', 'acehardware.com', 'lowes.com',
+  'homedepot.com', 'menards.com', 'acehardware.com', 'lowes.com', 'diy.com',
   'transtools.co.uk', 'weatherwell.com', 'insulationwholesale.co.uk',
   'materialsmarketplace.co.uk', 'materialsmarket.com',
   'buildrule.com', 'materialcalc.net', 'designtransitionstudio.com',
