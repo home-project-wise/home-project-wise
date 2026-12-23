@@ -8,7 +8,7 @@ const SERIES = {
   'concrete-mix': { id: 'WPU13330101', label: 'Ready-mix concrete (producer-price proxy; not bagged concrete mix)', base: '1982=100', scope: 'US national producer prices' },
   'drywall-sheet': { id: 'WPU137', label: 'Gypsum products (industry-level proxy; not a specific wallboard SKU)', base: '1982=100', scope: 'US national producer prices' },
   'osb-sheet': { id: 'PCU321219321219', label: 'Reconstituted wood product manufacturing (industry-level proxy; not OSB-only)', base: 'June 1991=100', scope: 'US national producer prices' },
-  'lumber-2x4': { id: 'WPU081106013', label: 'Softwood dressed 2-inch lumber (industry-level proxy)', base: 'June 2012=100', scope: 'US national producer prices' },
+  'lumber-2x4': { id: 'WPU081106013', label: 'Softwood dressed 2-inch lumber (industry-level proxy)', base: '1982=100', scope: 'US national producer prices' },
 };
 const API = 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
 
