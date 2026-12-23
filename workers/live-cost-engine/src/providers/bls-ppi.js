@@ -36,7 +36,7 @@ export function summarizeIndex(points) {
     monthOverMonthPercent: change(previous),
     yearOverYearPercent: change(yearAgo),
     observations: observations.length,
-    history: observations.slice(-24),
+    history: observations.slice(-36),
   };
 }
 

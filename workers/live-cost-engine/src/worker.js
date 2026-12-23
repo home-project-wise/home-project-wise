@@ -10,6 +10,7 @@ import { createKvStore } from './store.js';
 import { activeSources, SOURCES } from '../config/sources.js';
 import { fetchBlsMarketSignal } from './providers/bls-ppi.js';
 import { fetchOnsMarketSignal } from './providers/ons-ppi.js';
+import { estimatePrice, findBasePrice } from './estimate.js';
 import { MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 
 const RATE = { limit: 20, windowMs: 60_000 };
@@ -132,6 +133,28 @@ function defaultFetchFeed(env, fetchImpl = globalThis.fetch) {
   };
 }
 
+async function loadMarketSignal({ env, deps, market, material, now }) {
+  const cacheKey = 'market-signal:' + market + ':' + material;
+  let cached = null;
+  if (env.PRICES) {
+    try { cached = await env.PRICES.get(cacheKey, 'json'); } catch { /* fetch the public source if KV is unavailable */ }
+  }
+  const cachedAt = Date.parse(cached?.retrievedAt || '');
+  if (cached?.body && Number.isFinite(cachedAt) && now.getTime() >= cachedAt && now.getTime() - cachedAt < MARKET_SIGNAL_CACHE_TTL_MS) {
+    return { body: cached.body, status: 200, cached: true };
+  }
+  const signal = market === 'GB'
+    ? await fetchOnsMarketSignal(material, { fetchImpl: deps.fetchImpl })
+    : market === 'US'
+      ? await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl })
+      : { status: 'invalid_market' };
+  const body = toPublicMarketSignal(signal);
+  if (env.PRICES && signal.status === 'index_signal') {
+    try { await env.PRICES.put(cacheKey, JSON.stringify({ retrievedAt: now.toISOString(), body })); } catch { /* cache is best-effort */ }
+  }
+  return { body, status: ['invalid_material', 'invalid_market'].includes(signal.status) ? 400 : 200, cached: false };
+}
+
 export default {
   async fetch(request, env = {}, _ctx, deps = {}) {
     const url = new URL(request.url);
@@ -145,30 +168,18 @@ export default {
     let built;
     try { built = buildProviders(env, deps); } catch { return json({ error: 'misconfigured' }, 500, corsHeaders); }
 
-    if (url.pathname === '/api/market-signal') {
+    if (url.pathname === '/api/market-signal' || url.pathname === '/api/estimate') {
       const material = url.searchParams.get('material') || '';
       const market = (url.searchParams.get('market') || 'US').toUpperCase();
       const now = deps.now ? deps.now() : new Date();
-      const cacheKey = 'market-signal:' + market + ':' + material;
-      let cached = null;
-      if (env.PRICES) {
-        try { cached = await env.PRICES.get(cacheKey, 'json'); } catch { /* fetch the public source if KV is unavailable */ }
-      }
-      const cachedAt = Date.parse(cached?.retrievedAt || '');
-      if (cached?.body && Number.isFinite(cachedAt) && now.getTime() >= cachedAt && now.getTime() - cachedAt < MARKET_SIGNAL_CACHE_TTL_MS) {
-        return json(cached.body, 200, { ...corsHeaders, 'cache-control': 'public, max-age=3600' });
-      }
+      const isEstimate = url.pathname === '/api/estimate';
+      const base = isEstimate ? findBasePrice(market, material) : null;
+      // No documented base price: answer without spending the public API quota.
+      if (isEstimate && !base) return json(estimatePrice({ base, now }), 200, corsHeaders);
       try {
-        const signal = market === 'GB'
-          ? await fetchOnsMarketSignal(material, { fetchImpl: deps.fetchImpl })
-          : market === 'US'
-            ? await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl })
-            : { status: 'invalid_market' };
-        const body = toPublicMarketSignal(signal);
-        if (env.PRICES && signal.status === 'index_signal') {
-          try { await env.PRICES.put(cacheKey, JSON.stringify({ retrievedAt: now.toISOString(), body })); } catch { /* cache is best-effort */ }
-        }
-        return json(body, ['invalid_material', 'invalid_market'].includes(signal.status) ? 400 : 200, corsHeaders);
+        const { body, status, cached } = await loadMarketSignal({ env, deps, market, material, now });
+        if (isEstimate) return json(estimatePrice({ base, signal: body, now }), 200, corsHeaders);
+        return json(body, status, cached ? { ...corsHeaders, 'cache-control': 'public, max-age=3600' } : corsHeaders);
       } catch (e) {
         return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
       }
