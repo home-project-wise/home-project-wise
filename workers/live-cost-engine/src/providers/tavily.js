@@ -11,6 +11,7 @@ const BLOCKED_HOSTS = new Set([
   'buildingshop.co.uk', 'builderdepot.co.uk', 'selcobw.com', 'beesleyandfildes.co.uk',
   // Excluded from national evidence: local delivery/pricing or explicit commercial-use restriction.
   'theyardnj.com', 'farmstore.com', 'paulbhardware.com',
+  'screwfix.com', 'wickes.co.uk', 'travisperkins.co.uk',
 ]);
 const err = (code) => Object.assign(new Error(code), { code });
 const hostBlocked = (host) => [...BLOCKED_HOSTS].some((d) => host === d || host.endsWith('.' + d));
