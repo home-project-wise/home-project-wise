@@ -37,17 +37,17 @@ test('BLS adapter also accepts the object-shaped Results payload returned by bat
       status: 200,
       json: async () => ({
         status: 'REQUEST_SUCCEEDED',
-        Results: { series: [{ seriesID: 'WPU1333', data: [p(2026, 'M01', 100), p(2026, 'M02', 101)] }] },
+        Results: { series: [{ seriesID: 'WPU13330101', data: [p(2026, 'M01', 100), p(2026, 'M02', 101)] }] },
       }),
     }),
   });
   assert.equal(result.status, 'index_signal');
-  assert.equal(result.indicator.seriesId, 'WPU1333');
+  assert.equal(result.indicator.seriesId, 'WPU13330101');
   assert.equal(result.latest.value, 101);
 });
 
 test('BLS adapter maps concrete and OSB market signals as labelled non-retail proxies', async () => {
-  for (const [material, seriesId] of [['concrete-mix', 'WPU1333'], ['osb-sheet', 'PCU321219321219']]) {
+  for (const [material, seriesId] of [['concrete-mix', 'WPU13330101'], ['osb-sheet', 'PCU321219321219']]) {
     const result = await fetchBlsMarketSignal(material, {
       fetchImpl: async (url) => ({
         status: 200,
