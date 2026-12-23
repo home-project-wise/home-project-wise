@@ -933,12 +933,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The reader decides between repair, ventilation and a dehumidifier; no existing tool covers it."
+    },
+    {
+      "slug": "why-is-paint-peeling-or-bubbling",
+      "path": "website/articles/why-is-paint-peeling-or-bubbling.html",
+      "class": "C",
+      "decisionSentence": "Paint usually peels or bubbles because moisture is getting behind it or because it never bonded to the surface, so find which one before you scrape and repaint.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A diagnosis and repair guide; no existing tool covers it."
     }
   ],
   "summary": {
-    "articleCount": 90,
+    "articleCount": 91,
     "classCounts": {
-      "C": 76,
+      "C": 77,
       "A": 10,
       "B": 4
     },
