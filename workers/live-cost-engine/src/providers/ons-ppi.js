@@ -60,14 +60,13 @@ export function normalizeOnsMonths(months) {
     const month = MONTHS[match[2]] || match[2];
     const value = Number(point.value);
     if (!/^(0[1-9]|1[0-2])$/.test(month) || !Number.isFinite(value) || value <= 0) continue;
-    normalized.push({ year, period: 'M' + month, value: String(value), footnotes: [] });
+    const footnotes = Array.isArray(point.footnotes)
+      ? point.footnotes.filter((footnote) => footnote && typeof footnote.code === 'string').map((footnote) => ({ code: footnote.code }))
+      : [];
+    normalized.push({ year, period: 'M' + month, value: String(value), footnotes });
   }
   normalized.sort((a, b) => (a.year + a.period).localeCompare(b.year + b.period));
-  return normalized.map((point, index) => ({
-    ...point,
-    // ONS states that the latest two months in the PPI dataset are provisional.
-    footnotes: index >= normalized.length - 2 ? [{ code: 'P' }] : [],
-  }));
+  return normalized;
 }
 
 export async function fetchOnsMarketSignal(materialId, { fetchImpl = globalThis.fetch } = {}) {
@@ -103,6 +102,6 @@ export async function fetchOnsMarketSignal(materialId, { fetchImpl = globalThis.
     },
     ...summary,
     source: { name: 'UK Office for National Statistics', url: 'https://www.ons.gov.uk' + source.uri, retrievedAt: new Date().toISOString() },
-    disclosure: 'This is a UK producer-price index, not a retail price, local quote, or unit-price range. ' + source.label + '. The latest two monthly observations are provisional, the latest 12 months may be revised, and ONS states the accredited official-statistics status is suspended pending compliance review.',
+    disclosure: 'This is a UK producer-price index, not a retail price, local quote, or unit-price range. ' + source.label + '. Only provisional flags supplied by the ONS series are propagated; no provisional status is inferred from recency. ONS states the latest 12 months may be revised, and its accredited official-statistics status is suspended pending compliance review.',
   };
 }
