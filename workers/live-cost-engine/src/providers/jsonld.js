@@ -41,7 +41,8 @@ export function extractOffers(html, { sellerId, pageUrl }) {
           priceValidUntil: offer.priceValidUntil,
           taxBasis: vat === true ? 'included' : vat === false ? 'excluded' : undefined,
           deliveryBasis: undefined,
-          scope: { kind: 'national_online' },
+          // A schema.org Offer tied to a place or eligibility region is not national evidence.
+          scope: offer.availableAtOrFrom || offer.eligibleRegion ? { kind: 'unknown' } : { kind: 'national_online' },
           sourceType: 'merchant_page_jsonld',
         });
       }
