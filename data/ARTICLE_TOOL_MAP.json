@@ -903,12 +903,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The article diagnoses a ceiling stain by location, timing and look and sends the reader to the right trade. It contains no calculation or sizing decision that the Home Project Calculator can answer."
+    },
+    {
+      "slug": "how-much-attic-insulation-do-you-need",
+      "path": "website/articles/how-much-attic-insulation-do-you-need.html",
+      "class": "C",
+      "decisionSentence": "To find out how much attic insulation you need, measure what you have, multiply by the R-value per inch for that material, and subtract the result from the target for your climate zone.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article gives a measurement method and a subtraction worksheet from published ENERGY STAR tables. The Home Project Calculator is handled by a dedicated team and is not changed here."
     }
   ],
   "summary": {
-    "articleCount": 87,
+    "articleCount": 88,
     "classCounts": {
-      "C": 73,
+      "C": 74,
       "A": 10,
       "B": 4
     },
