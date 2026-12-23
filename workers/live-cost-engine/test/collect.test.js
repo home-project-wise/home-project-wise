@@ -67,7 +67,7 @@ test('stored price route preserves the 20 requests/minute limit and Retry-After'
 });
 
 
-import { collectNext, DISCOVERY_JOBS, MONTHLY_SEARCH_CAP, MARKET_SEARCH_CAPS } from '../src/collect.js';
+import { DISCOVERY_JOBS, MONTHLY_SEARCH_CAP, MARKET_SEARCH_CAPS } from '../src/collect.js';
 
 const testSellers = [
   'seller1.com', 'seller2.com', 'seller3.com',
