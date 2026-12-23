@@ -240,6 +240,15 @@ test('free-search 429 triggers a global backoff before the next discovery job ca
   assert.equal(secondBudget.used, 1);
 });
 
+test('keyless-search backoff honors the provider Retry-After header', async () => {
+  const store = kv();
+  const env = { PRICES: store };
+  const fetchImpl = async () => new Response('rate limited', { status: 429, headers: { 'retry-after': '600' } });
+  await collectNext(env, { now, fetchImpl });
+  const backoffUntil = await store.get('search-backoff-until');
+  assert.equal(backoffUntil, new Date(now().getTime() + 600_000).toISOString());
+});
+
 test('scheduled batch stops after its first keyless-search 429', async () => {
   const store = kv();
   const env = { PRICES: store };
