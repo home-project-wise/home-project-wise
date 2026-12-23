@@ -10,6 +10,12 @@ export const PRODUCTS = [];
 
 export const CANDIDATE_PRODUCTS = [
   {
+    material: 'concrete-mix', market: 'GB', value: '5kg',
+    url: 'https://www.toolstation.com/blue-circle-multi-purpose-concrete-mix/p12528',
+    status: 'spec_and_scope_mismatch',
+    reason: 'Listing calls this 5 kg but its pack-contents field says 1 x 20 kg; current product result shows local collection rather than nationwide delivery. Do not normalize until the seller confirms the SKU and pack.',
+  },
+  {
     material: 'drywall-sheet', market: 'GB', value: '12.5',
     url: 'https://www.toolstation.com/british-gypsum-gyproc-wallboard-tapered-edge/pAM006',
     status: 'permission_pending',
