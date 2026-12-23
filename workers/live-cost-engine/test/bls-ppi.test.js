@@ -30,6 +30,21 @@ test('BLS adapter fetches a real public series and labels it as an index, never 
   assert.match(result.disclosure, /not a retail price/);
 });
 
+test('BLS adapter also accepts the object-shaped Results payload returned by batch requests', async () => {
+  const result = await fetchBlsMarketSignal('concrete-mix', {
+    fetchImpl: async () => ({
+      status: 200,
+      json: async () => ({
+        status: 'REQUEST_SUCCEEDED',
+        Results: { series: [{ seriesID: 'WPU13330101', data: [p(2026, 'M01', 100), p(2026, 'M02', 101)] }] },
+      }),
+    }),
+  });
+  assert.equal(result.status, 'index_signal');
+  assert.equal(result.indicator.seriesId, 'WPU13330101');
+  assert.equal(result.latest.value, 101);
+});
+
 test('BLS adapter maps concrete and OSB market signals as labelled non-retail proxies', async () => {
   for (const [material, seriesId] of [['concrete-mix', 'WPU13330101'], ['osb-sheet', 'PCU321219321219']]) {
     const result = await fetchBlsMarketSignal(material, {
