@@ -199,9 +199,12 @@ export async function collectNext(env, deps = {}) {
     const merged = new Map([...(previous.candidates || []), ...candidates].map((candidate) => [candidate.url, candidate]));
     await env.PRICES.put(candidateKey, JSON.stringify({ at: now.toISOString(), candidates: [...merged.values()].slice(-40) }));
   }
-  const providerRateLimited = (result.providerErrors || []).some((error) => error.code === 'rate_limited');
+  const rateLimitError = (result.providerErrors || []).find((error) => error.code === 'rate_limited');
+  const providerRateLimited = Boolean(rateLimitError);
   if (providerRateLimited) {
-    const retryAt = new Date(now.getTime() + SEARCH_BACKOFF_MS).toISOString();
+    const hintedMs = Number(rateLimitError.retryAfterMs);
+    const backoffMs = Number.isFinite(hintedMs) && hintedMs > 0 ? Math.min(SEARCH_BACKOFF_MS, Math.max(60_000, hintedMs)) : SEARCH_BACKOFF_MS;
+    const retryAt = new Date(now.getTime() + backoffMs).toISOString();
     await env.PRICES.put(SEARCH_BACKOFF_KEY, retryAt);
   }
   const saved = await savePriceIfBetter(env, job.key, result, now);
