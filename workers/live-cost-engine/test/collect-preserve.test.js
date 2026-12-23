@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collectAll, shouldPreserveFreshRecord } from '../src/collect.js';
+import { SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 
 // Synthetic fixtures on example.test.
 const now = () => new Date('2026-12-22T12:00:00.000Z');
@@ -9,7 +10,7 @@ const products = [{ material: 'concrete-mix', field: 'pack_lb', value: '80', sel
 const ld = { '@type': 'Product', name: 'Concrete Mix 80 lb', offers: { '@type': 'Offer', price: '6.00', priceCurrency: 'USD', availability: 'https://schema.org/InStock' } };
 const page = '<script type="application/ld+json">' + JSON.stringify(ld) + '</scr' + 'ipt>';
 const run = async (retrievedAt) => {
-  const m = new Map([['price:US:concrete-mix:80', JSON.stringify({ status: 'individual_offers', retrievedAt, offers: [{}, {}, {}] })]]);
+  const m = new Map([['price:US:concrete-mix:80', JSON.stringify({ status: 'individual_offers', retrievedAt, sourceRegistryVersion: SOURCE_REGISTRY_VERSION, offers: [{}, {}, {}] })]]);
   const env = { PRICES: { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } } };
   const fetchImpl = async (url) => (url.endsWith('/robots.txt') ? new Response('', { status: 404 }) : new Response(page));
   const report = await collectAll(env, { now, products, sellers, fetchImpl });
