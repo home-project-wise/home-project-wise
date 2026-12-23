@@ -28,3 +28,6 @@ jobs:
       - name: Run complete engine regression suite
         working-directory: workers/live-cost-engine
         run: npm test
+      - name: Verify free public sources against live endpoints
+        working-directory: workers/live-cost-engine
+        run: node live-smoke.mjs
