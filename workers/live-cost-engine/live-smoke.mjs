@@ -21,26 +21,36 @@ const tavilyResponse = await fetch('https://api.tavily.com/search', {
   }),
   signal: AbortSignal.timeout(20_000),
 });
-assert.equal(tavilyResponse.status, 200, 'Tavily keyless Search must return HTTP 200');
-const tavilyBody = await tavilyResponse.json();
-assert.ok(Array.isArray(tavilyBody.results), 'Tavily must return a results array');
-const pagesWithContent = tavilyBody.results.filter((row) => typeof row.raw_content === 'string' && row.raw_content.length >= 80);
-assert.ok(pagesWithContent.length > 0, 'Tavily must provide page-level content, not search snippets only');
-const parsed = parseTavilyResults(tavilyBody, {
-  now: () => new Date(),
-  market: 'US',
-  approvedSellers: [],
-});
-assert.equal(parsed.offers.length, 0, 'Unreviewed domains must never become price offers');
-assert.ok(parsed.candidates.every((candidate) => candidate.sellerApproved === false), 'Discovered domains must remain unapproved candidates');
-console.log(JSON.stringify({
-  provider: 'tavily-keyless',
-  status: 'ok',
-  searchResults: tavilyBody.results.length,
-  pagesWithPageContent: pagesWithContent.length,
-  unapprovedCandidates: parsed.candidates.length,
-  acceptedOffersFromUnreviewedDomains: parsed.offers.length,
-}));
+if (tavilyResponse.status === 429) {
+  const detail = (await tavilyResponse.text()).slice(0, 240);
+  console.log(JSON.stringify({
+    provider: 'tavily-keyless',
+    status: 'rate_limited',
+    retryAfter: tavilyResponse.headers.get('retry-after'),
+    detail,
+  }));
+} else {
+  assert.equal(tavilyResponse.status, 200, 'Tavily keyless Search must return HTTP 200 or an explicit 429 rate limit');
+  const tavilyBody = await tavilyResponse.json();
+  assert.ok(Array.isArray(tavilyBody.results), 'Tavily must return a results array');
+  const pagesWithContent = tavilyBody.results.filter((row) => typeof row.raw_content === 'string' && row.raw_content.length >= 80);
+  assert.ok(pagesWithContent.length > 0, 'Tavily must provide page-level content, not search snippets only');
+  const parsed = parseTavilyResults(tavilyBody, {
+    now: () => new Date(),
+    market: 'US',
+    approvedSellers: [],
+  });
+  assert.equal(parsed.offers.length, 0, 'Unreviewed domains must never become price offers');
+  assert.ok(parsed.candidates.every((candidate) => candidate.sellerApproved === false), 'Discovered domains must remain unapproved candidates');
+  console.log(JSON.stringify({
+    provider: 'tavily-keyless',
+    status: 'ok',
+    searchResults: tavilyBody.results.length,
+    pagesWithPageContent: pagesWithContent.length,
+    unapprovedCandidates: parsed.candidates.length,
+    acceptedOffersFromUnreviewedDomains: parsed.offers.length,
+  }));
+}
 
 for (const material of ['portland-cement', 'concrete-mix', 'drywall-sheet', 'osb-sheet', 'lumber-2x4']) {
   const signal = await fetchOnsMarketSignal(material);
