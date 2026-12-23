@@ -159,6 +159,37 @@ test('public GB market signal uses ONS indexes without turning them into retail 
   assert.match(body.disclosure, /not a retail price/);
 });
 
+test('market-signal results are cached for 24 hours to protect free public API quotas', async () => {
+  const values = new Map();
+  const prices = {
+    get: async (key, type) => values.has(key) ? (type === 'json' ? JSON.parse(values.get(key)) : values.get(key)) : null,
+    put: async (key, value) => values.set(key, value),
+  };
+  const cachedEnv = { ...env, PRICES: prices };
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return {
+      status: 200,
+      json: async () => ({
+        status: 'REQUEST_SUCCEEDED',
+        Results: [{ series: [{ seriesID: 'WPU13330101', data: [
+          { year: '2026', period: 'M01', value: '100', footnotes: [] },
+          { year: '2026', period: 'M02', value: '101', footnotes: [] },
+        ] }] }],
+      }),
+    };
+  };
+  const first = await call('/api/market-signal?market=US&material=concrete-mix', {}, cachedEnv, { fetchImpl });
+  const second = await call('/api/market-signal?market=US&material=concrete-mix', {}, cachedEnv, { fetchImpl });
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  assert.equal((await first.json()).latest.value, 101);
+  assert.equal((await second.json()).latest.value, 101);
+  assert.equal(calls, 1);
+  assert.ok(values.has('market-signal:US:concrete-mix'));
+});
+
 test('public price projection hides merchant names, URLs, product IDs and parser diagnostics', () => {
   const body = toPublicPriceResponse({
     status: 'range', market: 'US', currency: 'USD', material: { id: 'cement', label: 'Cement' }, unit: 'lb',
