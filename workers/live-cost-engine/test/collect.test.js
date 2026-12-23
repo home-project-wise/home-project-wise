@@ -254,6 +254,9 @@ test('scheduled batch stops after its first keyless-search 429', async () => {
   assert.equal(budget.used, 1);
   const backoffUntil = await store.get('search-backoff-until');
   assert.equal(backoffUntil, new Date(now().getTime() + 24 * 60 * 60 * 1000).toISOString());
+  const candidates = await store.get('source-review-candidates', 'json');
+  assert.equal(candidates.candidates.length, CANDIDATE_PRODUCTS.length);
+  assert.ok(candidates.candidates.some((candidate) => candidate.status === 'permission_pending'));
 });
 
 test('monthly search budget is a hard stop and counts failed calls before retry', async () => {
