@@ -89,7 +89,9 @@ if (blsResponse.status === 429) {
   assert.equal(blsResponse.status, 200, 'BLS public API v1 must return HTTP 200 or an explicit 429 rate limit');
   const payload = await blsResponse.json();
   assert.equal(payload.status, 'REQUEST_SUCCEEDED', 'BLS must return a successful public API response');
-  const series = (payload.Results || []).flatMap((group) => group.series || []);
+  const series = Array.isArray(payload.Results)
+    ? payload.Results.flatMap((group) => group.series || [])
+    : (payload.Results?.series || []);
   for (const seriesId of blsSeries) {
     const row = series.find((item) => item.seriesID === seriesId);
     assert.ok(row, 'BLS must return the requested series ' + seriesId);
