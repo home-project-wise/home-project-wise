@@ -11,6 +11,8 @@ import { activeSources, SOURCES } from '../config/sources.js';
 import { fetchBlsMarketSignal } from './providers/bls-ppi.js';
 import { fetchOnsMarketSignal } from './providers/ons-ppi.js';
 import { estimatePrice, findBasePrice } from './estimate.js';
+import { benchmarkFor } from './trade.js';
+import { TRADE_VALUES } from '../config/trade-values.js';
 import { MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 
 const RATE = { limit: 20, windowMs: 60_000 };
@@ -183,6 +185,11 @@ export default {
       } catch (e) {
         return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
       }
+    }
+
+    if (url.pathname === '/api/benchmark') {
+      const market = (url.searchParams.get('market') || '').toUpperCase();
+      return json(benchmarkFor(market, url.searchParams.get('material') || '', TRADE_VALUES, deps.now ? deps.now() : new Date()), 200, corsHeaders);
     }
 
     if (url.pathname === '/api/health') return json({ ok: true, mode: built.mode }, 200, corsHeaders);
