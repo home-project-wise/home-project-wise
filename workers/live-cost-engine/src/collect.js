@@ -4,7 +4,7 @@ import { createFetcher } from './fetcher.js';
 import { extractOffers } from './providers/jsonld.js';
 import { createTavilyProvider, hasLocalPriceOnly } from './providers/tavily.js';
 import { parseWeightLb } from './units.js';
-import { PRODUCTS, SELLERS } from '../config/verified-products.js';
+import { PRODUCTS, SELLERS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 import { MARKETS } from '../config/markets.js';
 
 const STALE_MS = 48 * 3_600_000;
@@ -49,11 +49,13 @@ export function shouldPreserveFreshRecord(current, result, now) {
 async function savePriceIfBetter(env, key, result, now) {
   const storageKey = 'price:' + key;
   const current = await env.PRICES.get(storageKey, 'json');
-  const preserveRange = shouldPreserveFreshRecord(current, result, now);
+  // A record collected under an older/unverified seller registry is never preserved or served.
+  const trustedCurrent = current?.sourceRegistryVersion === SOURCE_REGISTRY_VERSION ? current : null;
+  const preserveRange = shouldPreserveFreshRecord(trustedCurrent, result, now);
   if (!result.offers?.length || preserveRange) {
     return { saved: false, preserved: preserveRange, currentRetrievedAt: preserveRange ? current.retrievedAt : null };
   }
-  await env.PRICES.put(storageKey, JSON.stringify(toPublicPriceResponse(result)));
+  await env.PRICES.put(storageKey, JSON.stringify({ ...toPublicPriceResponse(result), sourceRegistryVersion: SOURCE_REGISTRY_VERSION }));
   return { saved: true, preserved: false, currentRetrievedAt: null };
 }
 
@@ -222,10 +224,10 @@ async function stored(request, env, deps) {
     j.market === market && j.material === q.material && (q[j.field] ? q[j.field] === j.value : j.default === true));
   const saved = job && q.scope !== 'local' ? await env.PRICES.get('price:' + job.key, 'json') : null;
   const now = deps.now ? deps.now() : new Date();
-  if (!saved || now - Date.parse(saved.retrievedAt) > STALE_MS) {
+  if (!saved || saved.sourceRegistryVersion !== SOURCE_REGISTRY_VERSION || now - Date.parse(saved.retrievedAt) > STALE_MS) {
     return reply({ status: 'insufficient_evidence', confidence: 'none', offers: [], message: 'There is not enough verified market data to calculate a reliable price yet.' });
   }
-  const { requestedZip, ...data } = saved;
+  const { requestedZip, sourceRegistryVersion, ...data } = saved;
   return reply(data);
 }
 
