@@ -923,12 +923,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The article is a worked worksheet for two coats. The Home Project Calculator is handled by a dedicated team and is not changed here."
+    },
+    {
+      "slug": "dehumidifier-or-fix-the-moisture-source",
+      "path": "website/articles/dehumidifier-or-fix-the-moisture-source.html",
+      "class": "C",
+      "decisionSentence": "You need a dehumidifier when indoor humidity stays high after you have stopped leaks and rain entry and are venting showers, cooking and laundry outdoors.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The reader decides between repair, ventilation and a dehumidifier; no existing tool covers it."
     }
   ],
   "summary": {
-    "articleCount": 89,
+    "articleCount": 90,
     "classCounts": {
-      "C": 75,
+      "C": 76,
       "A": 10,
       "B": 4
     },
