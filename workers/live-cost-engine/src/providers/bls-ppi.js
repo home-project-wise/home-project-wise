@@ -62,6 +62,6 @@ export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.
     indicator: { name: 'Producer Price Index', seriesId: source.id, seriesLabel: source.label, publicLabel: source.label, unit: 'index_points', base: source.base, scope: source.scope },
     ...summary,
     source: { name: 'U.S. Bureau of Labor Statistics', url: `https://data.bls.gov/timeseries/${source.id}`, retrievedAt: new Date().toISOString() },
-    disclosure: 'This is a national producer-price index trend, not a retail price, local quote, or material price range. It is shown as market context only.',
+    disclosure: 'This is a national producer-price index trend, not a retail price, local quote, or material price range. It is shown as market context only. BLS series may use different base periods; compare percentage changes within the same series, not absolute index levels across materials.',
   };
 }
