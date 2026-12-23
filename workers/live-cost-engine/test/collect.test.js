@@ -28,7 +28,7 @@ test('no unverified legacy retailer is enabled for live national price collectio
   assert.deepEqual(SELLERS, []);
   assert.deepEqual(PRODUCTS, []);
   assert.deepEqual(CANDIDATE_PRODUCTS.map((candidate) => candidate.status), [
-    'product_mismatch', 'local_service_area', 'terms_restricted', 'store_specific_pricing',
+    'permission_pending', 'product_mismatch', 'local_service_area', 'terms_restricted', 'store_specific_pricing',
   ]);
 });
 
