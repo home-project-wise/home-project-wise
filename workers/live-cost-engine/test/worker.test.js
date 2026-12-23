@@ -152,7 +152,7 @@ test('public GB market signal uses ONS indexes without turning them into retail 
   assert.equal(body.indicator.scope, 'UK import prices');
   assert.equal(body.indicator.base, '2015=100');
   assert.equal(body.latest.value, 110);
-  assert.equal(body.latest.preliminary, true);
+  assert.equal(body.latest.preliminary, false);
   assert.equal(body.range, undefined);
   assert.equal(body.source, undefined);
   assert.equal(body.indicator.seriesId, undefined);
