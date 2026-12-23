@@ -72,7 +72,7 @@ for (const material of ['portland-cement', 'concrete-mix', 'drywall-sheet', 'osb
 
 const blsSeries = [
   'WPU1322',
-  'WPU1333',
+  'WPU13330101',
   'WPU137',
   'PCU321219321219',
   'WPU081106013',
