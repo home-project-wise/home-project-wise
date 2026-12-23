@@ -201,7 +201,14 @@ export async function searchTavily({ apiKey = null, query, fetchImpl = globalThi
       signal: AbortSignal.timeout(12_000),
     });
   } catch { throw err('search_failed'); }
-  if (response.status === 429) throw err('rate_limited');
+  if (response.status === 429) {
+    const retryAfter = response.headers?.get?.('retry-after');
+    const seconds = Number(retryAfter);
+    const retryAfterMs = Number.isFinite(seconds) && seconds > 0
+      ? seconds * 1000
+      : Number.isFinite(Date.parse(retryAfter || '')) ? Math.max(0, Date.parse(retryAfter) - Date.now()) : undefined;
+    throw Object.assign(err('rate_limited'), { retryAfterMs });
+  }
   if (response.status === 401 || response.status === 403) throw err('search_auth');
   if (response.status !== 200) throw err('search_failed');
   let body;
