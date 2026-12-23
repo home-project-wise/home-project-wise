@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import entry, { collectAll, observe } from '../src/collect.js';
+import entry, { collectAll, collectNext, observe } from '../src/collect.js';
 import { PRODUCTS, SELLERS, CANDIDATE_PRODUCTS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
@@ -222,6 +222,22 @@ test('a new approved observation replaces an old unversioned range instead of pr
   assert.equal(saved.sourceRegistryVersion, SOURCE_REGISTRY_VERSION);
   assert.equal(saved.status, 'individual_offers');
   assert.equal(saved.offers.length, 1);
+});
+
+test('free-search 429 triggers a global backoff before the next discovery job can spend budget', async () => {
+  const store = kv();
+  const env = { PRICES: store };
+  const fetchImpl = async () => new Response('rate limited', { status: 429 });
+  await collectNext(env, { now, fetchImpl });
+  const firstBudget = await store.get('search-budget:2026-12', 'json');
+  assert.equal(firstBudget.used, 1);
+  const backoffUntil = await store.get('search-backoff-until');
+  assert.equal(backoffUntil, new Date(now().getTime() + 24 * 60 * 60 * 1000).toISOString());
+  const second = await collectNext(env, { now, fetchImpl });
+  assert.equal(second.status, 'rate_limited');
+  assert.equal(second.retryAt, backoffUntil);
+  const secondBudget = await store.get('search-budget:2026-12', 'json');
+  assert.equal(secondBudget.used, 1);
 });
 
 test('monthly search budget is a hard stop and counts failed calls before retry', async () => {
