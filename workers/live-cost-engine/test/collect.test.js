@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import entry, { collectAll } from '../src/collect.js';
+import entry, { collectAll, observe } from '../src/collect.js';
 import { PRODUCTS } from '../config/verified-products.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
@@ -20,6 +20,19 @@ test('stores exact single-bag prices, hides sellers, keeps last good data until 
   await collectAll(env, { now, fetchImpl: site('<html></html>') });
   assert.equal((await ask(env)).offers[0].price, 6.75);
   assert.equal((await ask(env, () => new Date('2026-12-24T00:00:00.000Z'))).offers.length, 0);
+});
+
+test('direct product-page collection rejects branch-specific prices from national evidence', async () => {
+  const product = {
+    material: 'concrete-mix', value: '80', sellerId: 'web:builderexpress.com',
+    url: 'https://builderexpress.com/products/80lb-concrete-mix', id: '80lb-concrete-mix',
+  };
+  const html = page(item('Concrete Mix 80 lb Bag', '6.75'))
+    + '<p>Prices and availability vary by store. Enter your ZIP code for local pricing.</p>';
+  await assert.rejects(
+    () => observe(product, { fetchPage: async () => html }, now()),
+    { code: 'price_scope_not_national' },
+  );
 });
 
 test('rejects ambiguous and out-of-stock pages', async () => {
