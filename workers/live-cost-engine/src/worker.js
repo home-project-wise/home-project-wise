@@ -14,6 +14,7 @@ import { MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 
 const RATE = { limit: 20, windowMs: 60_000 };
 const MAX_FEED_BYTES = 40_000_000;
+const MARKET_SIGNAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const hits = new Map(); // best-effort, per isolate only. Use a Cloudflare rate-limiting rule for real enforcement.
 
 export function rateLimited(ip, nowMs) {
@@ -146,14 +147,28 @@ export default {
 
     if (url.pathname === '/api/market-signal') {
       const material = url.searchParams.get('material') || '';
+      const market = (url.searchParams.get('market') || 'US').toUpperCase();
+      const now = deps.now ? deps.now() : new Date();
+      const cacheKey = 'market-signal:' + market + ':' + material;
+      let cached = null;
+      if (env.PRICES) {
+        try { cached = await env.PRICES.get(cacheKey, 'json'); } catch { /* fetch the public source if KV is unavailable */ }
+      }
+      const cachedAt = Date.parse(cached?.retrievedAt || '');
+      if (cached?.body && Number.isFinite(cachedAt) && now.getTime() >= cachedAt && now.getTime() - cachedAt < MARKET_SIGNAL_CACHE_TTL_MS) {
+        return json(cached.body, 200, { ...corsHeaders, 'cache-control': 'public, max-age=3600' });
+      }
       try {
-        const market = (url.searchParams.get('market') || 'US').toUpperCase();
         const signal = market === 'GB'
           ? await fetchOnsMarketSignal(material, { fetchImpl: deps.fetchImpl })
           : market === 'US'
             ? await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl })
             : { status: 'invalid_market' };
-        return json(toPublicMarketSignal(signal), ['invalid_material', 'invalid_market'].includes(signal.status) ? 400 : 200, corsHeaders);
+        const body = toPublicMarketSignal(signal);
+        if (env.PRICES && signal.status === 'index_signal') {
+          try { await env.PRICES.put(cacheKey, JSON.stringify({ retrievedAt: now.toISOString(), body })); } catch { /* cache is best-effort */ }
+        }
+        return json(body, ['invalid_material', 'invalid_market'].includes(signal.status) ? 400 : 200, corsHeaders);
       } catch (e) {
         return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
       }
