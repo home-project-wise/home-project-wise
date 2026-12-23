@@ -19,6 +19,18 @@ Last reviewed: 2026-12-23. This register distinguishes public product-price obse
 - Terms: https://www.diy.com/customer-support/terms-and-conditions restrict copying, distribution or other use of website material for commercial purposes except where expressly permitted.
 - Decision: do not collect or reuse B&Q product-page material for this commercial price-comparison use without written permission.
 
+### Screwfix — excluded
+- Website terms: https://www.screwfix.com/help/websitetermsandconditions permit only personal/internal-business use without prior written consent and explicitly prohibit copying, crawling, deep-linking or commercial exploitation.
+- Decision: do not collect or reuse product-page content for HomeProjectWise price comparisons without written permission.
+
+### Wickes — excluded
+- Website terms: https://www.wickes.co.uk/terms-of-use allow limited administrative extracts but prohibit commercial use or gain from the website or its content without prior written consent.
+- Decision: do not use product-page prices for commercial aggregation without written permission.
+
+### Travis Perkins — excluded
+- Website terms: https://www.travisperkins.co.uk/content/conditions-of-website-use prohibit commercial use or gain from site content without prior written consent.
+- Decision: do not use its product prices in HomeProjectWise without written permission.
+
 ### Materials Market — not national evidence
 - Pricing explanation: https://materialsmarket.com/why-choose-us/pricing says prices are based on supplier decisions for a given product and location.
 - Decision: this is a postcode/location-specific marketplace signal, not a national fixed-price retailer observation. Revisit only if the engine adds a location-scoped pricing model and the data-use terms are reviewed.
