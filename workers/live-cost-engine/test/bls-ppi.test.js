@@ -25,6 +25,7 @@ test('BLS adapter fetches a real public series and labels it as an index, never 
   assert.equal(result.indicator.unit, 'index_points');
   assert.equal(result.indicator.publicLabel, 'Portland cement');
   assert.equal(result.indicator.base, '1982=100');
+  assert.match(result.disclosure, /different base periods/);
   assert.equal(result.latest.value, 152);
   assert.equal(result.range, undefined);
   assert.match(result.disclosure, /not a retail price/);
