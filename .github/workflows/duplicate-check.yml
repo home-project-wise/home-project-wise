@@ -1,0 +1,17 @@
+name: duplicate-check
+on:
+  pull_request:
+    paths: ['website/articles/**', 'scripts/check_duplicates.py']
+permissions:
+  contents: read
+jobs:
+  duplicates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare changed articles with all others
+        run: |
+          files=$(git diff --name-only --diff-filter=AMR origin/${{ github.base_ref }}...HEAD -- 'website/articles/*.html')
+          python3 scripts/check_duplicates.py --files $files
