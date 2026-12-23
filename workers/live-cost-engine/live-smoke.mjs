@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { parseTavilyResults } from './src/providers/tavily.js';
 import { fetchOnsMarketSignal } from './src/providers/ons-ppi.js';
+import { summarizeIndex } from './src/providers/bls-ppi.js';
 
 // This opt-in CI smoke test uses Tavily's free keyless Search mode and the public ONS API.
 // It deliberately prints counts and status only: no page text, URLs, or seller data are logged.
@@ -67,4 +68,40 @@ for (const material of ['portland-cement', 'concrete-mix', 'drywall-sheet', 'osb
     provisional: signal.latest.preliminary,
     observations: signal.observations,
   }));
+}
+
+const blsSeries = [
+  'WPU1322',
+  'WPU13330101',
+  'WPU137',
+  'PCU321219321219',
+  'WPU081106013',
+];
+const blsResponse = await fetch('https://api.bls.gov/publicAPI/v1/timeseries/data/', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', accept: 'application/json' },
+  body: JSON.stringify({ seriesid: blsSeries }),
+  signal: AbortSignal.timeout(20_000),
+});
+if (blsResponse.status === 429) {
+  console.log(JSON.stringify({ provider: 'bls-public-api-v1', status: 'rate_limited' }));
+} else {
+  assert.equal(blsResponse.status, 200, 'BLS public API v1 must return HTTP 200 or an explicit 429 rate limit');
+  const payload = await blsResponse.json();
+  assert.equal(payload.status, 'REQUEST_SUCCEEDED', 'BLS must return a successful public API response');
+  const series = (payload.Results || []).flatMap((group) => group.series || []);
+  for (const seriesId of blsSeries) {
+    const row = series.find((item) => item.seriesID === seriesId);
+    assert.ok(row, 'BLS must return the requested series ' + seriesId);
+    const summary = summarizeIndex(row.data);
+    assert.ok(summary?.latest && Number.isFinite(summary.latest.value), 'BLS latest index must be numeric for ' + seriesId);
+    console.log(JSON.stringify({
+      provider: 'bls-public-api-v1',
+      seriesId,
+      status: 'ok',
+      latestPeriod: summary.latest.period,
+      latestIndex: summary.latest.value,
+      preliminary: summary.latest.preliminary,
+    }));
+  }
 }
