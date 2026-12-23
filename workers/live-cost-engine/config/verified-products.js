@@ -8,6 +8,12 @@ export const PRODUCTS = [];
 
 export const CANDIDATE_PRODUCTS = [
   {
+    material: 'drywall-sheet', market: 'GB', value: '12.5',
+    url: 'https://www.toolstation.com/british-gypsum-gyproc-wallboard-tapered-edge/pAM006',
+    status: 'permission_pending',
+    reason: 'Exact 2400 x 1200 x 12.5 mm SKU AM006 is listed at £14.49 including VAT and in stock for delivery; the general terms confirm real-time website prices and UK delivery, and robots.txt does not disallow this direct product path. No explicit commercial data-reuse permission was found, so it remains candidate-only pending written approval.',
+  },
+  {
     material: 'concrete-mix', value: '80',
     url: 'https://builderexpress.com/products/80lb-concrete-mix',
     status: 'product_mismatch',
