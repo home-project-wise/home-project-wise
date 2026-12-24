@@ -12,11 +12,10 @@ Order: season first, then links to pages that already earn clicks, then how read
 
 | Order | ID | Topic | State on 2026-12-23 | Next step |
 |---|---|---|---|---|
-| 1 | NEW-11 | Prepare a wall for paint | Written, hero awaited | Add hero, merge |
-| 2 | NEW-06 | AC runs but does not cool (publish in spring) | Gate reviewed (N.3) | Hold until spring |
-| 3 | NEW-02 | Water seeping into a basement (spring) | Not researched | Request dossier |
-| 4 | NEW-10 | Matter, Thread, Zigbee or Wi-Fi | Dossier recorded, sources not opened | Verify sources |
-| 5 | NEW-13 | How much tile or flooring | Not researched | Request dossier |
+| 1 | NEW-06 | AC runs but does not cool (publish in spring) | Gate reviewed (N.3) | Hold until spring |
+| 2 | NEW-02 | Water seeping into a basement (spring) | Not researched | Request dossier |
+| 3 | NEW-10 | Matter, Thread, Zigbee or Wi-Fi | Dossier recorded, sources not opened | Verify sources |
+| 4 | NEW-13 | How much tile or flooring | Not researched | Request dossier |
 
-Published from this list: NEW-01, NEW-03, NEW-04, NEW-05, NEW-07, NEW-08, NEW-09, NEW-12.
+Published from this list: NEW-01, NEW-03, NEW-04, NEW-05, NEW-07, NEW-08, NEW-09, NEW-11, NEW-12.
 Monthly: run `python3 scripts/check_duplicates.py --all`; in Search Console, look for one query landing on two of our pages.
