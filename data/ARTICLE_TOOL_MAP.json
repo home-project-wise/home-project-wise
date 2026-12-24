@@ -973,12 +973,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "A source diagnosis guide; no existing tool covers it."
+    },
+    {
+      "slug": "matter-thread-zigbee-or-wi-fi-which-to-buy",
+      "path": "website/articles/matter-thread-zigbee-or-wi-fi-which-to-buy.html",
+      "class": "C",
+      "decisionSentence": "Choose the device by what you already own: Matter is the common language, while Wi-Fi, Thread and Zigbee are different ways of carrying the signal.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A buying decision guide; no existing tool covers it."
     }
   ],
   "summary": {
-    "articleCount": 94,
+    "articleCount": 95,
     "classCounts": {
-      "C": 80,
+      "C": 81,
       "A": 10,
       "B": 4
     },
