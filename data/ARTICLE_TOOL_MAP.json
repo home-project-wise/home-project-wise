@@ -983,12 +983,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "A buying decision guide; no existing tool covers it."
+    },
+    {
+      "slug": "how-much-flooring-or-tile-do-i-need",
+      "path": "website/articles/how-much-flooring-or-tile-do-i-need.html",
+      "class": "C",
+      "decisionSentence": "To work out how much flooring or tile you need, add up the floor area, add a waste allowance for your layout, divide by the coverage on the box and round up to whole boxes.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article is a worked worksheet. The Home Project Calculator is handled by a dedicated team and is not changed here."
     }
   ],
   "summary": {
-    "articleCount": 95,
+    "articleCount": 96,
     "classCounts": {
-      "C": 81,
+      "C": 82,
       "A": 10,
       "B": 4
     },
