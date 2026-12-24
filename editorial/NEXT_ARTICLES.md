@@ -13,7 +13,7 @@ Order: season first, then links to pages that already earn clicks, then how read
 | Order | ID | Topic | State on 2026-12-23 | Next step |
 |---|---|---|---|---|
 | 1 | NEW-06 | AC runs but does not cool (publish in spring) | Gate reviewed (N.3) | Hold until spring |
-| 2 | NEW-02 | Water seeping into a basement (spring) | Not researched | Request dossier |
+| 2 | NEW-02 | Water seeping into a basement (spring) | Written, hero awaited | Add hero, merge |
 | 3 | NEW-10 | Matter, Thread, Zigbee or Wi-Fi | Dossier recorded, sources not opened | Verify sources |
 | 4 | NEW-13 | How much tile or flooring | Not researched | Request dossier |
 
