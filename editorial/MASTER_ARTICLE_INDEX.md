@@ -102,6 +102,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-058 | Why Is My Paint Peeling or Bubbling? Causes and How to Fix It | `why-is-paint-peeling-or-bubbling` | PUBLISHED 2026-12-23 (PR #701). Class C. Candidate NEW-04, written 2026-12-23. Sources as search extracts: Sherwin-Williams blistering, EPA lead DIY page; EPA mold guide (archive copy, earlier). |
 | PUB-059 | Why Does My GFCI Keep Tripping? Safe Checks Before You Call | `why-does-my-gfci-keep-tripping` | PUBLISHED 2026-12-24 (PR #702). Class C. Candidate NEW-08, written 2026-12-24. Sources as search extracts: Leviton application note and blog, CPSC GFCI fact sheet. |
 | PUB-060 | How to Prepare Walls for Painting: Clean, Sand and Prime the Right Way | `how-to-prepare-walls-for-painting` | PUBLISHED 2026-12-24 (PR #703). Class C. Candidate NEW-11, written 2026-12-24. Sources as search extracts: Sherwin-Williams interior prep pages, EPA lead DIY page (earlier). |
+| PUB-061 | Why Is Water Seeping Into My Basement? Find the Source First | `why-is-water-seeping-into-my-basement` | PUBLISHED 2026-12-24 (PR #704). Class C. Candidate NEW-02, written 2026-12-24. Sources as search extracts: University of Minnesota Extension basement moisture pages. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 

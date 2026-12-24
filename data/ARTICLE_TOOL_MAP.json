@@ -963,12 +963,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "A preparation decision guide; no existing tool covers it."
+    },
+    {
+      "slug": "why-is-water-seeping-into-my-basement",
+      "path": "website/articles/why-is-water-seeping-into-my-basement.html",
+      "class": "C",
+      "decisionSentence": "Water in a basement usually comes from rain or groundwater getting through the walls or floor, a plumbing leak or humid air condensing on cold surfaces, so find which one before you pay for waterproofing.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A source diagnosis guide; no existing tool covers it."
     }
   ],
   "summary": {
-    "articleCount": 93,
+    "articleCount": 94,
     "classCounts": {
-      "C": 79,
+      "C": 80,
       "A": 10,
       "B": 4
     },
