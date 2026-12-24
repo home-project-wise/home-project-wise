@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -943,12 +943,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "A diagnosis and repair guide; no existing tool covers it."
+    },
+    {
+      "slug": "why-does-my-gfci-keep-tripping",
+      "path": "website/articles/why-does-my-gfci-keep-tripping.html",
+      "class": "C",
+      "decisionSentence": "A GFCI that keeps tripping is usually reacting to a fault, moisture or a connected appliance, so unplug everything and see whether it still trips before you blame the outlet.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A safety triage guide; no existing tool covers it."
     }
   ],
   "summary": {
-    "articleCount": 91,
+    "articleCount": 92,
     "classCounts": {
-      "C": 77,
+      "C": 78,
       "A": 10,
       "B": 4
     },

@@ -12,7 +12,7 @@ Order: season first, then links to pages that already earn clicks, then how read
 
 | Order | ID | Topic | State on 2026-12-23 | Next step |
 |---|---|---|---|---|
-| 1 | NEW-08 | GFCI keeps tripping | Gate reviewed (N.4) | Open maker and CPSC pages |
+| 1 | NEW-08 | GFCI keeps tripping | Written, hero awaited | Add hero, merge |
 | 2 | NEW-11 | Prepare a wall for paint | Dossier received, not verified | Verify sources |
 | 3 | NEW-06 | AC runs but does not cool (publish in spring) | Gate reviewed (N.3) | Hold until spring |
 | 4 | NEW-02 | Water seeping into a basement (spring) | Not researched | Request dossier |
