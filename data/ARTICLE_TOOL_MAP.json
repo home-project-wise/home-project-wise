@@ -953,12 +953,22 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "A safety triage guide; no existing tool covers it."
+    },
+    {
+      "slug": "how-to-prepare-walls-for-painting",
+      "path": "website/articles/how-to-prepare-walls-for-painting.html",
+      "class": "C",
+      "decisionSentence": "To prepare walls for painting, make them clean, sound and dry, smooth out flaws, then prime only where the surface or repair needs it.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A preparation decision guide; no existing tool covers it."
     }
   ],
   "summary": {
-    "articleCount": 92,
+    "articleCount": 93,
     "classCounts": {
-      "C": 78,
+      "C": 79,
       "A": 10,
       "B": 4
     },
