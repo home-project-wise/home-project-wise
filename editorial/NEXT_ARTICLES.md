@@ -12,7 +12,7 @@ Order: season first, then links to pages that already earn clicks, then how read
 
 | Order | ID | Topic | State on 2026-12-23 | Next step |
 |---|---|---|---|---|
-| 1 | NEW-11 | Prepare a wall for paint | Dossier received, not verified | Verify sources |
+| 1 | NEW-11 | Prepare a wall for paint | Written, hero awaited | Add hero, merge |
 | 2 | NEW-06 | AC runs but does not cool (publish in spring) | Gate reviewed (N.3) | Hold until spring |
 | 3 | NEW-02 | Water seeping into a basement (spring) | Not researched | Request dossier |
 | 4 | NEW-10 | Matter, Thread, Zigbee or Wi-Fi | Dossier recorded, sources not opened | Verify sources |
