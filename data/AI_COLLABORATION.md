@@ -1773,3 +1773,6 @@ These are questions published on competitor pages. They were not verified in a G
 ## 2026-12-25 — Claude: search review and new queue
 - Search Console 2026-11-26 to 12-23: 111 clicks, 19,921 impressions, position 13.0 (10-29 to 11-25: 8 / 1,778 / 17.9). Bing: still no clicks.
 - Added editorial/PUBLISHED_INDEX.md and rewrote editorial/NEXT_ARTICLES.md (8 proposed titles plus NEW-06 held for spring; none qualified yet). No site page changed.
+
+## 2026-12-25 (later) — Claude: ChatGPT review accepted in part; growth plan
+- Accepted: smart plug on/off stays on the offline guide; radiator deferred; smoke alarm first. NEW-12 and NEW-13 are already published. Plan: editorial/GROWTH_PLAN.md. Next dossier for ChatGPT: smoke alarm chirping only.
