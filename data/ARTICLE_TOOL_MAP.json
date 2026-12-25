@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -534,6 +534,16 @@
       "toolUrl": null
     },
     {
+      "slug": "no-hot-water-what-to-check-first",
+      "path": "website/articles/no-hot-water-what-to-check-first.html",
+      "class": "C",
+      "decisionSentence": "With no hot water, first rule out a gas smell, then check whether one tap or the whole house is affected and which kind of heater you have, because the safe checks differ for each.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A safety and diagnosis guide; nothing is calculated."
+    },
+    {
       "slug": "one-room-colder-than-rest-of-house",
       "path": "website/articles/one-room-colder-than-rest-of-house.html",
       "class": "C",
@@ -1036,9 +1046,9 @@
     }
   ],
   "summary": {
-    "articleCount": 100,
+    "articleCount": 101,
     "classCounts": {
-      "C": 86,
+      "C": 87,
       "A": 10,
       "B": 4
     },

@@ -109,6 +109,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-065 | Why Is My House So Dry in Winter? Measure Before You Humidify | `why-is-my-house-so-dry-in-winter` | PUBLISHED 2026-12-25 (PR #711). Class C. EPA, DOE and UK CMO documents opened. |
 | PUB-066 | Why Does My Breaker Keep Tripping? When to Reset and When to Stop | `why-does-my-breaker-keep-tripping` | PUBLISHED 2026-12-25 (PR #714). Class C. ESFI, SCE, Schneider FA104355, CPSC 518 and Electrical Safety First opened. |
 | PUB-067 | Why Is My Bathroom Sink Draining Slowly? Find Where the Clog Is | `why-is-my-bathroom-sink-draining-slowly` | PUBLISHED 2026-12-25 (PR #715). Class C. NEW-15. Delta, Poison Control, This Old House and Yorkshire Water opened. |
+| PUB-068 | No Hot Water? What to Check First, by Water Heater Type | `no-hot-water-what-to-check-first` | DRAFT PR 2026-12-26, hero pending. Class C. A. O. Smith and Rheem documents opened; National Gas and CPSC as search extracts. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
