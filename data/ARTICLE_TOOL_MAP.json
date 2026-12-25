@@ -320,9 +320,9 @@
       "class": "B",
       "decisionSentence": "Work out the hook height: 57 inches, plus half the height of the art, minus the distance from the top edge to the hanging point.",
       "tool": "picture-hanging-planner",
-      "toolUrl": null,
+      "toolUrl": "picture-hanging-planner.html",
       "prefill": {},
-      "status": "built_link_review_pending",
+      "status": "built_and_linked",
       "reason": "The placement worksheet is implemented as a separate tool; article link placement remains outside T2 scope and requires a separate editorial decision.",
       "plannedPath": "picture-hanging-planner.html",
       "priority": "T2_first"
@@ -1022,7 +1022,7 @@
       "A": 10,
       "B": 4
     },
-    "existingToolLinksAlreadyPresent": 10,
+    "existingToolLinksAlreadyPresent": 11,
     "editorialDeepLinksNeeded": 0,
     "notes": [
       "Updated 2026-11-22 (T1): 8 class A articles link their tool today; the two deep links recommended in WS1 (reduce-bathroom-condensation to the fan calculator, smart-lighting to the Electricity cost panel) are merged (#450, #451). One A article, how-to-calculate-wallpaper-rolls-pattern-repeat, links the Home Project Calculator page and not its Wallpaper tab: an editorial deep link remains open. The frozen-pipes guide (#453) is class C.",
@@ -1061,7 +1061,8 @@
       "Updated 2026-12-12: heat-pump-vs-furnace-or-boiler added as class C (break-even COP method; a calculator could serve it but none exists, so none is linked).",
       "Updated 2026-12-14: choose-the-right-extension-cord added as class C (watts to amps and cord table; no calculation tool is justified).",
       "Updated 2026-12-17: air-mattress-vs-sleeper-sofa added as class C (buying comparison; no calculation tool is justified).",
-      "Updated 2026-12-18: how-to-hang-a-french-cleat added as class C."
+      "Updated 2026-12-18: how-to-hang-a-french-cleat added as class C.",
+      "Updated 2026-12-25: wallpaper article now deep-links to the calculator's Wallpaper tab, whose engine supports wall-by-wall drops, straight-match repeat, exact sale-unit yield and optional user-entered price; large-wall-art guide now links to the built Picture Hanging Planner with an explicit safety boundary. Do not describe the wallpaper tab as area-only."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
