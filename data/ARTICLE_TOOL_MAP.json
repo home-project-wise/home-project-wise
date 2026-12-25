@@ -915,6 +915,16 @@
       "noToolReason": "The guide is a placement and storage decision for small kitchen appliances. Its key figures are manufacturer clearances that differ by model, so no generic calculator would be accurate, and no existing tool covers appliance placement."
     },
     {
+      "slug": "why-does-my-breaker-keep-tripping",
+      "path": "website/articles/why-does-my-breaker-keep-tripping.html",
+      "class": "C",
+      "decisionSentence": "A breaker that trips after several appliances run together is often overloaded, but one that trips again after a reset, or comes with heat, smell or sparks, must stay off until an electrician has checked it.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A safety diagnosis guide; the load example is a fixed table."
+    },
+    {
       "slug": "why-does-my-gfci-keep-tripping",
       "path": "website/articles/why-does-my-gfci-keep-tripping.html",
       "class": "C",
@@ -1016,9 +1026,9 @@
     }
   ],
   "summary": {
-    "articleCount": 98,
+    "articleCount": 99,
     "classCounts": {
-      "C": 84,
+      "C": 85,
       "A": 10,
       "B": 4
     },

@@ -107,6 +107,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-063 | How Much Flooring or Tile Do I Need? Boxes, Waste and a Worksheet | `how-much-flooring-or-tile-do-i-need` | PUBLISHED 2026-12-24 (PR #707). Class C. Candidate NEW-13, written 2026-12-24. Waste ranges from Angi and clé tile search extracts; tables are our own arithmetic. |
 | PUB-064 | Why Is My Smoke Alarm Chirping? Find the Cause by Pattern | `why-is-my-smoke-alarm-chirping` | PUBLISHED 2026-12-25 (PR #710). Class C. Candidate NEW-20. Kidde, First Alert SC2/SM2, X-Sense XS03, FireAngel and USFA pages opened; CPSC CO page as search extract. |
 | PUB-065 | Why Is My House So Dry in Winter? Measure Before You Humidify | `why-is-my-house-so-dry-in-winter` | PUBLISHED 2026-12-25 (PR #711). Class C. EPA, DOE and UK CMO documents opened. |
+| PUB-066 | Why Does My Breaker Keep Tripping? When to Reset and When to Stop | `why-does-my-breaker-keep-tripping` | DRAFT PR 2026-12-25 for 12-26, hero pending. Class C. ESFI, SCE, Schneider FA104355, CPSC 518 and Electrical Safety First opened. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
