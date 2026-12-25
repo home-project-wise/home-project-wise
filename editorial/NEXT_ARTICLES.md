@@ -17,6 +17,9 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 
 Deferred: radiator cold at top or bottom (UK-leaning results, no US signal).
 
+## Candidates to check next (one article a day needs a full queue)
+Autocomplete only, none qualified: ice dam; thermostat not turning on heat; pipes making noise; carbon monoxide detector beeping (check overlap with the chirping guide first); dishwasher not draining; dryer not drying; how to unclog a shower drain; leaky faucet; mold on window sill; garbage disposal not working.
+
 ## Improve, no new URL
 - smart-devices-keep-going-offline: it already answers "turning off and on"; expand that section after the 7 January reading. No separate article.
 - choose-the-right-extension-cord and how-to-find-a-wall-stud-without-a-stud-finder: check page-level queries, then title, description and opening.
