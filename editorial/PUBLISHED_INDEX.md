@@ -101,3 +101,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 95 | Why Are My Windows Wet in Winter? Causes, the Right Humidity and Fixes | window-condensation-in-winter |
 | 96 | Wired or Battery Video Doorbell? What the Maker Specs Really Say | wired-vs-battery-video-doorbell |
 | 97 | Why Is My Smoke Alarm Chirping? Find the Cause by Pattern | why-is-my-smoke-alarm-chirping |
+| 98 | Why Is My House So Dry in Winter? Measure Before You Humidify | why-is-my-house-so-dry-in-winter |
