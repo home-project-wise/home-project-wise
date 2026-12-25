@@ -3,17 +3,12 @@
 Baseline (Search Console, 2026-11-26 to 12-23): 111 clicks, 19,921 impressions, position 13.0. Target, not a forecast: 250 clicks in a 28-day window read in late January.
 
 ## Three tracks
-1. New articles from NEXT_ARTICLES.md: two a week, a third only if it passes the four gates.
+1. New articles from NEXT_ARTICLES.md: one every day (owner decision 2026-12-25), each passing the four gates.
 2. Existing pages: two a week, only pages outside a measurement hold.
 3. Structure: internal links between the 95 pages by topic cluster (plumbing and water, electrical and safety, heating and air, walls and hanging, smart home).
 
-## Calendar
-| Week | New | Existing | Reading |
-|---|---|---|---|
-| Dec 25-31 | smoke alarm chirping | extension cord, stud finder; internal link audit | Friday GSC |
-| Jan 1-7 | dry house in winter, breaker tripping | smart plug section in offline guide | 7 Jan: offline, security, Matter |
-| Jan 8-15 | slow bathroom sink | pages found by the link audit | 14-15 Jan: full reading |
-| Jan 16-24 | no hot water or furnace | drywall, crawl space | 28-day total against target |
+## Calendar (one article a day)
+Order follows NEXT_ARTICLES.md: smoke alarm (Dec 25), dry house, breaker, slow sink, no hot water, furnace, then the candidates below. Two existing-page improvements a week. Readings: 7 Jan, 14-15 Jan, late January.
 
 ## Rules
 - A query row is not proof of a person: use page-level data and coherent clusters.

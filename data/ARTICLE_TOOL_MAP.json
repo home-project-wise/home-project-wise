@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -100,6 +100,16 @@
       "noToolReason": "The guide gives a watts-to-amps method with a lookup table and ESFI's published cord table; the sums are one-line divisions shown in the text, so no calculation tool is justified."
     },
     {
+      "slug": "dehumidifier-or-fix-the-moisture-source",
+      "path": "website/articles/dehumidifier-or-fix-the-moisture-source.html",
+      "class": "C",
+      "decisionSentence": "You need a dehumidifier when indoor humidity stays high after you have stopped leaks and rain entry and are venting showers, cooking and laundry outdoors.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The reader decides between repair, ventilation and a dehumidifier; no existing tool covers it."
+    },
+    {
       "slug": "diy-home-energy-audit-walkthrough",
       "path": "website/articles/diy-home-energy-audit-walkthrough.html",
       "class": "C",
@@ -148,6 +158,36 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide explains a break-even formula and gives worked tables for specific prices, but the inputs are the visitor's own tariffs and efficiencies; a calculator could serve it and belongs to the calculator team, so no tool is linked yet."
+    },
+    {
+      "slug": "how-much-attic-insulation-do-you-need",
+      "path": "website/articles/how-much-attic-insulation-do-you-need.html",
+      "class": "C",
+      "decisionSentence": "To find out how much attic insulation you need, measure what you have, multiply by the R-value per inch for that material, and subtract the result from the target for your climate zone.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article gives a measurement method and a subtraction worksheet from published ENERGY STAR tables. The Home Project Calculator is handled by a dedicated team and is not changed here."
+    },
+    {
+      "slug": "how-much-flooring-or-tile-do-i-need",
+      "path": "website/articles/how-much-flooring-or-tile-do-i-need.html",
+      "class": "C",
+      "decisionSentence": "To work out how much flooring or tile you need, add up the floor area, add a waste allowance for your layout, divide by the coverage on the box and round up to whole boxes.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article is a worked worksheet. The Home Project Calculator is handled by a dedicated team and is not changed here."
+    },
+    {
+      "slug": "how-much-paint-do-i-need-for-two-coats",
+      "path": "website/articles/how-much-paint-do-i-need-for-two-coats.html",
+      "class": "C",
+      "decisionSentence": "To find how much paint you need for two coats, multiply the room’s perimeter by the wall height, subtract doors and windows, double the result and divide by the coverage printed on your can.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article is a worked worksheet for two coats. The Home Project Calculator is handled by a dedicated team and is not changed here."
     },
     {
       "slug": "how-much-weight-can-drywall-anchors-hold",
@@ -351,6 +391,16 @@
       "toolUrl": null
     },
     {
+      "slug": "how-to-prepare-walls-for-painting",
+      "path": "website/articles/how-to-prepare-walls-for-painting.html",
+      "class": "C",
+      "decisionSentence": "To prepare walls for painting, make them clean, sound and dry, smooth out flaws, then prime only where the surface or repair needs it.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A preparation decision guide; no existing tool covers it."
+    },
+    {
       "slug": "how-to-read-your-water-meter-to-find-a-hidden-leak",
       "path": "website/articles/how-to-read-your-water-meter-to-find-a-hidden-leak.html",
       "class": "C",
@@ -462,6 +512,16 @@
       "toolUrl": null,
       "prefill": {},
       "noToolReason": "The guide is a pre-purchase compatibility check between a camera, a smart home platform and the features each exposes. The facts are dated platform statements, not a calculation, and no existing tool covers camera compatibility."
+    },
+    {
+      "slug": "matter-thread-zigbee-or-wi-fi-which-to-buy",
+      "path": "website/articles/matter-thread-zigbee-or-wi-fi-which-to-buy.html",
+      "class": "C",
+      "decisionSentence": "Choose the device by what you already own: Matter is the common language, while Wi-Fi, Thread and Zigbee are different ways of carrying the signal.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A buying decision guide; no existing tool covers it."
     },
     {
       "slug": "motion-lighting-that-actually-helps",
@@ -791,6 +851,16 @@
       "noToolReason": "The article is a safety setup (who can reach the supplies, locking, original containers, products kept apart). There is no honest calculation behind its central decision, and no sourced numeric threshold that a tool could compute."
     },
     {
+      "slug": "water-heater-making-noise-what-it-means",
+      "path": "website/articles/water-heater-making-noise-what-it-means.html",
+      "class": "C",
+      "decisionSentence": "Most water heater noises are sediment, water hammer or loose parts, but a few sounds mean you should switch it off and call a professional.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The article diagnoses a sound by type, timing and heater type, with stop lines and a tank flush. It contains no calculation or sizing decision that the Home Project Calculator can answer."
+    },
+    {
       "slug": "what-can-you-plug-into-a-smart-plug",
       "path": "website/articles/what-can-you-plug-into-a-smart-plug.html",
       "class": "A",
@@ -845,44 +915,14 @@
       "noToolReason": "The guide is a placement and storage decision for small kitchen appliances. Its key figures are manufacturer clearances that differ by model, so no generic calculator would be accurate, and no existing tool covers appliance placement."
     },
     {
-      "slug": "why-is-my-toilet-running-or-refilling",
-      "path": "website/articles/why-is-my-toilet-running-or-refilling.html",
+      "slug": "why-does-my-gfci-keep-tripping",
+      "path": "website/articles/why-does-my-gfci-keep-tripping.html",
       "class": "C",
-      "decisionSentence": "Run a dye test first, then check the flapper, the chain and the water level before you replace anything.",
+      "decisionSentence": "A GFCI that keeps tripping is usually reacting to a fault, moisture or a connected appliance, so unplug everything and see whether it still trips before you blame the outlet.",
       "tool": null,
       "toolUrl": null,
       "prefill": {},
-      "noToolReason": "The guide is a diagnosis and repair procedure. Its figures are test waits, slack and water-level targets, and water-waste cases quoted from manufacturers and utilities; no existing tool computes them and a made-up estimator would add no accuracy."
-    },
-    {
-      "slug": "window-condensation-in-winter",
-      "path": "website/articles/window-condensation-in-winter.html",
-      "class": "C",
-      "decisionSentence": "Window condensation is water from indoor air meeting cold glass, so you fix it by lowering the moisture, warming the glass, or both, and you start by measuring humidity.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide explains a cause and an order of fixes, with a humidity table from the EPA; there is no calculation the visitor must run, so no tool is justified."
-    },
-    {
-      "slug": "wired-vs-battery-video-doorbell",
-      "path": "website/articles/wired-vs-battery-video-doorbell.html",
-      "class": "C",
-      "decisionSentence": "Choose the doorbell by how it is powered and what it does to your old chime, not by the word wired.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
-    },
-    {
-      "slug": "water-heater-making-noise-what-it-means",
-      "path": "website/articles/water-heater-making-noise-what-it-means.html",
-      "class": "C",
-      "decisionSentence": "Most water heater noises are sediment, water hammer or loose parts, but a few sounds mean you should switch it off and call a professional.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The article diagnoses a sound by type, timing and heater type, with stop lines and a tank flush. It contains no calculation or sizing decision that the Home Project Calculator can answer."
+      "noToolReason": "A safety triage guide; no existing tool covers it."
     },
     {
       "slug": "why-does-my-toilet-keep-clogging",
@@ -905,34 +945,24 @@
       "noToolReason": "The article diagnoses a ceiling stain by location, timing and look and sends the reader to the right trade. It contains no calculation or sizing decision that the Home Project Calculator can answer."
     },
     {
-      "slug": "how-much-attic-insulation-do-you-need",
-      "path": "website/articles/how-much-attic-insulation-do-you-need.html",
+      "slug": "why-is-my-smoke-alarm-chirping",
+      "path": "website/articles/why-is-my-smoke-alarm-chirping.html",
       "class": "C",
-      "decisionSentence": "To find out how much attic insulation you need, measure what you have, multiply by the R-value per inch for that material, and subtract the result from the target for your climate zone.",
+      "decisionSentence": "A single chirp every 30 to 60 seconds often means a low battery, but the same sound can mean a fault or an expired alarm, so match the pattern to your own model before you act.",
       "tool": null,
       "toolUrl": null,
       "prefill": {},
-      "noToolReason": "The article gives a measurement method and a subtraction worksheet from published ENERGY STAR tables. The Home Project Calculator is handled by a dedicated team and is not changed here."
+      "noToolReason": "A safety diagnosis guide; signals are maker-specific and nothing is calculated."
     },
     {
-      "slug": "how-much-paint-do-i-need-for-two-coats",
-      "path": "website/articles/how-much-paint-do-i-need-for-two-coats.html",
+      "slug": "why-is-my-toilet-running-or-refilling",
+      "path": "website/articles/why-is-my-toilet-running-or-refilling.html",
       "class": "C",
-      "decisionSentence": "To find how much paint you need for two coats, multiply the room’s perimeter by the wall height, subtract doors and windows, double the result and divide by the coverage printed on your can.",
+      "decisionSentence": "Run a dye test first, then check the flapper, the chain and the water level before you replace anything.",
       "tool": null,
       "toolUrl": null,
       "prefill": {},
-      "noToolReason": "The article is a worked worksheet for two coats. The Home Project Calculator is handled by a dedicated team and is not changed here."
-    },
-    {
-      "slug": "dehumidifier-or-fix-the-moisture-source",
-      "path": "website/articles/dehumidifier-or-fix-the-moisture-source.html",
-      "class": "C",
-      "decisionSentence": "You need a dehumidifier when indoor humidity stays high after you have stopped leaks and rain entry and are venting showers, cooking and laundry outdoors.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "The reader decides between repair, ventilation and a dehumidifier; no existing tool covers it."
+      "noToolReason": "The guide is a diagnosis and repair procedure. Its figures are test waits, slack and water-level targets, and water-waste cases quoted from manufacturers and utilities; no existing tool computes them and a made-up estimator would add no accuracy."
     },
     {
       "slug": "why-is-paint-peeling-or-bubbling",
@@ -945,26 +975,6 @@
       "noToolReason": "A diagnosis and repair guide; no existing tool covers it."
     },
     {
-      "slug": "why-does-my-gfci-keep-tripping",
-      "path": "website/articles/why-does-my-gfci-keep-tripping.html",
-      "class": "C",
-      "decisionSentence": "A GFCI that keeps tripping is usually reacting to a fault, moisture or a connected appliance, so unplug everything and see whether it still trips before you blame the outlet.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "A safety triage guide; no existing tool covers it."
-    },
-    {
-      "slug": "how-to-prepare-walls-for-painting",
-      "path": "website/articles/how-to-prepare-walls-for-painting.html",
-      "class": "C",
-      "decisionSentence": "To prepare walls for painting, make them clean, sound and dry, smooth out flaws, then prime only where the surface or repair needs it.",
-      "tool": null,
-      "toolUrl": null,
-      "prefill": {},
-      "noToolReason": "A preparation decision guide; no existing tool covers it."
-    },
-    {
       "slug": "why-is-water-seeping-into-my-basement",
       "path": "website/articles/why-is-water-seeping-into-my-basement.html",
       "class": "C",
@@ -975,30 +985,30 @@
       "noToolReason": "A source diagnosis guide; no existing tool covers it."
     },
     {
-      "slug": "matter-thread-zigbee-or-wi-fi-which-to-buy",
-      "path": "website/articles/matter-thread-zigbee-or-wi-fi-which-to-buy.html",
+      "slug": "window-condensation-in-winter",
+      "path": "website/articles/window-condensation-in-winter.html",
       "class": "C",
-      "decisionSentence": "Choose the device by what you already own: Matter is the common language, while Wi-Fi, Thread and Zigbee are different ways of carrying the signal.",
+      "decisionSentence": "Window condensation is water from indoor air meeting cold glass, so you fix it by lowering the moisture, warming the glass, or both, and you start by measuring humidity.",
       "tool": null,
       "toolUrl": null,
       "prefill": {},
-      "noToolReason": "A buying decision guide; no existing tool covers it."
+      "noToolReason": "The guide explains a cause and an order of fixes, with a humidity table from the EPA; there is no calculation the visitor must run, so no tool is justified."
     },
     {
-      "slug": "how-much-flooring-or-tile-do-i-need",
-      "path": "website/articles/how-much-flooring-or-tile-do-i-need.html",
+      "slug": "wired-vs-battery-video-doorbell",
+      "path": "website/articles/wired-vs-battery-video-doorbell.html",
       "class": "C",
-      "decisionSentence": "To work out how much flooring or tile you need, add up the floor area, add a waste allowance for your layout, divide by the coverage on the box and round up to whole boxes.",
+      "decisionSentence": "Choose the doorbell by how it is powered and what it does to your old chime, not by the word wired.",
       "tool": null,
       "toolUrl": null,
       "prefill": {},
-      "noToolReason": "The article is a worked worksheet. The Home Project Calculator is handled by a dedicated team and is not changed here."
+      "noToolReason": "The guide compares maker specs by model and gives a checklist; there is no calculation that a tool would improve."
     }
   ],
   "summary": {
-    "articleCount": 96,
+    "articleCount": 97,
     "classCounts": {
-      "C": 82,
+      "C": 83,
       "A": 10,
       "B": 4
     },

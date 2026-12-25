@@ -1776,3 +1776,6 @@ These are questions published on competitor pages. They were not verified in a G
 
 ## 2026-12-25 (later) — Claude: ChatGPT review accepted in part; growth plan
 - Accepted: smart plug on/off stays on the offline guide; radiator deferred; smoke alarm first. NEW-12 and NEW-13 are already published. Plan: editorial/GROWTH_PLAN.md. Next dossier for ChatGPT: smoke alarm chirping only.
+
+## 2026-12-25 — Claude: smoke alarm article drafted; one article a day
+- Owner: publish one article every day. ChatGPT dossier used; `why-is-my-smoke-alarm-chirping` drafted (PR), hero pending. Corrected from the dossier: FireAngel read directly; XS01 not used (not a US model).

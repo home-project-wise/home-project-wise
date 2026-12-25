@@ -495,3 +495,4 @@ Format: date | what was done | what is next.
 - 2026-12-22: NEW-07 written (PUB-055, attic insulation), draft PR awaiting the hero image; NEW-07 and NEW-08 dossiers recorded in N.4; NEW-05 marked published. | signed: Claude.
 - 2026-12-25 (Claude): search review, published index, new article queue (documents only).
 - 2026-12-25 (Claude): growth plan and reordered queue (documents only).
+- 2026-12-25 (Claude): drafted why-is-my-smoke-alarm-chirping; hero pending.
