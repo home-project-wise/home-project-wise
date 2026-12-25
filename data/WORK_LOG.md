@@ -493,3 +493,4 @@ Format: date | what was done | what is next.
 - 2026-12-21: NEW-03 written (PUB-053, toilet keeps clogging), draft PR awaiting the hero image; NEW-04 dossier received, review pending. | signed: Claude.
 - 2026-12-22: NEW-05 written (PUB-054, ceiling stain), draft PR awaiting the hero image; NEW-03 marked published; NEW-04 and NEW-06 gate notes in N.3. | signed: Claude.
 - 2026-12-22: NEW-07 written (PUB-055, attic insulation), draft PR awaiting the hero image; NEW-07 and NEW-08 dossiers recorded in N.4; NEW-05 marked published. | signed: Claude.
+- 2026-12-25 (Claude): search review, published index, new article queue (documents only).
