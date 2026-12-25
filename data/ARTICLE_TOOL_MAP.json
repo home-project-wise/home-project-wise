@@ -945,6 +945,16 @@
       "noToolReason": "The article diagnoses a ceiling stain by location, timing and look and sends the reader to the right trade. It contains no calculation or sizing decision that the Home Project Calculator can answer."
     },
     {
+      "slug": "why-is-my-house-so-dry-in-winter",
+      "path": "website/articles/why-is-my-house-so-dry-in-winter.html",
+      "class": "C",
+      "decisionSentence": "Winter air indoors is usually dry because cold outdoor air holds little water and heating it lowers its relative humidity, so measure first, then slow the leaks and humidify only as far as your windows and walls can take.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "An explanatory diagnosis guide; the worked figures are fixed in a table."
+    },
+    {
       "slug": "why-is-my-smoke-alarm-chirping",
       "path": "website/articles/why-is-my-smoke-alarm-chirping.html",
       "class": "C",
@@ -1006,9 +1016,9 @@
     }
   ],
   "summary": {
-    "articleCount": 97,
+    "articleCount": 98,
     "classCounts": {
-      "C": 83,
+      "C": 84,
       "A": 10,
       "B": 4
     },

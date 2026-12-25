@@ -496,3 +496,4 @@ Format: date | what was done | what is next.
 - 2026-12-25 (Claude): search review, published index, new article queue (documents only).
 - 2026-12-25 (Claude): growth plan and reordered queue (documents only).
 - 2026-12-25 (Claude): drafted why-is-my-smoke-alarm-chirping; hero pending.
+- 2026-12-25 (Claude): drafted why-is-my-house-so-dry-in-winter for 12-26; hero pending.
