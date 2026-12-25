@@ -7,11 +7,10 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 
 | Order | Title | Intent | Evidence | Keep apart from |
 |---|---|---|---|---|
-| 1 | Why Does My Breaker Keep Tripping? | diagnose, safety | autocomplete | why-does-my-gfci-keep-tripping |
-| 2 | Why Is My Bathroom Sink Draining Slowly? (NEW-15) | diagnose, fix | autocomplete | why-does-my-toilet-keep-clogging |
-| 3 | No Hot Water: What to Check First | diagnose | autocomplete; strong competition | water-heater-making-noise-what-it-means |
-| 4 | Furnace Not Blowing Hot Air | diagnose | autocomplete; strong competition | heat-pump-vs-furnace-or-boiler |
-| 5 | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | hold until spring |
+| 1 | Why Is My Bathroom Sink Draining Slowly? (NEW-15) | diagnose, fix | autocomplete | why-does-my-toilet-keep-clogging |
+| 2 | No Hot Water: What to Check First | diagnose | autocomplete; strong competition | water-heater-making-noise-what-it-means |
+| 3 | Furnace Not Blowing Hot Air | diagnose | autocomplete; strong competition | heat-pump-vs-furnace-or-boiler |
+| 4 | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | hold until spring |
 
 Deferred: radiator cold at top or bottom (UK-leaning results, no US signal).
 
