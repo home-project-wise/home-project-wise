@@ -945,6 +945,16 @@
       "noToolReason": "The article diagnoses a repeating toilet clog by symptom, location and stop line. It contains no calculation or sizing decision that the Home Project Calculator can answer."
     },
     {
+      "slug": "why-is-my-bathroom-sink-draining-slowly",
+      "path": "website/articles/why-is-my-bathroom-sink-draining-slowly.html",
+      "class": "C",
+      "decisionSentence": "A bathroom sink that drains slowly on its own is most often catching hair and soap at the stopper, so clean that first, then the trap, and call a plumber if other drains are slow too.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A diagnosis and repair guide; nothing is calculated."
+    },
+    {
       "slug": "why-is-my-ceiling-stained-how-to-find-the-cause",
       "path": "website/articles/why-is-my-ceiling-stained-how-to-find-the-cause.html",
       "class": "C",
@@ -1026,9 +1036,9 @@
     }
   ],
   "summary": {
-    "articleCount": 99,
+    "articleCount": 100,
     "classCounts": {
-      "C": 85,
+      "C": 86,
       "A": 10,
       "B": 4
     },
