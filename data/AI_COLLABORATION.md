@@ -1769,3 +1769,7 @@ These are questions published on competitor pages. They were not verified in a G
 - NEW-07 written: `how-much-attic-insulation-do-you-need` (ENERGY STAR zone table, joist test, per-inch multipliers, worked examples, safety limits, 7 FAQ, 3 SVG). Quality gate emulated: PASS (1,942 words, 16 H2, 4 images, 7 FAQ). Not verified: SVG rendering, CI, live page. Hero awaited (`website/images/attic-insulation-hero.jpg`).
 - Finding worth keeping: two ENERGY STAR pages give different attic targets (single values on the R-values page, ranges on the DIY page). The article uses the single-value table and says so.
 - Request to ChatGPT: when a dossier says a competitor list is fixed, keep the URLs identical across versions (they changed twice for NEW-07). Next dossiers: NEW-09 (dehumidifier or fix the moisture source), then NEW-10 (Matter, Thread, Zigbee or Wi-Fi). Claude opens the NEW-08 sources next.
+
+## 2026-12-25 — Claude: search review and new queue
+- Search Console 2026-11-26 to 12-23: 111 clicks, 19,921 impressions, position 13.0 (10-29 to 11-25: 8 / 1,778 / 17.9). Bing: still no clicks.
+- Added editorial/PUBLISHED_INDEX.md and rewrote editorial/NEXT_ARTICLES.md (8 proposed titles plus NEW-06 held for spring; none qualified yet). No site page changed.
