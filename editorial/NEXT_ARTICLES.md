@@ -7,13 +7,12 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 
 | Order | Title | Intent | Evidence | Keep apart from |
 |---|---|---|---|---|
-| 1 | Why Is My Smoke Alarm Chirping? (NEW-20) | diagnose, safety | autocomplete; competitor sample | choose-a-smart-smoke-and-co-alarm |
-| 2 | Why Is My House So Dry in Winter? | diagnose | autocomplete | window-condensation-in-winter, dehumidifier-or-fix-the-moisture-source |
-| 3 | Why Does My Breaker Keep Tripping? | diagnose, safety | autocomplete | why-does-my-gfci-keep-tripping |
-| 4 | Why Is My Bathroom Sink Draining Slowly? (NEW-15) | diagnose, fix | autocomplete | why-does-my-toilet-keep-clogging |
-| 5 | No Hot Water: What to Check First | diagnose | autocomplete; strong competition | water-heater-making-noise-what-it-means |
-| 6 | Furnace Not Blowing Hot Air | diagnose | autocomplete; strong competition | heat-pump-vs-furnace-or-boiler |
-| 7 | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | hold until spring |
+| 1 | Why Is My House So Dry in Winter? | diagnose | autocomplete | window-condensation-in-winter, dehumidifier-or-fix-the-moisture-source |
+| 2 | Why Does My Breaker Keep Tripping? | diagnose, safety | autocomplete | why-does-my-gfci-keep-tripping |
+| 3 | Why Is My Bathroom Sink Draining Slowly? (NEW-15) | diagnose, fix | autocomplete | why-does-my-toilet-keep-clogging |
+| 4 | No Hot Water: What to Check First | diagnose | autocomplete; strong competition | water-heater-making-noise-what-it-means |
+| 5 | Furnace Not Blowing Hot Air | diagnose | autocomplete; strong competition | heat-pump-vs-furnace-or-boiler |
+| 6 | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | hold until spring |
 
 Deferred: radiator cold at top or bottom (UK-leaning results, no US signal).
 
