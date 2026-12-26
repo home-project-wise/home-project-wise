@@ -729,7 +729,7 @@ def main():
               + category_sections(r) + '</main>' + footer() + '</body></html>')
     (WEBSITE / "guides.html").write_text(guides, encoding="utf-8")
 
-    urls = [BASE + p for p in ("/", "/guides.html", "/about.html", "/editorial-policy.html", "/privacy.html", "/terms.html", "/contact.html")]
+    urls = [BASE + p for p in ("/", "/guides.html", "/about.html", "/editorial-policy.html", "/privacy.html", "/terms.html", "/contact.html", "/home-project-calculator.html")]
     entries = [(u, None) for u in urls + hub_urls]
     for x in r:
         stamp = x.get("modified") or x["date"]
