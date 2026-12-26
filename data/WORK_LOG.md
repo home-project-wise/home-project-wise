@@ -501,3 +501,5 @@ Format: date | what was done | what is next.
 - 2026-12-25 (Claude): drafted why-is-my-bathroom-sink-draining-slowly; hero pending.
 - 2026-12-26 (Claude): drafted no-hot-water-what-to-check-first; hero pending.
 - 2026-12-26 (Claude): published no-hot-water guide (PR #716); drafted furnace-not-blowing-hot-air, hero pending.
+- 2026-12-26 (Claude): drafted ice-dam-on-roof-what-to-do-and-prevent; UMN, NWS and MN Commerce opened; NRCA and DOE membrane not opened, not cited; hero pending.
+- 2026-12-26 (Claude): hero received; published ice-dam-on-roof-what-to-do-and-prevent (PR #719).

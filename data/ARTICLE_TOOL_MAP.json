@@ -140,6 +140,16 @@
       "toolUrl": null
     },
     {
+      "slug": "ice-dam-on-roof-what-to-do-and-prevent",
+      "path": "website/articles/ice-dam-on-roof-what-to-do-and-prevent.html",
+      "class": "C",
+      "decisionSentence": "If you have an ice dam, stay off the roof, protect the inside from water, and call a professional if water is coming in; to prevent the next one, seal attic air leaks before adding insulation.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A safety and prevention guide; nothing is calculated."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1056,9 +1066,9 @@
     }
   ],
   "summary": {
-    "articleCount": 102,
+    "articleCount": 103,
     "classCounts": {
-      "C": 88,
+      "C": 89,
       "A": 10,
       "B": 4
     },
