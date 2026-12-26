@@ -111,6 +111,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-067 | Why Is My Bathroom Sink Draining Slowly? Find Where the Clog Is | `why-is-my-bathroom-sink-draining-slowly` | PUBLISHED 2026-12-25 (PR #715). Class C. NEW-15. Delta, Poison Control, This Old House and Yorkshire Water opened. |
 | PUB-068 | No Hot Water? What to Check First, by Water Heater Type | `no-hot-water-what-to-check-first` | PUBLISHED 2026-12-26 (PR #716). Class C. A. O. Smith and Rheem documents opened; National Gas and CPSC as search extracts. |
 | PUB-069 | Furnace Not Blowing Hot Air? Safe Checks Before You Call | `furnace-not-blowing-hot-air` | PUBLISHED 2026-12-26 (PR #717). Class C. Trane, Lennox, Bryant and DOE 2022 guide opened; CPSC as search extract. |
+| PUB-070 | Ice Dam on the Roof: What to Do Now and How to Prevent It | `ice-dam-on-roof-what-to-do-and-prevent` | PUBLISHED 2026-12-26 (PR #719). Class C. UMN Extension, NWS and Minnesota Commerce pages opened. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 

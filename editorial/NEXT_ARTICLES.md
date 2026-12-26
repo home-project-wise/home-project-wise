@@ -7,13 +7,12 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 
 | Order | Title | Intent | Evidence (autocomplete, 2026-12-26) | Keep apart from |
 |---|---|---|---|---|
-| 1 | Ice Dam on the Roof: What to Do Now and How to Prevent It | respond, prevent | roof, prevention, removal | attic-air-sealing-before-insulation |
-| 2 | Thermostat Not Turning On the Heat | diagnose | heat, furnace | furnace-not-blowing-hot-air (thermostat and call only) |
-| 3 | Carbon Monoxide Alarm Beeping: 1, 2, 3, 4 or 5 Times | diagnose, safety | beep counts | why-is-my-smoke-alarm-chirping (read it first) |
-| 4 | How to Unclog a Shower Drain | fix | snake, standing water, hair | why-is-my-bathroom-sink-draining-slowly |
-| 5 | Toilet Leaking at the Base | diagnose | when flushed, without flushing | why-is-my-toilet-running-or-refilling |
-| 6 | Why Are My Pipes Making Noise? | diagnose | water on/off, heating on | water-heater-making-noise-what-it-means |
-| 7 | Dishwasher Not Draining | diagnose, fix | standing water, disposal | none |
+| 1 | Thermostat Not Turning On the Heat | diagnose | heat, furnace | furnace-not-blowing-hot-air (thermostat and call only) |
+| 2 | Carbon Monoxide Alarm Beeping: 1, 2, 3, 4 or 5 Times | diagnose, safety | beep counts | why-is-my-smoke-alarm-chirping (read it first) |
+| 3 | How to Unclog a Shower Drain | fix | snake, standing water, hair | why-is-my-bathroom-sink-draining-slowly |
+| 4 | Toilet Leaking at the Base | diagnose | when flushed, without flushing | why-is-my-toilet-running-or-refilling |
+| 5 | Why Are My Pipes Making Noise? | diagnose | water on/off, heating on | water-heater-making-noise-what-it-means |
+| 6 | Dishwasher Not Draining | diagnose, fix | standing water, disposal | none |
 | hold | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | spring |
 
 ## Improve, no new URL

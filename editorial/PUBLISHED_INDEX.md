@@ -106,3 +106,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 100 | Why Is My Bathroom Sink Draining Slowly? Find Where the Clog Is | why-is-my-bathroom-sink-draining-slowly |
 | 101 | No Hot Water? What to Check First, by Water Heater Type | no-hot-water-what-to-check-first |
 | 102 | Furnace Not Blowing Hot Air? Safe Checks Before You Call | furnace-not-blowing-hot-air |
+| 103 | Ice Dam on the Roof: What to Do Now and How to Prevent It | ice-dam-on-roof-what-to-do-and-prevent |
