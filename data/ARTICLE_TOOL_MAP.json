@@ -160,6 +160,16 @@
       "noToolReason": "A diagnosis order and safety guide; nothing is calculated."
     },
     {
+      "slug": "carbon-monoxide-alarm-beeping",
+      "path": "website/articles/carbon-monoxide-alarm-beeping.html",
+      "class": "C",
+      "decisionSentence": "If your carbon monoxide alarm sounds four beeps, a pause and four more, get everyone outside and call 911; for single or grouped chirps, find your exact model before deciding what they mean.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A safety and model-identification guide; nothing is calculated."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1076,9 +1086,9 @@
     }
   ],
   "summary": {
-    "articleCount": 104,
+    "articleCount": 105,
     "classCounts": {
-      "C": 90,
+      "C": 91,
       "A": 10,
       "B": 4
     },
