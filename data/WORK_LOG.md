@@ -499,3 +499,4 @@ Format: date | what was done | what is next.
 - 2026-12-25 (Claude): drafted why-is-my-house-so-dry-in-winter for 12-26; hero pending.
 - 2026-12-25 (Claude): drafted why-does-my-breaker-keep-tripping; hero pending.
 - 2026-12-25 (Claude): drafted why-is-my-bathroom-sink-draining-slowly; hero pending.
+- 2026-12-26 (Claude): drafted no-hot-water-what-to-check-first; hero pending.

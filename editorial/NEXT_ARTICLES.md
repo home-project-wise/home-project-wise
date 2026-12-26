@@ -7,9 +7,8 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 
 | Order | Title | Intent | Evidence | Keep apart from |
 |---|---|---|---|---|
-| 1 | No Hot Water: What to Check First | diagnose | autocomplete; strong competition | water-heater-making-noise-what-it-means |
-| 2 | Furnace Not Blowing Hot Air | diagnose | autocomplete; strong competition | heat-pump-vs-furnace-or-boiler |
-| 3 | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | hold until spring |
+| 1 | Furnace Not Blowing Hot Air | diagnose | autocomplete; strong competition | heat-pump-vs-furnace-or-boiler |
+| 2 | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | hold until spring |
 
 Deferred: radiator cold at top or bottom (UK-leaning results, no US signal).
 
