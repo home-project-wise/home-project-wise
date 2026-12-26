@@ -113,6 +113,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-069 | Furnace Not Blowing Hot Air? Safe Checks Before You Call | `furnace-not-blowing-hot-air` | PUBLISHED 2026-12-26 (PR #717). Class C. Trane, Lennox, Bryant and DOE 2022 guide opened; CPSC as search extract. |
 | PUB-070 | Ice Dam on the Roof: What to Do Now and How to Prevent It | `ice-dam-on-roof-what-to-do-and-prevent` | PUBLISHED 2026-12-26 (PR #719). Class C. UMN Extension, NWS and Minnesota Commerce pages opened. |
 | PUB-071 | Thermostat Not Turning On the Heat? Safe Checks in Order | `thermostat-not-turning-on-heat` | PUBLISHED 2026-12-26 (PR #720). Class C. Honeywell Home, Trane and CDC pages opened. |
+| PUB-072 | Carbon Monoxide Alarm Beeping: What 1 to 5 Beeps Mean | `carbon-monoxide-alarm-beeping` | PUBLISHED 2026-12-26 (PR #721). Class C. CDC, First Alert SC2/SM2 and USI/CO/REP opened; Kidde as search extracts. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 

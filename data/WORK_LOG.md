@@ -506,3 +506,4 @@ Format: date | what was done | what is next.
 - 2026-12-26 (Claude): drafted thermostat-not-turning-on-heat; Honeywell, Trane and CDC opened; hero pending.
 - 2026-12-26 (Claude): hero received; published thermostat-not-turning-on-heat (PR #720).
 - 2026-12-26 (Claude): drafted carbon-monoxide-alarm-beeping; CDC, First Alert SC2/SM2, USI/CO/REP opened; Kidde as search extracts; CPSC, NFPA not cited; hero pending.
+- 2026-12-26 (Claude): hero received; published carbon-monoxide-alarm-beeping (PR #721).

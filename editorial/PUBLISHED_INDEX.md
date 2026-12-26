@@ -108,3 +108,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 102 | Furnace Not Blowing Hot Air? Safe Checks Before You Call | furnace-not-blowing-hot-air |
 | 103 | Ice Dam on the Roof: What to Do Now and How to Prevent It | ice-dam-on-roof-what-to-do-and-prevent |
 | 104 | Thermostat Not Turning On the Heat? Safe Checks in Order | thermostat-not-turning-on-heat |
+| 105 | Carbon Monoxide Alarm Beeping: What 1 to 5 Beeps Mean | carbon-monoxide-alarm-beeping |
