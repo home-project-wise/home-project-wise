@@ -7,10 +7,9 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 
 | Order | Title | Intent | Evidence (autocomplete, 2026-12-26) | Keep apart from |
 |---|---|---|---|---|
-| 1 | How to Unclog a Shower Drain | fix | snake, standing water, hair | why-is-my-bathroom-sink-draining-slowly |
-| 2 | Toilet Leaking at the Base | diagnose | when flushed, without flushing | why-is-my-toilet-running-or-refilling |
-| 3 | Why Are My Pipes Making Noise? | diagnose | water on/off, heating on | water-heater-making-noise-what-it-means |
-| 4 | Dishwasher Not Draining | diagnose, fix | standing water, disposal | none |
+| 1 | Toilet Leaking at the Base | diagnose | when flushed, without flushing | why-is-my-toilet-running-or-refilling |
+| 2 | Why Are My Pipes Making Noise? | diagnose | water on/off, heating on | water-heater-making-noise-what-it-means |
+| 3 | Dishwasher Not Draining | diagnose, fix | standing water, disposal | none |
 | hold | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | spring |
 
 ## Improve, no new URL
