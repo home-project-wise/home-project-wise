@@ -150,6 +150,16 @@
       "noToolReason": "A safety and prevention guide; nothing is calculated."
     },
     {
+      "slug": "thermostat-not-turning-on-heat",
+      "path": "website/articles/thermostat-not-turning-on-heat.html",
+      "class": "C",
+      "decisionSentence": "If your thermostat is not turning on the heat, check whether the screen is blank, then make sure it is set to Heat above room temperature, and only then look at batteries and power.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A diagnosis order and safety guide; nothing is calculated."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1066,9 +1076,9 @@
     }
   ],
   "summary": {
-    "articleCount": 103,
+    "articleCount": 104,
     "classCounts": {
-      "C": 89,
+      "C": 90,
       "A": 10,
       "B": 4
     },
