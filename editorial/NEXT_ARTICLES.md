@@ -5,15 +5,16 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 ## Four gates
 1. Real need (autocomplete or our Search Console). 2. No duplicate. 3. A practical asset competitors lack. 4. Official sources Claude can open, and a competition level we can meet.
 
-| Order | Title | Intent | Evidence | Keep apart from |
+| Order | Title | Intent | Evidence (autocomplete, 2026-12-26) | Keep apart from |
 |---|---|---|---|---|
-| 1 | Furnace Not Blowing Hot Air | diagnose | autocomplete; strong competition | heat-pump-vs-furnace-or-boiler |
-| 2 | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | hold until spring |
-
-Deferred: radiator cold at top or bottom (UK-leaning results, no US signal).
-
-## Candidates to check next (one article a day needs a full queue)
-Autocomplete only, none qualified: ice dam; thermostat not turning on heat; pipes making noise; carbon monoxide detector beeping (check overlap with the chirping guide first); dishwasher not draining; dryer not drying; how to unclog a shower drain; leaky faucet; mold on window sill; garbage disposal not working.
+| 1 | Ice Dam on the Roof: What to Do Now and How to Prevent It | respond, prevent | roof, prevention, removal | attic-air-sealing-before-insulation |
+| 2 | Thermostat Not Turning On the Heat | diagnose | heat, furnace | furnace-not-blowing-hot-air (thermostat and call only) |
+| 3 | Carbon Monoxide Alarm Beeping: 1, 2, 3, 4 or 5 Times | diagnose, safety | beep counts | why-is-my-smoke-alarm-chirping (read it first) |
+| 4 | How to Unclog a Shower Drain | fix | snake, standing water, hair | why-is-my-bathroom-sink-draining-slowly |
+| 5 | Toilet Leaking at the Base | diagnose | when flushed, without flushing | why-is-my-toilet-running-or-refilling |
+| 6 | Why Are My Pipes Making Noise? | diagnose | water on/off, heating on | water-heater-making-noise-what-it-means |
+| 7 | Dishwasher Not Draining | diagnose, fix | standing water, disposal | none |
+| hold | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | spring |
 
 ## Improve, no new URL
 - smart-devices-keep-going-offline: it already answers "turning off and on"; expand that section after the 7 January reading. No separate article.

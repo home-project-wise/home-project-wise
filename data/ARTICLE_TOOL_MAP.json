@@ -140,6 +140,16 @@
       "toolUrl": null
     },
     {
+      "slug": "furnace-not-blowing-hot-air",
+      "path": "website/articles/furnace-not-blowing-hot-air.html",
+      "class": "C",
+      "decisionSentence": "If your furnace blows cool air, first check that the thermostat is on Heat with the fan on Auto and the filter is clean, and stop at once for a gas smell, a carbon monoxide alarm, smoke or a breaker that trips again.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A safety and diagnosis guide; nothing is calculated."
+    },
+    {
       "slug": "hair-tool-storage-small-bathroom-safe-holders-cords",
       "path": "website/articles/hair-tool-storage-small-bathroom-safe-holders-cords.html",
       "class": "C",
@@ -1046,9 +1056,9 @@
     }
   ],
   "summary": {
-    "articleCount": 101,
+    "articleCount": 102,
     "classCounts": {
-      "C": 87,
+      "C": 88,
       "A": 10,
       "B": 4
     },

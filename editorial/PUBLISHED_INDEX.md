@@ -105,3 +105,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 99 | Why Does My Breaker Keep Tripping? When to Reset and When to Stop | why-does-my-breaker-keep-tripping |
 | 100 | Why Is My Bathroom Sink Draining Slowly? Find Where the Clog Is | why-is-my-bathroom-sink-draining-slowly |
 | 101 | No Hot Water? What to Check First, by Water Heater Type | no-hot-water-what-to-check-first |
+| 102 | Furnace Not Blowing Hot Air? Safe Checks Before You Call | furnace-not-blowing-hot-air |
