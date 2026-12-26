@@ -180,6 +180,16 @@
       "noToolReason": "A step-by-step safety guide; nothing is calculated."
     },
     {
+      "slug": "toilet-leaking-at-the-base",
+      "path": "website/articles/toilet-leaking-at-the-base.html",
+      "class": "C",
+      "decisionSentence": "If your toilet seems to leak at the base, dry everything and watch where water first appears, because a sweating tank, a supply line or a tank bolt can leave the same puddle as a failed wax seal.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A leak diagnosis and safety guide; nothing is calculated."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1096,9 +1106,9 @@
     }
   ],
   "summary": {
-    "articleCount": 106,
+    "articleCount": 107,
     "classCounts": {
-      "C": 92,
+      "C": 93,
       "A": 10,
       "B": 4
     },

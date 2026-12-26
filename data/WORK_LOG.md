@@ -509,3 +509,4 @@ Format: date | what was done | what is next.
 - 2026-12-26 (Claude): hero received; published carbon-monoxide-alarm-beeping (PR #721).
 - 2026-12-26 (Claude): drafted how-to-unclog-a-shower-drain; Poison Control opened; Oatey FAQ as search excerpt; hero pending.
 - 2026-12-26 (Claude): hero received; published how-to-unclog-a-shower-drain (PR #722).
+- 2026-12-26 (Claude): drafted toilet-leaking-at-the-base; TOTO FAQ and This Old House opened; EPA, Oatey, Fluidmaster not cited; hero pending.
