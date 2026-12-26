@@ -2,14 +2,16 @@ import base, { toPublicPriceResponse, rateLimited } from './worker.js';
 import { getPrices, validateRequest } from './engine.js';
 import { createFetcher } from './fetcher.js';
 import { extractOffers } from './providers/jsonld.js';
-import { createTavilyProvider } from './providers/tavily.js';
+import { createTavilyProvider, hasLocalPriceOnly } from './providers/tavily.js';
 import { parseWeightLb } from './units.js';
-import { PRODUCTS, SELLERS } from '../config/verified-products.js';
+import { PRODUCTS, SELLERS, CANDIDATE_PRODUCTS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 import { MARKETS } from '../config/markets.js';
 
 const STALE_MS = 48 * 3_600_000;
 const REFRESH_MS = 42 * 3_600_000;
 export const MONTHLY_SEARCH_CAP = 250;
+const SEARCH_BACKOFF_KEY = 'search-backoff-until';
+const SEARCH_BACKOFF_MS = 24 * 60 * 60 * 1000;
 export const MARKET_SEARCH_CAPS = { US: 150, GB: 100 };
 const NATIONAL_POSTAL = { US: '10001', GB: 'SW1A 1AA' };
 const BULK = /pallet|skid|case of|pack of|bulk|\b\d+\s*bags\b/i;
@@ -49,11 +51,13 @@ export function shouldPreserveFreshRecord(current, result, now) {
 async function savePriceIfBetter(env, key, result, now) {
   const storageKey = 'price:' + key;
   const current = await env.PRICES.get(storageKey, 'json');
-  const preserveRange = shouldPreserveFreshRecord(current, result, now);
+  // A record collected under an older/unverified seller registry is never preserved or served.
+  const trustedCurrent = current?.sourceRegistryVersion === SOURCE_REGISTRY_VERSION ? current : null;
+  const preserveRange = shouldPreserveFreshRecord(trustedCurrent, result, now);
   if (!result.offers?.length || preserveRange) {
     return { saved: false, preserved: preserveRange, currentRetrievedAt: preserveRange ? current.retrievedAt : null };
   }
-  await env.PRICES.put(storageKey, JSON.stringify(toPublicPriceResponse(result)));
+  await env.PRICES.put(storageKey, JSON.stringify({ ...toPublicPriceResponse(result), sourceRegistryVersion: SOURCE_REGISTRY_VERSION }));
   return { saved: true, preserved: false, currentRetrievedAt: null };
 }
 
@@ -77,12 +81,23 @@ export const DISCOVERY_JOBS = [
 
 export async function observe(product, fetcher, now) {
   const html = await fetcher.fetchPage(product.url);
+  if (hasLocalPriceOnly(html)) throw Object.assign(new Error('price_scope_not_national'), { code: 'price_scope_not_national' });
   const offers = extractOffers(html, { sellerId: product.sellerId, pageUrl: product.url }).offers
     .filter((o) => !BULK.test(String(o.title || '')));
   if (new Set(offers.map((o) => o.price + '|' + o.availability)).size !== 1) throw new Error('missing_or_ambiguous_price');
   const name = String(offers[0].title || '');
   const title = parseWeightLb(name) || marketOf(product) !== 'US' ? name : name + ' ' + product.value + ' lb';
   return { ...offers[0], title, url: product.url, productId: product.id, retrievedAt: now.toISOString() };
+}
+
+async function seedSourceReviewCandidates(env, now) {
+  if (!env.PRICES || !CANDIDATE_PRODUCTS.length) return;
+  const previous = (await env.PRICES.get('source-review-candidates', 'json')) || { candidates: [] };
+  const merged = new Map([...(previous.candidates || []), ...CANDIDATE_PRODUCTS].map((candidate) => [candidate.url, candidate]));
+  await env.PRICES.put('source-review-candidates', JSON.stringify({
+    at: now.toISOString(),
+    candidates: [...merged.values()].slice(-100),
+  }));
 }
 
 export async function collectAll(env, deps = {}) {
@@ -119,8 +134,12 @@ function discoveryMarkets(markets) {
 
 // Search budget is reserved before the network call, so errors and retries cannot exceed the hard cap.
 export async function collectNext(env, deps = {}) {
-  if (!env.PRICES || !env.TAVILY_API_KEY) return { status: 'search_not_configured' };
+  if (!env.PRICES) return { status: 'store_not_configured' };
   const now = deps.now ? deps.now() : new Date();
+  const backoffUntil = Date.parse(await env.PRICES.get(SEARCH_BACKOFF_KEY));
+  if (Number.isFinite(backoffUntil) && now.getTime() < backoffUntil) {
+    return { status: 'rate_limited', retryAt: new Date(backoffUntil).toISOString() };
+  }
   const month = now.toISOString().slice(0, 7);
   const budgetKey = 'search-budget:' + month;
   const budget = (await env.PRICES.get(budgetKey, 'json')) || { used: 0, byMarket: {}, cap: MONTHLY_SEARCH_CAP };
@@ -166,12 +185,28 @@ export async function collectNext(env, deps = {}) {
     name: 'verified-pages', sellers,
     find: async () => ({ offers: directOffers, sellers, issues: [] }),
   };
-  const searchProvider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl });
+  // Scheduled collection uses Tavily's free keyless Search mode by default; no paid account key is required.
+  const searchProvider = createTavilyProvider({ apiKey: deps.apiKey || null, fetchImpl: deps.fetchImpl, approvedSellers: sellers });
   const result = await getPrices({
     market: job.market, material: job.material, zip: NATIONAL_POSTAL[job.market],
     scope: 'national', [job.field]: job.value,
   }, { providers: [directProvider, searchProvider], mode: 'live', now: () => now, maxAgeHours: 48, markets });
 
+  const candidates = searchProvider.candidates || [];
+  if (candidates.length) {
+    const candidateKey = 'discovery-candidates:' + job.key;
+    const previous = (await env.PRICES.get(candidateKey, 'json')) || { candidates: [] };
+    const merged = new Map([...(previous.candidates || []), ...candidates].map((candidate) => [candidate.url, candidate]));
+    await env.PRICES.put(candidateKey, JSON.stringify({ at: now.toISOString(), candidates: [...merged.values()].slice(-40) }));
+  }
+  const rateLimitError = (result.providerErrors || []).find((error) => error.code === 'rate_limited');
+  const providerRateLimited = Boolean(rateLimitError);
+  if (providerRateLimited) {
+    const hintedMs = Number(rateLimitError.retryAfterMs);
+    const backoffMs = Number.isFinite(hintedMs) && hintedMs > 0 ? Math.min(SEARCH_BACKOFF_MS, Math.max(60_000, hintedMs)) : SEARCH_BACKOFF_MS;
+    const retryAt = new Date(now.getTime() + backoffMs).toISOString();
+    await env.PRICES.put(SEARCH_BACKOFF_KEY, retryAt);
+  }
   const saved = await savePriceIfBetter(env, job.key, result, now);
   const previousRangeAt = saved.preserved && saved.currentRetrievedAt ? Date.parse(saved.currentRetrievedAt) : NaN;
   const nextAttempt = saved.preserved && Number.isFinite(previousRangeAt)
@@ -179,9 +214,10 @@ export async function collectNext(env, deps = {}) {
     : now.getTime() + REFRESH_MS;
   state[job.key] = {
     at: now.toISOString(), nextAt: new Date(nextAttempt).toISOString(),
-    status: saved.preserved ? 'preserved_previous_range' : result.status, observedStatus: result.status,
+    status: saved.preserved ? 'preserved_previous_range' : providerRateLimited ? 'rate_limited' : result.status, observedStatus: result.status,
     offers: result.offers?.length || 0,
     sellers: new Set((result.offers || []).map((offer) => offer.sellerId)).size,
+    candidates: candidates.length,
     rejected: result.rejected || {}, issues: result.issues || {}, providerErrors: result.providerErrors || [], failures,
     budgetUsed: budget.used, budgetCap: MONTHLY_SEARCH_CAP, marketBudgetUsed: budget.byMarket[job.market], marketBudgetCap: MARKET_SEARCH_CAPS[job.market],
   };
@@ -212,10 +248,10 @@ async function stored(request, env, deps) {
     j.market === market && j.material === q.material && (q[j.field] ? q[j.field] === j.value : j.default === true));
   const saved = job && q.scope !== 'local' ? await env.PRICES.get('price:' + job.key, 'json') : null;
   const now = deps.now ? deps.now() : new Date();
-  if (!saved || now - Date.parse(saved.retrievedAt) > STALE_MS) {
+  if (!saved || saved.sourceRegistryVersion !== SOURCE_REGISTRY_VERSION || now - Date.parse(saved.retrievedAt) > STALE_MS) {
     return reply({ status: 'insufficient_evidence', confidence: 'none', offers: [], message: 'There is not enough verified market data to calculate a reliable price yet.' });
   }
-  const { requestedZip, ...data } = saved;
+  const { requestedZip, sourceRegistryVersion, ...data } = saved;
   return reply(data);
 }
 
@@ -226,8 +262,10 @@ export default {
   },
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (!env.PRICES) return;
+    await seedSourceReviewCandidates(env, deps.now ? deps.now() : new Date());
     await collectAll(env, deps);
-    await collectNext(env, deps);
-    await collectNext(env, deps);
+    const first = await collectNext(env, deps);
+    // Do not make a second provider request in the same cron tick after a 429.
+    if (first?.status !== 'rate_limited') await collectNext(env, deps);
   },
 };

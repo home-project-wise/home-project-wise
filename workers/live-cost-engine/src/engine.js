@@ -104,7 +104,7 @@ export async function getPrices(request, { providers, now = () => new Date(), ma
       rawOffers.push(...(r.offers || []));
       for (const i of r.issues || []) bump(issues, i.reason);
     } catch (e) {
-      providerErrors.push({ provider: p.name, code: (e && e.code) || 'provider_failed' });
+      providerErrors.push({ provider: p.name, code: (e && e.code) || 'provider_failed', retryAfterMs: Number.isFinite(e?.retryAfterMs) ? e.retryAfterMs : undefined });
     }
   }
 

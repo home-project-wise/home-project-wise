@@ -4,16 +4,20 @@ import { createLiveProvider } from './providers/live.js';
 import { createFeedProvider, ingestFeed } from './providers/feed.js';
 import { createLocalPriceProvider, createHttpLookup } from './providers/localprice.js';
 import { createSitemapCandidateSearch } from './providers/sitemap.js';
-import { createTavilyProvider } from './providers/tavily.js';
 import { MERCHANTS } from '../config/merchants.js';
 import { createFetcher } from './fetcher.js';
 import { createKvStore } from './store.js';
 import { activeSources, SOURCES } from '../config/sources.js';
 import { fetchBlsMarketSignal } from './providers/bls-ppi.js';
+import { fetchOnsMarketSignal } from './providers/ons-ppi.js';
+import { estimatePrice, findBasePrice } from './estimate.js';
+import { benchmarkFor } from './trade.js';
+import { TRADE_VALUES } from '../config/trade-values.js';
 import { MIN_OFFERS_FOR_RANGE, MIN_SELLERS_FOR_RANGE } from './stats.js';
 
 const RATE = { limit: 20, windowMs: 60_000 };
 const MAX_FEED_BYTES = 40_000_000;
+const MARKET_SIGNAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const hits = new Map(); // best-effort, per isolate only. Use a Cloudflare rate-limiting rule for real enforcement.
 
 export function rateLimited(ip, nowMs) {
@@ -38,7 +42,6 @@ const storeFor = (env, deps) => deps.store || (env.OFFERS ? createKvStore(env.OF
 export function buildProviders(env, deps = {}) {
   const sources = activeSources(deps.sources || SOURCES); // throws on an enabled but invalid source
   const providers = [];
-  if (env.TAVILY_API_KEY) providers.push(createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl }));
   if (sources.length) {
     const store = storeFor(env, deps);
     if (!store) throw Object.assign(new Error('offer store not bound'), { code: 'store_not_bound' });
@@ -68,11 +71,11 @@ export function toPublicMarketSignal(signal) {
   if (!signal || signal.status !== 'index_signal') return { status: signal?.status || 'signal_unavailable' };
   return {
     status: 'index_signal', market: signal.market, material: signal.material,
-    indicator: { name: 'Producer Price Index', unit: 'index_points', scope: 'national' },
+    indicator: { name: signal.indicator?.name || 'Producer Price Index', label: signal.indicator?.publicLabel, unit: 'index_points', scope: signal.indicator?.scope || 'national', base: signal.indicator?.base },
     latest: signal.latest, previous: signal.previous,
     monthOverMonthPercent: signal.monthOverMonthPercent, yearOverYearPercent: signal.yearOverYearPercent,
     observations: signal.observations, history: signal.history,
-    disclosure: 'This is a broad market trend indicator, not a retail price or a local material quote.',
+    disclosure: signal.disclosure || 'This is a broad market trend indicator, not a retail price or a local material quote.',
   };
 }
 
@@ -132,6 +135,28 @@ function defaultFetchFeed(env, fetchImpl = globalThis.fetch) {
   };
 }
 
+async function loadMarketSignal({ env, deps, market, material, now }) {
+  const cacheKey = 'market-signal:' + market + ':' + material;
+  let cached = null;
+  if (env.PRICES) {
+    try { cached = await env.PRICES.get(cacheKey, 'json'); } catch { /* fetch the public source if KV is unavailable */ }
+  }
+  const cachedAt = Date.parse(cached?.retrievedAt || '');
+  if (cached?.body && Number.isFinite(cachedAt) && now.getTime() >= cachedAt && now.getTime() - cachedAt < MARKET_SIGNAL_CACHE_TTL_MS) {
+    return { body: cached.body, status: 200, cached: true };
+  }
+  const signal = market === 'GB'
+    ? await fetchOnsMarketSignal(material, { fetchImpl: deps.fetchImpl })
+    : market === 'US'
+      ? await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl })
+      : { status: 'invalid_market' };
+  const body = toPublicMarketSignal(signal);
+  if (env.PRICES && signal.status === 'index_signal') {
+    try { await env.PRICES.put(cacheKey, JSON.stringify({ retrievedAt: now.toISOString(), body })); } catch { /* cache is best-effort */ }
+  }
+  return { body, status: ['invalid_material', 'invalid_market'].includes(signal.status) ? 400 : 200, cached: false };
+}
+
 export default {
   async fetch(request, env = {}, _ctx, deps = {}) {
     const url = new URL(request.url);
@@ -145,14 +170,26 @@ export default {
     let built;
     try { built = buildProviders(env, deps); } catch { return json({ error: 'misconfigured' }, 500, corsHeaders); }
 
-    if (url.pathname === '/api/market-signal') {
+    if (url.pathname === '/api/market-signal' || url.pathname === '/api/estimate') {
       const material = url.searchParams.get('material') || '';
+      const market = (url.searchParams.get('market') || 'US').toUpperCase();
+      const now = deps.now ? deps.now() : new Date();
+      const isEstimate = url.pathname === '/api/estimate';
+      const base = isEstimate ? findBasePrice(market, material) : null;
+      // No documented base price: answer without spending the public API quota.
+      if (isEstimate && !base) return json(estimatePrice({ base, now }), 200, corsHeaders);
       try {
-        const signal = await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl });
-        return json(toPublicMarketSignal(signal), signal.status === 'invalid_material' ? 400 : 200, corsHeaders);
+        const { body, status, cached } = await loadMarketSignal({ env, deps, market, material, now });
+        if (isEstimate) return json(estimatePrice({ base, signal: body, now }), 200, corsHeaders);
+        return json(body, status, cached ? { ...corsHeaders, 'cache-control': 'public, max-age=3600' } : corsHeaders);
       } catch (e) {
         return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
       }
+    }
+
+    if (url.pathname === '/api/benchmark') {
+      const market = (url.searchParams.get('market') || '').toUpperCase();
+      return json(benchmarkFor(market, url.searchParams.get('material') || '', TRADE_VALUES, deps.now ? deps.now() : new Date()), 200, corsHeaders);
     }
 
     if (url.pathname === '/api/health') return json({ ok: true, mode: built.mode }, 200, corsHeaders);

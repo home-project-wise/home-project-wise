@@ -127,6 +127,69 @@ test('public BLS market signal endpoint returns index context separately from re
 });
 
 
+test('public GB market signal uses ONS indexes without turning them into retail prices', async () => {
+  let requested = '';
+  const fetchImpl = async (url) => {
+    requested = String(url);
+    return {
+      status: 200,
+      json: async () => ({
+        months: [
+          { date: '2025 NOV', value: '100' },
+          { date: '2026 OCT', value: '109' },
+          { date: '2026 NOV', value: '110' },
+        ],
+      }),
+    };
+  };
+  const response = await call('/api/market-signal?market=GB&material=osb-sheet', {}, env, { fetchImpl });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(requested, /errf/);
+  assert.equal(body.market, 'GB');
+  assert.equal(body.indicator.name, 'Import Producer Price Index');
+  assert.equal(body.indicator.label, 'Imported veneer sheets and wood-based panels (industry-level proxy; not OSB-only)');
+  assert.equal(body.indicator.scope, 'UK import prices');
+  assert.equal(body.indicator.base, '2015=100');
+  assert.equal(body.latest.value, 110);
+  assert.equal(body.latest.preliminary, false);
+  assert.equal(body.range, undefined);
+  assert.equal(body.source, undefined);
+  assert.equal(body.indicator.seriesId, undefined);
+  assert.match(body.disclosure, /not a retail price/);
+});
+
+test('market-signal results are cached for 24 hours to protect free public API quotas', async () => {
+  const values = new Map();
+  const prices = {
+    get: async (key, type) => values.has(key) ? (type === 'json' ? JSON.parse(values.get(key)) : values.get(key)) : null,
+    put: async (key, value) => values.set(key, value),
+  };
+  const cachedEnv = { ...env, PRICES: prices };
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return {
+      status: 200,
+      json: async () => ({
+        status: 'REQUEST_SUCCEEDED',
+        Results: [{ series: [{ seriesID: 'WPU13330101', data: [
+          { year: '2026', period: 'M01', value: '100', footnotes: [] },
+          { year: '2026', period: 'M02', value: '101', footnotes: [] },
+        ] }] }],
+      }),
+    };
+  };
+  const first = await call('/api/market-signal?market=US&material=concrete-mix', {}, cachedEnv, { fetchImpl });
+  const second = await call('/api/market-signal?market=US&material=concrete-mix', {}, cachedEnv, { fetchImpl });
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 200);
+  assert.equal((await first.json()).latest.value, 101);
+  assert.equal((await second.json()).latest.value, 101);
+  assert.equal(calls, 1);
+  assert.ok(values.has('market-signal:US:concrete-mix'));
+});
+
 test('public price projection hides merchant names, URLs, product IDs and parser diagnostics', () => {
   const body = toPublicPriceResponse({
     status: 'range', market: 'US', currency: 'USD', material: { id: 'cement', label: 'Cement' }, unit: 'lb',
@@ -176,6 +239,11 @@ test('public market signal projection removes source names, links and series ide
   assert.equal(serialized.includes('secret label'), false);
 });
 
+
+test('visitor price requests never call Tavily or consume the scheduled search budget', () => {
+  const configured = buildProviders({ TAVILY_API_KEY: 'test-key' });
+  assert.equal(configured.providers.some((provider) => provider.name.includes('tavily')), false);
+});
 
 test('free sitemap discovery is available without paid search keys and fails closed without terms review', () => {
   const merchants = [{ id: 'shop', label: 'Shop', host: 'shop.test', enabled: true, termsReviewed: true, automatedUseAllowed: true }];
