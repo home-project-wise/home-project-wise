@@ -115,6 +115,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-071 | Thermostat Not Turning On the Heat? Safe Checks in Order | `thermostat-not-turning-on-heat` | PUBLISHED 2026-12-26 (PR #720). Class C. Honeywell Home, Trane and CDC pages opened. |
 | PUB-072 | Carbon Monoxide Alarm Beeping: What 1 to 5 Beeps Mean | `carbon-monoxide-alarm-beeping` | PUBLISHED 2026-12-26 (PR #721). Class C. CDC, First Alert SC2/SM2 and USI/CO/REP opened; Kidde as search extracts. |
 | PUB-073 | How to Unclog a Shower Drain Without Damaging It | `how-to-unclog-a-shower-drain` | PUBLISHED 2026-12-26 (PR #722). Class C. Poison Control opened; Oatey FAQ as search excerpt. |
+| PUB-074 | Toilet Leaking at the Base: Find the Source First | `toilet-leaking-at-the-base` | PUBLISHED 2026-12-26 (PR #723). Class C. TOTO FAQ and This Old House opened. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
