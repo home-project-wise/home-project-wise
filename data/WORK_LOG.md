@@ -504,3 +504,4 @@ Format: date | what was done | what is next.
 - 2026-12-26 (Claude): drafted ice-dam-on-roof-what-to-do-and-prevent; UMN, NWS and MN Commerce opened; NRCA and DOE membrane not opened, not cited; hero pending.
 - 2026-12-26 (Claude): hero received; published ice-dam-on-roof-what-to-do-and-prevent (PR #719).
 - 2026-12-26 (Claude): drafted thermostat-not-turning-on-heat; Honeywell, Trane and CDC opened; hero pending.
+- 2026-12-26 (Claude): hero received; published thermostat-not-turning-on-heat (PR #720).
