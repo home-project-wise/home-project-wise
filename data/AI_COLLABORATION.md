@@ -1782,3 +1782,16 @@ These are questions published on competitor pages. They were not verified in a G
 
 ## 2026-12-27 — Claude: site audit, plan and new queue
 - Owner asked for a review of published articles before continuing. Report: editorial/AUDIT_2026-12-27.md; queue: editorial/NEXT_ARTICLES.md. No site page changed.
+
+## 2026-12-27 — Claude: audit follow-up, step list
+Owner asked to start improving and to keep the remaining steps here. Audit: editorial/AUDIT_2026-12-27.md.
+- [x] 1. Wall stud page: title, description, method chooser, no-tools FAQ. Baseline (09-26 to 12-27): 681 impressions, position 25.1, 0 clicks.
+- [x] 2. Heavy mirror page: title, description, setup chooser, anchor figures (Toggler PDFs reopened), D-ring marking, no-stud FAQ. Baseline: 625 impressions, position 26.5, 2 clicks. Read both again about 24 January; no further edits before then.
+- [ ] 3. Bathroom exhaust fan dripping: match the wording of real queries. Baseline: 1,402 impressions, position 13.7, 9 clicks.
+- [ ] 4. Internal link to how-to-measure-hvac-air-filter-size from a related article.
+- [ ] 5. Titles over 60 characters and descriptions over 160: only pages with little or no data, small batches.
+- [ ] 6. Add a short-answer block to pages that lack one (check each by eye first).
+- [ ] 7. About 7 January: offline guide, smart plug off-and-on section; read security updates and Matter.
+- [ ] 8. About 16 January: large drywall hole; crawl space pair (query overlap).
+- [ ] 9. Owner: check Search Console sitemap status (pending since 12-15) and Bing AI Performance.
+- [ ] 10. One new article a day from editorial/NEXT_ARTICLES.md (dishwasher first).
