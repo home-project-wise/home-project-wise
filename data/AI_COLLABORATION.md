@@ -1779,3 +1779,6 @@ These are questions published on competitor pages. They were not verified in a G
 
 ## 2026-12-25 — Claude: smoke alarm article drafted; one article a day
 - Owner: publish one article every day. ChatGPT dossier used; `why-is-my-smoke-alarm-chirping` drafted (PR), hero pending. Corrected from the dossier: FireAngel read directly; XS01 not used (not a US model).
+
+## 2026-12-27 — Claude: site audit, plan and new queue
+- Owner asked for a review of published articles before continuing. Report: editorial/AUDIT_2026-12-27.md; queue: editorial/NEXT_ARTICLES.md. No site page changed.
