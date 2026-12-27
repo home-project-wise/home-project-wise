@@ -8,7 +8,7 @@ Updated 2026-12-25 (Claude). Take the first row that is not blocked. Check PUBLI
 | Order | Title | Intent | Evidence (autocomplete, 2026-12-26) | Keep apart from |
 |---|---|---|---|---|
 | 1 | Why Are My Pipes Making Noise? | diagnose | water on/off, heating on | water-heater-making-noise-what-it-means |
-| 2 | Dishwasher Not Draining | diagnose, fix | standing water, disposal | none |
+| 1 | Dishwasher Not Draining | diagnose, fix | standing water, disposal | none |
 | hold | AC Runs but Does Not Cool (NEW-06) | diagnose | gate reviewed N.3 | spring |
 
 ## Improve, no new URL

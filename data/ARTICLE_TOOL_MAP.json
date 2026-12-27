@@ -190,6 +190,16 @@
       "noToolReason": "A leak diagnosis and safety guide; nothing is calculated."
     },
     {
+      "slug": "why-are-my-water-pipes-making-noise",
+      "path": "website/articles/why-are-my-water-pipes-making-noise.html",
+      "class": "C",
+      "decisionSentence": "Water pipes usually make noise because a valve shuts fast, pressure is high, a pipe moves as it heats or cools, or something leaks, and noting exactly when you hear it is the quickest way to tell which.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A sound diagnosis and safety guide; nothing is calculated."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1106,9 +1116,9 @@
     }
   ],
   "summary": {
-    "articleCount": 107,
+    "articleCount": 108,
     "classCounts": {
-      "C": 93,
+      "C": 94,
       "A": 10,
       "B": 4
     },
