@@ -28,8 +28,26 @@ test('BLS adapter fetches a real public series and labels it as an index, never 
   assert.match(result.disclosure, /not a retail price/);
 });
 
+test('BLS ready-mix series is benchmark-only and cannot be confused with bagged concrete mix', async () => {
+  let requested = '';
+  const result = await fetchBlsMarketSignal('ready-mix-concrete', { fetchImpl: async (url) => {
+    requested = String(url);
+    return { status: 200, json: async () => ({ status: 'REQUEST_SUCCEEDED', Results: { series: [{ seriesID: 'WPU1333', data: [p(2026, 'M01', 390), p(2026, 'M02', 392)] }] } }) };
+  } });
+  assert.match(requested, /WPU1333$/);
+  assert.equal(result.material.id, 'ready-mix-concrete');
+  assert.match(result.material.label, /not bagged concrete mix/);
+  assert.equal(result.indicator.unit, 'index_points');
+  assert.equal(result.range, undefined);
+  assert.equal((await fetchBlsMarketSignal('concrete-mix')).status, 'signal_unavailable');
+});
+
 test('BLS adapter fails closed on unknown series, bad status and HTTP failure', async () => {
   assert.equal((await fetchBlsMarketSignal('osb-sheet')).status, 'signal_unavailable');
+  const noFetch = async () => { throw new Error('unexpected request'); };
+  for (const id of ['constructor', 'toString', '__proto__', 'no-such-material']) {
+    assert.equal((await fetchBlsMarketSignal(id, { fetchImpl: noFetch })).status, 'invalid_material');
+  }
   await assert.rejects(() => fetchBlsMarketSignal('portland-cement', { fetchImpl: async () => ({ status: 503 }) }), { code: 'bls_unavailable' });
   await assert.rejects(() => fetchBlsMarketSignal('portland-cement', { fetchImpl: async () => ({ status: 200, json: async () => ({ status: 'REQUEST_FAILED' }) }) }), { code: 'bls_response_invalid' });
 });

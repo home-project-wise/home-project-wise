@@ -7,6 +7,7 @@ const SERIES = {
   'portland-cement': { id: 'WPU1322', label: 'Portland cement', scope: 'US national producer prices' },
   'drywall-sheet': { id: 'WPU137', label: 'Gypsum products (industry-level proxy)', scope: 'US national producer prices' },
   'lumber-2x4': { id: 'WPU081106013', label: 'Softwood dressed 2-inch lumber (industry-level proxy)', scope: 'US national producer prices' },
+  'ready-mix-concrete': { id: 'WPU1333', label: 'Ready-mix concrete (producer-price proxy; not bagged concrete mix)', scope: 'US national producer prices' },
 };
 const API = 'https://api.bls.gov/publicAPI/v2/timeseries/data/';
 
@@ -40,9 +41,12 @@ export function summarizeIndex(points) {
 
 export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.fetch } = {}) {
   const material = getMaterial(materialId);
-  if (!material) return { status: 'invalid_material' };
-  const source = SERIES[materialId];
-  if (!source) return { status: 'signal_unavailable', reason: 'no_mapped_public_index' };
+  // Own keys only: names such as "constructor" must never reach the BLS request.
+  const source = Object.hasOwn(SERIES, materialId) ? SERIES[materialId] : null;
+  if (!source) {
+    return material ? { status: 'signal_unavailable', reason: 'no_mapped_public_index' } : { status: 'invalid_material' };
+  }
+  // Benchmark-only IDs (ready-mix) intentionally live outside the retail material catalogue.
   const response = await fetchImpl(`${API}${source.id}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
   if (!response || response.status !== 200) throw Object.assign(new Error('bls_unavailable'), { code: 'bls_unavailable' });
   const payload = await response.json();
@@ -53,7 +57,7 @@ export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.
   return {
     status: 'index_signal',
     market: 'US',
-    material: { id: material.id, label: material.label },
+    material: { id: materialId, label: material ? material.label : source.label },
     indicator: { name: 'Producer Price Index', seriesId: source.id, seriesLabel: source.label, unit: 'index_points', scope: source.scope },
     ...summary,
     source: { name: 'U.S. Bureau of Labor Statistics', url: `https://data.bls.gov/timeseries/${source.id}`, retrievedAt: new Date().toISOString() },
