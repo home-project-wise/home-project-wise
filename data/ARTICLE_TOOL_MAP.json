@@ -200,6 +200,16 @@
       "noToolReason": "A sound diagnosis and safety guide; nothing is calculated."
     },
     {
+      "slug": "dishwasher-not-draining",
+      "path": "website/articles/dishwasher-not-draining.html",
+      "class": "C",
+      "decisionSentence": "A dishwasher that will not drain usually has a blockage at the sink, disposer, filter, air gap or hose, and checking them in that order finds most causes before a service call.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A diagnosis and safety guide; nothing is calculated."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1116,9 +1126,9 @@
     }
   ],
   "summary": {
-    "articleCount": 108,
+    "articleCount": 109,
     "classCounts": {
-      "C": 94,
+      "C": 95,
       "A": 10,
       "B": 4
     },
