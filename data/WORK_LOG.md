@@ -513,3 +513,4 @@ Format: date | what was done | what is next.
 - 2026-12-26 (Claude): hero received; published toilet-leaking-at-the-base (PR #723).
 - 2026-12-26 (Claude): drafted why-are-my-water-pipes-making-noise; EPA WaterSense and Roto-Rooter opened; ASPE, Watts, Uponor not cited; hero pending.
 - 2026-12-27 (Claude): hero received; published why-are-my-water-pipes-making-noise (PR #724).
+- 2026-12-27 (Claude): site audit (Search Console, Bing, 107 articles), plan and new article queue; docs only.
