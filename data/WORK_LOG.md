@@ -516,3 +516,4 @@ Format: date | what was done | what is next.
 - 2026-12-27 (Claude): site audit (Search Console, Bing, 107 articles), plan and new article queue; docs only.
 - 2026-12-27 (Claude): improved wall stud and heavy mirror guides; step list recorded in AI_COLLABORATION.
 - 2026-12-27 (Claude): improved the exhaust fan dripping guide (step 3).
+- 2026-12-27 (Claude): hero received; published dishwasher-not-draining.
