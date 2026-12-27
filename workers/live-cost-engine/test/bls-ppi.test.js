@@ -39,11 +39,15 @@ test('BLS ready-mix series is benchmark-only and cannot be confused with bagged 
   assert.match(result.material.label, /not bagged concrete mix/);
   assert.equal(result.indicator.unit, 'index_points');
   assert.equal(result.range, undefined);
-  assert.equal((await fetchBlsMarketSignal('concrete-mix')).status, 'invalid_material');
+  assert.equal((await fetchBlsMarketSignal('concrete-mix')).status, 'signal_unavailable');
 });
 
 test('BLS adapter fails closed on unknown series, bad status and HTTP failure', async () => {
-  assert.equal((await fetchBlsMarketSignal('osb-sheet')).status, 'invalid_material');
+  assert.equal((await fetchBlsMarketSignal('osb-sheet')).status, 'signal_unavailable');
+  const noFetch = async () => { throw new Error('unexpected request'); };
+  for (const id of ['constructor', 'toString', '__proto__', 'no-such-material']) {
+    assert.equal((await fetchBlsMarketSignal(id, { fetchImpl: noFetch })).status, 'invalid_material');
+  }
   await assert.rejects(() => fetchBlsMarketSignal('portland-cement', { fetchImpl: async () => ({ status: 503 }) }), { code: 'bls_unavailable' });
   await assert.rejects(() => fetchBlsMarketSignal('portland-cement', { fetchImpl: async () => ({ status: 200, json: async () => ({ status: 'REQUEST_FAILED' }) }) }), { code: 'bls_response_invalid' });
 });
