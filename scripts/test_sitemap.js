@@ -11,7 +11,7 @@ const registry = JSON.parse(read("website/tools-registry.json"));
 const xml = read("website/sitemap.xml");
 const robots = read("website/robots.txt");
 
-const locs = [...xml.matchAll(/<loc>\\s*([^<]+)\\s*<\\/loc>/g)].map((m) => m[1].trim());
+const locs = [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map((m) => m[1].trim());
 assert.ok(locs.length > 0, "sitemap must contain URLs");
 assert.equal(new Set(locs).size, locs.length, "sitemap URLs must be unique");
 locs.forEach((url) => {
@@ -27,7 +27,7 @@ const expectedPaths = new Set([
   "privacy.html",
   "terms.html",
   "contact.html",
-  ...map.articles.map((a) => a.path.replace(/^website\\//, "")),
+  ...map.articles.map((a) => a.path.replace(/^website\//, "")),
   ...registry.tools.map((t) => t.url.split("#")[0]),
 ]);
 const actualPaths = locs.map((url) => decodeURIComponent(url.slice(BASE.length)));
@@ -38,7 +38,7 @@ expectedPaths.forEach((p) => {
   const file = p === "" ? "website/index.html" : "website/" + p;
   assert.ok(fs.existsSync(path.join(ROOT, file)), "sitemap target is missing: " + file);
 });
-assert.match(robots, /^Sitemap:\\s*https:\\/\\/home-project-wise\\.github\\.io\\/home-project-wise\\/sitemap\\.xml\\s*$/mi,
+assert.match(robots, /^Sitemap:\s*https:\/\/home-project-wise\.github\.io\/home-project-wise\/sitemap\.xml\s*$/mi,
   "robots.txt must point to the canonical sitemap URL");
 
 console.log("PASS sitemap URLs are unique, canonical, fragment-free and match all current article/tool/core-page sources");
