@@ -227,6 +227,8 @@ export default {
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (!env.PRICES) return;
     await collectAll(env, deps);
+    // Paid-quota web discovery stays off until seller terms are reviewed.
+    if (env.DISCOVERY_ENABLED !== 'true') return;
     await collectNext(env, deps);
     await collectNext(env, deps);
   },

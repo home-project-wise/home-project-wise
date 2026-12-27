@@ -8,6 +8,8 @@ compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://home-project-wise.github.io"
+DISCOVERY_ENABLED = "false" # Tavily web discovery; keep off until seller terms are reviewed
+# BLS_API_KEY is an optional secret (free BLS registration).
 FREE_DISCOVERY = "false" # zero-cost sitemap path; enable only for merchants with reviewed permission
 
 # Daily catalogue ingestion (does nothing until a source is enabled in config/sources.js).

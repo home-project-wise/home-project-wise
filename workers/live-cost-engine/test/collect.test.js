@@ -171,7 +171,7 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
 
 test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', DISCOVERY_ENABLED: 'true' };
   const queries = [];
   const fetchImpl = async (_url, options) => {
     const body = JSON.parse(options.body);
@@ -203,6 +203,13 @@ test('six-hour scheduled trigger advances two distinct market jobs within the sh
   const state = await store.get('discovery-state', 'json');
   assert.equal(state['US:portland-cement:94'].status, 'range');
   assert.equal(state['US:concrete-mix:80'].status, 'range');
+});
+
+test('scheduled trigger spends no search credit unless discovery is enabled', async () => {
+  const fetchImpl = async () => { throw new Error('unexpected search'); };
+  const store = kv();
+  await entry.scheduled({}, { PRICES: store, TAVILY_API_KEY: 'test-key' }, null, { now, fetchImpl, products: [] });
+  assert.equal(await store.get('search-budget:2026-12', 'json'), null);
 });
 
 test('sparse discovery preserves a fresh range and schedules retry before its expiry', async () => {
