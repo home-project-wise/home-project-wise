@@ -113,3 +113,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 107 | Toilet Leaking at the Base: Find the Source First | toilet-leaking-at-the-base |
 | 108 | Why Are My Water Pipes Making Noise? | why-are-my-water-pipes-making-noise |
 | 109 | Dishwasher Not Draining? What to Check, in Order | dishwasher-not-draining |
+| 110 | Curtain Rod Pulling Out of the Wall? How to Fix It | curtain-rod-pulling-out-of-wall |
