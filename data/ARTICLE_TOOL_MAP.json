@@ -210,6 +210,16 @@
       "noToolReason": "A diagnosis and safety guide; nothing is calculated."
     },
     {
+      "slug": "curtain-rod-pulling-out-of-wall",
+      "path": "website/articles/curtain-rod-pulling-out-of-wall.html",
+      "class": "C",
+      "decisionSentence": "A curtain rod usually pulls out of the wall because its brackets are fixed into drywall without a stud or a strong enough anchor, so the fix depends on the size of the hole and the weight the bracket carries.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A repair and safety guide; the load check is done on a bathroom scale."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1124,11 +1134,11 @@
     }
   ],
   "summary": {
-    "articleCount": 109,
+    "articleCount": 110,
     "classCounts": {
       "A": 11,
       "B": 3,
-      "C": 95
+      "C": 96
     },
     "existingToolLinksAlreadyPresent": 11,
     "editorialDeepLinksNeeded": 0,

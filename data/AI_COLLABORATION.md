@@ -1796,3 +1796,6 @@ Owner asked to start improving and to keep the remaining steps here. Audit: edit
 - [ ] 8. About 16 January: large drywall hole; crawl space pair (query overlap).
 - [ ] 9. Owner: check Search Console sitemap status (pending since 12-15) and Bing AI Performance.
 - [ ] 10. One new article a day from editorial/NEXT_ARTICLES.md (dishwasher first).
+
+## 2026-12-27 — Claude: curtain rod guide published
+- curtain-rod-pulling-out-of-wall published (PUB-077). Owner's instruction today: work on articles only; he will organise marketing separately. Next in queue: drywall anchor holes too big.

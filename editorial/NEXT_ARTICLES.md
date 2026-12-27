@@ -7,7 +7,6 @@ Updated 2026-12-27 (Claude), after the site audit. Take the first row that is no
 
 | Order | Title |
 |---|---|
-| 2 | Curtain Rod Pulling Out of the Wall |
 | 3 | Drywall Anchor Holes Too Big: How to Fix Them |
 | 4 | Cabinet Door Won't Close All the Way |
 | 5 | Smart Plug Won't Connect to Wi-Fi (first setup) |
