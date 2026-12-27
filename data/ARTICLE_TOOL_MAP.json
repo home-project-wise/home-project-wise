@@ -317,14 +317,12 @@
     {
       "slug": "how-to-hang-large-wall-art-without-damage",
       "path": "website/articles/how-to-hang-large-wall-art-without-damage.html",
-      "class": "B",
+      "class": "A",
       "decisionSentence": "Work out the hook height: 57 inches, plus half the height of the art, minus the distance from the top edge to the hanging point.",
       "tool": "picture-hanging-planner",
       "toolUrl": "picture-hanging-planner.html",
       "prefill": {},
       "status": "built_and_linked",
-      "reason": "The placement worksheet is implemented as a separate tool; article link placement remains outside T2 scope and requires a separate editorial decision.",
-      "plannedPath": "picture-hanging-planner.html",
       "priority": "T2_first"
     },
     {
@@ -1018,9 +1016,9 @@
   "summary": {
     "articleCount": 98,
     "classCounts": {
-      "C": 84,
-      "A": 10,
-      "B": 4
+      "A": 11,
+      "B": 3,
+      "C": 84
     },
     "existingToolLinksAlreadyPresent": 11,
     "editorialDeepLinksNeeded": 0,
