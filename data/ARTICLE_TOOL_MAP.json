@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -387,15 +387,13 @@
     {
       "slug": "how-to-hang-large-wall-art-without-damage",
       "path": "website/articles/how-to-hang-large-wall-art-without-damage.html",
-      "class": "B",
+      "class": "A",
       "decisionSentence": "Work out the hook height: 57 inches, plus half the height of the art, minus the distance from the top edge to the hanging point.",
       "tool": "picture-hanging-planner",
-      "toolUrl": null,
+      "toolUrl": "picture-hanging-planner.html",
       "prefill": {},
-      "status": "built_link_review_pending",
-      "reason": "The placement worksheet is implemented as a separate tool; article link placement remains outside T2 scope and requires a separate editorial decision.",
-      "plannedPath": "picture-hanging-planner.html",
-      "priority": "T2_first"
+      "reason": "The existing Picture Hanging Planner calculates the hook position from artwork height, target centre height and the hanging-point offset. This directly supports the article's hook-height decision; it does not assess wall strength, anchor capacity or fixing safety.",
+      "linkStatus": "linked_in_article"
     },
     {
       "slug": "how-to-install-a-floating-shelf-on-drywall",
@@ -1118,11 +1116,11 @@
   "summary": {
     "articleCount": 108,
     "classCounts": {
-      "C": 94,
-      "A": 10,
-      "B": 4
+      "A": 11,
+      "B": 3,
+      "C": 94
     },
-    "existingToolLinksAlreadyPresent": 10,
+    "existingToolLinksAlreadyPresent": 11,
     "editorialDeepLinksNeeded": 0,
     "notes": [
       "Updated 2026-11-22 (T1): 8 class A articles link their tool today; the two deep links recommended in WS1 (reduce-bathroom-condensation to the fan calculator, smart-lighting to the Electricity cost panel) are merged (#450, #451). One A article, how-to-calculate-wallpaper-rolls-pattern-repeat, links the Home Project Calculator page and not its Wallpaper tab: an editorial deep link remains open. The frozen-pipes guide (#453) is class C.",
@@ -1161,7 +1159,8 @@
       "Updated 2026-12-12: heat-pump-vs-furnace-or-boiler added as class C (break-even COP method; a calculator could serve it but none exists, so none is linked).",
       "Updated 2026-12-14: choose-the-right-extension-cord added as class C (watts to amps and cord table; no calculation tool is justified).",
       "Updated 2026-12-17: air-mattress-vs-sleeper-sofa added as class C (buying comparison; no calculation tool is justified).",
-      "Updated 2026-12-18: how-to-hang-a-french-cleat added as class C."
+      "Updated 2026-12-18: how-to-hang-a-french-cleat added as class C.",
+      "Updated 2026-12-27: how-to-hang-large-wall-art-without-damage is class A and links to the existing Picture Hanging Planner for hook-position calculation only; the planner does not assess wall strength, anchor capacity or fixing safety."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
