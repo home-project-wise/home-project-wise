@@ -210,3 +210,31 @@ test('public GB market signal uses ONS indexes without converting them to retail
   assert.equal(body.range, undefined);
   assert.match(body.disclosure, /not a retail price/);
 });
+
+
+test('ONS market signal uses a bounded stale cache when the public endpoint is unavailable', async () => {
+  const store = createMemoryStore();
+  const cachedEnv = { ...env, PRICES: store };
+  const start = new Date('2026-12-20T00:00:00Z');
+  let calls = 0;
+  const first = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), {}, null, {
+    now: () => start,
+    fetchImpl: async () => {
+      calls += 1;
+      return { status: 200, json: async () => ({ months: [
+        { date: '2025 NOV', value: '100' },
+        { date: '2026 NOV', value: '110' },
+      ] }) };
+    },
+  });
+  assert.equal(first.status, 200);
+  const later = new Date(start.getTime() + 25 * 60 * 60 * 1000);
+  const second = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), {}, null, {
+    now: () => later,
+    fetchImpl: async () => { calls += 1; throw new Error('ONS unavailable'); },
+  });
+  const body = await second.json();
+  assert.equal(second.status, 200);
+  assert.equal(body.latest.value, 110);
+  assert.equal(calls, 2);
+});
