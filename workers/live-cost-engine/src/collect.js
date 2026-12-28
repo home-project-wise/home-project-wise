@@ -229,6 +229,8 @@ export default {
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (!env.PRICES) return;
     await collectAll(env, deps);
+    // Public-web discovery stays off unless explicitly enabled after source review.
+    if (env.DISCOVERY_ENABLED !== 'true') return { status: 'discovery_disabled' };
     // Search results are candidates, not approved price sources. Do not ingest discovery
     // observations until at least one seller has passed the explicit source approval gate.
     const approvedSellers = deps.sellers || SELLERS;
