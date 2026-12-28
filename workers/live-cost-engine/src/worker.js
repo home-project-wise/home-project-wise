@@ -74,7 +74,7 @@ export function toPublicMarketSignal(signal) {
     status: 'index_signal', market: signal.market, material: signal.material,
     indicator: {
       name: signal.indicator?.name || 'Producer Price Index',
-      label: signal.indicator?.publicLabel || signal.indicator?.seriesLabel,
+      label: signal.indicator?.publicLabel,
       unit: 'index_points',
       scope: signal.indicator?.scope || 'national',
       base: signal.indicator?.base,
