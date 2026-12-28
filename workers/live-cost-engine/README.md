@@ -80,3 +80,13 @@ The code change does not itself deploy the Worker. The live schedule and public 
 **Proven (synthetic contract fixtures, 50 tests):** parsing and per-unit maths; spec, unit and product matching (including a regression where "1/2 in. x 4 ft." drywall matched the 2x4 pattern); tax, delivery, availability, seller-host, product-ID and freshness proof; duplicates; scope separation; ZIP-driven store selection; `local_unavailable` instead of fake local prices; feed parsing and ingestion, outage and stale-feed handling; config-driven API lookups and status handling; source validation; scheduled ingestion through the Worker; CORS, rate limit, misconfiguration, secret absence and redaction.
 
 **Not proven:** live Tavily extraction quality against real product pages until the Worker secret is configured and a real smoke test is run; any real retailer feed or API (the field names in the tests are ours, not any retailer's schema), real catalogue coverage of the five materials, real store directories or ZIP data, JSON-LD coverage on real pages, KV behaviour and memory limits on Cloudflare, deployment.
+
+
+## Public benchmark and estimate endpoints
+
+- `GET /api/market-signal?market=US|GB&material=...` returns monthly official producer-price index context. These are index points, not absolute material prices. US uses the public BLS API; GB uses the ONS API. Proxy mappings are labelled and disclosed.
+- `GET /api/estimate?market=US&material=portland-cement` returns a low-confidence national bulk cement reference estimate only when a documented USGS base value and the matching BLS series are both available, fresh and complete. It is not a bagged retail price.
+- `GET /api/benchmark?market=GB|DE|FR|IT|ES|NL&material=...` returns a 2025 import customs unit value per metric tonne. This excludes domestic distribution, VAT and retail margin and is never included in a retail offer range. Concrete mix and framing-lumber customs classifications are broad proxies.
+- The GB launch-material list is a target catalogue only; it is not evidence of price coverage.
+
+Rebuild the static 2025 trade table from the official HMRC and Eurostat open APIs with `node scripts/build-trade-values.mjs 2025`. The generated table is committed so Worker requests do not call those APIs.
