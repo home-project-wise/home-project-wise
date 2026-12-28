@@ -201,9 +201,17 @@ test('scheduled collector does not run public search when no seller is approved'
   assert.equal(calls, 0);
 });
 
+
+test('scheduled trigger spends no search credit unless discovery is explicitly enabled', async () => {
+  const fetchImpl = async () => { throw new Error('unexpected search'); };
+  const store = kv();
+  await entry.scheduled({}, { PRICES: store, TAVILY_API_KEY: 'test-key' }, null, { now, fetchImpl, products: [] });
+  assert.equal(await store.get('search-budget:2026-12', 'json'), null);
+});
+
 test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', DISCOVERY_ENABLED: 'true' };
   const queries = [];
   const fetchImpl = async (_url, options) => {
     const body = JSON.parse(options.body);
