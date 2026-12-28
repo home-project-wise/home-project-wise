@@ -139,7 +139,8 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     if (!productId) continue;
     if (Array.isArray(approvedSellers)) {
       const allowed = approvedSellers.some((seller) => (seller.hosts || []).some((approvedHost) => {
-        const normalized = String(approvedHost).toLowerCase().replace(/^www\\./, '');
+        const hostValue = String(approvedHost).toLowerCase();
+        const normalized = hostValue.startsWith('www.') ? hostValue.slice(4) : hostValue;
         return host === normalized || host.endsWith('.' + normalized);
       }));
       if (!allowed) continue;
