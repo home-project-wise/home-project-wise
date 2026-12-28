@@ -115,3 +115,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 109 | Dishwasher Not Draining? What to Check, in Order | dishwasher-not-draining |
 | 110 | Curtain Rod Pulling Out of the Wall? How to Fix It | curtain-rod-pulling-out-of-wall |
 | 111 | Drywall Anchor Hole Too Big? Measure It, Then Fix It | drywall-anchor-hole-too-big |
+| 112 | Cabinet Door Won't Close All the Way? Find the Cause | cabinet-door-wont-close-all-the-way |

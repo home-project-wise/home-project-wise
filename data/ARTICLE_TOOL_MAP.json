@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "cabinet-door-wont-close-all-the-way",
+      "path": "website/articles/cabinet-door-wont-close-all-the-way.html",
+      "class": "C",
+      "decisionSentence": "When a cabinet door won't close all the way, watch where it stops before you touch a screw: something in the way, a hinge that moved, too much soft-close damping, a misplaced catch or a warped door each behaves differently.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A repair guide; the cause is found by watching where the door stops."
+    },
+    {
       "slug": "air-mattress-vs-sleeper-sofa",
       "path": "website/articles/air-mattress-vs-sleeper-sofa.html",
       "class": "C",
@@ -1144,11 +1154,11 @@
     }
   ],
   "summary": {
-    "articleCount": 111,
+    "articleCount": 112,
     "classCounts": {
       "A": 11,
       "B": 3,
-      "C": 97
+      "C": 98
     },
     "existingToolLinksAlreadyPresent": 11,
     "editorialDeepLinksNeeded": 0,

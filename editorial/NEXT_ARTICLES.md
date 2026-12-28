@@ -7,7 +7,6 @@ Updated 2026-12-27 (Claude), after the site audit. Take the first row that is no
 
 | Order | Title |
 |---|---|
-| 4 | Cabinet Door Won't Close All the Way |
 | 5 | Smart Plug Won't Connect to Wi-Fi (first setup) |
 | 6 | How to Remove Command Strips Without Damaging Paint |
 | 7 | Towel Bar Keeps Falling Off |
