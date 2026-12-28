@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { estimatePrice, findBasePrice } from '../src/estimate.js';
+import worker from '../src/worker.js';
+
+const now = new Date('2026-12-23T00:00:00Z');
+const base = findBasePrice('US', 'portland-cement');
+const months = Array.from({ length: 12 }, (_, i) => ({ period: `2025-${String(i + 1).padStart(2, '0')}`, value: 200 }));
+const signal = { status: 'index_signal', market: 'US', history: months, latest: { period: '2026-11', value: 210 } };
+
+test('scales the base price by movement within one series', () => {
+  const out = estimatePrice({ base, signal, now });
+  assert.equal(out.value, 168);
+  assert.equal(out.evidenceType, 'model_estimate');
+  assert.equal(out.confidence, 'low');
+});
+
+test('returns no number when any input is missing or stale', () => {
+  const cases = [
+    { base: null, signal },
+    { base, signal: null },
+    { base, signal: { ...signal, market: 'GB' } },
+    { base, signal: { ...signal, history: months.slice(1) } },
+    { base, signal: { ...signal, latest: { period: '2026-01', value: 210 } } },
+    { base: { ...base, period: '2020' }, signal },
+  ];
+  for (const c of cases) {
+    const out = estimatePrice({ ...c, now });
+    assert.equal(out.status, 'insufficient_evidence');
+    assert.equal(out.value, undefined);
+  }
+});
+
+test('/api/estimate without a base price makes no upstream call', async () => {
+  let calls = 0;
+  const res = await worker.fetch(new Request('https://x/api/estimate?material=osb-sheet&market=US'), {}, {}, { fetchImpl: async () => { calls += 1; } });
+  assert.equal((await res.json()).reason, 'no_base_price');
+  assert.equal(calls, 0);
+});
