@@ -185,3 +185,28 @@ test('free sitemap discovery is available without paid search keys and fails clo
   const blocked = buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants: [{ ...merchants[0], termsReviewed: false }] });
   assert.equal(blocked.mode, 'mock');
 });
+
+
+test('public GB market signal uses ONS indexes without converting them to retail prices', async () => {
+  let requested = '';
+  const response = await call('/api/market-signal?market=GB&material=osb-sheet', {}, env, {
+    fetchImpl: async (url) => {
+      requested = String(url);
+      return { status: 200, json: async () => ({ months: [
+        { date: '2025 NOV', value: '100' },
+        { date: '2026 OCT', value: '109' },
+        { date: '2026 NOV', value: '110' },
+      ] }) };
+    },
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(requested, /errf/);
+  assert.equal(body.market, 'GB');
+  assert.equal(body.indicator.name, 'Import Producer Price Index');
+  assert.match(body.indicator.label, /not OSB-only/);
+  assert.equal(body.indicator.unit, 'index_points');
+  assert.equal(body.latest.value, 110);
+  assert.equal(body.range, undefined);
+  assert.match(body.disclosure, /not a retail price/);
+});
