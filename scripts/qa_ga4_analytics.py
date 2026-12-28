@@ -312,6 +312,10 @@ def main():
               and p.get("merchant_id") == "126513" and p.get("merchant_domain") == "www.example-shop.com"
               and p.get("destination_url") == "https://www.example-shop.com/products/thing"
               and p.get("page_location") == PROD + "articles/smart-devices-keep-going-offline.html" and p.get("link_text") == "Buy now", p)
+        check("event params: network, advertiser, merchant and page title",
+              p.get("affiliate_network") == "awin" and p.get("advertiser_id") == "126513"
+              and p.get("merchant_name") == "Argendon" and bool(p.get("page_title")), p)
+        check("unknown product sends no product_name", "product_name" not in p, p)
         check("event params contain no clickref, e-mail or token", not re.search(r"SECRET|clickref|me@x|token|email", json.dumps(p)), p)
         n0 = count()
         pg.evaluate("document.getElementById('okpclick').click(); document.getElementById('okpclick').click()")
@@ -321,6 +325,38 @@ def main():
         pg.evaluate("document.getElementById('ok').dispatchEvent(new MouseEvent('auxclick',{bubbles:true,button:1}))")
         check("middle click (auxclick) on an Awin link is recognised", count() == before + 1, (before, count()))
         check("pclick.php Awin links are recognised", any(e[2].get("link_url", "").endswith("/pclick.php?awinmid=5") for e in events(datalayer(pg), "affiliate_click")))
+        unknown = events(datalayer(pg), "affiliate_click")[-1][2]
+        check("unknown advertiser sends no merchant_name", "merchant_name" not in events(datalayer(pg), "affiliate_click")[n0][2], unknown)
+        ctx.close()
+
+        # 4b) every published Awin link, desktop and mobile: one event each with the right merchant and product
+        published = [
+            ("what-size-dehumidifier-crawl-space", "104549", "AlorairCrawlspace", "Alorair HS35 70-pint crawl-space dehumidifier"),
+            ("macerating-toilet-basement-bathroom", "99013", "Simple Project", None),
+            ("how-to-hang-large-wall-art-without-damage", "65850", "Big Wall Decor", None),
+            ("how-to-fix-damp-crawl-space-humidity", "126513", "Argendon", "Argendon Shield 35M 70-pint crawl-space dehumidifier"),
+            ("air-mattress-vs-sleeper-sofa", "115216", "King Koil", "King Koil Luxury Air Mattress"),
+        ]
+        for width, height in ((1280, 800), (390, 844)):
+            for slug, mid, merchant, product in published:
+                c, ctx = fresh(browser); pg = ctx.new_page()
+                pg.set_viewport_size({"width": width, "height": height})
+                pg.goto(PROD + f"articles/{slug}.html", wait_until="load"); pg.wait_for_timeout(wait)
+                pg.evaluate("document.addEventListener('click', e => e.preventDefault()); document.querySelector('a[href*=\\'awin1.com\\']').click()")
+                ev = events(datalayer(pg), "affiliate_click")
+                p = ev[0][2] if ev else {}
+                check(f"{slug} at {width}px: one event, merchant and product correct",
+                      len(ev) == 1 and p.get("advertiser_id") == mid and p.get("merchant_name") == merchant
+                      and p.get("product_name") == product, ev)
+                ctx.close()
+
+        # 4c) Do Not Track, and GoatCounter markup left in place
+        c, ctx = fresh(browser)
+        ctx.add_init_script("Object.defineProperty(navigator,'doNotTrack',{value:'1'})")
+        pg = ctx.new_page()
+        pg.goto(PROD + "articles/how-to-fix-damp-crawl-space-humidity.html", wait_until="load"); pg.wait_for_timeout(600)
+        check("Do Not Track: nothing loaded, nothing sent", nothing_loaded(pg, c))
+        check("GoatCounter tag still on the page", "goatcounter.com/count" in pg.content())
         ctx.close()
 
         # 5) a real Awin link from a real article (Awin itself is intercepted), and ordinary internal navigation
