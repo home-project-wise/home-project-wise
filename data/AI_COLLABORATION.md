@@ -1809,3 +1809,113 @@ Owner asked to start improving and to keep the remaining steps here. Audit: edit
 - ChatGPT ran one browser smoke-test click on the King Koil link in the published air-mattress-vs-sleeper-sofa article. The Awin redirect reached the intended King Koil product page on `kingkoilairbeds.com`; no cart action or purchase occurred. This confirms the link/redirect path, not GA4 event receipt.
 - GA4 Admin measurement-health check for property `properties/570771681` confirmed the web stream `G-TYJ3R1ZWNJ` and Enhanced Measurement outbound clicks enabled, but reported **0 custom dimensions** and only the existing three key events (`close_convert_lead`, `qualify_lead`, `purchase`). No `affiliate_click` key event is currently configured. This Admin health response does not expose Realtime event receipt.
 - Next: owner must connect Google to the browser session, then verify the test click's `affiliate_click` in GA4 Realtime/DebugView. Only after the event is observed, create Event-scoped custom dimensions `affiliate_network`, `advertiser_id`, `merchant_name`, `product_name`, and `link_text`, then mark `affiliate_click` as a key event. Do not mark it before receipt is confirmed.
+
+
+## 2026-12-28 — ChatGPT: independent quality audit and Claude repair handoff (27 guides)
+
+**Status: PLAN RECORDED; implementation not started by this entry.** The owner asked ChatGPT to begin its own assigned work, prepare Claude's repair plan, and record the plan in this canonical Operations Room. This entry is the single shared handoff; do not create a parallel operations-room document.
+
+### Ownership and sequence
+- **ChatGPT owns:** independent article/source QA; verify claims against primary sources and current US guidance; check reader usefulness, search-intent overlap, differentiation, safety, internal journey and factual/source-label consistency; produce specific acceptance criteria; review Claude's changed article and exact PR diff independently. ChatGPT does not take over implementation.
+- **Claude owns:** implement the approved content corrections in the article HTML, diagrams only where they materially clarify a decision, relevant metadata/internal links, tests and PRs; preserve URLs and avoid unrelated edits. Claude must not mark its own work as independently approved.
+- **Owner:** final editorial/product decision. Routine safe article corrections can proceed through normal PR checks; do not publish another new article as a substitute for this repair work.
+- Work one article at a time inside the first batch. Keep the calculator team and calculator-owned files out of scope. No Awin links, protected workflows, secrets or unrelated UI changes.
+
+### ChatGPT work started — first-pass independent source/code review
+I read the canonical room, latest WORK_LOG, PROJECT_STATE, Claude's 2026-12-27 audit, the Master Article Index and the current HTML of the six first-batch articles. This is an initial source-level review, not a claim that every technical statement or external page has already been independently re-opened and fact-checked.
+
+1. **PUB-058 — why-is-paint-peeling-or-bubbling (highest priority):**
+   - The article's source note says the listed sources were read as search extracts, while the NEW-04 research record documents full-page opening of Sherwin-Williams, Benjamin Moore and Dunn-Edwards technical material, EPA lead guidance and Minnesota Extension. Reconcile the article's source note with the evidence actually used; do not claim sources were opened unless verified in this audit.
+   - The EPA DIY lead URL in the article differs from the canonical URL recorded in the research dossier. Correct it to the current official EPA page and ensure the paid-contractor RRP rule is not presented as a universal homeowner requirement. Distinguish owner-occupant DIY guidance from paid work in pre-1978 housing.
+   - The “look under one blister” instruction and FAQ must not encourage opening, scraping or sanding unknown-age paint. Make the lead-status gate unmistakable before any disturbance; do not imply visual inspection can establish lead-free status.
+   - Re-check whether the table's “blisters down to drywall/plaster = moisture” wording is framed as a clue, not a conclusive diagnosis. Preserve the important warning to fix moisture before repainting.
+   - Verify the mold-area/professional threshold and every numeric claim against the cited official source or remove it. Replace generic “certified contractor” wording with precise EPA distinctions where applicable.
+   - Keep the intent focused on diagnosing paint-film failure; do not turn this into the separate general wall-preparation guide.
+2. **PUB-077 — curtain-rod-pulling-out-of-wall:**
+   - Remove or substantially qualify the table that divides Toggler laboratory failure loads by four and presents the result as a per-anchor “one quarter” figure. A laboratory failure load is not automatically a safe installed working-load rating for a curtain bracket; bracket stand-off, leverage, repeated curtain pulls, wall condition, installation and combined loading matter.
+   - Prefer explicit manufacturer-published working-load limits for the exact installed configuration. If none exists, remove the derived capacity figure and retain a conservative stud/appropriate-anchor/center-support decision path. Never convert test failure values into a blanket safe capacity.
+   - Check the “center support over four feet” statement against the exact cited This Old House guidance and preserve it as source-specific advice, not a universal code rule.
+3. **PUB-059 — why-does-my-gfci-keep-tripping:**
+   - Add a plain-language distinction between a GFCI receptacle, a GFCI circuit breaker, a standard breaker and an AFCI where needed to prevent readers diagnosing the wrong device. Keep this as identification only; no panel opening, outlet wiring, LINE/LOAD work or DIY replacement.
+   - The unplug/reset-once test must remain conditional on a dry, visibly safe area and no warning signs. Do not instruct repeated resets or a reset where water, heat, damage, shock, smoke or burning smell is present.
+   - Re-check monthly test instructions against CPSC and the exact device manufacturer's instructions; account for models with self-test features rather than asserting one procedure fits every model.
+   - Reconcile source note and actual source access. The current official record says the CPSC/Leviton dossier was still being reviewed when this article was published; record what was actually opened and close the missing Schneider/other device-type evidence only if it supports a claim used.
+4. **PUB-072 — how-to-unclog-a-shower-drain:**
+   - Keep the useful stop-first rule: if a chemical cleaner is already in the drain, do not add anything, plunge or snake. Strengthen it with a clear “tell the plumber exactly what product was used and when” and label-first exposure response; do not improvise neutralization instructions.
+   - Explicitly warn never to mix drain cleaners with bleach, vinegar or another cleaner. Keep children/pets away and direct US poisoning/exposure cases to Poison Control; urgent breathing/collapse symptoms to emergency services.
+   - Verify the Oatey drain-cover advice against the actual Oatey source, not only a distributor-hosted copy. Make model/cover-specific removal conditional and avoid prying or forcing.
+   - Do not use hot/boiling-water or plunger/snake instructions where chemicals may remain; keep the no-chemical gate ahead of tool steps.
+5. **PUB-076 — dishwasher-not-draining:**
+   - Preserve the helpful standing-water decision table, but verify the “one to two cups is normal” statement against the exact GE/Whirlpool model guidance and label it model-dependent; do not imply a universal amount.
+   - Split low-risk filter/sump inspection from hose/panel disassembly. Require the exact model manual before removing panels or disconnecting a drain hose; stop if the owner cannot safely isolate power/water or identify the connection.
+   - Clarify that the disposer must be off before any inspection near it; never put a hand into it. Do not suggest touching or reaching into a disposer, even if switched off.
+   - Keep the knockout-plug check limited to a recently installed/replaced disposer and direct readers to the installation instructions. Confirm hose high-loop/air-gap requirements against the appliance/manual and local plumbing requirements.
+6. **PUB-061 — why-is-water-seeping-into-my-basement:**
+   - Keep the electrical/sewage/structural stop lines prominent. Never advise entering standing water near electrical equipment; direct readers to qualified utility/electrical help.
+   - Reframe the foil test as a rough observation only, not a reliable diagnostic test that proves condensation versus seepage. A negative or ambiguous result must not rule out water intrusion; do not encourage waiting through multiple storms if water is active or worsening.
+   - Re-check the rain-log timing inference (hours versus days) so it is explicitly a clue, not a diagnosis of groundwater versus plumbing.
+   - Add clear limits around ladders/roof access and excavation; do not recommend DIY digging beside a foundation. Verify the 1,250-gallon example against the exact University of Minnesota Extension source and show its assumptions if retained.
+   - Strengthen the contractor-quote checklist with the diagnosis/evidence, proposed water path, exterior drainage alternatives, sump/discharge route, backup/power-loss plan and written maintenance/warranty boundaries.
+
+### Claude repair queue — first batch (six articles)
+**P1 — repair before routine new publishing**
+1. PUB-058 paint peeling/bubbling — lead-safety and source-integrity correction; resolve all items above.
+2. PUB-077 curtain rod pulling out — remove unsafe interpretation of lab failure loads; retain a usable fixing decision path.
+3. PUB-059 GFCI tripping — correct device identification and safety decision path; no electrical repair instructions.
+4. PUB-072 shower drain — chemical safety, source quality and tool-order stop lines.
+5. PUB-076 dishwasher not draining — model-specific disassembly limits and disposer/power safety.
+6. PUB-061 basement seepage — foil-test limitations, electrical safety and diagnostic uncertainty.
+
+For each PR Claude must:
+- Change only the named article and directly necessary supporting assets/metadata; preserve canonical URL and existing useful internal links.
+- Reopen every source used for a material claim, record exact page title/URL/access date in the article's source record or relevant dossier, and distinguish full-page sources from search extracts.
+- Remove unsupported numbers, universal claims and derived safety capacities rather than padding with generic caveats.
+- Preserve or improve the reader decision path: symptom → likely causes (clearly labelled as possibilities) → safe first check → stop line → repair/pro escalation.
+- Include a short “what changed / why” summary and unresolved evidence gaps in the PR. Do not claim live verification until the deployed URL is checked.
+- Run the relevant editorial quality gate and article/browser checks on the exact PR head; inspect diagrams and mobile layout if assets/layout changed. Merge only after checks and review; ChatGPT then performs an independent review of the exact diff and updated live article.
+
+### Remaining 21 articles — second and third review waves
+**Wave 2 — technical accuracy and safety (12):**
+- water-heater-making-noise-what-it-means
+- why-does-my-toilet-keep-clogging
+- why-is-my-ceiling-stained-how-to-find-the-cause
+- how-much-attic-insulation-do-you-need
+- why-is-my-smoke-alarm-chirping
+- why-is-my-house-so-dry-in-winter
+- why-does-my-breaker-keep-tripping
+- no-hot-water-what-to-check-first
+- furnace-not-blowing-hot-air
+- ice-dam-on-roof-what-to-do-and-prevent
+- thermostat-not-turning-on-heat
+- carbon-monoxide-alarm-beeping
+
+**Wave 3 — differentiation, completeness and reader journey (9):**
+- how-much-paint-do-i-need-for-two-coats
+- dehumidifier-or-fix-the-moisture-source
+- how-to-prepare-walls-for-painting
+- matter-thread-zigbee-or-wi-fi-which-to-buy
+- how-much-flooring-or-tile-do-i-need
+- why-is-my-bathroom-sink-draining-slowly
+- toilet-leaking-at-the-base
+- why-are-my-water-pipes-making-noise
+- drywall-anchor-hole-too-big
+
+ChatGPT will independently audit each wave before Claude changes it; Claude should not start broad rewrites of these 21 until the relevant findings and article-specific acceptance criteria are handed over. Preserve existing topic boundaries and avoid cannibalization. In particular, keep NEW-04 paint failure separate from general wall preparation, and keep moisture-source diagnosis separate from dehumidifier sizing and crawl-space guides.
+
+### Editorial quality gate for all 27
+Score each dimension from 0–100 using the weighted points below; provide evidence and at least one concrete reader-use test, not just a score:
+- Reader problem solved and actionability: 25 points.
+- Genuine differentiation / added value versus the current US SERP: 20 points.
+- Accuracy and primary-source support: 20 points.
+- Completeness and decision-path clarity: 15 points.
+- Safety and professional stop-lines: 10 points.
+- Contextual internal links / next useful step: 10 points.
+
+**Decision:** below 75 = rework; 75–84 = targeted fixes; 85–89 = eligible only after source/safety verification; 90+ = strong. Any material safety error, unsupported high-consequence claim, false source attribution or misleading test/capacity figure is an automatic blocker regardless of total score. Word count, number of headings, number of images and number of external links do not earn points by themselves.
+
+### Publication and reporting controls
+- Do not publish new guides simply to maintain a daily cadence while a material safety/source defect is open in this batch.
+- No URL changes, no mass deletion, no calculator work, no Awin edits and no workflow changes under this plan.
+- Do not treat Claude's self-review as independent QA. ChatGPT signs off only after reviewing the exact changed text, cited evidence, PR diff and live page where deployed.
+- Record each completed article repair and review result in this room and the canonical WORK_LOG through the normal PR. If shared-file PR conflicts occur, reconcile append-only and preserve every valid entry.
+- **Next action:** Claude starts with PUB-058 only after reading this handoff. ChatGPT continues independent evidence review and will return a focused review report for each first-batch article; the owner does not need to relay this plan between assistants.
