@@ -206,6 +206,17 @@ test('scheduled collection stays disabled even when a product is injected until 
   assert.equal(await store.get('verified-state', 'json'), null);
 });
 
+
+test('verified-page collection can be enabled while public discovery remains disabled', async () => {
+  const store = kv();
+  const result = await entry.scheduled({}, { PRICES: store, COLLECTION_ENABLED: 'true' }, null, {
+    now, products: [], fetchImpl: async () => { throw new Error('no network expected'); },
+  });
+  assert.equal(result.status, 'discovery_disabled');
+  assert.ok(await store.get('verified-state', 'json'));
+  assert.equal(await store.get('search-budget:2026-12', 'json'), null);
+});
+
 test('scheduled collector does not run public search when no seller is approved', async () => {
   const store = kv();
   const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', COLLECTION_ENABLED: 'true', DISCOVERY_ENABLED: 'true' };
