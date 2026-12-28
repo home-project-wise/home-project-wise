@@ -10,6 +10,17 @@
   var PATHS = ['/cread.php', '/awclick.php', '/pclick.php'];
   var SENSITIVE = ['q','s','search','query','keyword','keywords','email','e-mail','mail','name','first_name',
     'last_name','phone','tel','token','key','password','pass','auth','session','sid','address','zip','postcode','postal'];
+  // Names are looked up from the clicked link's own awinmid and destination, never from the page.
+  var MERCHANTS = {
+    '65850': 'Big Wall Decor', '99013': 'Simple Project', '104549': 'AlorairCrawlspace',
+    '115216': 'King Koil', '126513': 'Argendon'
+  };
+  // Single-product destinations only; collection links have no product name.
+  var PRODUCTS = {
+    '104549/products/alorair-70-ppd-crawl-space-dehumidifier-sentinel-hs35': 'Alorair HS35 70-pint crawl-space dehumidifier',
+    '126513/products/crawl-space-dehumidifier-shield-35m': 'Argendon Shield 35M 70-pint crawl-space dehumidifier',
+    '115216/products/king-koil-luxury-air-mattress': 'King Koil Luxury Air Mattress'
+  };
   var KEEP = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
   var ready = false;
   var clickHandler = null;
@@ -73,13 +84,18 @@
         if (!mid || !/^\d{1,10}$/.test(mid) || u.searchParams.get('awinaffid') !== PUBLISHER) return null;
         var dest = null;
         try { dest = new URL(u.searchParams.get('ued') || ''); } catch (_) {}
-        return {
+        var details = {
+          affiliate_network: 'awin', advertiser_id: mid,
           link_url: 'https://' + host + u.pathname + '?awinmid=' + mid,
           link_domain: host, merchant_id: mid,
           merchant_domain: dest ? dest.hostname.toLowerCase() : '',
           destination_url: dest ? (dest.origin + dest.pathname).slice(0, 100) : '',
           link_text: String(a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80)
         };
+        if (MERCHANTS.hasOwnProperty(mid)) details.merchant_name = MERCHANTS[mid];
+        var product = mid + (dest ? dest.pathname.replace(/\/$/, '') : '');
+        if (PRODUCTS.hasOwnProperty(product)) details.product_name = PRODUCTS[product];
+        return details;
       } catch (_) { return null; }
     }
     var last = { el: null, at: 0 };
@@ -95,6 +111,7 @@
         last = { el: a, at: now };
         d.page_location = cleanUrl(location.href);
         d.page_path = location.pathname;
+        d.page_title = String(document.title || '').slice(0, 300);
         d.transport_type = 'beacon';
         gtag('event', 'affiliate_click', d);
       } catch (_) {}
