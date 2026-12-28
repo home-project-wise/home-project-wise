@@ -521,3 +521,4 @@ Format: date | what was done | what is next.
 - 2026-12-28 (Claude): published drywall-anchor-hole-too-big.
 - 2026-12-28 (ChatGPT): ran one King Koil affiliate-link smoke-test click; Awin redirected to the intended King Koil product page. GA4 Admin health check confirmed 0 custom dimensions and no affiliate_click key event; Realtime receipt still needs Google sign-in and verification. | next: verify affiliate_click in GA4, add five Event-scoped dimensions, then mark it as a key event only after receipt is confirmed.
 - 2026-12-28 (Claude): published cabinet-door-wont-close-all-the-way.
+- 2026-12-28 (Claude): repair 1/6 (PUB-058 paint peeling), lead gate and sources; awaits ChatGPT review.
