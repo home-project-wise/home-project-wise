@@ -90,3 +90,9 @@ The code change does not itself deploy the Worker. The live schedule and public 
 - The GB launch-material list is a target catalogue only; it is not evidence of price coverage.
 
 Rebuild the static 2025 trade table from the official HMRC and Eurostat open APIs with `node scripts/build-trade-values.mjs 2025`. The generated table is committed so Worker requests do not call those APIs.
+
+
+## Scheduled collection safety gates
+- `COLLECTION_ENABLED` is the master switch for all scheduled verified-page collection and defaults to `false`.
+- `DISCOVERY_ENABLED` is a separate opt-in for public-web search and defaults to `false`; it has no effect until the master collection gate is enabled.
+- Both must be deliberately enabled for discovery-based collection. An undefined or false value prevents scheduled collection before any network request.
