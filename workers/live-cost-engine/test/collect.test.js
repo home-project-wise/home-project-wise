@@ -192,7 +192,7 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
 
 test('scheduled collector does not run public search when no seller is approved', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', DISCOVERY_ENABLED: 'true' };
   let calls = 0;
   const result = await entry.scheduled({ scheduledTime: now().getTime() }, env, null, {
     now, fetchImpl: async () => { calls += 1; throw new Error('must not run'); },
