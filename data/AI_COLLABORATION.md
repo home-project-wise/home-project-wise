@@ -1802,3 +1802,10 @@ Owner asked to start improving and to keep the remaining steps here. Audit: edit
 
 ## 2026-12-28 — Claude: anchor hole guide published
 - drywall-anchor-hole-too-big (PUB-078). Owner asks for real added and competitive value on every article: check competitor pages before drafting the next one. Next in queue: cabinet door won't close all the way.
+
+
+## 2026-12-28 — ChatGPT: PR #739/#740 merged; affiliate-click smoke test and GA4 follow-up
+- Owner reports PR #739 (GA4 affiliate event parameters) and PR #740 (King Koil affiliate registry) merged after their required checks were green; the production deployment run succeeded and the deployed `analytics.js` includes the new parameters. These merge/deployment facts are owner-reported in this entry.
+- ChatGPT ran one browser smoke-test click on the King Koil link in the published air-mattress-vs-sleeper-sofa article. The Awin redirect reached the intended King Koil product page on `kingkoilairbeds.com`; no cart action or purchase occurred. This confirms the link/redirect path, not GA4 event receipt.
+- GA4 Admin measurement-health check for property `properties/570771681` confirmed the web stream `G-TYJ3R1ZWNJ` and Enhanced Measurement outbound clicks enabled, but reported **0 custom dimensions** and only the existing three key events (`close_convert_lead`, `qualify_lead`, `purchase`). No `affiliate_click` key event is currently configured. This Admin health response does not expose Realtime event receipt.
+- Next: owner must connect Google to the browser session, then verify the test click's `affiliate_click` in GA4 Realtime/DebugView. Only after the event is observed, create Event-scoped custom dimensions `affiliate_network`, `advertiser_id`, `merchant_name`, `product_name`, and `link_text`, then mark `affiliate_click` as a key event. Do not mark it before receipt is confirmed.
