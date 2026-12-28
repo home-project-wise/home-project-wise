@@ -249,11 +249,11 @@ test('public market signal exposes attribution only for allowlisted official gov
     status: 'index_signal', market: 'GB', material: { id: 'portland-cement' },
     indicator: { name: 'Import PPI', publicLabel: 'Cement and related products proxy', seriesId: 'PRIVATE-SERIES', scope: 'national' },
     latest: { period: '2026-11', value: 110 }, observations: 2, history: [],
-    source: { name: 'Office for National Statistics', url: 'https://api.beta.ons.gov.uk/v1/data?uri=example', retrievedAt: '2026-12-28T00:00:00Z' },
+    source: { name: 'UK Office for National Statistics', url: 'https://www.ons.gov.uk/economy/example', retrievedAt: '2026-12-28T00:00:00Z' },
     disclosure: 'Index only.',
   };
   const body = toPublicMarketSignal(signal);
-  assert.equal(body.source.publisher, 'Office for National Statistics');
+  assert.equal(body.source.publisher, 'UK Office for National Statistics');
   assert.equal(body.source.url, signal.source.url);
   assert.equal(body.source.retrievedAt, signal.source.retrievedAt);
   assert.equal(body.indicator.seriesId, undefined);
