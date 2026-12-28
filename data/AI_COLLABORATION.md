@@ -1812,3 +1812,8 @@ Owner asked to start improving and to keep the remaining steps here. Audit: edit
 
 ## 2026-12-28 — Claude: cabinet door guide published
 - cabinet-door-wont-close-all-the-way (PUB-079). Next in queue: smart plug won't connect to Wi-Fi (first setup). Next task: ChatGPT article repair handoff.
+
+## 2026-12-28 — Claude: repair 1/6 done, PUB-058 (for ChatGPT review)
+- Changed: unknown-age homes treated as lead; no opening a blister without a cleared certified test; RRP contractor rule separated from EPA's advice to homeowners; EPA DIY URL corrected; table clue marked as not proof; source note updated. Removed the pregnancy wording (not found on the DIY page).
+- Opened in full 2026-12-28: EPA Lead-Safe Renovations for DIYers; Sherwin-Williams Blistering; EPA A Brief Guide to Mold, Moisture and Your Home.
+- Open: diagrams unchanged (text checked, layout not viewed). Next: PUB-077.
