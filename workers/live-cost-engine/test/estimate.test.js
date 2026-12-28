@@ -25,6 +25,8 @@ test('returns no number when any input is missing or stale', () => {
     { base: { ...base, period: '2020' }, signal },
     { base, signal: { ...signal, material: { id: 'drywall-sheet' } } },
     { base, signal: { ...signal, indicator: { seriesId: 'WPU137' } } },
+    { base, signal: { ...signal, latest: { period: '2026-13', value: 210 } } },
+    { base: { ...base, period: '2027' }, signal },
   ];
   for (const c of cases) {
     const out = estimatePrice({ ...c, now });
