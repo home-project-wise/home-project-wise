@@ -94,7 +94,7 @@ test('scheduled discovery reserves at most one search and stores a qualified US 
       }),
     };
   };
-  const result = await collectNext(env, { fetchImpl, now, sellers: [1,2,3].map((i) => ({ id: 'web:seller'+i+'.com', label: 'seller'+i, hosts: ['seller'+i+'.com'] })) });
+  const result = await collectNext(env, { fetchImpl, now, sellers: [1,2,3].map((i) => ({ id: 'web:seller'+i+'.com', label: 'seller'+i, hosts: ['seller'+i+'.com'], termsReviewed: true, automatedUseAllowed: true })) });
   assert.equal(calls, 1);
   assert.equal(result.status, 'range');
   assert.equal(result.offers, 6);
@@ -134,7 +134,7 @@ test('scheduled discovery targets GB metric specs and stores only VAT and delive
       }),
     };
   };
-  const result = await collectNext(env, { fetchImpl, now, sellers: [1,2,3].map((i) => ({ id: 'web:seller'+i+'.co.uk', label: 'seller'+i, hosts: ['seller'+i+'.co.uk'] })) });
+  const result = await collectNext(env, { fetchImpl, now, sellers: [1,2,3].map((i) => ({ id: 'web:seller'+i+'.co.uk', label: 'seller'+i, hosts: ['seller'+i+'.co.uk'], termsReviewed: true, automatedUseAllowed: true })) });
   assert.equal(requestBody.country, 'united kingdom');
   assert.match(requestBody.query, /25 kg/);
   assert.equal(result.status, 'range');
@@ -252,7 +252,7 @@ test('sparse discovery preserves a fresh range and schedules retry before its ex
       results: [searchResult('https://single-seller.com/products/portland-cement-94lb', 'Portland Cement 94 lb Bag', '19.99')],
     }),
   });
-  const result = await collectNext(env, { fetchImpl, now, sellers: [{ id: 'web:single-seller.com', label: 'single', hosts: ['single-seller.com'] }] });
+  const result = await collectNext(env, { fetchImpl, now, sellers: [{ id: 'web:single-seller.com', label: 'single', hosts: ['single-seller.com'], termsReviewed: true, automatedUseAllowed: true }] });
   assert.equal(result.status, 'preserved_previous_range');
   assert.equal(result.observedStatus, 'individual_offers');
   assert.equal(Date.parse(result.nextAt) - now().getTime(), 6 * 3_600_000);
