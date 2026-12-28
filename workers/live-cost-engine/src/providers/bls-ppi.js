@@ -15,7 +15,7 @@ const API = 'https://api.bls.gov/publicAPI/v2/timeseries/data/';
 const BLS_TIMEOUT_MS = 30_000;
 
 function parseMonth(point) {
-  if (!/^M(?:0[1-9]|1[0-2])$/.test(point.period || '') || !/^\\d{4}$/.test(point.year || '')) return null;
+  if (!/^M(?:0[1-9]|1[0-2])$/.test(point.period || '') || !/^\d{4}$/.test(point.year || '')) return null;
   const value = Number(point.value);
   if (!Number.isFinite(value) || value <= 0) return null;
   return { period: `${point.year}-${point.period.slice(1)}`, value, preliminary: (point.footnotes || []).some((f) => f.code === 'P') };
