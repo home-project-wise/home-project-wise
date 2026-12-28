@@ -47,6 +47,7 @@ export function estimatePrice({ base, signal, now = new Date() }) {
       latestPeriod: latest.period, latestPreliminary: Boolean(latest.preliminary),
     },
     source: { publisher: base.publisher, url: base.url },
+    indexSource: signal.source?.url ? { publisher: signal.source.name, url: signal.source.url, retrievedAt: signal.source.retrievedAt } : undefined,
     disclosure: 'A modelled national reference, not an observed price or a local quote. ' + base.basis,
   };
 }
