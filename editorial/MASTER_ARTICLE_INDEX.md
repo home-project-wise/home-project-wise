@@ -119,6 +119,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-075 | Why Are My Water Pipes Making Noise? | `why-are-my-water-pipes-making-noise` | PUBLISHED 2026-12-27 (PR #724). Class C. EPA WaterSense and Roto-Rooter opened. |
 | PUB-076 | Dishwasher Not Draining? What to Check, in Order | `dishwasher-not-draining` | PUBLISHED 2026-12-27. Class C. Two Whirlpool and two GE Appliances help pages opened. |
 | PUB-077 | Curtain Rod Pulling Out of the Wall? How to Fix It | `curtain-rod-pulling-out-of-wall` | PUBLISHED 2026-12-27. Class C. This Old House page and two Toggler data sheets. |
+| PUB-078 | Drywall Anchor Hole Too Big? Measure It, Then Fix It | `drywall-anchor-hole-too-big` | PUBLISHED 2026-12-28. Class C. Toggler and SNAPTOGGLE data sheets opened. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
