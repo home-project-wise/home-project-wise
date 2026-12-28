@@ -213,7 +213,11 @@ test('public GB market signal uses ONS indexes without converting them to retail
 
 
 test('ONS market signal uses a bounded stale cache when the public endpoint is unavailable', async () => {
-  const store = createMemoryStore();
+  const values = new Map();
+  const store = {
+    get: async (key, type) => values.has(key) ? (type === 'json' ? JSON.parse(values.get(key)) : values.get(key)) : null,
+    put: async (key, value) => values.set(key, value),
+  };
   const cachedEnv = { ...env, PRICES: store };
   const start = new Date('2026-12-20T00:00:00Z');
   let calls = 0;
