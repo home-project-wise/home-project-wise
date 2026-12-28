@@ -120,9 +120,10 @@ test('public BLS market signal endpoint returns index context separately from re
   assert.equal(body.indicator.unit, 'index_points');
   assert.equal(body.range, undefined);
   assert.match(body.disclosure, /not a retail price/);
-  assert.equal(body.source, undefined);
+  assert.equal(body.source.publisher, 'U.S. Bureau of Labor Statistics');
+  assert.match(body.source.url, /^https:\/\/data\.bls\.gov\//);
+  assert.equal(body.source.retrievedAt, '2026-12-17T12:00:00.000Z');
   assert.equal(body.indicator.seriesId, undefined);
-  assert.equal(JSON.stringify(body).includes('Bureau of Labor Statistics'), false);
   assert.equal((await call('/api/market-signal?material=not-a-material')).status, 400);
 });
 
