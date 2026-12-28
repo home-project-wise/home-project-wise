@@ -168,7 +168,7 @@ export async function collectNext(env, deps = {}) {
     name: 'verified-pages', sellers,
     find: async () => ({ offers: directOffers, sellers, issues: [] }),
   };
-  const searchProvider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl });
+  const searchProvider = createTavilyProvider({ apiKey: env.TAVILY_API_KEY, fetchImpl: deps.fetchImpl, approvedSellers: sellers });
   const result = await getPrices({
     market: job.market, material: job.material, zip: NATIONAL_POSTAL[job.market],
     scope: 'national', [job.field]: job.value,
@@ -233,7 +233,7 @@ export default {
     // observations until at least one seller has passed the explicit source approval gate.
     const approvedSellers = deps.sellers || SELLERS;
     const approvedProducts = deps.products || PRODUCTS;
-    if (!approvedSellers.length || !approvedProducts.length) return { status: 'no_approved_sellers', verifiedProducts: approvedProducts.length };
+    if (!approvedSellers.length) return { status: 'no_approved_sellers', verifiedProducts: approvedProducts.length };
     await collectNext(env, deps);
     await collectNext(env, deps);
   },
