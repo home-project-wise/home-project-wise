@@ -31,6 +31,6 @@ export function benchmarkFor(market, material, table, now = new Date()) {
     status: 'benchmark', evidenceType: 'trade_unit_value', label: 'Import value benchmark, not a retail price',
     market, material, currency: row.currency, unit: row.unit, value: row.value, period: String(row.year),
     hsCodes: row.codes, confidence: 'low', proxy: row.proxy, source,
-    disclosure: 'Average customs value of imports. Excludes domestic distribution, VAT and retail margin.' + (row.proxy ? ' The customs category is broader than this material.' : ''),
+    disclosure: 'Average customs value of imports, not a retail price. Excludes domestic distribution, VAT and retail margin.' + (row.proxy ? ' The customs category is broader than this material.' : ''),
   };
 }
