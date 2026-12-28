@@ -82,12 +82,13 @@ export function toPublicMarketSignal(signal) {
     latest: signal.latest, previous: signal.previous,
     monthOverMonthPercent: signal.monthOverMonthPercent, yearOverYearPercent: signal.yearOverYearPercent,
     observations: signal.observations, history: signal.history,
-    disclosure: 'This is a broad market trend indicator, not a retail price or a local material quote.',
+    disclosure: signal.disclosure || 'This is a broad market trend indicator, not a retail price or a local material quote.',
   };
 }
 
 
 const MARKET_SIGNAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const MARKET_SIGNAL_STALE_MAX_MS = 7 * 24 * 60 * 60 * 1000;
 
 async function loadMarketSignal({ env, deps, market, material, now }) {
   if (market === 'GB') {
@@ -100,11 +101,18 @@ async function loadMarketSignal({ env, deps, market, material, now }) {
     if (cached?.body && Number.isFinite(cachedAt) && now.getTime() >= cachedAt && now.getTime() - cachedAt < MARKET_SIGNAL_CACHE_TTL_MS) {
       return { signal: cached.body, cached: true };
     }
-    const signal = await fetchOnsMarketSignal(material, { fetchImpl: deps.fetchImpl });
-    if (env.PRICES && signal.status === 'index_signal') {
-      try { await env.PRICES.put(cacheKey, JSON.stringify({ retrievedAt: now.toISOString(), body: signal })); } catch {}
+    try {
+      const signal = await fetchOnsMarketSignal(material, { fetchImpl: deps.fetchImpl });
+      if (env.PRICES && signal.status === 'index_signal') {
+        try { await env.PRICES.put(cacheKey, JSON.stringify({ retrievedAt: now.toISOString(), body: signal })); } catch {}
+      }
+      return { signal, cached: false };
+    } catch (error) {
+      if (cached?.body && Number.isFinite(cachedAt) && now.getTime() >= cachedAt && now.getTime() - cachedAt <= MARKET_SIGNAL_STALE_MAX_MS) {
+        return { signal: cached.body, cached: true, stale: true };
+      }
+      throw error;
     }
-    return { signal, cached: false };
   }
   if (market === 'US') {
     const signal = await fetchBlsMarketSignal(material, {
