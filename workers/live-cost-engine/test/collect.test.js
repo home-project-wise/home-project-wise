@@ -35,7 +35,12 @@ test('stored observations require the current approved source registry version',
 test('rejects ambiguous and out-of-stock pages', async () => {
   for (const body of [page([item('Concrete Mix 80 lb', '6.75'), item('Concrete Mix 80 lb', '9.00')]), page(item('Concrete Mix 80 lb', '6.75', 'OutOfStock'))]) {
     const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
-    await collectAll(env, { now, fetchImpl: site(body) });
+    await collectAll(env, {
+      now,
+      products: [{ material: 'concrete-mix', field: 'pack_lb', value: '80', sellerId: 'seller', url: 'https://seller.test/p', id: 'p' }],
+      sellers: [{ id: 'seller', label: 'Seller', hosts: ['seller.test'], termsReviewed: true, automatedUseAllowed: true }],
+      fetchImpl: site(body),
+    });
     assert.equal((await ask(env)).offers.length, 0);
   }
 });
@@ -183,6 +188,18 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
   assert.equal(saved.retrievedAt, existing.retrievedAt);
 });
 
+
+
+test('scheduled collector does not run public search when no seller is approved', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  let calls = 0;
+  const result = await entry.scheduled({ scheduledTime: now().getTime() }, env, null, {
+    now, fetchImpl: async () => { calls += 1; throw new Error('must not run'); },
+  });
+  assert.equal(result.status, 'no_approved_sellers');
+  assert.equal(calls, 0);
+});
 
 test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
   const store = kv();
