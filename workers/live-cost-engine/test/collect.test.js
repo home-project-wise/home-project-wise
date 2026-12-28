@@ -171,7 +171,12 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
     range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: now().toISOString() },
   };
   await store.put(key, JSON.stringify(existing));
-  await collectAll({ PRICES: store }, { now, fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))) });
+  await collectAll({ PRICES: store }, {
+    now,
+    products: [{ material: 'concrete-mix', field: 'pack_lb', value: '80', sellerId: 'seller', url: 'https://seller.test/p', id: 'p' }],
+    sellers: [{ id: 'seller', label: 'Seller', hosts: ['seller.test'], termsReviewed: true, automatedUseAllowed: true }],
+    fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))),
+  });
   const saved = await store.get(key, 'json');
   assert.equal(saved.status, 'range');
   assert.equal(saved.range.offerCount, 6);
