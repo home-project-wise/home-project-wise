@@ -22,7 +22,7 @@ export function estimatePrice({ base, signal, now = new Date() }) {
   const baseMonthPattern = new RegExp('^' + base.period + '-(0[1-9]|1[0-2])$');
   const baseMonths = (signal.history || []).filter((p) =>
     baseMonthPattern.test(p.period || '') && Number.isFinite(Number(p.value)) && Number(p.value) > 0);
-  if (new Set(baseMonths.map((p) => p.period)).size !== 12) return none('incomplete_base_period_index');
+  if (baseMonths.length !== 12 || new Set(baseMonths.map((p) => p.period)).size !== 12) return none('incomplete_base_period_index');
 
   const latest = signal.latest;
   if (!latest || !Number.isFinite(Number(latest.value)) || !(Number(latest.value) > 0)) return none('no_index_signal');
