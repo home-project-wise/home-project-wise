@@ -67,9 +67,18 @@ export function buildProviders(env, deps = {}) {
   return { mode: 'live', providers, locator: deps.locator ?? null, maxAgeHours: 36 };
 }
 
-// Public API projection: evidence URLs, merchant identities and parser diagnostics remain internal.
+// Public API projection: expose attribution only for official government sources; merchant identities and parser diagnostics remain internal.
+const PUBLIC_SIGNAL_HOSTS = new Set(['data.bls.gov', 'api.beta.ons.gov.uk']);
+
 export function toPublicMarketSignal(signal) {
   if (!signal || signal.status !== 'index_signal') return { status: signal?.status || 'signal_unavailable' };
+  let source = null;
+  try {
+    const url = new URL(signal.source?.url || '');
+    if (PUBLIC_SIGNAL_HOSTS.has(url.hostname)) source = {
+      publisher: signal.source?.name, url: url.href, retrievedAt: signal.source?.retrievedAt,
+    };
+  } catch {}
   return {
     status: 'index_signal', market: signal.market, material: signal.material,
     indicator: {
@@ -82,6 +91,7 @@ export function toPublicMarketSignal(signal) {
     latest: signal.latest, previous: signal.previous,
     monthOverMonthPercent: signal.monthOverMonthPercent, yearOverYearPercent: signal.yearOverYearPercent,
     observations: signal.observations, history: signal.history,
+    ...(source ? { source } : {}),
     disclosure: signal.disclosure || 'This is a broad market trend indicator, not a retail price or a local material quote.',
   };
 }
