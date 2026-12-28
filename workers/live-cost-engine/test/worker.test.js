@@ -120,9 +120,10 @@ test('public BLS market signal endpoint returns index context separately from re
   assert.equal(body.indicator.unit, 'index_points');
   assert.equal(body.range, undefined);
   assert.match(body.disclosure, /not a retail price/);
-  assert.equal(body.source, undefined);
+  assert.equal(body.source.publisher, 'U.S. Bureau of Labor Statistics');
+  assert.match(body.source.url, /^https:\/\/data\.bls\.gov\//);
+  assert.equal(body.source.retrievedAt, '2026-12-17T12:00:00.000Z');
   assert.equal(body.indicator.seriesId, undefined);
-  assert.equal(JSON.stringify(body).includes('Bureau of Labor Statistics'), false);
   assert.equal((await call('/api/market-signal?material=not-a-material')).status, 400);
 });
 
@@ -184,4 +185,79 @@ test('free sitemap discovery is available without paid search keys and fails clo
   assert.equal(live.providers[0].name, 'page-discovery');
   const blocked = buildProviders({ FREE_DISCOVERY: 'true' }, { sources: [], merchants: [{ ...merchants[0], termsReviewed: false }] });
   assert.equal(blocked.mode, 'mock');
+});
+
+
+test('public GB market signal uses ONS indexes without converting them to retail prices', async () => {
+  let requested = '';
+  const response = await call('/api/market-signal?market=GB&material=osb-sheet', {}, env, {
+    fetchImpl: async (url) => {
+      requested = String(url);
+      return { status: 200, json: async () => ({ months: [
+        { date: '2025 NOV', value: '100' },
+        { date: '2026 OCT', value: '109' },
+        { date: '2026 NOV', value: '110' },
+      ] }) };
+    },
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(requested, /errf/);
+  assert.equal(body.market, 'GB');
+  assert.equal(body.indicator.name, 'Import Producer Price Index');
+  assert.match(body.indicator.label, /not OSB-only/);
+  assert.equal(body.indicator.unit, 'index_points');
+  assert.equal(body.latest.value, 110);
+  assert.equal(body.range, undefined);
+  assert.match(body.disclosure, /not a retail price/);
+});
+
+
+test('ONS market signal uses a bounded stale cache when the public endpoint is unavailable', async () => {
+  const values = new Map();
+  const store = {
+    get: async (key, type) => values.has(key) ? (type === 'json' ? JSON.parse(values.get(key)) : values.get(key)) : null,
+    put: async (key, value) => values.set(key, value),
+  };
+  const cachedEnv = { ...env, PRICES: store };
+  const start = new Date('2026-12-20T00:00:00Z');
+  let calls = 0;
+  const first = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), cachedEnv, null, {
+    now: () => start,
+    fetchImpl: async () => {
+      calls += 1;
+      return { status: 200, json: async () => ({ months: [
+        { date: '2025 NOV', value: '100' },
+        { date: '2026 NOV', value: '110' },
+      ] }) };
+    },
+  });
+  assert.equal(first.status, 200);
+  const later = new Date(start.getTime() + 25 * 60 * 60 * 1000);
+  const second = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), cachedEnv, null, {
+    now: () => later,
+    fetchImpl: async () => { calls += 1; throw new Error('ONS unavailable'); },
+  });
+  const body = await second.json();
+  assert.equal(second.status, 200);
+  assert.equal(body.latest.value, 110);
+  assert.equal(calls, 2);
+});
+
+
+test('public market signal exposes attribution only for allowlisted official government sources', () => {
+  const signal = {
+    status: 'index_signal', market: 'GB', material: { id: 'portland-cement' },
+    indicator: { name: 'Import PPI', publicLabel: 'Cement and related products proxy', seriesId: 'PRIVATE-SERIES', scope: 'national' },
+    latest: { period: '2026-11', value: 110 }, observations: 2, history: [],
+    source: { name: 'UK Office for National Statistics', url: 'https://www.ons.gov.uk/economy/example', retrievedAt: '2026-12-28T00:00:00Z' },
+    disclosure: 'Index only.',
+  };
+  const body = toPublicMarketSignal(signal);
+  assert.equal(body.source.publisher, 'UK Office for National Statistics');
+  assert.equal(body.source.url, signal.source.url);
+  assert.equal(body.source.retrievedAt, signal.source.retrievedAt);
+  assert.equal(body.indicator.seriesId, undefined);
+  const privateSource = toPublicMarketSignal({ ...signal, source: { name: 'Private Merchant', url: 'https://private.example/price', retrievedAt: '2026-12-28T00:00:00Z' } });
+  assert.equal(privateSource.source, undefined);
 });
