@@ -18,4 +18,9 @@ test('missing or old data gives no number', () => {
 test('/api/benchmark answers without upstream calls', async () => {
   const res = await worker.fetch(new Request('https://x/api/benchmark?market=DE&material=portland-cement'), {}, {}, { fetchImpl: () => assert.fail('no network') });
   assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.status, 'benchmark');
+  assert.equal(body.evidenceType, 'trade_unit_value');
+  assert.equal(body.value, 108.58);
+  assert.match(body.disclosure, /not a retail price/);
 });
