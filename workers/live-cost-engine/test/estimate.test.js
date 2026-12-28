@@ -58,5 +58,8 @@ test('/api/estimate returns a separately labelled US cement reference estimate',
   assert.equal(body.value, 168);
   assert.equal(body.currency, 'USD');
   assert.equal(body.unit, 'metric_tonne');
+  assert.equal(body.source.publisher, 'U.S. Geological Survey');
+  assert.equal(body.indexSource.publisher, 'U.S. Bureau of Labor Statistics');
+  assert.match(body.indexSource.url, /data\\.bls\\.gov/);
   assert.match(body.disclosure, /not an observed price/);
 });
