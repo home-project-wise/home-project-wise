@@ -39,3 +39,14 @@ The current BLS/ONS endpoint is a benchmark-only signal and must stay out of `/a
 - Trade benchmarks: 2025 import unit values exist for GB, DE, FR, IT, ES and NL. They represent customs value per metric tonne, not a consumer quote; they exclude distribution, VAT and retail margin.
 - Canada remains unimplemented until a suitable Statistics Canada series and unit/basis mapping is reviewed.
 - Direct retailer observations remain disabled until source permissions, exact products, geography and tax/delivery bases pass the approval gate.
+
+## Canada source review (not yet enabled)
+
+Statistics Canada's monthly Industrial Product Price Index table 18-10-0266-01 is an openly reusable candidate source. Its displayed major groups include P41 (lumber and other wood products) and P81 (cement, glass and other non-metallic mineral products). These are group-level signals, not a direct cement-bag, OSB, drywall or 2x4 price. The table also includes NAPCS product-level series, but exact vector IDs, base periods and material mappings must be verified before adding any material-specific signal. Most series use January 2020=100; some newer NAPCS series use July 2024=100.
+
+Statistics Canada Open Licence permits commercial reuse and redistribution with attribution, and requires an accurate reproduction and source acknowledgment. The planned API route must cite Statistics Canada, table 18-10-0266-01 and the reference period. Until the product-level series are mapped and tested, Canada remains out of the enabled benchmark catalogue.
+
+References:
+- https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810026601
+- https://www.statcan.gc.ca/en/developers/wds/user-guide
+- https://www.statcan.gc.ca/en/terms-conditions/open-licence
