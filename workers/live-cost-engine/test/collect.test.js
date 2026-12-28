@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import entry, { collectAll } from '../src/collect.js';
-import { PRODUCTS } from '../config/verified-products.js';
+import { PRODUCTS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
 const now = () => new Date('2026-12-21T12:00:00.000Z');
@@ -10,16 +10,26 @@ const item = (name, price, availability = 'InStock') => ({ '@type': 'Product', n
 const site = (body) => async (url) => (url.endsWith('/robots.txt') ? new Response('', { status: 404 }) : new Response(body));
 const ask = async (env, at = now) => (await entry.fetch(new Request('https://x/api/price?material=concrete-mix&zip=10001&scope=national&pack_lb=80'), env, null, { now: at })).json();
 
-test('stores exact single-bag prices, hides sellers, keeps last good data until stale', async () => {
+test('unapproved legacy product observations are not collected or served', async () => {
+  assert.deepEqual(PRODUCTS, []);
   const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
-  await collectAll(env, { now, fetchImpl: site(page([item('Concrete Mix 80 lb - Pallet', '283.50'), item('Concrete Mix 80 lb Bag', '6.75')])) });
-  const data = await ask(env);
-  assert.equal(data.offers.length, PRODUCTS.filter((p) => p.value === '80').length);
-  assert.equal(data.offers[0].price, 6.75);
-  for (const p of PRODUCTS) assert.equal(JSON.stringify(data).includes(new URL(p.url).hostname.replace('www.', '')), false);
-  await collectAll(env, { now, fetchImpl: site('<html></html>') });
-  assert.equal((await ask(env)).offers[0].price, 6.75);
-  assert.equal((await ask(env, () => new Date('2026-12-24T00:00:00.000Z'))).offers.length, 0);
+  let fetches = 0;
+  await collectAll(env, { now, fetchImpl: async () => { fetches += 1; return new Response(''); } });
+  assert.equal(fetches, 0);
+  assert.equal((await ask(env)).status, 'insufficient_evidence');
+});
+
+test('stored observations require the current approved source registry version', async () => {
+  const store = kv();
+  await store.put('price:US:concrete-mix:80', JSON.stringify({
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    offers: [{ price: 6.5, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.08125 }],
+    range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb' },
+  }));
+  const data = await ask({ PRICES: store, ALLOWED_ORIGINS: '' });
+  assert.equal(data.status, 'insufficient_evidence');
+  assert.equal(data.range, undefined);
+  assert.equal(typeof SOURCE_REGISTRY_VERSION, 'string');
 });
 
 test('rejects ambiguous and out-of-stock pages', async () => {
@@ -156,7 +166,7 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
   const store = kv();
   const key = 'price:US:concrete-mix:80';
   const existing = {
-    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    status: 'range', market: 'US', currency: 'USD', sourceRegistryVersion: SOURCE_REGISTRY_VERSION, retrievedAt: now().toISOString(),
     offers: [{ price: 6.5, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.08125 }],
     range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: now().toISOString() },
   };
@@ -194,7 +204,7 @@ test('six-hour scheduled trigger advances two distinct market jobs within the sh
       }),
     };
   };
-  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [] });
+  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [], sellers: [{ id: 'test-seller', label: 'Test', hosts: ['seller1.com'], termsReviewed: true, automatedUseAllowed: true }] });
   assert.equal(queries.length, 2);
   assert.match(queries[0], /Portland cement/);
   assert.match(queries[1], /concrete mix/);
