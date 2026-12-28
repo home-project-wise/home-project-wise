@@ -220,6 +220,16 @@
       "noToolReason": "A repair and safety guide; the load check is done on a bathroom scale."
     },
     {
+      "slug": "drywall-anchor-hole-too-big",
+      "path": "website/articles/drywall-anchor-hole-too-big.html",
+      "class": "C",
+      "decisionSentence": "When a drywall anchor hole is too big, the fix depends on its real diameter: size up to an anchor made for that hole if the drywall around it is firm, or patch and move to a new spot if it is crumbled.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A repair guide; the hole is measured with a drill bit and read from a table."
+    },
+    {
       "slug": "furnace-not-blowing-hot-air",
       "path": "website/articles/furnace-not-blowing-hot-air.html",
       "class": "C",
@@ -1134,11 +1144,11 @@
     }
   ],
   "summary": {
-    "articleCount": 110,
+    "articleCount": 111,
     "classCounts": {
       "A": 11,
       "B": 3,
-      "C": 96
+      "C": 97
     },
     "existingToolLinksAlreadyPresent": 11,
     "editorialDeepLinksNeeded": 0,

@@ -1799,3 +1799,6 @@ Owner asked to start improving and to keep the remaining steps here. Audit: edit
 
 ## 2026-12-27 — Claude: curtain rod guide published
 - curtain-rod-pulling-out-of-wall published (PUB-077). Owner's instruction today: work on articles only; he will organise marketing separately. Next in queue: drywall anchor holes too big.
+
+## 2026-12-28 — Claude: anchor hole guide published
+- drywall-anchor-hole-too-big (PUB-078). Owner asks for real added and competitive value on every article: check competitor pages before drafting the next one. Next in queue: cabinet door won't close all the way.
