@@ -113,7 +113,7 @@ export function buildSearchQuery(material, spec = {}, market = 'US') {
   ].filter(Boolean).join(' ');
 }
 
-export function parseTavilyResults(body, { now = () => new Date(), market = 'US', minScore = 0.45 } = {}) {
+export function parseTavilyResults(body, { now = () => new Date(), market = 'US', minScore = 0.45, approvedSellers } = {}) {
   const policy = MARKET[market];
   if (!policy) return { offers: [], sellers: [], issues: [{ reason: 'unsupported_market' }] };
   const results = Array.isArray(body?.results) ? body.results : [];
@@ -137,6 +137,13 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     if (market === 'US' && /£|€|\b(?:GBP|EUR|CAD)\b|C\$/i.test(raw)) continue;
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
+    if (Array.isArray(approvedSellers)) {
+      const allowed = approvedSellers.some((seller) => (seller.hosts || []).some((approvedHost) => {
+        const normalized = String(approvedHost).toLowerCase().replace(/^www\\./, '');
+        return host === normalized || host.endsWith('.' + normalized);
+      }));
+      if (!allowed) continue;
+    }
     const site = siteOf(host);
     const sellerId = 'web:' + site;
     const key = sellerId + '|' + productId + '|' + price;
@@ -153,7 +160,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
   return { offers, sellers: [...sellers.values()], issues: [] };
 }
 
-export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US' }) {
+export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch, maxResults = 20, now, market = 'US', approvedSellers }) {
   if (!apiKey) throw err('search_not_configured');
   const policy = MARKET[market];
   if (!policy) throw err('unsupported_market');
@@ -174,17 +181,17 @@ export async function searchTavily({ apiKey, query, fetchImpl = globalThis.fetch
   if (response.status !== 200) throw err('search_failed');
   let body;
   try { body = await response.json(); } catch { throw err('search_failed'); }
-  return parseTavilyResults(body, { now, market });
+  return parseTavilyResults(body, { now, market, approvedSellers });
 }
 
-export function createTavilyProvider({ apiKey, fetchImpl = globalThis.fetch, maxResults = 20 } = {}) {
+export function createTavilyProvider({ apiKey, fetchImpl = globalThis.fetch, maxResults = 20, approvedSellers = [] } = {}) {
   return {
     name: 'public-web-search',
     sellers: [],
     async find({ material, spec = {} }, { now, scope, market = 'US' }) {
       if (scope === 'local') return { offers: [], sellers: [], issues: [{ reason: 'search_is_national_only' }] };
       const query = buildSearchQuery(material, spec, market);
-      const result = await searchTavily({ apiKey, query, fetchImpl, maxResults, now: () => now || new Date(), market });
+      const result = await searchTavily({ apiKey, query, fetchImpl, maxResults, now: () => now || new Date(), market, approvedSellers });
       this.sellers = result.sellers;
       return result;
     },
