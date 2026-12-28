@@ -31,3 +31,11 @@ The current BLS/ONS endpoint is a benchmark-only signal and must stay out of `/a
 4. Add API/UI evidence labels, confidence and period disclosures.
 5. Test US and GB independently; extend to CA, FR, DE, IT, ES and NL only with reviewed series mappings.
 6. Run full tests and real-data smoke tests before enabling markets. No merge or deploy is implied by this strategy document.
+
+
+## Current implementation boundary (2026-12-28)
+- US absolute-price base: one USGS cement bulk/ex-mill value for 2025, indexed only by the matching BLS Portland cement series. No bag-price conversion is supported.
+- GB monthly index context: ONS series are broad producer-price proxies for some material classes; every proxy label and source caveat is retained.
+- Trade benchmarks: 2025 import unit values exist for GB, DE, FR, IT, ES and NL. They represent customs value per metric tonne, not a consumer quote; they exclude distribution, VAT and retail margin.
+- Canada remains unimplemented until a suitable Statistics Canada series and unit/basis mapping is reviewed.
+- Direct retailer observations remain disabled until source permissions, exact products, geography and tax/delivery bases pass the approval gate.
