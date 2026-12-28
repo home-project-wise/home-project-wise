@@ -184,17 +184,6 @@ export default {
     let built;
     try { built = buildProviders(env, deps); } catch { return json({ error: 'misconfigured' }, 500, corsHeaders); }
 
-    if (url.pathname === '/api/market-signal') {
-      const material = url.searchParams.get('material') || '';
-      try {
-        const signal = await fetchBlsMarketSignal(material, { fetchImpl: deps.fetchImpl, cache: env.PRICES, apiKey: env.BLS_API_KEY });
-        return json(toPublicMarketSignal(signal), signal.status === 'invalid_material' ? 400 : 200, corsHeaders);
-      } catch (e) {
-        return json({ status: 'signal_error', error: (e && e.code) || 'signal_unavailable' }, 502, corsHeaders);
-      }
-    }
-
-
     if (url.pathname === '/api/market-signal' || url.pathname === '/api/estimate') {
       const material = url.searchParams.get('material') || '';
       const market = (url.searchParams.get('market') || 'US').toUpperCase();
