@@ -138,7 +138,7 @@ export function parseTavilyResults(body, { now = () => new Date(), market = 'US'
     const productId = productIdFromUrl(url.href);
     if (!productId) continue;
     if (Array.isArray(approvedSellers)) {
-      const allowed = approvedSellers.some((seller) => (seller.hosts || []).some((approvedHost) => {
+      const allowed = approvedSellers.some((seller) => seller.termsReviewed === true && seller.automatedUseAllowed === true && (seller.hosts || []).some((approvedHost) => {
         const hostValue = String(approvedHost).toLowerCase();
         const normalized = hostValue.startsWith('www.') ? hostValue.slice(4) : hostValue;
         return host === normalized || host.endsWith('.' + normalized);
