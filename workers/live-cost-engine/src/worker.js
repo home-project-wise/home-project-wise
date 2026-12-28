@@ -68,7 +68,7 @@ export function buildProviders(env, deps = {}) {
 }
 
 // Public API projection: expose attribution only for official government sources; merchant identities and parser diagnostics remain internal.
-const PUBLIC_SIGNAL_HOSTS = new Set(['data.bls.gov', 'api.beta.ons.gov.uk']);
+const PUBLIC_SIGNAL_HOSTS = new Set(['data.bls.gov', 'www.ons.gov.uk', 'api.beta.ons.gov.uk']);
 
 export function toPublicMarketSignal(signal) {
   if (!signal || signal.status !== 'index_signal') return { status: signal?.status || 'signal_unavailable' };
