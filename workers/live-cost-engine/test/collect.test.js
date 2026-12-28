@@ -190,9 +190,36 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
 
 
 
+
+
+test('scheduled collection stays disabled even when a product is injected until master gate is enabled', async () => {
+  const store = kv();
+  let calls = 0;
+  const result = await entry.scheduled({}, { PRICES: store, TAVILY_API_KEY: 'test-key' }, null, {
+    now,
+    products: [{ id: 'test-cement', market: 'US', material: 'portland-cement', value: '94', field: 'pack_lb', url: 'https://seller.example/cement', sellerId: 'web:seller.example' }],
+    sellers: [{ id: 'web:seller.example', label: 'seller.example', hosts: ['seller.example'], termsReviewed: true, automatedUseAllowed: true }],
+    fetchImpl: async () => { calls += 1; throw new Error('collection must remain disabled'); },
+  });
+  assert.equal(result.status, 'collection_disabled');
+  assert.equal(calls, 0);
+  assert.equal(await store.get('verified-state', 'json'), null);
+});
+
+
+test('verified-page collection can be enabled while public discovery remains disabled', async () => {
+  const store = kv();
+  const result = await entry.scheduled({}, { PRICES: store, COLLECTION_ENABLED: 'true' }, null, {
+    now, products: [], fetchImpl: async () => { throw new Error('no network expected'); },
+  });
+  assert.equal(result.status, 'discovery_disabled');
+  assert.ok(await store.get('verified-state', 'json'));
+  assert.equal(await store.get('search-budget:2026-12', 'json'), null);
+});
+
 test('scheduled collector does not run public search when no seller is approved', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', DISCOVERY_ENABLED: 'true' };
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', COLLECTION_ENABLED: 'true', DISCOVERY_ENABLED: 'true' };
   let calls = 0;
   const result = await entry.scheduled({ scheduledTime: now().getTime() }, env, null, {
     now, fetchImpl: async () => { calls += 1; throw new Error('must not run'); },
@@ -205,13 +232,14 @@ test('scheduled collector does not run public search when no seller is approved'
 test('scheduled trigger spends no search credit unless discovery is explicitly enabled', async () => {
   const fetchImpl = async () => { throw new Error('unexpected search'); };
   const store = kv();
-  await entry.scheduled({}, { PRICES: store, TAVILY_API_KEY: 'test-key' }, null, { now, fetchImpl, products: [] });
+  const result = await entry.scheduled({}, { PRICES: store, TAVILY_API_KEY: 'test-key' }, null, { now, fetchImpl, products: [] });
+  assert.equal(result.status, 'collection_disabled');
   assert.equal(await store.get('search-budget:2026-12', 'json'), null);
 });
 
 test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', DISCOVERY_ENABLED: 'true' };
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', COLLECTION_ENABLED: 'true', DISCOVERY_ENABLED: 'true' };
   const queries = [];
   const fetchImpl = async (_url, options) => {
     const body = JSON.parse(options.body);

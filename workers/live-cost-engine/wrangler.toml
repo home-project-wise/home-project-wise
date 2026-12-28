@@ -10,7 +10,8 @@ compatibility_date = "2026-12-01"
 ALLOWED_ORIGINS = "https://home-project-wise.github.io"
 DISCOVERY_ENABLED = "false" # scheduled public-web price discovery; enable only after source approval
 # BLS_API_KEY is optional; use the free BLS registration key as a secret if available.
-FREE_DISCOVERY = "false" # zero-cost sitemap path; enable only for merchants with reviewed permission
+FREE_DISCOVERY = "false"
+COLLECTION_ENABLED = "false" # zero-cost sitemap path; enable only for merchants with reviewed permission
 
 # Daily catalogue ingestion (does nothing until a source is enabled in config/sources.js).
 [triggers]

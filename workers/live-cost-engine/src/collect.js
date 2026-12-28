@@ -228,8 +228,10 @@ export default {
   },
   async scheduled(event, env = {}, ctx, deps = {}) {
     if (!env.PRICES) return;
+    // Master gate: no scheduled collection of any kind unless explicitly enabled.
+    if (env.COLLECTION_ENABLED !== 'true') return { status: 'collection_disabled' };
     await collectAll(env, deps);
-    // Public-web discovery stays off unless explicitly enabled after source review.
+    // Public-web discovery is a separate opt-in, even after verified collection is enabled.
     if (env.DISCOVERY_ENABLED !== 'true') return { status: 'discovery_disabled' };
     // Search results are candidates, not approved price sources. Do not ingest discovery
     // observations until at least one seller has passed the explicit source approval gate.
