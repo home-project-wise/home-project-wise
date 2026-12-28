@@ -231,7 +231,9 @@ export default {
     await collectAll(env, deps);
     // Search results are candidates, not approved price sources. Do not ingest discovery
     // observations until at least one seller has passed the explicit source approval gate.
-    if (!SELLERS.length) return { status: 'no_approved_sellers', verifiedProducts: PRODUCTS.length };
+    const approvedSellers = deps.sellers || SELLERS;
+    const approvedProducts = deps.products || PRODUCTS;
+    if (!approvedSellers.length || !approvedProducts.length) return { status: 'no_approved_sellers', verifiedProducts: approvedProducts.length };
     await collectNext(env, deps);
     await collectNext(env, deps);
   },
