@@ -217,7 +217,7 @@ test('ONS market signal uses a bounded stale cache when the public endpoint is u
   const cachedEnv = { ...env, PRICES: store };
   const start = new Date('2026-12-20T00:00:00Z');
   let calls = 0;
-  const first = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), {}, null, {
+  const first = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), cachedEnv, null, {
     now: () => start,
     fetchImpl: async () => {
       calls += 1;
@@ -229,7 +229,7 @@ test('ONS market signal uses a bounded stale cache when the public endpoint is u
   });
   assert.equal(first.status, 200);
   const later = new Date(start.getTime() + 25 * 60 * 60 * 1000);
-  const second = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), {}, null, {
+  const second = await worker.fetch(req('/api/market-signal?market=GB&material=portland-cement'), cachedEnv, null, {
     now: () => later,
     fetchImpl: async () => { calls += 1; throw new Error('ONS unavailable'); },
   });
