@@ -39,7 +39,10 @@ export function summarizeIndex(points) {
   };
 }
 
-export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.fetch } = {}) {
+const FRESH_MS = 24 * 3_600_000; // PPI is monthly: one BLS request per series per day is enough.
+const KEEP_SECONDS = 7 * 24 * 3600; // fallback window when BLS refuses a refresh
+
+export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.fetch, cache, apiKey, now = Date.now } = {}) {
   const material = getMaterial(materialId);
   // Own keys only: names such as "constructor" must never reach the BLS request.
   const source = Object.hasOwn(SERIES, materialId) ? SERIES[materialId] : null;
@@ -47,9 +50,33 @@ export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.
     return material ? { status: 'signal_unavailable', reason: 'no_mapped_public_index' } : { status: 'invalid_material' };
   }
   // Benchmark-only IDs (ready-mix) intentionally live outside the retail material catalogue.
-  const response = await fetchImpl(`${API}${source.id}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  const key = `bls:${materialId}`;
+  let saved = null;
+  try { saved = (await cache?.get(key, 'json')) || null; } catch {}
+  if (saved && now() - Date.parse(saved.source.retrievedAt) < FRESH_MS) return saved;
+  try {
+    const signal = await requestSignal(materialId, material, source, fetchImpl, apiKey, now);
+    if (signal.status === 'index_signal') {
+      try { await cache?.put(key, JSON.stringify(signal), { expirationTtl: KEEP_SECONDS }); } catch {}
+    }
+    return signal;
+  } catch (error) {
+    // source.retrievedAt still tells the reader how old this copy is.
+    if (saved) return saved;
+    throw error;
+  }
+}
+
+async function requestSignal(materialId, material, source, fetchImpl, apiKey, now) {
+  const query = apiKey ? `?registrationkey=${encodeURIComponent(apiKey)}` : '';
+  const response = await fetchImpl(`${API}${source.id}${query}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  if (!response || response.status !== 200) console.warn('bls_http_error', source.id, response?.status);
   if (!response || response.status !== 200) throw Object.assign(new Error('bls_unavailable'), { code: 'bls_unavailable' });
   const payload = await response.json();
+  if (payload.status !== 'REQUEST_SUCCEEDED') {
+    const detail = [payload.status, ...(payload.message || [])].join(' | ');
+    console.warn('bls_rejected', source.id, (apiKey ? detail.replaceAll(apiKey, '[key]') : detail).slice(0, 300));
+  }
   if (payload.status !== 'REQUEST_SUCCEEDED') throw Object.assign(new Error('bls_response_invalid'), { code: 'bls_response_invalid' });
   const series = payload.Results?.series?.find((s) => s.seriesID === source.id);
   const summary = summarizeIndex(series?.data);
@@ -60,7 +87,7 @@ export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.
     material: { id: materialId, label: material ? material.label : source.label },
     indicator: { name: 'Producer Price Index', seriesId: source.id, seriesLabel: source.label, unit: 'index_points', scope: source.scope },
     ...summary,
-    source: { name: 'U.S. Bureau of Labor Statistics', url: `https://data.bls.gov/timeseries/${source.id}`, retrievedAt: new Date().toISOString() },
+    source: { name: 'U.S. Bureau of Labor Statistics', url: `https://data.bls.gov/timeseries/${source.id}`, retrievedAt: new Date(now()).toISOString() },
     disclosure: 'This is a national producer-price index trend, not a retail price, local quote, or material price range. It is shown as market context only.',
   };
 }

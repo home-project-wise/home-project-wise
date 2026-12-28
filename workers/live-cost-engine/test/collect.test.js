@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import entry, { collectAll } from '../src/collect.js';
-import { PRODUCTS } from '../config/verified-products.js';
+import { PRODUCTS, SOURCE_REGISTRY_VERSION } from '../config/verified-products.js';
 
 const kv = () => { const m = new Map(); return { get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
 const now = () => new Date('2026-12-21T12:00:00.000Z');
@@ -10,22 +10,37 @@ const item = (name, price, availability = 'InStock') => ({ '@type': 'Product', n
 const site = (body) => async (url) => (url.endsWith('/robots.txt') ? new Response('', { status: 404 }) : new Response(body));
 const ask = async (env, at = now) => (await entry.fetch(new Request('https://x/api/price?material=concrete-mix&zip=10001&scope=national&pack_lb=80'), env, null, { now: at })).json();
 
-test('stores exact single-bag prices, hides sellers, keeps last good data until stale', async () => {
+test('unapproved legacy product observations are not collected or served', async () => {
+  assert.deepEqual(PRODUCTS, []);
   const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
-  await collectAll(env, { now, fetchImpl: site(page([item('Concrete Mix 80 lb - Pallet', '283.50'), item('Concrete Mix 80 lb Bag', '6.75')])) });
-  const data = await ask(env);
-  assert.equal(data.offers.length, PRODUCTS.filter((p) => p.value === '80').length);
-  assert.equal(data.offers[0].price, 6.75);
-  for (const p of PRODUCTS) assert.equal(JSON.stringify(data).includes(new URL(p.url).hostname.replace('www.', '')), false);
-  await collectAll(env, { now, fetchImpl: site('<html></html>') });
-  assert.equal((await ask(env)).offers[0].price, 6.75);
-  assert.equal((await ask(env, () => new Date('2026-12-24T00:00:00.000Z'))).offers.length, 0);
+  let fetches = 0;
+  await collectAll(env, { now, fetchImpl: async () => { fetches += 1; return new Response(''); } });
+  assert.equal(fetches, 0);
+  assert.equal((await ask(env)).status, 'insufficient_evidence');
+});
+
+test('stored observations require the current approved source registry version', async () => {
+  const store = kv();
+  await store.put('price:US:concrete-mix:80', JSON.stringify({
+    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    offers: [{ price: 6.5, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.08125 }],
+    range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb' },
+  }));
+  const data = await ask({ PRICES: store, ALLOWED_ORIGINS: '' });
+  assert.equal(data.status, 'insufficient_evidence');
+  assert.equal(data.range, undefined);
+  assert.equal(typeof SOURCE_REGISTRY_VERSION, 'string');
 });
 
 test('rejects ambiguous and out-of-stock pages', async () => {
   for (const body of [page([item('Concrete Mix 80 lb', '6.75'), item('Concrete Mix 80 lb', '9.00')]), page(item('Concrete Mix 80 lb', '6.75', 'OutOfStock'))]) {
     const env = { PRICES: kv(), ALLOWED_ORIGINS: '' };
-    await collectAll(env, { now, fetchImpl: site(body) });
+    await collectAll(env, {
+      now,
+      products: [{ material: 'concrete-mix', field: 'pack_lb', value: '80', sellerId: 'seller', url: 'https://seller.test/p', id: 'p' }],
+      sellers: [{ id: 'seller', label: 'Seller', hosts: ['seller.test'], termsReviewed: true, automatedUseAllowed: true }],
+      fetchImpl: site(body),
+    });
     assert.equal((await ask(env)).offers.length, 0);
   }
 });
@@ -79,7 +94,7 @@ test('scheduled discovery reserves at most one search and stores a qualified US 
       }),
     };
   };
-  const result = await collectNext(env, { fetchImpl, now });
+  const result = await collectNext(env, { fetchImpl, now, sellers: [1,2,3].map((i) => ({ id: 'web:seller'+i+'.com', label: 'seller'+i, hosts: ['seller'+i+'.com'], termsReviewed: true, automatedUseAllowed: true })) });
   assert.equal(calls, 1);
   assert.equal(result.status, 'range');
   assert.equal(result.offers, 6);
@@ -119,7 +134,7 @@ test('scheduled discovery targets GB metric specs and stores only VAT and delive
       }),
     };
   };
-  const result = await collectNext(env, { fetchImpl, now });
+  const result = await collectNext(env, { fetchImpl, now, sellers: [1,2,3].map((i) => ({ id: 'web:seller'+i+'.co.uk', label: 'seller'+i, hosts: ['seller'+i+'.co.uk'], termsReviewed: true, automatedUseAllowed: true })) });
   assert.equal(requestBody.country, 'united kingdom');
   assert.match(requestBody.query, /25 kg/);
   assert.equal(result.status, 'range');
@@ -156,12 +171,17 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
   const store = kv();
   const key = 'price:US:concrete-mix:80';
   const existing = {
-    status: 'range', market: 'US', currency: 'USD', retrievedAt: now().toISOString(),
+    status: 'range', market: 'US', currency: 'USD', sourceRegistryVersion: SOURCE_REGISTRY_VERSION, retrievedAt: now().toISOString(),
     offers: [{ price: 6.5, currency: 'USD', quantity: 80, unit: 'lb', unitPrice: 0.08125 }],
     range: { low: 0.07, high: 0.09, median: 0.08, mean: 0.08, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: now().toISOString() },
   };
   await store.put(key, JSON.stringify(existing));
-  await collectAll({ PRICES: store }, { now, fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))) });
+  await collectAll({ PRICES: store }, {
+    now,
+    products: [{ material: 'concrete-mix', field: 'pack_lb', value: '80', sellerId: 'seller', url: 'https://seller.test/p', id: 'p' }],
+    sellers: [{ id: 'seller', label: 'Seller', hosts: ['seller.test'], termsReviewed: true, automatedUseAllowed: true }],
+    fetchImpl: site(page(item('Concrete Mix 80 lb Bag', '6.75'))),
+  });
   const saved = await store.get(key, 'json');
   assert.equal(saved.status, 'range');
   assert.equal(saved.range.offerCount, 6);
@@ -169,9 +189,29 @@ test('sparse direct-page refresh does not downgrade a fresh multi-seller range',
 });
 
 
+
+test('scheduled collector does not run public search when no seller is approved', async () => {
+  const store = kv();
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', DISCOVERY_ENABLED: 'true' };
+  let calls = 0;
+  const result = await entry.scheduled({ scheduledTime: now().getTime() }, env, null, {
+    now, fetchImpl: async () => { calls += 1; throw new Error('must not run'); },
+  });
+  assert.equal(result.status, 'no_approved_sellers');
+  assert.equal(calls, 0);
+});
+
+
+test('scheduled trigger spends no search credit unless discovery is explicitly enabled', async () => {
+  const fetchImpl = async () => { throw new Error('unexpected search'); };
+  const store = kv();
+  await entry.scheduled({}, { PRICES: store, TAVILY_API_KEY: 'test-key' }, null, { now, fetchImpl, products: [] });
+  assert.equal(await store.get('search-budget:2026-12', 'json'), null);
+});
+
 test('six-hour scheduled trigger advances two distinct market jobs within the shared budget', async () => {
   const store = kv();
-  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '' };
+  const env = { PRICES: store, TAVILY_API_KEY: 'test-key', ALLOWED_ORIGINS: '', DISCOVERY_ENABLED: 'true' };
   const queries = [];
   const fetchImpl = async (_url, options) => {
     const body = JSON.parse(options.body);
@@ -194,7 +234,7 @@ test('six-hour scheduled trigger advances two distinct market jobs within the sh
       }),
     };
   };
-  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [] });
+  await entry.scheduled({ scheduledTime: now().getTime() }, env, null, { now, fetchImpl, products: [], sellers: [1,2,3].map((i) => ({ id: 'web:seller'+i+'.com', label: 'seller'+i, hosts: ['seller'+i+'.com'], termsReviewed: true, automatedUseAllowed: true })) });
   assert.equal(queries.length, 2);
   assert.match(queries[0], /Portland cement/);
   assert.match(queries[1], /concrete mix/);
@@ -209,7 +249,7 @@ test('sparse discovery preserves a fresh range and schedules retry before its ex
   const store = kv();
   const oldAt = new Date(now().getTime() - 40 * 3_600_000).toISOString();
   await store.put('price:US:portland-cement:94', JSON.stringify({
-    status: 'range', market: 'US', currency: 'USD', retrievedAt: oldAt,
+    status: 'range', market: 'US', currency: 'USD', sourceRegistryVersion: SOURCE_REGISTRY_VERSION, retrievedAt: oldAt,
     offers: [{ price: 19, currency: 'USD', quantity: 94, unit: 'lb', unitPrice: 19 / 94 }],
     range: { low: 0.19, high: 0.22, median: 0.2, mean: 0.2, offerCount: 6, perUnit: 'lb', newestPriceTimestamp: oldAt },
   }));
@@ -220,7 +260,7 @@ test('sparse discovery preserves a fresh range and schedules retry before its ex
       results: [searchResult('https://single-seller.com/products/portland-cement-94lb', 'Portland Cement 94 lb Bag', '19.99')],
     }),
   });
-  const result = await collectNext(env, { fetchImpl, now });
+  const result = await collectNext(env, { fetchImpl, now, sellers: [{ id: 'web:single-seller.com', label: 'single', hosts: ['single-seller.com'], termsReviewed: true, automatedUseAllowed: true }] });
   assert.equal(result.status, 'preserved_previous_range');
   assert.equal(result.observedStatus, 'individual_offers');
   assert.equal(Date.parse(result.nextAt) - now().getTime(), 6 * 3_600_000);

@@ -207,3 +207,17 @@ test('GB parser recognizes explicit delivery-charge wording without accepting bu
   assert.equal(parsed.offers.length, 1);
   assert.equal(parsed.offers[0].sellerId, 'web:example.co.uk');
 });
+
+
+test('approved seller allowlist excludes discovered domains that have not passed source review', () => {
+  const allowed = [{ id: 'web:shop.example', hosts: ['shop.example'], termsReviewed: true, automatedUseAllowed: true }];
+  const pages = [
+    page('https://shop.example/products/cement-94lb'),
+    page('https://unreviewed.example/products/cement-94lb'),
+  ];
+  const parsed = parseTavilyResults({ results: pages }, { now: () => now, approvedSellers: allowed });
+  assert.equal(parsed.offers.length, 1);
+  assert.equal(parsed.offers[0].sellerId, 'web:shop.example');
+  assert.equal(parseTavilyResults({ results: pages }, { now: () => now, approvedSellers: [] }).offers.length, 0);
+  assert.equal(parseTavilyResults({ results: pages }, { now: () => now, approvedSellers: [{ hosts: ['shop.example'], termsReviewed: true }] }).offers.length, 0);
+});
