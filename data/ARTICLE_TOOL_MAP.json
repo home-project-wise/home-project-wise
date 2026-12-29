@@ -1158,11 +1158,11 @@
   "summary": {
     "articleCount": 112,
     "classCounts": {
-      "A": 11,
+      "A": 13,
       "B": 3,
-      "C": 98
+      "C": 96
     },
-    "existingToolLinksAlreadyPresent": 11,
+    "existingToolLinksAlreadyPresent": 13,
     "editorialDeepLinksNeeded": 0,
     "notes": [
       "Updated 2026-11-22 (T1): 8 class A articles link their tool today; the two deep links recommended in WS1 (reduce-bathroom-condensation to the fan calculator, smart-lighting to the Electricity cost panel) are merged (#450, #451). One A article, how-to-calculate-wallpaper-rolls-pattern-repeat, links the Home Project Calculator page and not its Wallpaper tab: an editorial deep link remains open. The frozen-pipes guide (#453) is class C.",
@@ -1202,7 +1202,8 @@
       "Updated 2026-12-14: choose-the-right-extension-cord added as class C (watts to amps and cord table; no calculation tool is justified).",
       "Updated 2026-12-17: air-mattress-vs-sleeper-sofa added as class C (buying comparison; no calculation tool is justified).",
       "Updated 2026-12-18: how-to-hang-a-french-cleat added as class C.",
-      "Updated 2026-12-27: how-to-hang-large-wall-art-without-damage is class A and links to the existing Picture Hanging Planner for hook-position calculation only; the planner does not assess wall strength, anchor capacity or fixing safety."
+      "Updated 2026-12-27: how-to-hang-large-wall-art-without-damage is class A and links to the existing Picture Hanging Planner for hook-position calculation only; the planner does not assess wall strength, anchor capacity or fixing safety.",
+      "Updated 2026-12-29: corrected the summary metadata after classifying the flooring and two-coat paint articles as A; verified 112 mapped article files, 13 A, 3 B and 96 C, with all 13 A links present."
     ],
     "priorityOrder": [
       "Picture-hanging planner (T2) — current committed tool specification.",
