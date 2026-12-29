@@ -310,7 +310,9 @@
       ],
       "params": [],
       "linkPrefill": [],
-      "articles": []
+      "articles": [
+        "how-much-flooring-or-tile-do-i-need"
+      ]
     },
     {
       "id": "home-project-calculator-paint",
@@ -326,7 +328,9 @@
       ],
       "params": [],
       "linkPrefill": [],
-      "articles": []
+      "articles": [
+        "how-much-paint-do-i-need-for-two-coats"
+      ]
     },
     {
       "id": "home-project-calculator-project-cost",
