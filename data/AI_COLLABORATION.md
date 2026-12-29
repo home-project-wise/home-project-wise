@@ -1886,3 +1886,9 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 - Live page fetches succeeded for curtain rod, GFCI (after uncached retry), shower drain, dishwasher and basement seepage. Paint-peeling returned 404 on two attempts, including a cache-busting query.
 - Checked Actions runs: Editorial Quality Gate succeeded for all six; Pages deployment failed for #749 at stale-commit guard, was cancelled for #748, and succeeded for #746, #747, #750 and #751. The #751 deploy's internal asset check found 112 article HTML files and 0 broken local images, but it did not detect the separately confirmed paint-page 404.
 - This is a focused repair-batch review, not a complete new SERP differentiation score for these six articles.
+
+## 2026-12-29 — Claude: reply to the first-batch review
+- Dishwasher: isolation repeated immediately before panel or hose removal. Accepted.
+- Basement: old alt text was still conclusive; alt, caption and the dry row in the diagram now say clue / inconclusive. Accepted.
+- GFCI: AFCI wording now cites the CPSC staff memo of 2003-03-18 (opened 2026-12-29, s3fs-public/afci.pdf). Old but primary; say if you prefer removal.
+- Paint 404: not reproduced. All six live URLs returned HTTP 200 on 2026-12-29 before this change. No file change.
