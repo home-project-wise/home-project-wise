@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "sourceOfTruth": "Current main branch article HTML; each decisionSentence is copied from the corresponding article body.",
   "classification": {
     "A": "An existing tool genuinely supports a calculation/check in the article; toolUrl is provided.",
@@ -282,22 +282,24 @@
     {
       "slug": "how-much-flooring-or-tile-do-i-need",
       "path": "website/articles/how-much-flooring-or-tile-do-i-need.html",
-      "class": "C",
+      "class": "A",
       "decisionSentence": "To work out how much flooring or tile you need, add up the floor area, add a waste allowance for your layout, divide by the coverage on the box and round up to whole boxes.",
-      "tool": null,
-      "toolUrl": null,
+      "tool": "home-project-calculator-flooring",
+      "toolUrl": "home-project-calculator.html#panel-material",
       "prefill": {},
-      "noToolReason": "The article is a worked worksheet. The Home Project Calculator is handled by a dedicated team and is not changed here."
+      "reason": "The Flooring & materials tab calculates room area, applies the visitor's chosen allowance and converts area to packs using the coverage the visitor reads from their own product box.",
+      "linkStatus": "linked_in_article"
     },
     {
       "slug": "how-much-paint-do-i-need-for-two-coats",
       "path": "website/articles/how-much-paint-do-i-need-for-two-coats.html",
-      "class": "C",
+      "class": "A",
       "decisionSentence": "To find how much paint you need for two coats, multiply the room’s perimeter by the wall height, subtract doors and windows, double the result and divide by the coverage printed on your can.",
-      "tool": null,
-      "toolUrl": null,
+      "tool": "home-project-calculator-paint",
+      "toolUrl": "home-project-calculator.html#panel-paint",
       "prefill": {},
-      "noToolReason": "The article is a worked worksheet for two coats. The Home Project Calculator is handled by a dedicated team and is not changed here."
+      "reason": "The Paint tab accepts room dimensions, measured openings, coat count, product coverage and an optional visitor-entered price; it directly supports the article's two-coat quantity method.",
+      "linkStatus": "linked_in_article"
     },
     {
       "slug": "how-much-weight-can-drywall-anchors-hold",
@@ -721,7 +723,7 @@
       "toolUrl": "bathroom-fan-size-calculator.html",
       "prefill": {},
       "reason": "Existing fan-sizing calculator supports the decision to replace or resize an undersized fan; it does not calculate humidity decay or diagnose condensation.",
-      "linkStatus": "editorial_deep_link_needed"
+      "linkStatus": "already_linked"
     },
     {
       "slug": "reduce-cable-clutter",
@@ -853,7 +855,7 @@
       "toolUrl": "home-project-calculator.html#panel-energy",
       "prefill": {},
       "reason": "The existing Electricity cost panel can price visitor-entered kWh; the article already gives the standby-energy formula and example. The calculator should preserve separate active and standby hours.",
-      "linkStatus": "editorial_deep_link_needed_after_T4b_extension",
+      "linkStatus": "already_linked",
       "toolWork": "T4b_existing_energy_panel_active_standby_extension_required"
     },
     {
