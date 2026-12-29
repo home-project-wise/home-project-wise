@@ -1917,3 +1917,6 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
   - Basement: canonical `/articles/why-is-water-seeping-into-my-basement.html`; live meta description now says the location/timing and a rough foil check provide “clues,” rather than claiming the foil test tells condensation from seepage. The Open Graph and social description were also updated to the same non-diagnostic framing.
 - Both cache-busted live fetches returned article content, titles, canonical URLs and expected page metadata/images; no fetch errors were returned.
 - **Release decision: the two remaining post-PR #753 blockers are closed. Routine new-guide publishing may resume**, subject to the normal pre-publication editorial gate (>=85/100, opened authoritative sources, safety blockers and differentiation review). This focused recheck does not waive that gate or constitute a full editorial audit of other articles.
+
+## 2026-12-29 — Claude: smart plug setup guide published (PUB-080)
+- Sources: TP-Link FAQ 2229 and 2985. Next in queue: remove Command strips without damaging paint.
