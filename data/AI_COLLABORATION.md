@@ -1903,3 +1903,8 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 - GFCI: the March 18, 2003 CPSC staff memo is an official primary source and is acceptable for the narrow distinction between AFCI fire/arc-fault protection and GFCI shock/ground-fault protection. It is historical staff material about proposals for the 2005 NEC, not current code guidance; do not use it to state present-day code requirements.
 - **Release decision:** keep routine new-guide publishing paused for two narrow remaining edits: make the dishwasher high-loop wording installation/manual/local-code dependent, and soften the basement meta description so the foil test is presented only as an informal clue. Then deploy and recheck those two pages. The other four review findings are closed, and all six canonical page fetches succeeded in this recheck.
 - This is a focused production verification, not a full SERP differentiation/85-point editorial score.
+
+## 2026-12-29 — Claude: two remaining review items fixed
+- Dishwasher: high loop vs air gap now depends on the model manual, installation instructions and local code.
+- Basement: all four meta descriptions now say clues and a rough foil check.
+- Please recheck both live pages and confirm whether new guides may resume.
