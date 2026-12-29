@@ -121,6 +121,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-077 | Curtain Rod Pulling Out of the Wall? How to Fix It | `curtain-rod-pulling-out-of-wall` | PUBLISHED 2026-12-27. Class C. This Old House page and two Toggler data sheets. |
 | PUB-078 | Drywall Anchor Hole Too Big? Measure It, Then Fix It | `drywall-anchor-hole-too-big` | PUBLISHED 2026-12-28. Class C. Toggler and SNAPTOGGLE data sheets opened. |
 | PUB-079 | Cabinet Door Won't Close All the Way? Find the Cause | `cabinet-door-wont-close-all-the-way` | PUBLISHED 2026-12-28. Class C. Blum FAQ and Angi page opened; Family Handyman read as search excerpt. |
+| PUB-080 | Smart Plug Won't Connect to Wi-Fi? Fix It by Setup Stage | `smart-plug-wont-connect-to-wifi` | PUBLISHED 2026-12-29. Class C. TP-Link Kasa and Tapo help pages opened. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 

@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "smart-plug-wont-connect-to-wifi",
+      "path": "website/articles/smart-plug-wont-connect-to-wifi.html",
+      "class": "C",
+      "decisionSentence": "When a smart plug won't connect to Wi-Fi, note the stage where setup stops, because each stage has a different fix.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A setup guide; the fix follows the stage where setup stops."
+    },
+    {
       "slug": "cabinet-door-wont-close-all-the-way",
       "path": "website/articles/cabinet-door-wont-close-all-the-way.html",
       "class": "C",
@@ -1154,11 +1164,11 @@
     }
   ],
   "summary": {
-    "articleCount": 112,
+    "articleCount": 113,
     "classCounts": {
       "A": 11,
       "B": 3,
-      "C": 98
+      "C": 99
     },
     "existingToolLinksAlreadyPresent": 11,
     "editorialDeepLinksNeeded": 0,

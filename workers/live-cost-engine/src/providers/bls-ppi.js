@@ -10,6 +10,9 @@ const SERIES = {
   'ready-mix-concrete': { id: 'WPU1333', label: 'Ready-mix concrete (producer-price proxy; not bagged concrete mix)', scope: 'US national producer prices' },
 };
 const API = 'https://api.bls.gov/publicAPI/v2/timeseries/data/';
+// BLS can respond slowly under public, unauthenticated access. Keep the timeout
+// bounded, but leave enough room for a slow monthly-series response in Workers.
+const BLS_TIMEOUT_MS = 30_000;
 
 function parseMonth(point) {
   if (!/^M(?:0[1-9]|1[0-2])$/.test(point.period || '') || !/^\d{4}$/.test(point.year || '')) return null;
@@ -69,7 +72,10 @@ export async function fetchBlsMarketSignal(materialId, { fetchImpl = globalThis.
 
 async function requestSignal(materialId, material, source, fetchImpl, apiKey, now) {
   const query = apiKey ? `?registrationkey=${encodeURIComponent(apiKey)}` : '';
-  const response = await fetchImpl(`${API}${source.id}${query}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  const response = await fetchImpl(`${API}${source.id}${query}`, {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(BLS_TIMEOUT_MS),
+  });
   if (!response || response.status !== 200) console.warn('bls_http_error', source.id, response?.status);
   if (!response || response.status !== 200) throw Object.assign(new Error('bls_unavailable'), { code: 'bls_unavailable' });
   const payload = await response.json();
