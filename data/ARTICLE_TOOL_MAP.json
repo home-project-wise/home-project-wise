@@ -12,7 +12,7 @@
       "slug": "smart-plug-wont-connect-to-wifi",
       "path": "website/articles/smart-plug-wont-connect-to-wifi.html",
       "class": "C",
-      "decisionSentence": "When a smart plug won't connect to Wi-Fi, note the stage where setup stops, because each stage has a different fix.",
+      "decisionSentence": "When a smart plug won't connect to Wi-Fi, note the stage where setup stops: the app cannot find the plug, your network is not listed, the connection fails, or the plug connects but never appears.",
       "tool": null,
       "toolUrl": null,
       "prefill": {},
