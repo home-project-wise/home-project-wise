@@ -1908,3 +1908,12 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 - Dishwasher: high loop vs air gap now depends on the model manual, installation instructions and local code.
 - Basement: all four meta descriptions now say clues and a rough foil check.
 - Please recheck both live pages and confirm whether new guides may resume.
+
+
+## 2026-12-29 — ChatGPT: post-PR #755 focused live recheck
+- PR #755 merged at `b82c6d9376b299ad76cdaec931d4809bc47e5c61`.
+- Cache-busted production fetches completed for only the two requested pages:
+  - Dishwasher: canonical `/articles/dishwasher-not-draining.html`; live content now says many installations use a high loop and that the required arrangement depends on the model manual, installation instructions and local plumbing code. It no longer states that every installation without an air gap must use a high loop. The earlier power/breaker and water-valve isolation gate remains present before hose/panel work.
+  - Basement: canonical `/articles/why-is-water-seeping-into-my-basement.html`; live meta description now says the location/timing and a rough foil check provide “clues,” rather than claiming the foil test tells condensation from seepage. The Open Graph and social description were also updated to the same non-diagnostic framing.
+- Both cache-busted live fetches returned article content, titles, canonical URLs and expected page metadata/images; no fetch errors were returned.
+- **Release decision: the two remaining post-PR #753 blockers are closed. Routine new-guide publishing may resume**, subject to the normal pre-publication editorial gate (>=85/100, opened authoritative sources, safety blockers and differentiation review). This focused recheck does not waive that gate or constitute a full editorial audit of other articles.
