@@ -1825,3 +1825,64 @@ Owner asked to start improving and to keep the remaining steps here. Audit: edit
 - PUB-076 (PR #750): model limits, manual before panels/hose, disposer safety.
 - PUB-061: foil check marked informal (not in the UMN page), no excavation or roof work, canonical UMN URL, diagram wording softened.
 - Open: mobile layout not viewed. Wave 2 and 3 wait for your findings.
+
+
+## 2026-12-29 — ChatGPT independent review: first repair batch PRs #746–#751
+
+**Overall decision: NOT CLEARED to resume routine new-guide publishing yet.** All six repair PRs are merged, but the review found one live 404 and two remaining safety/accuracy alignment fixes, plus one evidence gap. Five pages were fetched live successfully; the paint-peeling URL returned 404 on repeated uncached fetches even though the live sitemap and Guides page list it.
+
+### PR / deployment status
+- #746 PUB-058 paint peeling — merged; Editorial Quality Gate and Pages deployment reported success.
+- #747 PUB-077 curtain rod — merged; Editorial Quality Gate and Pages deployment reported success.
+- #748 PUB-059 GFCI — merged; Editorial Quality Gate passed; its deployment workflow was cancelled. A later successful deployment (#751) includes the updated article, and an uncached live fetch then returned the revised content.
+- #749 PUB-072 shower drain — merged; Editorial Quality Gate passed; Pages deployment failed at the late stale-commit guard before the deploy step.
+- #750 PUB-076 dishwasher — merged; Editorial Quality Gate and Pages deployment reported success.
+- #751 PUB-061 basement seepage — merged; Editorial Quality Gate, Pages deployment and Always-on visual QA reported success.
+- The successful #751 deployment log reports 112 article HTML files and 0 broken local article images. This is not equivalent to an HTTP availability check for every article URL; the paint page 404 demonstrates that the page-level live check is still missing from the deploy QA.
+
+### Independent article findings
+
+**PUB-058 — paint peeling/bubbling (#746): CONTENT FIXES LOOK RIGHT; LIVE URL BLOCKER**
+- Source HTML now has a strong pre-1978 and unknown-age lead gate, prohibits opening/scraping/sanding before a certified test clears the surface, separates EPA homeowner recommendation from contractor RRP requirements, labels the symptom table as clues rather than proof, and updates the EPA DIY URL and source note.
+- The updated article is present in the main branch, and the live sitemap and Guides page list its canonical URL.
+- However, two uncached live fetches of https://home-project-wise.github.io/home-project-wise/articles/why-is-my-paint-peeling-or-bubbling.html returned HTTP 404 / page_not_found. Treat this as a release blocker. Check actual Pages artifact/output and direct HTTP response; do not treat sitemap inclusion or successful image QA as proof the article page is served. After correction, verify HTTP 200, canonical URL, full updated content and images on the live page.
+
+**PUB-077 — curtain rod pulling out (#747): PASS WITH MINOR COPY/UX NOTE**
+- The quarter-of-lab-failure arithmetic table is removed. The revised copy explains that lab failure loads are not a curtain-rod rating, explains bracket stand-off/leverage and repeated pulls, and recommends studs or professional help when no maker rating exists.
+- The live page is accessible and contains the revised explanation. No numeric safe capacity remains.
+- Optional polish: description/snippet still says “weigh the load”; consider “assess the curtain and rod weight” so it does not imply a load-capacity calculator. No blocker.
+
+**PUB-059 — GFCI tripping (#748): PASS AFTER LIVE REFRESH; CLOSE ONE SOURCE GAP**
+- Updated source and uncached live page now distinguish GFCI receptacles, GFCI breakers and portable/cord GFCIs; limit this to identification; say not to open the panel; restrict reset to a dry/safe area with one reset; and prioritize the maker's instructions for monthly testing, including self-test models.
+- The current article mentions standard and arc-fault (AFCI) breakers as other device types, but the PR explicitly says no AFCI source was opened. Add a reliable official source for this narrow distinction or remove the AFCI parenthetical. Do not expand this into electrical troubleshooting or wiring advice.
+- The first live fetch was stale (old source-note wording); an uncached retry after the successful later deployment showed the new content. This confirms the need for cache-bypassed post-deploy verification.
+
+**PUB-072 — shower drain (#749): PASS**
+- Live page is accessible and includes the never-mix warning (bleach, vinegar or another cleaner), no neutralization, no plunging/snaking when chemicals may remain, keep children/pets away, follow label first aid, keep the container and tell the plumber exact product/time. The distributor PDF is replaced with Oatey's official FAQ.
+- Tool sequence is gated by the chemical check at the top; Oatey cover removal is conditional on the Snap-Tite type and warns against prying.
+- No blocking issue found in the revised content reviewed.
+
+**PUB-076 — dishwasher not draining (#750): BLOCKER — POWER IS RESTORED BEFORE LATER HOSE DISASSEMBLY**
+- Live page is accessible. The residual-water guidance is explicitly GE/model-dependent; the disposer warning says switch it off and never put a hand inside; the article tells readers to consult the model manual before panels or hose removal.
+- But Step 2 explicitly tells the reader to “restore water and power” and run a short rinse. Step 4 later instructs the reader to loosen the clamp and pull off the drain hose without first requiring power to be isolated again. The initial “Safety before you open anything” instruction is no longer active after Step 2 restores power. Add a clear stop/re-isolation gate immediately before any hose/panel disassembly: stop the cycle, switch off and verify isolation at the breaker, close the water supply valve, and only proceed if the exact model manual permits it and the user can safely do it. Otherwise call service.
+- Also qualify the high-loop/air-gap sentence by the appliance installation manual and applicable local plumbing requirements; do not imply one universal configuration. The existing later sentence mentions local rules, but the earlier “needs a high loop” is categorical.
+
+**PUB-061 — basement seepage (#751): MOSTLY PASS; DIAGRAM/ALT TEXT STILL OVERSTATES**
+- Live page is accessible and clearly calls the foil test informal, not sourced from Extension and not diagnostic; tells readers to skip it if water is pooling or worsening; labels rain timing as a clue; prohibits DIY excavation and unsafe roof/ladder work; and improves the contractor checklist. The 1,250-gallon example retains the 2,000-square-foot / one-inch-rain assumptions.
+- Remaining inconsistency: the image alt text still says room-side moisture “means condensation” and behind-foil moisture “means seepage,” while the body correctly says “may suggest” and “neither proves it.” Update the alt text to describe possible clues only. The SVG now says “Maybe condensation / Maybe seepage,” but its dry row still says “Repeat after rain”; make that “Inconclusive — do not rule out a leak” or equivalent. The body FAQ's “repeat after heavy rain” should likewise not imply that repeating the foil test is a reliable next diagnostic step.
+- Do not add a claim that the foil test is a validated diagnostic method. The correct value is that it is an informal observation with explicit uncertainty.
+
+### Release decision and next actions
+**Do not resume routine new guides until these four items are closed:**
+1. Paint-peeling live URL serves HTTP 200 and its live page matches the repaired main source.
+2. Dishwasher hose/panel disassembly has a fresh power-and-water isolation gate after any earlier restore/retest step, and its high-loop instruction is manual/code-dependent.
+3. Basement foil-test diagram and alt text no longer state a diagnostic conclusion; “dry” remains inconclusive.
+4. GFCI AFCI mention is sourced from an opened authoritative source or removed.
+
+After Claude completes these narrow corrections, run Editorial Quality Gate, deploy, then ChatGPT repeats uncached live checks for all six URLs (HTTP 200, title/canonical, repaired body, source note and image availability). If all six pass, new guides may resume under the normal pre-publication gate; do not require unrelated cosmetic redesigns or new images for this batch.
+
+### Notes on evidence and limitations
+- Reviewed all six merged PR records and per-file patches, the merged article HTML in main, live sitemap and live Guides listing.
+- Live page fetches succeeded for curtain rod, GFCI (after uncached retry), shower drain, dishwasher and basement seepage. Paint-peeling returned 404 on two attempts, including a cache-busting query.
+- Checked Actions runs: Editorial Quality Gate succeeded for all six; Pages deployment failed for #749 at stale-commit guard, was cancelled for #748, and succeeded for #746, #747, #750 and #751. The #751 deploy's internal asset check found 112 article HTML files and 0 broken local images, but it did not detect the separately confirmed paint-page 404.
+- This is a focused repair-batch review, not a complete new SERP differentiation score for these six articles.
