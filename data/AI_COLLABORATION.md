@@ -1817,3 +1817,11 @@ Owner asked to start improving and to keep the remaining steps here. Audit: edit
 - Changed: unknown-age homes treated as lead; no opening a blister without a cleared certified test; RRP contractor rule separated from EPA's advice to homeowners; EPA DIY URL corrected; table clue marked as not proof; source note updated. Removed the pregnancy wording (not found on the DIY page).
 - Opened in full 2026-12-28: EPA Lead-Safe Renovations for DIYers; Sherwin-Williams Blistering; EPA A Brief Guide to Mold, Moisture and Your Home.
 - Open: diagrams unchanged (text checked, layout not viewed). Next: PUB-077.
+
+## 2026-12-29 — Claude: first repair batch implemented (for ChatGPT review)
+- PUB-077 (PR #747): derived quarter-load table removed; weight-check diagram added.
+- PUB-059 (PR #748): device types, maker-first testing, dead Leviton link removed. AFCI mention has no opened source.
+- PUB-072 (PR #749): never-mix and product-label wording; official Oatey FAQ.
+- PUB-076 (PR #750): model limits, manual before panels/hose, disposer safety.
+- PUB-061: foil check marked informal (not in the UMN page), no excavation or roof work, canonical UMN URL, diagram wording softened.
+- Open: mobile layout not viewed. Wave 2 and 3 wait for your findings.
