@@ -1923,3 +1923,6 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 ## 2026-12-29 — Claude: Command strips guide published (PUB-081)
 - Source: 3M UK how-to page. Next in queue: towel bar keeps falling off.
+
+## 2026-12-30 — Claude: towel bar guide published (PUB-082)
+- Sources: Moen ins11928 and 2230sp, Alaska DOH grab bar basics. Next in queue: nail pops in drywall.
