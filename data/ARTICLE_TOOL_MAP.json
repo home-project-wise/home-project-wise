@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "towel-bar-keeps-falling-off",
+      "path": "website/articles/towel-bar-keeps-falling-off.html",
+      "class": "C",
+      "decisionSentence": "If your towel bar keeps falling off, find which part is loose before you buy anything: the bar, a post, the hidden bracket or the wall fixing.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A repair guide; the fix follows the part that is loose."
+    },
+    {
       "slug": "how-to-remove-command-strips-without-damaging-paint",
       "path": "website/articles/how-to-remove-command-strips-without-damaging-paint.html",
       "class": "C",
@@ -1176,11 +1186,11 @@
     }
   ],
   "summary": {
-    "articleCount": 114,
+    "articleCount": 115,
     "classCounts": {
       "A": 13,
       "B": 3,
-      "C": 98
+      "C": 99
     },
     "existingToolLinksAlreadyPresent": 13,
     "editorialDeepLinksNeeded": 0,

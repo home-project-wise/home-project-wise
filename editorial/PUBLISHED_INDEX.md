@@ -118,3 +118,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 112 | Cabinet Door Won't Close All the Way? Find the Cause | cabinet-door-wont-close-all-the-way |
 | 113 | Smart Plug Won't Connect to Wi-Fi? Fix It by Setup Stage | smart-plug-wont-connect-to-wifi |
 | 114 | How to Remove Command Strips Without Damaging Paint | how-to-remove-command-strips-without-damaging-paint |
+| 115 | Towel Bar Keeps Falling Off the Wall? Find What's Loose | towel-bar-keeps-falling-off |
