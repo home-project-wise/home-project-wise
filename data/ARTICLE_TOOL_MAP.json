@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "water-damaged-under-sink-cabinet-repair-or-replace",
+      "path": "website/articles/water-damaged-under-sink-cabinet-repair-or-replace.html",
+      "class": "C",
+      "decisionSentence": "For a water damaged under-sink cabinet, stop the leak and dry everything first, then judge the material: a firm, stained floor can often stay, a swollen or crumbling one usually needs a new panel, and soft sides call for a professional.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The decision rests on touching and inspecting the cabinet."
+    },
+    {
       "slug": "how-to-fix-nail-pops-in-drywall",
       "path": "website/articles/how-to-fix-nail-pops-in-drywall.html",
       "class": "C",
@@ -1196,11 +1206,11 @@
     }
   ],
   "summary": {
-    "articleCount": 116,
+    "articleCount": 117,
     "classCounts": {
       "A": 13,
       "B": 3,
-      "C": 100
+      "C": 101
     },
     "existingToolLinksAlreadyPresent": 13,
     "editorialDeepLinksNeeded": 0,

@@ -1929,3 +1929,6 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 ## 2026-12-30 — Claude: nail pops guide published (PUB-083)
 - Sources: GA-222-08 (copy on inspectapedia), EPA DIY lead page. Next in queue: water damage in the under-sink cabinet.
+
+## 2026-12-30 — Claude: under-sink cabinet guide published (PUB-084)
+- Owner asked about duplication: article bodies searched; partial overlap with the first-leak guide only (safety, drying), now linked. Next in queue: garbage disposal humming or not working.
