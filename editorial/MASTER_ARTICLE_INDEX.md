@@ -122,6 +122,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-078 | Drywall Anchor Hole Too Big? Measure It, Then Fix It | `drywall-anchor-hole-too-big` | PUBLISHED 2026-12-28. Class C. Toggler and SNAPTOGGLE data sheets opened. |
 | PUB-079 | Cabinet Door Won't Close All the Way? Find the Cause | `cabinet-door-wont-close-all-the-way` | PUBLISHED 2026-12-28. Class C. Blum FAQ and Angi page opened; Family Handyman read as search excerpt. |
 | PUB-080 | Smart Plug Won't Connect to Wi-Fi? Fix It by Setup Stage | `smart-plug-wont-connect-to-wifi` | PUBLISHED 2026-12-29. Class C. TP-Link Kasa and Tapo help pages opened. |
+| PUB-081 | How to Remove Command Strips Without Damaging Paint | `how-to-remove-command-strips-without-damaging-paint` | PUBLISHED 2026-12-29. Class C. 3M UK how-to page opened; Bob Vila checked as competitor. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
