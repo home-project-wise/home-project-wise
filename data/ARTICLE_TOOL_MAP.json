@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "how-to-fix-nail-pops-in-drywall",
+      "path": "website/articles/how-to-fix-nail-pops-in-drywall.html",
+      "class": "C",
+      "decisionSentence": "To fix a nail pop in drywall, fasten the board again with a new screw about 1-1/2 inches from the popped one, then reseat or remove the old fastener and patch.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A repair guide with one method; the choice is whether to fix now or wait."
+    },
+    {
       "slug": "towel-bar-keeps-falling-off",
       "path": "website/articles/towel-bar-keeps-falling-off.html",
       "class": "C",
@@ -1186,11 +1196,11 @@
     }
   ],
   "summary": {
-    "articleCount": 115,
+    "articleCount": 116,
     "classCounts": {
       "A": 13,
       "B": 3,
-      "C": 99
+      "C": 100
     },
     "existingToolLinksAlreadyPresent": 13,
     "editorialDeepLinksNeeded": 0,

@@ -1926,3 +1926,6 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 ## 2026-12-30 — Claude: towel bar guide published (PUB-082)
 - Sources: Moen ins11928 and 2230sp, Alaska DOH grab bar basics. Next in queue: nail pops in drywall.
+
+## 2026-12-30 — Claude: nail pops guide published (PUB-083)
+- Sources: GA-222-08 (copy on inspectapedia), EPA DIY lead page. Next in queue: water damage in the under-sink cabinet.
