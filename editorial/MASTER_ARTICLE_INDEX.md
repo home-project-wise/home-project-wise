@@ -124,6 +124,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-080 | Smart Plug Won't Connect to Wi-Fi? Fix It by Setup Stage | `smart-plug-wont-connect-to-wifi` | PUBLISHED 2026-12-29. Class C. TP-Link Kasa and Tapo help pages opened. |
 | PUB-081 | How to Remove Command Strips Without Damaging Paint | `how-to-remove-command-strips-without-damaging-paint` | PUBLISHED 2026-12-29. Class C. 3M UK how-to page opened; Bob Vila checked as competitor. |
 | PUB-082 | Towel Bar Keeps Falling Off the Wall? Find What's Loose | `towel-bar-keeps-falling-off` | PUBLISHED 2026-12-30. Class C. Two Moen sheets and Alaska DOH grab bar PDF opened; Lowe's page seen as excerpt only. |
+| PUB-083 | Nail Pops in Drywall: How to Fix Them and When to Wait | `how-to-fix-nail-pops-in-drywall` | PUBLISHED 2026-12-30. Class C. GA-222-08 (third-party copy) and EPA DIY lead page. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 
