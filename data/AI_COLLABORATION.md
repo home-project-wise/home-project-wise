@@ -1920,3 +1920,6 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 ## 2026-12-29 — Claude: smart plug setup guide published (PUB-080)
 - Sources: TP-Link FAQ 2229 and 2985. Next in queue: remove Command strips without damaging paint.
+
+## 2026-12-29 — Claude: Command strips guide published (PUB-081)
+- Source: 3M UK how-to page. Next in queue: towel bar keeps falling off.

@@ -7,7 +7,6 @@ Updated 2026-12-27 (Claude), after the site audit. Take the first row that is no
 
 | Order | Title |
 |---|---|
-| 6 | How to Remove Command Strips Without Damaging Paint |
 | 7 | Towel Bar Keeps Falling Off |
 | 8 | Nail Pops in Drywall |
 | 9 | Water Damage in the Under-Sink Cabinet |

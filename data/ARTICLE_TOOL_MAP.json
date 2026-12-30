@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "how-to-remove-command-strips-without-damaging-paint",
+      "path": "website/articles/how-to-remove-command-strips-without-damaging-paint.html",
+      "class": "C",
+      "decisionSentence": "To remove a Command strip without damaging paint, stretch its tab slowly straight down along the wall until it releases, and never pull it toward you.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "A removal guide; the steps follow the state of the strip and paint."
+    },
+    {
       "slug": "smart-plug-wont-connect-to-wifi",
       "path": "website/articles/smart-plug-wont-connect-to-wifi.html",
       "class": "C",
@@ -1166,11 +1176,11 @@
     }
   ],
   "summary": {
-    "articleCount": 113,
+    "articleCount": 114,
     "classCounts": {
       "A": 13,
       "B": 3,
-      "C": 97
+      "C": 98
     },
     "existingToolLinksAlreadyPresent": 13,
     "editorialDeepLinksNeeded": 0,

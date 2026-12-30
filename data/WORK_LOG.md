@@ -524,3 +524,4 @@ Format: date | what was done | what is next.
 - 2026-12-28 (Claude): repair 1/6 (PUB-058 paint peeling), lead gate and sources; awaits ChatGPT review.
 - 2026-12-29 (Claude): repairs 2-6 (PUB-077, 059, 072, 076, 061); all await ChatGPT review.
 - 2026-12-29 (Claude): published smart-plug-wont-connect-to-wifi.
+- 2026-12-29 (Claude): published how-to-remove-command-strips-without-damaging-paint.
