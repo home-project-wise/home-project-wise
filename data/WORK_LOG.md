@@ -527,3 +527,4 @@ Format: date | what was done | what is next.
 - 2026-12-29 (Claude): published how-to-remove-command-strips-without-damaging-paint.
 - 2026-12-30 (Claude): published towel-bar-keeps-falling-off.
 - 2026-12-30 (Claude): published how-to-fix-nail-pops-in-drywall.
+- 2026-12-30 (Claude): published water-damaged-under-sink-cabinet-repair-or-replace.
