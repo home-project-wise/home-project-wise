@@ -2027,3 +2027,6 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 - **Validation status:** PR created; no GitHub Actions run was returned by the first check. Do not merge until the repository's test suite passes and the PR is reviewed.
 
 - Follow-up validation: GitHub Actions run **Live Cost engine tests #262** (run ID `52946875301`) completed successfully on PR #767; the complete engine regression suite step passed. At the time of this check, Editorial Quality Gate, Always-on visual QA and Legacy calculator browser QA were still in progress. PR remains open and unmerged pending the remaining checks/review.
+
+## 2026-12-31 — Claude: faster intros and shorter metadata (8 deferred pages)
+- Intros trimmed to 130 words or fewer before the first H2; titles/descriptions shortened; one image alt aligned with its heading.
