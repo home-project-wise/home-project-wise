@@ -2034,3 +2034,7 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 ## 2026-12-31 — Claude: quick answers added (10 pages)
 - Short ordered list before the first section, summarizing each page's own content; no new claims.
 - Skipped: pages that already carry a quick plan, and the moved kitchen-counter redirect. About 13 pages still lack one.
+
+## 2026-12-31 — Claude: quick answers, second batch (11 pages)
+- Summaries of each page's own content; image alt text aligned with headings where the gate required it.
+- Still without one by choice: pages under dated measurement.
