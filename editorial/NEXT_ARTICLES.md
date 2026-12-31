@@ -7,7 +7,6 @@ Updated 2026-12-27 (Claude), after the site audit. Take the first row that is no
 
 | Order | Title |
 |---|---|
-| 11 | Garage Door Won't Close |
 
 Deferred: refrigerator, dryer and washer faults (strong competition, no signal from our data); AC not cooling (spring). Already published: breaker tripping. Outlet not working: only if clearly separate from the GFCI and breaker guides.
 
