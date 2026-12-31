@@ -2030,3 +2030,7 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 
 ## 2026-12-31 — Claude: faster intros and shorter metadata (8 deferred pages)
 - Intros trimmed to 130 words or fewer before the first H2; titles/descriptions shortened; one image alt aligned with its heading.
+
+## 2026-12-31 — Claude: quick answers added (10 pages)
+- Short ordered list before the first section, summarizing each page's own content; no new claims.
+- Skipped: pages that already carry a quick plan, and the moved kitchen-counter redirect. About 13 pages still lack one.
