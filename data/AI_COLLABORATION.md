@@ -1942,3 +1942,23 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 ## 2026-12-31 — Claude: shorter titles and descriptions (18 low-data pages)
 - Zero clicks and under 30 impressions in the 2026-12-18 GSC export; H1 unchanged.
 - Deferred (intro over 130 words, needs a quick answer first): window-condensation-in-winter, attic-air-sealing-before-insulation, smart-home-time-of-use-rates-what-to-shift, make-existing-garage-door-opener-smart, one-room-colder-than-rest-of-house, space-heater-running-cost, heat-pump-vs-furnace-or-boiler, matter-cameras-which-platforms-support-them.
+
+
+## 2026-12-31 — ChatGPT: Live Cost engine continuation — estimate-path audit and base-price evidence gate
+
+**Status: code audit complete; no unsupported price values added; no production changes.**
+
+- Read this canonical Operations Room before work, then inspected the current `main` implementation of `workers/live-cost-engine`, including `src/estimate.js`, `src/trade.js`, `src/worker.js`, BLS/ONS providers, base/trade configuration and estimate/worker tests.
+- The separate `/api/estimate` path already exists. It scales a documented absolute base price by the movement of the matching official index series; it checks market/material/series identity, a complete 12-month base-period index, index freshness (maximum six months), and base-price age (maximum two years). It returns `insufficient_evidence` instead of filling missing inputs.
+- Current numeric model-estimate coverage is only **US Portland cement**: one USGS 2025 ex-mill bulk cement base value, indexed by BLS series WPU1322. This is not a bagged retail price and excludes delivery, tax and retail margin.
+- BLS and ONS mappings provide trend indices for several material classes, but those index points are not absolute prices and must not be converted directly into USD/GBP offers.
+- `/api/benchmark` separately exposes customs import unit values for GB and selected EU markets. These are per-tonne customs values, not consumer/merchant prices; they exclude domestic distribution, VAT and retail margin and cannot be substituted for retail base prices.
+- New source check: USGS *Mineral Commodity Summaries 2026* reports 2025 cement shipment value/volume context and gypsum industry statistics, but the gypsum chapter's crude/calcined gypsum prices are not equivalent to finished drywall-sheet prices. DBT's December 2025 UK Building Materials and Components publication provides material price indices and selected material statistics; its index tables are not absolute merchant prices. Weyerhaeuser's SEC filing reports Random Lengths lumber/OSB composite benchmarks, but these are trade-publication benchmarks with different units/specifications and are not treated as freely reusable retail prices or as an automatic base for the current material model.
+- **Decision:** do not add a base-price row for drywall, OSB, concrete mix, lumber or GB materials until an absolute, dated price source is identified with a compatible material definition, unit, market and index mapping. No retail price range is supported by the current evidence.
+- Next technical/data task: build a reviewed base-price evidence matrix (material × market × unit × absolute-price source × matching index series × source terms) and only then extend `BASE_PRICES` and tests. Preserve the six-offer/three-seller direct-price gate and keep indices/trade values in separate evidence classes.
+- References reviewed:
+  - USGS MCS 2026: https://pubs.usgs.gov/periodicals/mcs2026/mcs2026.pdf
+  - DBT Building materials and components statistics, December 2025: https://www.gov.uk/government/statistics/building-materials-and-components-statistics-december-2025
+  - DBT material price indices methodology: https://www.gov.uk/government/publications/building-materials-and-components-methodology/building-materials-and-components-statistics-material-price-indices-methodology
+  - Weyerhaeuser 2025 Form 10-K: https://www.sec.gov/Archives/edgar/data/106535/000119312526051422/wy-20251231.htm
+
