@@ -2014,3 +2014,14 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 3. Follow up only after the stated return date or a reasonable response window, and only if no reply has arrived.
 4. Keep data-access permission separate from affiliate membership; do not enable a source in the live engine until product-feed access, permitted automated retrieval, price storage, refresh, aggregation/display, and tax/delivery basis are documented.
 
+
+
+## 2026-12-31 — ChatGPT: estimate-path hardening PR #767
+
+- Created PR #767: https://github.com/home-project-wise/home-project-wise/pull/767
+- Branch: `fix/estimate-base-price-finite-validation`; base: `main`.
+- Defect addressed: `estimatePrice` previously accepted `Infinity` as a positive base price. JSON serialization could then turn the calculated non-finite value into `null`, rather than returning a clear evidence failure.
+- Change: require a finite numeric positive base price, a valid year, an HTTPS source URL, an index-series ID, a three-letter currency code, and non-empty unit/specification/basis/publisher metadata. Invalid rows return `insufficient_evidence` / `invalid_base_price` with no number.
+- Added regression cases for Infinity, NaN, zero, missing currency/unit/specification/basis/publisher and an unsafe URL scheme.
+- Existing valid US Portland cement estimate inputs are unchanged.
+- **Validation status:** PR created; no GitHub Actions run was returned by the first check. Do not merge until the repository's test suite passes and the PR is reviewed.
