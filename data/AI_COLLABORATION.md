@@ -1938,3 +1938,7 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 ## 2026-12-31 — Claude: garage door guide published (PUB-086), eight-title queue complete
 - Sources: Chamberlain lights-flash page, CPSC pub 523. Open next: title/description shortening, quick answers, and dated improvements (about 7, 16 and 24 January).
+
+## 2026-12-31 — Claude: shorter titles and descriptions (18 low-data pages)
+- Zero clicks and under 30 impressions in the 2026-12-18 GSC export; H1 unchanged.
+- Deferred (intro over 130 words, needs a quick answer first): window-condensation-in-winter, attic-air-sealing-before-insulation, smart-home-time-of-use-rates-what-to-shift, make-existing-garage-door-opener-smart, one-room-colder-than-rest-of-house, space-heater-running-cost, heat-pump-vs-furnace-or-boiler, matter-cameras-which-platforms-support-them.
