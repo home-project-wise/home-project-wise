@@ -1962,3 +1962,5 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
   - DBT material price indices methodology: https://www.gov.uk/government/publications/building-materials-and-components-methodology/building-materials-and-components-statistics-material-price-indices-methodology
   - Weyerhaeuser 2025 Form 10-K: https://www.sec.gov/Archives/edgar/data/106535/000119312526051422/wy-20251231.htm
 
+
+- Follow-up artifact created on `main`: `workers/live-cost-engine/BASE-PRICE-EVIDENCE-MATRIX.md` (commit `00c14aa1d5c4ae5ff5e2dae4f1c2fed59153dd0a`). It records eligibility for the five target materials in US and GB and the admission checklist for future base-price rows.
