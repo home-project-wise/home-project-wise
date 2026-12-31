@@ -11,7 +11,13 @@ export const findBasePrice = (market, material, table = BASE_PRICES) =>
 
 export function estimatePrice({ base, signal, now = new Date() }) {
   if (!base) return none('no_base_price');
-  if (!(base.value > 0) || !/^\d{4}$/.test(base.period || '') || !base.url || !base.indexSeriesId) return none('invalid_base_price');
+  if (typeof base.value !== 'number' || !Number.isFinite(base.value) || base.value <= 0
+    || !/^\d{4}$/.test(base.period || '') || !/^https:\/\//i.test(base.url || '')
+    || !base.indexSeriesId || !/^[A-Z]{3}$/.test(base.currency || '')
+    || typeof base.unit !== 'string' || !base.unit.trim()
+    || typeof base.specification !== 'string' || !base.specification.trim()
+    || typeof base.basis !== 'string' || !base.basis.trim()
+    || typeof base.publisher !== 'string' || !base.publisher.trim()) return none('invalid_base_price');
   if (signal?.status !== 'index_signal' || signal.market !== base.market) return none('no_index_signal');
   if (signal.material?.id !== base.material || signal.indicator?.seriesId !== base.indexSeriesId) return none('index_mapping_mismatch');
 
