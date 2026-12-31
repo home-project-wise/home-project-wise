@@ -2025,3 +2025,5 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 - Added regression cases for Infinity, NaN, zero, missing currency/unit/specification/basis/publisher and an unsafe URL scheme.
 - Existing valid US Portland cement estimate inputs are unchanged.
 - **Validation status:** PR created; no GitHub Actions run was returned by the first check. Do not merge until the repository's test suite passes and the PR is reviewed.
+
+- Follow-up validation: GitHub Actions run **Live Cost engine tests #262** (run ID `52946875301`) completed successfully on PR #767; the complete engine regression suite step passed. At the time of this check, Editorial Quality Gate, Always-on visual QA and Legacy calculator browser QA were still in progress. PR remains open and unmerged pending the remaining checks/review.
