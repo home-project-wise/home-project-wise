@@ -1964,3 +1964,53 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 
 - Follow-up artifact created on `main`: `workers/live-cost-engine/BASE-PRICE-EVIDENCE-MATRIX.md` (commit `00c14aa1d5c4ae5ff5e2dae4f1c2fed59153dd0a`). It records eligibility for the five target materials in US and GB and the admission checklist for future base-price rows.
+
+
+## 2026-12-31 — ChatGPT: outreach register and Gmail review before further engine work
+
+**Purpose:** prevent duplicate outreach. This is the authoritative contact register for HomeProjectWise construction-material price/data requests. Check this section before sending any new message or application. “No reply found” means no reply was found in the connected Gmail mailbox during the 2026-12-31 review; it is not proof that a recipient has not replied elsewhere.
+
+### A. Direct email / developer / partner outreach
+
+| Organisation / target | Contact channel and date | Latest verified status (2026-12-31) | Do not repeat |
+|---|---|---|---|
+| Materials Market | `theteam@materialsmarket.com`, 2026-12-23 | Reply received 2026-12-24: closed for festive period; Customer Service will look into the request after reopening Monday 2027-01-04. | Do not send a duplicate request before their stated return/follow-up. |
+| Building Materials Nationwide (buildingmaterials.co.uk) | `jess@buildingmaterials.co.uk`, 2026-12-23 | Automatic out-of-office reply: Jess returns Monday 2027-01-04 and will respond after return. | Wait for the promised response; do not duplicate. |
+| Professional Building Supplies (PBS) | `sales@professionalbuildingsupplies.co.uk`, 2026-12-23 | Delivery failed: remote server returned `554 5.7.1 Relay access denied`. No successful direct delivery confirmed. | Do not resend to the same address; find a verified alternative contact only if needed. |
+| Building Supplies Online — recipient identity needs verification | Message addressed in body to “Building Supplies Online”, sent to `sales@i4lgroup.co.uk`, 2026-12-30 | Automatic ticket from Insulation4less Support: ticket **91586**, link https://insulation4less.freshdesk.com/helpdesk/tickets/91586. The recipient/domain and responder identify Insulation4less, so do not assume this is BSO until verified. | Do not send the same inquiry again. Track ticket 91586 and verify the organisation before any follow-up. |
+| Lowe’s | Lowe’s Developer Hub onboarding request submitted 2026-12-25 | Automated confirmation received: onboarding request for HomeProjectWise is submitted and awaiting review. | Do not submit another onboarding request; wait for the review. |
+| Walmart | `affilops@wal-mart.com` and `affiliates@walmart.com`, 2026-12-23 | Two copies of the same free price-data access request were sent. No reply found. | Treat as one outreach case; do not resend to either address now. |
+| The Home Depot | `publisher.growth@impact.com`, 2026-12-23 | Asked Impact to forward a free product price feed/API request to Home Depot. No reply found. | Do not send a duplicate to Impact; await forwarding/response. |
+| OBI | `partnerbewerbung@obi.de` and `obi.de.awin@partnermail.info`, 2026-12-23 | Two routes contacted about product data / European materials price access. No substantive reply found. | Treat as one OBI outreach case; do not repeat. |
+| ManoMano | `affiliation@manomano.com`, 2026-12-23 | Direct European price-data request sent; no reply found. Separately, Awin application is pending (see section B). | Do not resend the direct request or submit another Awin application. |
+| Unconfirmed partner inbox | `affiliates@customerfirstdigital.com`, 2026-12-23 | Request sent, but the organisation represented by this inbox has not been confirmed from the available email evidence. No reply found. | Do not treat as a verified merchant or send a duplicate until identity is confirmed. |
+
+### B. Awin applications — live status checked 2026-12-31
+
+Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnership check returned:
+
+| Advertiser | Awin advertiser ID | Current status | Last status update (UTC) |
+|---|---:|---|---|
+| Wickes | 1563 | `APPLICATION_PENDING` | 2026-12-31 10:14:07 |
+| ManoMano UK | 17964 | `APPLICATION_PENDING` | 2026-12-31 10:10:50 |
+| Materials Market Trading UK Ltd | 28797 | `APPLICATION_PENDING` | 2026-12-30 06:55:26 |
+| Professional Building Supplies | 19205 | `APPLICATION_PENDING` | 2026-12-30 06:50:29 |
+
+**Important:** all four are pending, not accepted. Awin programme acceptance is not written permission to republish, store or aggregate product-feed prices. Verify feed access and data-use rights separately. The PBS direct email bounced, but its Awin application is still pending; do not confuse those two channels.
+
+### C. Gmail review — 2026-12-31
+
+- Materials Market festive-period reply and Building Materials Nationwide out-of-office reply are the only substantive replies found among the direct building-material enquiries.
+- Lowe’s Developer Hub submission confirmation received 2026-12-25; onboarding is under review.
+- Insulation4less ticket 91586 is an acknowledgement only, not approval of feed access or price use.
+- No response found for Walmart, Home Depot/Impact, OBI, ManoMano direct email, the unconfirmed Customer First Digital inbox, or Wickes by email.
+- Other recent important inbox items (not HomeProjectWise price-data correspondence): BOGM and Technoform sent automatic receipt confirmations for separate employment enquiries on 2026-12-31; the Elkamet email to `nastassja.schmidt@elkamet.com` failed with `550 5.4.1 Recipient address rejected: Access denied`. These are not HomeProjectWise contacts.
+- An older Awin invitation from Simbye (advertiser 107814, received 2026-12-10) remains a separate travel-eSIM offer, not a construction-material price source; it has not been accepted. A Metricool sign-in notification dated 2026-12-19 was also found; user should verify it was their own sign-in if uncertain.
+
+### D. Next-contact rule
+
+1. Do not re-contact any organisation above with the same request.
+2. First check this register and the latest email/Awin status.
+3. Follow up only after the stated return date or a reasonable response window, and only if no reply has arrived.
+4. Keep data-access permission separate from affiliate membership; do not enable a source in the live engine until product-feed access, permitted automated retrieval, price storage, refresh, aggregation/display, and tax/delivery basis are documented.
+
