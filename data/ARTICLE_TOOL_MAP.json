@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "garbage-disposal-humming-or-not-working",
+      "path": "website/articles/garbage-disposal-humming-or-not-working.html",
+      "class": "C",
+      "decisionSentence": "If your garbage disposal is humming or not working, switch it off first: a hum usually means a jam, while total silence points to the reset button or the power supply. Cut the power before touching anything, and never put your hand inside.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The next step follows the sound and state of the unit."
+    },
+    {
       "slug": "water-damaged-under-sink-cabinet-repair-or-replace",
       "path": "website/articles/water-damaged-under-sink-cabinet-repair-or-replace.html",
       "class": "C",
@@ -1206,11 +1216,11 @@
     }
   ],
   "summary": {
-    "articleCount": 117,
+    "articleCount": 118,
     "classCounts": {
       "A": 13,
       "B": 3,
-      "C": 101
+      "C": 102
     },
     "existingToolLinksAlreadyPresent": 13,
     "editorialDeepLinksNeeded": 0,

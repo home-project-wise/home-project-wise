@@ -1932,3 +1932,6 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 ## 2026-12-30 — Claude: under-sink cabinet guide published (PUB-084)
 - Owner asked about duplication: article bodies searched; partial overlap with the first-leak guide only (safety, drying), now linked. Next in queue: garbage disposal humming or not working.
+
+## 2026-12-30 — Claude: garbage disposal guide published (PUB-085)
+- Source: KitchenAid help page. Next in queue: garage door won't close.
