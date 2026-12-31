@@ -1935,3 +1935,6 @@ After Claude completes these narrow corrections, run Editorial Quality Gate, dep
 
 ## 2026-12-30 — Claude: garbage disposal guide published (PUB-085)
 - Source: KitchenAid help page. Next in queue: garage door won't close.
+
+## 2026-12-31 — Claude: garage door guide published (PUB-086), eight-title queue complete
+- Sources: Chamberlain lights-flash page, CPSC pub 523. Open next: title/description shortening, quick answers, and dated improvements (about 7, 16 and 24 January).

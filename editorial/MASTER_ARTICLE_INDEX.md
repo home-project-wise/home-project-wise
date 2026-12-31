@@ -127,6 +127,7 @@ These are known from the latest project handoff. Confirm exact slug and deployed
 | PUB-083 | Nail Pops in Drywall: How to Fix Them and When to Wait | `how-to-fix-nail-pops-in-drywall` | PUBLISHED 2026-12-30. Class C. GA-222-08 (third-party copy) and EPA DIY lead page. |
 | PUB-084 | Water Damaged Under-Sink Cabinet: Repair or Replace? | `water-damaged-under-sink-cabinet-repair-or-replace` | PUBLISHED 2026-12-30. Class C. EPA mold guide and Family Handyman floor page. Differs from the first-leak guide: cabinet repair or replace decision. |
 | PUB-085 | Garbage Disposal Humming or Not Working? What to Check | `garbage-disposal-humming-or-not-working` | PUBLISHED 2026-12-30. Class C. KitchenAid jammed disposer help page. |
+| PUB-086 | Garage Door Won't Close? Check Sensors, Lights and Lock | `garage-door-wont-close` | PUBLISHED 2026-12-31. Class C. Chamberlain help page and CPSC pub 523. Differs from the smart opener guide: fault repair. |
 
 **Important:** This is not yet a complete December live-site census. Reconcile current article source files, generated Guides index, sitemap, redirects, merged PRs and deployed Pages output. Do not assume the baseline plus later records is exhaustive.
 

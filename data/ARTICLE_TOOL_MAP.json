@@ -9,6 +9,16 @@
   },
   "articles": [
     {
+      "slug": "garage-door-wont-close",
+      "path": "website/articles/garage-door-wont-close.html",
+      "class": "C",
+      "decisionSentence": "When a garage door won't close, look at what the opener does before you adjust anything: flashing lights usually point to the safety sensors, a dead remote may be the lock button, and a crooked or jammed door needs a technician.",
+      "tool": null,
+      "toolUrl": null,
+      "prefill": {},
+      "noToolReason": "The next step follows what the door and opener do."
+    },
+    {
       "slug": "garbage-disposal-humming-or-not-working",
       "path": "website/articles/garbage-disposal-humming-or-not-working.html",
       "class": "C",
@@ -1216,11 +1226,11 @@
     }
   ],
   "summary": {
-    "articleCount": 118,
+    "articleCount": 119,
     "classCounts": {
       "A": 13,
       "B": 3,
-      "C": 102
+      "C": 103
     },
     "existingToolLinksAlreadyPresent": 13,
     "editorialDeepLinksNeeded": 0,

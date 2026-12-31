@@ -122,3 +122,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 116 | Nail Pops in Drywall: How to Fix Them and When to Wait | how-to-fix-nail-pops-in-drywall |
 | 117 | Water Damaged Under-Sink Cabinet: Repair or Replace? | water-damaged-under-sink-cabinet-repair-or-replace |
 | 118 | Garbage Disposal Humming or Not Working? What to Check | garbage-disposal-humming-or-not-working |
+| 119 | Garage Door Won't Close? Check Sensors, Lights and Lock | garage-door-wont-close |
