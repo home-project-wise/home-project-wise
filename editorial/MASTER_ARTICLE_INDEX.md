@@ -369,7 +369,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-084 | How to Calculate Flooring Waste Before Ordering | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-085 | How to Compare Flooring Quotes Apples to Apples | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-086 | How to Estimate the Total Cost of a Bathroom Renovation | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-087 | How to Compare Contractor Quotes Before Hiring | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-087 | How to Compare Contractor Quotes Before Hiring | PUBLISHED 2027-01-01 as how-to-compare-contractor-quotes |
 | HIST-088 | How to Choose the Right Caulk for Bathrooms, Windows, and Trim | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-090 | Thinset vs. Mastic: Which Tile Adhesive Should You Use? | PUBLISHED 2027-01-01 as thinset-vs-mastic-which-tile-adhesive (adhesive only; grout part of NEW-14 not covered) |
 | HIST-091 | Grout Types Explained: Sanded, Unsanded, and Epoxy | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
