@@ -371,7 +371,7 @@ A new candidate cannot enter QUALIFIED unless its record includes:
 | HIST-086 | How to Estimate the Total Cost of a Bathroom Renovation | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-087 | How to Compare Contractor Quotes Before Hiring | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-088 | How to Choose the Right Caulk for Bathrooms, Windows, and Trim | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
-| HIST-090 | Thinset vs. Mastic: Which Tile Adhesive Should You Use? | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
+| HIST-090 | Thinset vs. Mastic: Which Tile Adhesive Should You Use? | PUBLISHED 2027-01-01 as thinset-vs-mastic-which-tile-adhesive (adhesive only; grout part of NEW-14 not covered) |
 | HIST-091 | Grout Types Explained: Sanded, Unsanded, and Epoxy | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-094 | How to Choose a Dehumidifier by Room Size and Moisture Level | RETAINED — NOT QUALIFIED; RESEARCH REQUIRED |
 | HIST-097 | How to Choose the Right Extension Cord for Home Appliances | DRAFT PR 2026-12-14 as `choose-the-right-extension-cord` (PUB-049); becomes PUBLISHED after merge and live check |
