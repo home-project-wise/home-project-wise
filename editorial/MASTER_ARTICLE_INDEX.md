@@ -687,3 +687,5 @@ The latest direct refresh supersedes the older 28-day snapshot as the current op
 
 **NEW-10 (Matter, Thread, Zigbee or Wi-Fi): RECORDED, still RESEARCHING.** Treat as a continuation of the existing comparison candidate (HIST-023, CAND-SH-002; the dossier cites December audit ID 034), never a second URL. DEF-SH-002 still applies: a distinct practical decision is required. No comparison article file was found on main by slug. Sources and competitors are as reported by ChatGPT (CSA Matter FAQ, Zigbee FAQ and overview, Google Home Matter overview and Thread pages; Tom's Guide, TechRadar, The Verge, eufy, smart.lighting); Claude has not opened them.
 - **2026-12-23 (Claude):** NEW-07 marked published; NEW-09 and NEW-10 recorded in N.5.
+
+- 2027-01-01: published `pavers-vs-poured-concrete-patio` (comparison batch).
