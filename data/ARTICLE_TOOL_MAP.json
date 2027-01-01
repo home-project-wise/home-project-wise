@@ -9,6 +9,17 @@
   },
   "articles": [
     {
+      "slug": "composite-vs-pressure-treated-wood-decking",
+      "path": "website/articles/composite-vs-pressure-treated-wood-decking.html",
+      "class": "A",
+      "decisionSentence": "Choose composite if you want to avoid staining and can pay more at the start, and pressure-treated wood if upfront cost matters and you will keep up the care.",
+      "tool": "decking-quantity-calculator",
+      "toolUrl": "decking-quantity-calculator.html",
+      "prefill": {},
+      "reason": "The reader counts boards for each product using its actual width and length.",
+      "linkStatus": "linked_in_article"
+    },
+    {
       "slug": "garage-door-wont-close",
       "path": "website/articles/garage-door-wont-close.html",
       "class": "C",
@@ -1259,13 +1270,13 @@
     }
   ],
   "summary": {
-    "articleCount": 122,
+    "articleCount": 123,
     "classCounts": {
-      "A": 16,
+      "A": 17,
       "B": 3,
       "C": 103
     },
-    "existingToolLinksAlreadyPresent": 16,
+    "existingToolLinksAlreadyPresent": 17,
     "editorialDeepLinksNeeded": 0,
     "notes": [
       "Updated 2026-11-22 (T1): 8 class A articles link their tool today; the two deep links recommended in WS1 (reduce-bathroom-condensation to the fan calculator, smart-lighting to the Electricity cost panel) are merged (#450, #451). One A article, how-to-calculate-wallpaper-rolls-pattern-repeat, links the Home Project Calculator page and not its Wallpaper tab: an editorial deep link remains open. The frozen-pipes guide (#453) is class C.",
