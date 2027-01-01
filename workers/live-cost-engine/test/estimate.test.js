@@ -15,6 +15,26 @@ test('scales the base price by movement within one series', () => {
   assert.equal(out.confidence, 'low');
 });
 
+test('rejects non-finite base values and incomplete source metadata', () => {
+  const invalidBases = [
+    { ...base, value: Infinity },
+    { ...base, value: NaN },
+    { ...base, value: 0 },
+    { ...base, currency: '' },
+    { ...base, unit: '' },
+    { ...base, specification: '' },
+    { ...base, basis: '' },
+    { ...base, publisher: '' },
+    { ...base, url: 'javascript:alert(1)' },
+  ];
+  for (const invalid of invalidBases) {
+    const out = estimatePrice({ base: invalid, signal, now });
+    assert.equal(out.status, 'insufficient_evidence');
+    assert.equal(out.reason, 'invalid_base_price');
+    assert.equal(out.value, undefined);
+  }
+});
+
 test('returns no number when any input is missing or stale', () => {
   const cases = [
     { base: null, signal },
