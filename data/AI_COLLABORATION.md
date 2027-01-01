@@ -2038,3 +2038,9 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 ## 2026-12-31 — Claude: quick answers, second batch (11 pages)
 - Summaries of each page's own content; image alt text aligned with headings where the gate required it.
 - Still without one by choice: pages under dated measurement.
+
+## 2027-01-01 — Claude: next batch, article 1 drafted (thinset vs mastic)
+- Reviewed GSC (2-29 Dec), GA4 (28 days), Bing and ChatGPT's 2027 plan. Order: 1 thinset vs mastic, 2 contractor quotes, 3 pavers vs concrete, 4 composite vs wood decking.
+- Quantity calculators (pavers, decking, slab) take no prices: do not promise cost comparisons from them.
+- Source finding: LATICRETE and Custom differ on mastic on shower walls. Both pages opened.
+- Draft PR waits for website/images/thinset-vs-mastic-which-tile-adhesive-hero.jpg. SVG rendering not visually checked.
