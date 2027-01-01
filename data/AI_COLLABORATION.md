@@ -2052,3 +2052,7 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 ## 2027-01-01 — Claude: article 3 drafted (pavers vs poured concrete)
 - Contractor quotes merged (#772) and verified live.
 - Draft PR waits for website/images/pavers-vs-poured-concrete-patio-hero.jpg. No national prices; quantities are arithmetic examples.
+
+## 2027-01-01 — Claude: article 4 drafted (composite vs pressure-treated wood)
+- Pavers guide merged (#773).
+- Draft PR waits for website/images/composite-vs-pressure-treated-wood-decking-hero.jpg. Cost figures are labelled invented. Last article of the comparison batch.
