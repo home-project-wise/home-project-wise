@@ -123,3 +123,4 @@ Snapshot of website/articles on main, 2026-12-25: 96 files, 1 redirect pages. Sa
 | 117 | Water Damaged Under-Sink Cabinet: Repair or Replace? | water-damaged-under-sink-cabinet-repair-or-replace |
 | 118 | Garbage Disposal Humming or Not Working? What to Check | garbage-disposal-humming-or-not-working |
 | 119 | Garage Door Won't Close? Check Sensors, Lights and Lock | garage-door-wont-close |
+| 120 | Thinset vs. Mastic: Which Tile Adhesive Does Your Job Need? | thinset-vs-mastic-which-tile-adhesive |
