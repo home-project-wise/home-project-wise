@@ -2048,3 +2048,7 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 ## 2027-01-01 — Claude: article 2 drafted (contractor quotes, NEW-17)
 - Thinset vs mastic merged (#771) and verified live.
 - Draft PR waits for website/images/how-to-compare-contractor-quotes-hero.jpg. Bid figures in the article are labelled invented. FTC source is dated March 2014.
+
+## 2027-01-01 — Claude: article 3 drafted (pavers vs poured concrete)
+- Contractor quotes merged (#772) and verified live.
+- Draft PR waits for website/images/pavers-vs-poured-concrete-patio-hero.jpg. No national prices; quantities are arithmetic examples.

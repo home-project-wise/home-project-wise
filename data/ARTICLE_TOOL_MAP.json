@@ -40,6 +40,17 @@
       "linkStatus": "linked_in_article"
     },
     {
+      "slug": "pavers-vs-poured-concrete-patio",
+      "path": "website/articles/pavers-vs-poured-concrete-patio.html",
+      "class": "A",
+      "decisionSentence": "Choose pavers if you want to lift and reset one spot later, and poured concrete if you want a continuous surface and accept that cracks are harder to hide.",
+      "tool": "pavers-quantity-calculator",
+      "toolUrl": "pavers-quantity-calculator.html",
+      "prefill": {},
+      "reason": "The reader counts paver units for the measured patio; the article also links the slab volume tool.",
+      "linkStatus": "linked_in_article"
+    },
+    {
       "slug": "thinset-vs-mastic-which-tile-adhesive",
       "path": "website/articles/thinset-vs-mastic-which-tile-adhesive.html",
       "class": "A",
@@ -1248,13 +1259,13 @@
     }
   ],
   "summary": {
-    "articleCount": 121,
+    "articleCount": 122,
     "classCounts": {
-      "A": 15,
+      "A": 16,
       "B": 3,
       "C": 103
     },
-    "existingToolLinksAlreadyPresent": 15,
+    "existingToolLinksAlreadyPresent": 16,
     "editorialDeepLinksNeeded": 0,
     "notes": [
       "Updated 2026-11-22 (T1): 8 class A articles link their tool today; the two deep links recommended in WS1 (reduce-bathroom-condensation to the fan calculator, smart-lighting to the Electricity cost panel) are merged (#450, #451). One A article, how-to-calculate-wallpaper-rolls-pattern-repeat, links the Home Project Calculator page and not its Wallpaper tab: an editorial deep link remains open. The frozen-pipes guide (#453) is class C.",
