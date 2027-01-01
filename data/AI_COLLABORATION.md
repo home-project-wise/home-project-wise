@@ -2044,3 +2044,7 @@ Publisher account: **HomeProjectWise**, ID **3113845**. Read-only Awin partnersh
 - Quantity calculators (pavers, decking, slab) take no prices: do not promise cost comparisons from them.
 - Source finding: LATICRETE and Custom differ on mastic on shower walls. Both pages opened.
 - Draft PR waits for website/images/thinset-vs-mastic-which-tile-adhesive-hero.jpg. SVG rendering not visually checked.
+
+## 2027-01-01 — Claude: article 2 drafted (contractor quotes, NEW-17)
+- Thinset vs mastic merged (#771) and verified live.
+- Draft PR waits for website/images/how-to-compare-contractor-quotes-hero.jpg. Bid figures in the article are labelled invented. FTC source is dated March 2014.

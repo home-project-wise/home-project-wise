@@ -29,6 +29,17 @@
       "noToolReason": "The next step follows the sound and state of the unit."
     },
     {
+      "slug": "how-to-compare-contractor-quotes",
+      "path": "website/articles/how-to-compare-contractor-quotes.html",
+      "class": "A",
+      "decisionSentence": "Compare contractor quotes only after every bid covers the same work, with each missing item and short allowance added back.",
+      "tool": "budget-planner",
+      "toolUrl": "budget-planner.html",
+      "prefill": {},
+      "reason": "The reader enters the items a quote leaves out, with their own prices, and the planner totals them.",
+      "linkStatus": "linked_in_article"
+    },
+    {
       "slug": "thinset-vs-mastic-which-tile-adhesive",
       "path": "website/articles/thinset-vs-mastic-which-tile-adhesive.html",
       "class": "A",
@@ -1237,13 +1248,13 @@
     }
   ],
   "summary": {
-    "articleCount": 120,
+    "articleCount": 121,
     "classCounts": {
-      "A": 14,
+      "A": 15,
       "B": 3,
       "C": 103
     },
-    "existingToolLinksAlreadyPresent": 14,
+    "existingToolLinksAlreadyPresent": 15,
     "editorialDeepLinksNeeded": 0,
     "notes": [
       "Updated 2026-11-22 (T1): 8 class A articles link their tool today; the two deep links recommended in WS1 (reduce-bathroom-condensation to the fan calculator, smart-lighting to the Electricity cost panel) are merged (#450, #451). One A article, how-to-calculate-wallpaper-rolls-pattern-repeat, links the Home Project Calculator page and not its Wallpaper tab: an editorial deep link remains open. The frozen-pipes guide (#453) is class C.",
