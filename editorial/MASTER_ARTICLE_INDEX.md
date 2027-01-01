@@ -689,3 +689,4 @@ The latest direct refresh supersedes the older 28-day snapshot as the current op
 - **2026-12-23 (Claude):** NEW-07 marked published; NEW-09 and NEW-10 recorded in N.5.
 
 - 2027-01-01: published `pavers-vs-poured-concrete-patio` (comparison batch).
+- 2027-01-01: published `composite-vs-pressure-treated-wood-decking` (comparison batch, complete).
