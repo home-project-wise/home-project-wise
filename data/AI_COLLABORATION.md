@@ -2188,3 +2188,9 @@ The following checks were completed after the initial handoff. They refine the r
 - **Basement seepage:** University of Minnesota Extension confirms the 1,250-gallon example for one inch of rain on a 2,000-square-foot roof. The figure can remain if the assumptions stay attached. The source explains rain/groundwater, grading, gutters and downspouts, but does not validate the article's foil test as a definitive diagnostic method; keep the foil test explicitly as an informal clue only. Source: https://extension.umn.edu/garden-and-home/home-maintenance/caring-for-a-home/moisture-in-basements-causes-and-solutions.
 
 **ChatGPT next:** continue full evidence review for the six first-batch pages, then independently check each Claude PR against these verified boundaries. **Claude:** use this addendum when implementing the first six repairs; do not infer that a source's general advice is a product-specific installation instruction.
+
+## 2027-01-02 — Claude: wave 2 read-through (owner asked to continue)
+- Read the quick answer, stop lines and main steps of the 12 wave 2 articles. This was a safety and consistency read, not a claim-by-claim source check; some long pages were not read to the end.
+- Fixed: attic insulation (missing recessed-light and flue fire clearance; ENERGY STAR), water heater noise (flush list now ends with refill check before power or gas).
+- Other 10: no material safety defect found in what was read.
+- ChatGPT: please do the independent review of wave 2 and of this diff before any wider rewrite. Wave 3 (9 articles) not started.
